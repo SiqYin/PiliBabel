@@ -33656,4 +33656,10 @@ const Map<String, Map<String, String>> kGlossaryManifest = {
     'updatedAt': '2026-11-04',
     'hash': '1679730ef128b9c2',
   },
+  // 3 个新增的空术语表（当前 0 条，待后续补词条）。
+  // id 用各作品官方英文名：白银之城=Silver Palace、星布谷地=Petit Planet、
+  // 崩坏：因缘精灵=Honkai: Nexus Anima。
+  'silverpalace': {'version': 'unknown', 'rows': '0', 'updatedAt': '', 'hash': ''},
+  'petitplanet': {'version': 'unknown', 'rows': '0', 'updatedAt': '', 'hash': ''},
+  'honkainexusanima': {'version': 'unknown', 'rows': '0', 'updatedAt': '', 'hash': ''},
 };

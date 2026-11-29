@@ -51,12 +51,17 @@ class _GlossaryTablesPageState extends State<GlossaryTablesPage> {
     'holo': 'hololive',
     'niji': 'NIJISANJI',
     'imas': '偶像大师',
+    // 新增空术语表（0 条，待后续补词条；id 用官方英文名）
+    'silverpalace': '白银之城',
+    'petitplanet': '星布谷地',
+    'honkainexusanima': '崩坏因缘精灵',
   };
 
   /// 词表分组：按「游戏」与「企划」两类展示。
   static const List<String> _gameIds = [
     'genshin', 'hsr', 'zzz', 'wuwa', 'hi3', 'ak', 'ba', 'nikke',
     'uma', 'bd', 'r1999', 'yh',
+    'silverpalace', 'petitplanet', 'honkainexusanima',
   ];
   static const List<String> _projectIds = ['holo', 'niji', 'imas'];
 

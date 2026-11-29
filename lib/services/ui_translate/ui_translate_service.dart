@@ -220,6 +220,20 @@ class UiTranslateService extends GetxService {
   bool _busy = false;
   bool _lastFlushTookUrgent = false;
 
+  /// 每轮 flush 的序号。切换目标语言/主动复位时自增，让**旧的那轮 flush**
+  /// 的 finally 不再释放新的忙标记、也不再干扰新语言的调度。
+  int _flushSeq = 0;
+
+  /// 界面翻译单条请求的接收超时。`AiChatService.streamChat` 默认 10 分钟，
+  /// 一旦某条请求卡住，[_busy] 会长期为 true，后续所有语言的 flush 都被
+  /// `if (_busy) return;` 直接短路 —— 表现为「切语言后翻译彻底停摆，只能重启」。
+  /// 收紧到 60 秒，避免单条无限挂起。
+  static const Duration _flushReceiveTimeout = Duration(seconds: 60);
+
+  /// 一轮 flush 的整体看门狗：即使个别请求的底层超时没触发，也会在此时限后
+  /// 释放忙标记并允许后续调度，避免翻译管道永久卡死。
+  static const Duration _flushWatchdog = Duration(seconds: 150);
+
   Timer? _debounce;
   Timer? _persistTimer;
   Timer? _persistQueryTimer;
@@ -1214,6 +1228,7 @@ class UiTranslateService extends GetxService {
       return;
     }
     _busy = true;
+    final seq = _flushSeq;
     // 这一轮请求用的是**发起时**的目标语言：译文只能写进这个语言的桶。
     // 否则用户在请求返回前切换了语言，老语言译文会以新语言的名义落进缓存，
     // 表现为「切到 B 后个别文本还留在 A」。
@@ -1252,8 +1267,10 @@ class UiTranslateService extends GetxService {
           .toList(growable: false);
       if (uncached.isEmpty) {
         // 这一批全是缓存命中：立即把机会让给剩下的队列
-        _busy = false;
-        if (_pending.isNotEmpty || _pendingUrgent.isNotEmpty) _scheduleFlush();
+        if (seq == _flushSeq) {
+          _busy = false;
+          if (_pending.isNotEmpty || _pendingUrgent.isNotEmpty) _scheduleFlush();
+        }
         return;
       }
 
@@ -1282,6 +1299,7 @@ class UiTranslateService extends GetxService {
               widths: {
                 for (final s in chunk) s: batchWidths[s] ?? UiTextWidth.normal,
               },
+              receiveTimeout: _flushReceiveTimeout,
             );
           } catch (e, st) {
             translated = const <String>[];
@@ -1324,18 +1342,23 @@ class UiTranslateService extends GetxService {
           _maxConcurrent < chunks.length ? _maxConcurrent : chunks.length,
           (_) => worker(),
         ),
-      );
+      ).timeout(_flushWatchdog);
     } catch (e, st) {
       lastError.value = e.toString();
       logger.e('界面翻译失败', error: e, stackTrace: st);
       // 不自动重试，避免 API 未配置/持续失败时无限自旋；
       // 这些字符串仍显示原文，待下次界面重建时经 tx 自动重新排队。
     } finally {
-      _busy = false;
-      _persist();
-      // 两个队列都要接着跑：优先队列非空时 _flush 会先取它，所以这里
-      // 只要有一个非空就再排一次即可。
-      if (_pending.isNotEmpty || _pendingUrgent.isNotEmpty) _scheduleFlush();
+      // 只有「当前这一轮」才允许释放忙标记并继续调度：切换目标语言时
+      // resetForNewLanguage 会自增 _flushSeq 并已把 _busy 复位，旧的一轮
+      // 回来后不能把新语言的忙标记误置 false，也不能抢着调度。
+      if (seq == _flushSeq) {
+        _busy = false;
+        _persist();
+        // 两个队列都要接着跑：优先队列非空时 _flush 会先取它，所以这里
+        // 只要有一个非空就再排一次即可。
+        if (_pending.isNotEmpty || _pendingUrgent.isNotEmpty) _scheduleFlush();
+      }
     }
   }
 
@@ -2602,12 +2625,23 @@ class UiTranslateService extends GetxService {
     _queryInFlight.clear();
     _failedOnce.clear();
     _pending.clear();
+    _pendingUrgent.clear();
+    // 切语言时取消防抖与刷新定时器，避免旧语言残留的排队/刷新继续干扰。
+    _debounce?.cancel();
+    _debounce = null;
+    _revisionTimer?.cancel();
     // 3.9.2：宽度声明也要清。它是「原文 -> 宽度」的旁路表，切语言后
     // 残留的旧条目会让同一串文字按旧宽度选型，出现「新语言界面里还挂着
     // 上一门语言的写法」。
     _pendingWidth.clear();
     lastError.value = null;
     Pref.uiTranslateQueryCache = {};
+    // **强制释放翻译闸门 + 作废旧的一轮 flush**：上一门语言某条请求卡住时，
+    // [_busy] 会一直是 true，切换语言后新的 flush 会在 `if (_busy) return;`
+    // 处直接返回，整个翻译管道停摆、只能重启 App 才恢复。自增序号让旧 flush
+    // 回来时自动让位（其 finally 不再干预），这里把 _busy 复位以便立刻重新调度。
+    _flushSeq++;
+    _busy = false;
     // 3.9.2：epoch 与 revision 一起变，供需要「整块重建」的页面当 key 用。
     languageEpoch.value++;
     revision.value++;
