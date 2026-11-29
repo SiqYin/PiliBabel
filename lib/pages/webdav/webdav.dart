@@ -74,6 +74,11 @@ class WebDav {
   }
 
   String _getFileName() {
+    return '${Constants.appName.toLowerCase()}_settings_${DeviceUtils.platformName}.json';
+  }
+
+  /// 旧版（分叉自 PiliPlus 时期）的备份文件名；恢复时回退读取，兼容老备份。
+  String _getLegacyFileName() {
     return 'piliplus_settings_${DeviceUtils.platformName}.json';
   }
 
@@ -110,8 +115,14 @@ class WebDav {
       return;
     }
     try {
-      final path = '${config.directory}/${_getFileName()}';
-      final data = await client.read(path);
+      final dir = config.directory;
+      List<int> data;
+      try {
+        data = await client.read('$dir/${_getFileName()}');
+      } catch (_) {
+        // 兼容旧版本遗留的 piliplus_settings_*.json 备份
+        data = await client.read('$dir/${_getLegacyFileName()}');
+      }
       await GStorage.importAllSettings(utf8.decode(data));
       SmartDialog.showToast(uiTx('恢复成功'));
     } catch (e) {

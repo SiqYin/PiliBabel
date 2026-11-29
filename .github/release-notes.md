@@ -1,9 +1,10 @@
-### PiliBabel v3.10.9
+### PiliBabel v3.10.10
 
-**Close-window button for the title-bar-hidden desktop layout.**
+**Settings backup file name fix (WebDAV).**
 
-- When the system title bar is hidden on desktop, a close-window button now appears at the bottom of the left navigation bar; it is hidden when the title bar is shown.
-- Note: the 3.10.8 portable package was re-verified — its launcher exe and `app.so` both report 3.10.8.6557, so the release itself was correct (issue #14 was caused by an old file / overlay-extracting over an old folder on the user side).
-- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 192/192, and `verify_readmes.py` reports 44/44 READMEs at 3.10.9.
+- The settings backup file is now `pilibabel_settings_<platform>.json` instead of `piliplus_settings_<platform>.json` (no longer carrying the `piliplus` suffix).
+- Restoring still works with old backups: if the new name is absent, it falls back to the legacy `piliplus_settings_<platform>.json`.
+- Note: issue #14 is confirmed resolved by the reporter — re-downloading the 3.10.8 portable package shows the correct version; the earlier mismatch was caused by extracting over an old folder.
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 192/192, and `verify_readmes.py` reports 44/44 READMEs at 3.10.10.
 
-**Thanks**: thanks to @masktao for the suggestion.
+**Thanks**: thanks to @masktao for reporting.

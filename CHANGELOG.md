@@ -2,6 +2,16 @@
 
 按 Keep a Changelog 的思路编写,留个记录,方便知道每次更新都改了什么,也方便用户查看更新内容.
 
+## 3.10.10
+
+**修正 WebDAV 設置備份文件名（piliplus → pilibabel），並相容恢復舊備份。**
+
+- 設置備份文件名由 `piliplus_settings_<platform>.json` 改為 `pilibabel_settings_<platform>.json`（不再帶 piliplus 後綴）。
+- 恢復時若無新文件名，自動回退讀取舊 `piliplus_settings_<platform>.json`，老備份仍可恢復。
+- 另：issue #14 經提出者確認——重新下載 3.10.8 便攜包版本無誤，之前是覆蓋到舊目錄所致，非發佈缺陷。
+- 驗證：`flutter analyze` 0 error、全量 `flutter test` 192/192、`verify_readmes.py` 44/44（3.10.10）。
+- 感謝 @masktao 的反饋。
+
 ## 3.10.9
 
 **隱藏標題欄後左側導航欄底部新增「關閉窗口」按鈕。**
