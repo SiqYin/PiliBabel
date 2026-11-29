@@ -1,10 +1,10 @@
-### PiliBabel v3.10.10
+### PiliBabel v3.10.11
 
-**Settings backup file name fix (WebDAV).**
+**The "show full title" default now follows the target translation language, and the toggle is always manually adjustable.**
 
-- The settings backup file is now `pilibabel_settings_<platform>.json` instead of `piliplus_settings_<platform>.json` (no longer carrying the `piliplus` suffix).
-- Restoring still works with old backups: if the new name is absent, it falls back to the legacy `piliplus_settings_<platform>.json`.
-- Note: issue #14 is confirmed resolved by the reporter — re-downloading the 3.10.8 portable package shows the correct version; the earlier mismatch was caused by extracting over an old folder.
-- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 192/192, and `verify_readmes.py` reports 44/44 READMEs at 3.10.10.
+- For target languages 简体中文 / 繁體中文 / 粤语 / 简体吴语 / 繁體吳語 / 台湾闽南语, the option defaults to off (card titles at most two lines, matching the original). For all other languages (including Tâi-gí), it defaults to on (extra lines, since translated text is usually longer).
+- When translation is off, it defaults to off.
+- The toggle always takes effect and can be changed manually at any time (it is not auto-reset).
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 192/192, and `verify_readmes.py` reports 44/44 READMEs at 3.10.11.
 
 **Thanks**: thanks to @masktao for reporting.

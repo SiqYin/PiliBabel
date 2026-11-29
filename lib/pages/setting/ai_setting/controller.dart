@@ -48,6 +48,7 @@ class AiSettingController extends GetxController {
     uiTranslateEnabled.value = Pref.uiTranslateEnabled;
     uiTranslateProvider.value = Pref.uiTranslateProvider;
     uiTranslateLang.value = Pref.uiTranslateLang;
+
     translateApiUrl.value = Pref.uiTranslateApiUrl;
     translateApiKey.value = Pref.uiTranslateApiKey;
     translateModel.value = Pref.uiTranslateModel;
@@ -110,9 +111,26 @@ class AiSettingController extends GetxController {
     Pref.aiModel = value;
   }
 
+  /// 这些目标语言的译文长度与简体原文接近，默认不需要多行标题；
+  /// 其余语言（尤其外语，含 Tâi-gí / nan-TW-latn）译文通常更长，默认展开多行。
+  /// 注意：这里只决定**默认值**，用户随时可在「标题完全显示」手动调整并生效。
+  static const _compactTitleLangs = <String>{
+    'zh-CN', // 简体中文（原文语言）
+    'zh-TW', // 繁體中文
+    'yue-Hant', // 粤语
+    'wuu-Hans', // 简体吴语
+    'wuu-Hant', // 繁體吳語
+    'nan-TW', // 台湾闽南语
+  };
+
+  bool get _defaultVideoTitleFull =>
+      uiTranslateEnabled.value &&
+      !_compactTitleLangs.contains(uiTranslateLang.value);
+
   void saveUiTranslateEnabled(bool value) {
-    // 打开 AI 翻译时自动打开、关闭时自动关闭（之后用户仍可手动改）
-    Pref.videoTitleFull = value;
+    // 打开翻译后按目标语言给「标题完全显示」一个默认值：中文/方言类默认关（2 行），
+    // 其余语言默认开（多行留余量）；用户之后仍可手动调整，按钮始终生效。
+    Pref.videoTitleFull = value && !_compactTitleLangs.contains(uiTranslateLang.value);
     if (uiTranslateEnabled.value == value) return;
     uiTranslateEnabled.value = value;
     Pref.uiTranslateEnabled = value;
@@ -194,6 +212,8 @@ class AiSettingController extends GetxController {
     if (uiTranslateLang.value == value) return;
     uiTranslateLang.value = value;
     Pref.uiTranslateLang = value;
+    // 切换目标语言时重算「标题完全显示」的默认值（用户之后仍可手动调整）。
+    Pref.videoTitleFull = _defaultVideoTitleFull;
     if (Get.isRegistered<UiTranslateService>()) {
       UiTranslateService.to.resetForNewLanguage();
       UiTranslateService.to.prewarm();
