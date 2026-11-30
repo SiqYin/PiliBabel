@@ -51,10 +51,10 @@ class _GlossaryTablesPageState extends State<GlossaryTablesPage> {
     'holo': 'hololive',
     'niji': 'NIJISANJI',
     'imas': '偶像大师',
-    // 新增空术语表（0 条，待后续补词条；id 用官方英文名）
+    // 3.10.13 起已有词条（原为空表；id 用官方英文名）
     'silverpalace': '白银之城',
     'petitplanet': '星布谷地',
-    'honkainexusanima': '崩坏因缘精灵',
+    'honkainexusanima': '崩坏：因缘精灵',
   };
 
   /// 词表分组：按「游戏」与「企划」两类展示。
