@@ -239,6 +239,8 @@ abstract final class SettingBoxKey {
       subtitleTranslationWaitForComplete = 'subtitleTranslationWaitForComplete',
       subtitleTranslationAutoPauseForBuffer =
           'subtitleTranslationAutoPauseForBuffer',
+      subtitleTranslationResumeAheadSeconds =
+          'subtitleTranslationResumeAheadSeconds',
       subtitleTranslationPrefetchNext = 'subtitleTranslationPrefetchNext',
       subtitleTranslationPrefetchCount = 'subtitleTranslationPrefetchCount',
       subtitleTranslationProxies = 'subtitleTranslationProxies',

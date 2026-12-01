@@ -6,6 +6,7 @@ import 'dart:math' show max, min;
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_text_quality.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as path;
 
@@ -57,10 +58,13 @@ class SubtitleTranslationProgress {
 }
 
 abstract final class SubtitleRealtimeBufferPolicy {
-  static const double resumeAheadSeconds = 60;
   static const double pauseAheadSeconds = 15;
 
-  static bool canStart(SubtitleTranslationProgress progress) =>
+  /// 「缓冲到多少秒才自动继续播放」由调用方传入（用户可在设置里调，默认 15、范围 5~120）。
+  static bool canStart(
+    SubtitleTranslationProgress progress,
+    double resumeAheadSeconds,
+  ) =>
       progress.currentPositionCovered &&
       (progress.coverageAheadSeconds >= resumeAheadSeconds ||
           progress.remainingTimelineCovered);
@@ -78,13 +82,14 @@ abstract final class SubtitleRealtimeBufferPolicy {
     required bool waitForComplete,
     required bool autoPauseForBuffer,
     required bool translatedTrackSelected,
+    required double resumeAheadSeconds,
   }) {
     if (progress.isComplete) return false;
     if (waitForComplete) return true;
     if (!autoPauseForBuffer) return false;
     return translatedTrackSelected
         ? shouldPause(progress)
-        : !canStart(progress);
+        : !canStart(progress, resumeAheadSeconds);
   }
 }
 
@@ -800,6 +805,7 @@ class SubtitleTranslationJob {
     this.attemptTimeout = const Duration(seconds: 60),
     this.contextOverlap = 4,
     this.targetLanguage,
+    this.resumeAheadSeconds = 60,
   }) : _texts = cues.map((cue) => cue.text).toList();
 
   final List<SubtitleCue> cues;
@@ -814,6 +820,10 @@ class SubtitleTranslationJob {
   final Duration attemptTimeout;
   final int contextOverlap;
   final String? targetLanguage;
+
+  /// 翻译预取/恢复阈值（秒）。生产由 controller 传 `Pref.subtitleTranslationResumeAheadSeconds`；
+  /// 缺省 60 以兼容既有单测。
+  final double resumeAheadSeconds;
   final List<String> _texts;
   final Set<int> _pending = {};
   final Set<int> _completedChunks = {};
@@ -1293,8 +1303,7 @@ class SubtitleTranslationJob {
       final endIndex = min(startIndex + chunkSize, cues.length) - 1;
       final start = _seconds(cues[startIndex].start);
       final end = _seconds(cues[endIndex].end);
-      final lookaheadEnd =
-          positionSeconds + SubtitleRealtimeBufferPolicy.resumeAheadSeconds;
+      final lookaheadEnd = positionSeconds + resumeAheadSeconds;
       final isContextDependency =
           playbackChunk != null &&
           contextStartChunk != null &&

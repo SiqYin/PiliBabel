@@ -2081,6 +2081,20 @@ abstract final class Pref {
     value,
   );
 
+  /// 实时字幕「缓冲到多少秒才自动继续播放」：默认 15，范围 5~120（可调）。
+  static int get subtitleTranslationResumeAheadSeconds {
+    final v = _setting.get(
+      SettingBoxKey.subtitleTranslationResumeAheadSeconds,
+      defaultValue: 15,
+    );
+    return (v is int ? v : 15).clamp(5, 120);
+  }
+
+  static set subtitleTranslationResumeAheadSeconds(int value) => _setting.put(
+    SettingBoxKey.subtitleTranslationResumeAheadSeconds,
+    value.clamp(5, 120),
+  );
+
   static bool get subtitleTranslationPrefetchNext =>
       subtitleTranslationPrefetchCount > 0;
 

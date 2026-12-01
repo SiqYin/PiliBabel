@@ -197,7 +197,7 @@ void main() {
       expect(progress.ratio, 0);
       expect(progress.completedChunks, 0);
       expect(progress.currentPositionCovered, isFalse);
-      expect(SubtitleRealtimeBufferPolicy.canStart(progress), isFalse);
+      expect(SubtitleRealtimeBufferPolicy.canStart(progress, 60), isFalse);
       expect(SubtitleCues.fromVtt(emittedVtts.last), isEmpty);
       expect(
         emittedVtts.every(
@@ -250,18 +250,18 @@ void main() {
     gates[0].complete();
     final twentySeconds = await updates[1]!.future;
     expect(twentySeconds.coverageAheadSeconds, 20);
-    expect(SubtitleRealtimeBufferPolicy.canStart(twentySeconds), isFalse);
+    expect(SubtitleRealtimeBufferPolicy.canStart(twentySeconds, 60), isFalse);
     expect(SubtitleRealtimeBufferPolicy.shouldPause(twentySeconds), isFalse);
 
     gates[1].complete();
     final fortySeconds = await updates[2]!.future;
     expect(fortySeconds.coverageAheadSeconds, 40);
-    expect(SubtitleRealtimeBufferPolicy.canStart(fortySeconds), isFalse);
+    expect(SubtitleRealtimeBufferPolicy.canStart(fortySeconds, 60), isFalse);
 
     gates[2].complete();
     final sixtySeconds = await updates[3]!.future;
     expect(sixtySeconds.coverageAheadSeconds, 60);
-    expect(SubtitleRealtimeBufferPolicy.canStart(sixtySeconds), isTrue);
+    expect(SubtitleRealtimeBufferPolicy.canStart(sixtySeconds, 60), isTrue);
 
     job.setPosition(46);
     final lowBuffer = await lowBufferUpdate.future;

@@ -3031,6 +3031,8 @@ class VideoDetailController extends GetxController
           concurrency: proxyPool.workerCount,
           contextOverlap: _subtitleContextOverlapForVideo,
           targetLanguage: target,
+          resumeAheadSeconds:
+              Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
           translate: (lines) async {
             if (Pref.uiTranslateLang != target) {
               throw StateError('Subtitle language changed');
@@ -3126,7 +3128,10 @@ class VideoDetailController extends GetxController
                 )
               : progress.isComplete
               ? uiTx('正在保存已校验的字幕译文')
-              : SubtitleRealtimeBufferPolicy.canStart(progress)
+              : SubtitleRealtimeBufferPolicy.canStart(
+                  progress,
+                  Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
+                )
               ? uiTxP('可以开始观看：已翻译 {0}/{1} 句（{2}%）', [
                   progress.translatedCues,
                   progress.totalCues,
@@ -3328,12 +3333,18 @@ class VideoDetailController extends GetxController
       await PlPlayerController.playIfExists();
     }
     final realtimeReady =
-        progress.isComplete || SubtitleRealtimeBufferPolicy.canStart(progress);
+        progress.isComplete ||
+        SubtitleRealtimeBufferPolicy.canStart(
+          progress,
+          Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
+        );
     final mustWait = SubtitleRealtimeBufferPolicy.shouldBlockPlayback(
       progress,
       waitForComplete: waitForComplete,
       autoPauseForBuffer: autoPauseForBuffer,
       translatedTrackSelected: translatedSelected,
+      resumeAheadSeconds:
+          Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
     );
 
     if (mustWait) {
@@ -3598,6 +3609,8 @@ class VideoDetailController extends GetxController
             concurrency: proxyPool.workerCount,
             contextOverlap: target.contextOverlap,
             targetLanguage: targetLanguage,
+            resumeAheadSeconds:
+                Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
             cacheKey: cacheKey,
             onUpdate: onUpdate,
             translate: SubtitleTranslateService.translateChunk,

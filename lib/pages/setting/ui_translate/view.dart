@@ -67,6 +67,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
   late int _subtitleConcurrency;
   late int _subtitleContextOverlap;
   late int _subtitlePrefetchCount;
+  late final TextEditingController _resumeAheadCtrl;
 
   @override
   void initState() {
@@ -76,12 +77,21 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
     _subtitleConcurrency = Pref.subtitleConcurrency;
     _subtitleContextOverlap = Pref.subtitleContextOverlap;
     _subtitlePrefetchCount = Pref.subtitleTranslationPrefetchCount;
+    _resumeAheadCtrl = TextEditingController(
+      text: Pref.subtitleTranslationResumeAheadSeconds.toString(),
+    );
     final mode = widget.guidedSetup;
     if (mode != null) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _runGuidedSetup(mode),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _resumeAheadCtrl.dispose();
+    super.dispose();
   }
 
   /// 当着用户的面走一遍：先滚到 AI 翻译区看清楚这一页，再按模式分岔。
@@ -613,7 +623,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
               title: Text(uiTx('实时字幕不足时自动暂停')),
               subtitle: Text(
                 uiTx(
-                  '缓冲不足时暂停视频，译文达到60秒后自动继续；关闭后视频不中断，但未译区间可能暂时没有字幕',
+                  '缓冲不足时暂停视频，缓冲到下方设定秒数后自动继续；关闭后视频不中断，但未译区间可能暂时没有字幕',
                 ),
               ),
               value: Pref.subtitleTranslationAutoPauseForBuffer,
@@ -622,6 +632,71 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                 setState(() {});
               },
             ),
+            if (Pref.subtitleTranslationAutoPauseForBuffer)
+              Padding(
+                padding: const EdgeInsets.only(left: 4, right: 4, bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(uiTx('自动继续缓冲阈值')),
+                        const SizedBox(width: 12),
+                        SizedBox(
+                          width: 72,
+                          child: TextField(
+                            controller: _resumeAheadCtrl,
+                            keyboardType: TextInputType.number,
+                            textAlign: TextAlign.center,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              suffixText: uiTx('秒'),
+                              border: const OutlineInputBorder(),
+                            ),
+                            onSubmitted: (t) {
+                              final n = int.tryParse(t.trim());
+                              if (n == null) {
+                                _resumeAheadCtrl.text = Pref
+                                    .subtitleTranslationResumeAheadSeconds
+                                    .toString();
+                                return;
+                              }
+                              final clamped = n.clamp(5, 120);
+                              Pref.subtitleTranslationResumeAheadSeconds =
+                                  clamped;
+                              _resumeAheadCtrl.text = clamped.toString();
+                              setState(() {});
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    Slider(
+                      min: 5,
+                      max: 120,
+                      divisions: 115,
+                      value:
+                          Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
+                      label: '${Pref.subtitleTranslationResumeAheadSeconds}s',
+                      onChanged: (v) {
+                        final n = v.round();
+                        Pref.subtitleTranslationResumeAheadSeconds = n;
+                        _resumeAheadCtrl.text = n.toString();
+                        setState(() {});
+                      },
+                    ),
+                    Text(
+                      uiTxP('译文达到 {0} 秒后自动继续', [
+                        Pref.subtitleTranslationResumeAheadSeconds.toString(),
+                      ]),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.playlist_play_outlined),

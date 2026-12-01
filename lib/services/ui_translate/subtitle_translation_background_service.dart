@@ -683,6 +683,8 @@ abstract final class SubtitleTranslationBackgroundService {
           concurrency: pool.workerCount,
           contextOverlap: Pref.subtitleContextOverlap,
           targetLanguage: target,
+          resumeAheadSeconds:
+              Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
           cacheKey: activeCacheKey,
           // 续播时按入口时间戳排队，别从 0 秒开始逐块翻。
           positionSeconds: startPositionSeconds ?? 0,
