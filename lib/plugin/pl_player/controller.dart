@@ -1787,6 +1787,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (!_startedPlaying) {
       return;
     }
+    // 临近视频结尾（最后 3 秒内）不再触发换线/重取地址等卡顿恢复，避免收尾阶段被误判饿死而重连。
+    if (duration.value > 0 && duration.value - position.value <= 3) {
+      _stallTicks = 0;
+      _effWindowStartMs = 0;
+      return;
+    }
     // ①「这条线带得动吗」：断续抖动（播 1~2 秒卡好几秒）只能靠吞吐比识别
     _checkLineThroughput();
     // ①b 视频轨「假活」。**必须单独一条判据**：下面那条 starving 判据结构上
