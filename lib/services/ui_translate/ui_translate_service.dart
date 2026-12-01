@@ -1703,7 +1703,7 @@ class UiTranslateService extends GetxService {
             cancelToken: cancelToken,
           ),
         )
-        .whenComplete(() => completer.complete());
+        .whenComplete(completer.complete);
   }
 
   /// [isLongImage] 为真时走长图分支：只出译文、不列原文，超时也放宽。

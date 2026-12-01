@@ -18,6 +18,7 @@ import 'package:PiliPlus/utils/feed_idx.dart';
 
 class RcmdController extends CommonListController {
   /// 回到顶部并刷新（桌面端悬浮按钮用，3.8.13 上游 3997f132f）。
+  @override
   void toTopAndRefresh() {
     scrollController.jumpToTop();
     onRefresh();

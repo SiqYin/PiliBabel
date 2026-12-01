@@ -21,6 +21,7 @@ abstract class CommonSearchController<R, T> extends CommonListController<R, T>
 
   /// 单次检索：给定关键词与页码。子类只需要关心"拿词去查"这一件事；
   /// 解析（界面语言→简体中文）与简繁变体合并由基类统一处理。
+  @override
   Future<LoadingState<R>> fetchData(String keyword, int page);
 
   @override

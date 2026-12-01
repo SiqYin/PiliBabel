@@ -65,7 +65,7 @@ class _GlossaryTablesPageState extends State<GlossaryTablesPage> {
   ];
   static const List<String> _projectIds = ['holo', 'niji', 'imas'];
 
-  late Set<String> _disabled = _sanitise(Pref.glossaryDisabledTables);
+  late final Set<String> _disabled = _sanitise(Pref.glossaryDisabledTables);
 
   /// 剔除集合里不属于任何词表的残留 id。
   ///

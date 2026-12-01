@@ -171,7 +171,7 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
                         ),
                         child: Text(
                           uiTx('取消佩戴'),
-                          style: TextStyle(
+                          style: const TextStyle(
                             height: 1,
                             fontSize: 12,
                             color: BiliColors.linkBlue,
@@ -200,7 +200,7 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
                           ),
                           child: Text(
                             uiTx('佩戴'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               height: 1,
                               fontSize: 12,
                               color: BiliColors.linkPurple,
@@ -224,7 +224,7 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
                           ),
                           child: Text(
                             uiTx('删除'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               height: 1,
                               fontSize: 12,
                               color: BiliColors.linkOrange,

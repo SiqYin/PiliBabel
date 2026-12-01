@@ -478,7 +478,7 @@ void main() {
           await gate.future;
           return lines.map((line) => 'translated $line').toList();
         },
-        onUpdate: (_, __) {},
+        onUpdate: (_, _) {},
       );
       final running = job.run();
       await initialWorkers.future;
@@ -954,7 +954,7 @@ void main() {
           if (lines.first == '句20') throw StateError('temporary outage');
           return lines.map((line) => 'first $line').toList();
         },
-        onUpdate: (_, __) {},
+        onUpdate: (_, _) {},
       );
       await first.run();
 
@@ -994,7 +994,7 @@ void main() {
         targetLanguage: 'vi',
         translate: (lines) async =>
             lines.map((line) => 'Bản dịch câu ${line.substring(1)}').toList(),
-        onUpdate: (_, __) {},
+        onUpdate: (_, _) {},
       );
       await initial.run();
 
@@ -1051,7 +1051,7 @@ void main() {
         translate: (lines) async => [
           for (final line in lines) 'Bản dịch câu ${line.substring(1)}',
         ],
-        onUpdate: (_, __) {},
+        onUpdate: (_, _) {},
       );
       await initial.run();
 
@@ -1204,7 +1204,7 @@ void main() {
         cacheKey: 'same-video/part/lang',
         cacheDirectory: directory.path,
         translate: translator,
-        onUpdate: (_, __) {},
+        onUpdate: (_, _) {},
       );
       await build(
         cues,
@@ -1305,7 +1305,7 @@ void main() {
         started.complete();
         return gate.future;
       },
-      onUpdate: (_, __) => updates++,
+      onUpdate: (_, _) => updates++,
     );
     final running = job.run();
     await started.future;

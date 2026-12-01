@@ -25,7 +25,7 @@ void main() {
   test('firstStrongIsRtl detects RTL autonym, ignores neutral prefix', () {
     final autonym = String.fromCharCode(0x0626) + String.fromCharCode(0x06C7);
     expect(firstStrongIsRtl(autonym), true);
-    expect(firstStrongIsRtl('  ' + String.fromCharCode(0x0626)), true);
+    expect(firstStrongIsRtl('  ${String.fromCharCode(0x0626)}'), true);
     expect(firstStrongIsRtl('日本語'), false);
     expect(firstStrongIsRtl('  '), false);
   });

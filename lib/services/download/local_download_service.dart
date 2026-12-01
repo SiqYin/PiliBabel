@@ -414,7 +414,7 @@ class LocalDownloadService extends GetxService {
     try {
       final placeholderPath = path.join(
         dir,
-        sanitize(title) + ' (视频)',
+        '${sanitize(title)} (视频)',
       );
       final failedRecord = _upsertRecord(
         id: id,
@@ -546,7 +546,7 @@ class LocalDownloadService extends GetxService {
     try {
       final placeholderPath = path.join(
         dir,
-        sanitize(title) + ' (视频)',
+        '${sanitize(title)} (视频)',
       );
       final failedRecord = _upsertRecord(
         id: id,
@@ -901,7 +901,7 @@ class LocalDownloadService extends GetxService {
     try {
       final placeholderPath = path.join(
         dir,
-        sanitize(title) + ' (音频)',
+        '${sanitize(title)} (音频)',
       );
       final failedRecord = _upsertRecord(
         id: id,

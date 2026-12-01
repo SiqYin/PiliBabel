@@ -323,6 +323,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
     if (_awaitingSwapSources.length > 600) _awaitingSwapSources.clear();
   }
 
+  @override
   void dispose() {
     if (kDebugMode) {
       debugPrint(

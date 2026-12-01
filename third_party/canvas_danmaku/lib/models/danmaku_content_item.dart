@@ -55,6 +55,7 @@ class DanmakuContentItem<T> {
 class SpecialDanmakuContentItem<T> extends DanmakuContentItem<T> {
   final int duration;
 
+  @override
   final double fontSize; // 从弹幕内容外解析
   final bool hasStroke;
   final Tween<double>? alphaTween;

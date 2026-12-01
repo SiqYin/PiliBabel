@@ -6,7 +6,6 @@ import 'dart:math' show max, min;
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_text_quality.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
-import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as path;
 

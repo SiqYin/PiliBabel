@@ -10,7 +10,9 @@ abstract class CommonDynController extends ReplyController<MainListReply>
     with ReplyVoteMixin {
   CommonDynController({super.count});
 
+  @override
   int get oid;
+  @override
   int get replyType;
 
   late final RxBool showTitle = false.obs;

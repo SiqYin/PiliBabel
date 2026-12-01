@@ -342,13 +342,13 @@ class _FullscreenLayoutEditorState extends State<FullscreenLayoutEditor> {
           Text(
             uiTx('点击勾选显示或隐藏，长按拖动调整同区顺序\n锁定与截图可拖至左侧或右侧'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.6),
+            style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.6),
           ),
           const SizedBox(height: 8),
           Text(
             uiTx('因视频属性不同，部分功能可能不会展示在屏幕上'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white54, fontSize: 12),
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           const SizedBox(height: 18),
           if (_error != null) ...[

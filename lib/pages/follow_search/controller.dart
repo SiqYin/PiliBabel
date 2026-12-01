@@ -25,5 +25,5 @@ class FollowSearchController
 
   @override
   String? variantItemKey(FollowItemModel item) =>
-      item.mid == null ? null : 'm${item.mid}';
+      'm${item.mid}';
 }

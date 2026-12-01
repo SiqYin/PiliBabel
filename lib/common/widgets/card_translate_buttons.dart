@@ -6,7 +6,6 @@ import 'package:PiliPlus/common/widgets/video_subtitle_translate_button.dart';
 import 'package:PiliPlus/services/ui_translate/danmaku_pretranslate_service.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_background_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,7 +91,7 @@ class _CardTranslateButtonsState extends State<CardTranslateButtons> {
     return Positioned.fill(
       child: ValueListenableBuilder<bool>(
         valueListenable: _coverLoading,
-        builder: (context, _, __) => Obx(() {
+        builder: (context, _, _) => Obx(() {
           final coverBig = _coverLoading.value;
           final subBig = showSubtitle && _subtitleRunning;
           final coverW = coverBig ? _blockBig : _blockSmall;

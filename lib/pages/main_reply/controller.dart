@@ -6,7 +6,9 @@ import 'package:PiliPlus/pages/common/reply_controller.dart';
 import 'package:get/get.dart';
 
 class MainReplyController extends ReplyController<MainListReply> {
+  @override
   late final int oid;
+  @override
   late final int replyType;
   late final String? heroTag;
 

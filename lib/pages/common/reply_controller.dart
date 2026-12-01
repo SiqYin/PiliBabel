@@ -89,7 +89,7 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
     // 不满足 `is` 提升要求 T <: S），于是这一行在 kernel_snapshot 阶段编译不过，
     // v3.3.3 的 APK 就是死在这里。先装进 Object? 再判类型，此时 R <: Object? 成立，
     // 提升可以正常发生。
-    final Object? boxed = cached;
+    final Object boxed = cached;
     if (boxed is! R) {
       return null;
     }
