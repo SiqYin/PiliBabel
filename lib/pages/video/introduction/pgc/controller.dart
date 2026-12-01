@@ -11,6 +11,8 @@ import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/video/source_type.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
+import 'package:PiliPlus/models_new/history/history.dart';
+import 'package:PiliPlus/models_new/history/list.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/episode.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart'
@@ -20,13 +22,16 @@ import 'package:PiliPlus/pages/common/common_intro_controller.dart';
 import 'package:PiliPlus/pages/dynamics_repost/view.dart';
 import 'package:PiliPlus/pages/video/reply/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/service_locator.dart';
+import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/share_utils.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:collection/collection.dart';
@@ -531,6 +536,46 @@ class PgcIntroController extends CommonIntroController {
       cid.value,
       heroTag,
       artist: pgcItem.title,
+    );
+    _recordLocalHistory(episode);
+  }
+
+  void _recordLocalHistory(EpisodeItem episode) {
+    if (Accounts.history.isLogin || Pref.historyPause) return;
+    final aid = episode.aid ?? videoDetailCtr.aid;
+    final currentEpId = episode.epId ?? epId;
+    final currentSeasonId = pgcItem.seasonId ?? seasonId;
+    final kid = currentSeasonId ?? currentEpId ?? aid;
+    final durationSec = episode.duration == null
+        ? null
+        : (isPgc ? episode.duration! ~/ 1000 : episode.duration!);
+    final badge = isPgc
+        ? (pgcItem.type == 1 || pgcItem.type == 4 ? '番剧' : '影视')
+        : '课堂';
+    unawaited(
+      LocalHistoryService.record(
+        HistoryItemModel(
+          title: pgcItem.title ?? episode.title ?? '',
+          showTitle: episode.showTitle ?? episode.longTitle,
+          cover: episode.cover?.isNotEmpty == true
+              ? episode.cover
+              : pgcItem.cover,
+          uri: episode.link,
+          history: History(
+            oid: aid,
+            epid: currentEpId,
+            bvid: episode.bvid,
+            cid: episode.cid ?? cid.value,
+            business: isPgc ? 'pgc' : 'cheese',
+          ),
+          videos: pgcItem.episodes?.length ?? 1,
+          authorName: pgcItem.upInfo?.uname,
+          authorMid: pgcItem.upInfo?.mid,
+          duration: durationSec,
+          badge: badge,
+          kid: kid,
+        ),
+      ),
     );
   }
 

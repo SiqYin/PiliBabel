@@ -1,3 +1,8 @@
+import 'dart:async' show unawaited;
+
+import 'package:PiliPlus/models_new/history/history.dart';
+import 'package:PiliPlus/models_new/history/list.dart';
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/http/dynamics.dart';
 import 'package:PiliPlus/http/fav.dart';
@@ -187,6 +192,24 @@ class ArticleController extends CommonDynController {
       queryData();
       if (Accounts.heartbeat.isLogin && !Pref.historyPause) {
         VideoHttp.historyReport(aid: commentId, type: 5);
+      } else if (!Accounts.history.isLogin && !Pref.historyPause) {
+        unawaited(
+          LocalHistoryService.record(
+            HistoryItemModel(
+              title: summary.title ?? '',
+              cover: summary.cover,
+              history: History(
+                oid: commentId,
+                business: 'article',
+              ),
+              videos: 1,
+              authorName: summary.author?.name,
+              authorMid: summary.author?.mid,
+              badge: '专栏',
+              kid: commentId,
+            ),
+          ),
+        );
       }
     }
   }

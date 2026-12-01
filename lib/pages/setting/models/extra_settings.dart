@@ -33,6 +33,7 @@ import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
@@ -403,6 +404,13 @@ List<SettingsModel> get extraSettings => [
     leading: const Icon(Icons.history),
     setKey: SettingBoxKey.recordSearchHistory,
     defaultVal: true,
+  ),
+  NormalModel(
+    title: uiTx('本地观看记录上限'),
+    leading: const Icon(Icons.history_toggle_off),
+    getSubtitle: () =>
+        uiTx('未登录时保存在本地的观看记录条数上限，当前：${Pref.localHistoryMaxCount} 条'),
+    onTap: _showLocalHistoryMaxCountDialog,
   ),
   SwitchModel(
     title: uiTx('展示头像/评论/动态装饰'),
@@ -1338,6 +1346,59 @@ void _showCacheDialog(BuildContext context, VoidCallback setState) {
             } catch (e) {
               SmartDialog.showToast(e.toString());
             }
+          },
+          child: Text(uiTx('确定')),
+        ),
+      ],
+    ),
+  );
+}
+
+void _showLocalHistoryMaxCountDialog(
+  BuildContext context,
+  VoidCallback setState,
+) {
+  String valueStr = Pref.localHistoryMaxCount.toString();
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(uiTx('本地观看记录上限')),
+      content: TextFormField(
+        autofocus: true,
+        initialValue: valueStr,
+        onChanged: (value) => valueStr = value,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: InputDecoration(
+          suffixText: uiTx('条'),
+          helperText: uiTx(
+            '默认 ${Pref.defaultLocalHistoryMaxCount} 条，调小后会自动清理超出上限的旧记录',
+          ),
+          helperMaxLines: 2,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: Get.back,
+          child: Text(
+            uiTx('取消'),
+            style: TextStyle(color: ColorScheme.of(context).outline),
+          ),
+        ),
+        TextButton(
+          onPressed: () async {
+            final val = int.tryParse(valueStr.trim());
+            if (val == null || val <= 0) {
+              SmartDialog.showToast(uiTx('请输入大于 0 的整数'));
+              return;
+            }
+            Get.back();
+            await GStorage.setting.put(
+              SettingBoxKey.localHistoryMaxCount,
+              val,
+            );
+            await LocalHistoryService.trimToLimit(val);
+            setState();
           },
           child: Text(uiTx('确定')),
         ),

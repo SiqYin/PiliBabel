@@ -13,9 +13,12 @@ import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/http/user.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/video/source_type.dart';
+import 'package:PiliPlus/models_new/history/history.dart';
+import 'package:PiliPlus/models_new/history/list.dart';
 import 'package:PiliPlus/models_new/member_card_info/data.dart';
 import 'package:PiliPlus/models_new/relation/data.dart';
 import 'package:PiliPlus/models_new/video/video_ai_conclusion/model_result.dart';
+import 'package:PiliPlus/models_new/video/video_detail/data.dart';
 import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
 import 'package:PiliPlus/models_new/video/video_detail/episode.dart';
 import 'package:PiliPlus/models_new/video/video_detail/page.dart';
@@ -28,6 +31,7 @@ import 'package:PiliPlus/pages/dynamics_repost/view.dart';
 import 'package:PiliPlus/pages/video/related/controller.dart';
 import 'package:PiliPlus/pages/video/reply/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/accounts.dart';
@@ -159,6 +163,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       if (pages != null && pages.isNotEmpty && cid.value == 0) {
         cid.value = pages.first.cid!;
       }
+      _recordLocalHistory(response, cid.value);
       queryUserStat(response.staff);
     } else {
       res.toast();
@@ -172,6 +177,44 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       queryAllStatus();
       queryFollowStatus();
     }
+  }
+
+  void _recordLocalHistory(
+    VideoDetailData detail,
+    int currentCid, {
+    Part? part,
+  }) {
+    if (Accounts.history.isLogin || Pref.historyPause) return;
+    final aid = detail.aid ?? videoDetailCtr.aid;
+    Part? resolvedPart = part;
+    if (resolvedPart == null && detail.pages != null) {
+      for (final p in detail.pages!) {
+        if (p.cid == currentCid) {
+          resolvedPart = p;
+          break;
+        }
+      }
+    }
+    unawaited(
+      LocalHistoryService.record(
+        HistoryItemModel(
+          title: detail.title ?? '',
+          cover: detail.pic ?? videoDetailCtr.cover.value,
+          history: History(
+            oid: aid,
+            bvid: detail.bvid ?? bvid,
+            cid: currentCid > 0 ? currentCid : detail.cid,
+            page: resolvedPart?.page ?? 1,
+            business: 'archive',
+          ),
+          videos: detail.videos ?? detail.pages?.length ?? 1,
+          authorName: detail.owner?.name,
+          authorMid: detail.owner?.mid,
+          duration: resolvedPart?.duration ?? detail.duration,
+          kid: aid,
+        ),
+      ),
+    );
   }
 
   // 获取up主粉丝数
@@ -574,6 +617,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
             artist: videoDetail.owner?.name,
             cover: videoDetail.pic,
           );
+          _recordLocalHistory(videoDetail, cid, part: episode);
         }
       }
 

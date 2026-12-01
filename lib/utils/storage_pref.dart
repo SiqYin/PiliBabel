@@ -2379,6 +2379,19 @@ static set glossaryDefaultsApplied(bool value) =>
   static bool get enableDocProvider =>
       _setting.get(SettingBoxKey.enableDocProvider, defaultValue: false);
 
+  static const int defaultLocalHistoryMaxCount = 200;
+
+  static int get localHistoryMaxCount {
+    final value = _setting.get(
+      SettingBoxKey.localHistoryMaxCount,
+      defaultValue: defaultLocalHistoryMaxCount,
+    );
+    final count = value is num
+        ? value.toInt()
+        : int.tryParse('$value') ?? defaultLocalHistoryMaxCount;
+    return count > 0 ? count : defaultLocalHistoryMaxCount;
+  }
+
   static Map<String, String> get customAppFont => Map<String, String>.from(
     _setting.get(
       SettingBoxKey.customAppFont,

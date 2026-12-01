@@ -1,3 +1,4 @@
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/http/fav.dart';
@@ -59,11 +60,7 @@ class MineController extends CommonDataController<FavFolderData, FavFolderData>
     (
       icon: CustomIcons.history,
       title: '观看记录',
-      onTap: () {
-        if (isLogin) {
-          Get.toNamed('/history');
-        }
-      },
+      onTap: () => Get.toNamed('/history'),
     ),
     (
       icon: CustomIcons.subscriptions_outlined,
@@ -106,6 +103,14 @@ class MineController extends CommonDataController<FavFolderData, FavFolderData>
       queryUserInfo();
       queryHistory();
       queryToView();
+    } else {
+      queryHistory();
+    }
+  }
+
+  void refreshLocalHistory() {
+    if (!Accounts.history.isLogin) {
+      queryHistory();
     }
   }
 
@@ -119,6 +124,11 @@ class MineController extends CommonDataController<FavFolderData, FavFolderData>
   }
 
   Future<void> queryHistory() async {
+    if (!Accounts.history.isLogin) {
+      final data = LocalHistoryService.getHistory(type: 'all', pageSize: 20);
+      historyLoadingState.value = Success(data.list);
+      return;
+    }
     final res = await UserHttp.historyList(
       type: 'all',
       account: Accounts.history,
@@ -339,7 +349,7 @@ class MineController extends CommonDataController<FavFolderData, FavFolderData>
   @override
   Future<void> onRefresh({bool isManual = true}) {
     if (!accountService.isLogin.value) {
-      return Future.syncValue(null);
+      return queryHistory();
     }
     queryUserInfo();
     queryHistory();
@@ -359,8 +369,8 @@ class MineController extends CommonDataController<FavFolderData, FavFolderData>
       userInfo.value = UserInfoData();
       userStat.value = const UserStat();
       loadingState.value = LoadingState.loading();
-      historyLoadingState.value = LoadingState.loading();
       toViewLoadingState.value = LoadingState.loading();
+      queryHistory();
     }
   }
 }

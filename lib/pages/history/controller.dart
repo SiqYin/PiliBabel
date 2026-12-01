@@ -1,3 +1,4 @@
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -12,6 +13,7 @@ import 'package:PiliPlus/utils/extension/iterable_ext.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,6 +81,10 @@ class HistoryController
 
   // 观看历史暂停状态
   Future<void> historyStatus() async {
+    if (!account.isLogin) {
+      baseCtr.pauseStatus.value = Pref.historyPause;
+      return;
+    }
     final res = await UserHttp.historyStatus(account: account);
     if (res case Success(:final response)) {
       baseCtr.pauseStatus.value = response;
@@ -106,6 +112,14 @@ class HistoryController
   }
 
   Future<void> _onDelete(Set<HistoryItemModel> removeList) async {
+    if (!account.isLogin) {
+      await LocalHistoryService.deleteByKeys(
+        removeList.map((item) => '${item.history.business}_${item.kid}'),
+      );
+      afterDelete(removeList);
+      SmartDialog.showToast(uiTx('已删除'));
+      return;
+    }
     SmartDialog.showLoading(msg: uiTx('请求中'));
     final res = await UserHttp.delHistory(
       removeList
@@ -134,12 +148,25 @@ class HistoryController
   }
 
   @override
-  Future<LoadingState<HistoryData>> customGetData() => UserHttp.historyList(
-    type: type ?? 'all',
-    max: max,
-    viewAt: viewAt,
-    account: account,
-  );
+  Future<LoadingState<HistoryData>> customGetData() {
+    if (!account.isLogin) {
+      return Future.value(
+        Success(
+          LocalHistoryService.getHistory(
+            type: type ?? 'all',
+            max: max,
+            viewAt: viewAt,
+          ),
+        ),
+      );
+    }
+    return UserHttp.historyList(
+      type: type ?? 'all',
+      max: max,
+      viewAt: viewAt,
+      account: account,
+    );
+  }
 
   @override
   void onClose() {
