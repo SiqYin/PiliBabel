@@ -1,24 +1,38 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+
+class _UpstreamMeta {
+  const _UpstreamMeta({
+    required this.total,
+    required this.acceptRanges,
+    required this.contentType,
+  });
+
+  final int total;
+  final bool acceptRanges;
+  final String contentType;
+}
 
 /// E2 媒体层多连接代理（对标官方 ijk 播放栈的多连接分片下载）。
 ///
 /// 播放内核默认用一条 TCP 连接顺序拉流，单连接在高延迟线路上很难吃满带宽，
 /// 起播和拖动后重新缓冲都会偏慢。这里在 App 内部起一个只监听本机回环的 HTTP
-/// 代理：内核照旧发一个普通 GET（带 Range），代理把它拆成 N 段并发向上游要，
-/// 再按字节顺序回吐给内核。
+/// 代理：内核照旧发一个普通 GET（带 Range），代理按固定大小的滑动窗口分片
+/// （每片 1MB、最多并发 N 片）向上游拉取，再按字节顺序回吐给内核。
 ///
-/// 四条纪律：
-/// 1. 默认关闭（Pref.mediaProxyConns 为 0），只有用户显式选了 1/2/4 才走代理；
-/// 2. 只监听 127.0.0.1 且每次启动生成随机 token，其它进程既猜不到也进不来；
-/// 3. 任何异常（上游报错、分片拿不到、URL 解析不了）都直接 302 回源，让内核自己
-///    直连——绝不因为代理出问题导致视频放不出来；
-/// 4. 拖动（新的 Range）时立即结束本次请求并强制关掉在飞的上游连接，旧连接不再占带宽。
+/// 相比早期把整个剩余文件一次性平分成 N 大段的做法：
+/// - 每片 1MB 会立刻读完并释放上游连接回 keep-alive 池，不会出现后半段连接长期
+///   无人消费触发 TCP Zero Window 被 CDN 超时断开、导致播到结尾几秒卡顿的问题；
+/// - 响应写完后显式调用 `resp.close()`，避免在 `http-persistent=yes` 下结尾挂起；
+/// - 透传 mpv 传入的 User-Agent / Referer（兼容 APP 令牌无 Referer 与海外镜像 UA）；
+/// - 缓存探测到的文件总长，拖动/重连无需每次重复发 `bytes=0-0`。
 class MediaProxy {
   MediaProxy._();
 
@@ -27,11 +41,26 @@ class MediaProxy {
   static int _port = 0;
   static Future<void>? _starting;
 
-  /// 每个上游媒体地址当前在飞的请求（拖动时用来终止旧请求）。
+  /// 每个上游媒体地址当前在飞的主流式请求（拖动时用来终止旧请求）。
   static final Map<String, HttpClient> _active = <String, HttpClient>{};
+
+  /// 上游文件元信息缓存（path -> _UpstreamMeta），避免每次 Range 都多一次 0-0 探测 RTT。
+  static final LinkedHashMap<String, _UpstreamMeta> _metaCache =
+      LinkedHashMap<String, _UpstreamMeta>();
+  static const int _metaCacheMax = 64;
 
   /// 小于这个长度不值得分片（一次往返就够了）
   static const int _minSplitBytes = 256 * 1024;
+
+  /// 首片大小：512KB，兼顾 206 校验与快速首帧起播。
+  static const int _initialChunkSize = 512 * 1024;
+
+  /// 稳态滑动窗口单片大小：2MB。减少高延迟线路下的 Range 往返损耗，同时能在
+  /// 1~2 秒内读完归还连接至 keep-alive 池，避免触发 CDN 空闲断流。
+  static const int _chunkSize = 2 * 1024 * 1024;
+
+  /// 单片瞬时失败时的最大重试次数
+  static const int _chunkMaxRetries = 2;
 
   static bool get available => _server != null && _token != null;
 
@@ -77,6 +106,7 @@ class MediaProxy {
     _server = null;
     _token = null;
     _port = 0;
+    _metaCache.clear();
   }
 
   static String _randomToken() {
@@ -105,24 +135,45 @@ class MediaProxy {
     }
   }
 
+  static _UpstreamMeta? _getCachedMeta(String path) {
+    final meta = _metaCache.remove(path);
+    if (meta != null) {
+      _metaCache[path] = meta;
+    }
+    return meta;
+  }
+
+  static void _putCachedMeta(String path, _UpstreamMeta meta) {
+    _metaCache.remove(path);
+    _metaCache[path] = meta;
+    while (_metaCache.length > _metaCacheMax) {
+      _metaCache.remove(_metaCache.keys.first);
+    }
+  }
+
   static Future<void> _handle(HttpRequest request) async {
     final resp = request.response;
     // 每个请求独占一个 HttpClient：拖动时强制关掉它，在飞的上游连接一并断掉。
     //
     // 显式 findProxy=DIRECT：本代理本身就在做「一次 GET → N 段并发上行」，如果它
     // 建的上游连接又被全局 HttpOverrides 指回本机 DnsProxy，就会变成
-    // 「qn 段并发 × 每条一个 CONNECT 隧道」，把解析代理挤爆、反过来拖死数据请求
-    // （3.3.11 事故的同型风险）。媒体直链的域名用系统解析足够，这里必须直连。
+    // 「N 段并发 × 每条一个 CONNECT 隧道」，把解析代理挤爆、反过来拖死数据请求。
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 8)
+      ..idleTimeout = const Duration(seconds: 15)
+      ..maxConnectionsPerHost = 6
       ..findProxy = ((_) => 'DIRECT');
-    // 拖动时内核会为同一个媒体地址重新发 Range 请求，旧请求往往还挂在
-    // 「99% / 一直黑屏」的状态上继续读上游，和新请求抢带宽，甚至抢到把新请求
-    // 拖到超时、被内核判成「网络差 → 自动换线 → 跳回 00:00」。
-    // 这里按「同一上游地址」互斥：新请求起来时直接终止同类旧请求。
-    HttpClient? previous;
-    // 提到 try 外：finally 清理登记表时要用
+
+    var cancelled = false;
+    unawaited(
+      resp.done.then<void>(
+        (_) => cancelled = true,
+        onError: (_) => cancelled = true,
+      ),
+    );
+
     Uri? upstream;
+    var registeredAsActive = false;
     try {
       final q = request.uri.queryParameters;
       if (_token == null || q['t'] != _token) {
@@ -139,30 +190,72 @@ class MediaProxy {
       final upstreamUri = Uri.parse(utf8.decode(base64Url.decode(raw)));
       upstream = upstreamUri;
 
-      // 终止同一上游地址的旧请求（拖动发起的同名请求）
-      previous = _active[upstreamUri.path];
-      _active[upstreamUri.path] = client;
-      if (previous != null && !identical(previous, client)) {
-        try {
-          previous.close(force: true);
-        } catch (_) {}
-      }
-
       final (start, end) = _parseRange(
         request.headers.value(HttpHeaders.rangeHeader),
       );
+      final isSmallBoundedProbe =
+          end != null && end >= start && (end - start + 1) <= _minSplitBytes;
 
-      // 先探一次拿总长度（bytes=0-0 很便宜），顺便确认上游支不支持 Range
-      final probe = await _open(client, upstreamUri, 'bytes=0-0');
-      final total = probe == null ? null : _totalOf(probe);
-      final acceptRanges = probe != null &&
-          (probe.headers.value(HttpHeaders.acceptRangesHeader)?.contains(
-                'bytes',
-              ) ??
-              false);
-      final contentType =
-          probe?.headers.contentType?.toString() ?? 'application/octet-stream';
-      await probe?.drain<void>();
+      // 只有主流式请求才抢占 _active 并终止同类旧请求；mpv 偶尔并发发起的
+      // 小范围元数据探测（如 MP4 尾部 box）不应误杀正在收尾的主流。
+      if (!isSmallBoundedProbe) {
+        final previous = _active[upstreamUri.path];
+        _active[upstreamUri.path] = client;
+        registeredAsActive = true;
+        if (previous != null && !identical(previous, client)) {
+          try {
+            previous.close(force: true);
+          } catch (_) {}
+        }
+      }
+
+      final incomingHeaders = request.headers;
+      _UpstreamMeta? meta = _getCachedMeta(upstreamUri.path);
+      if (meta == null) {
+        // 先探一次拿总长度（bytes=0-0 很便宜），顺便确认上游支不支持 Range
+        final probe = await _open(
+          client,
+          upstreamUri,
+          'bytes=0-0',
+          incomingHeaders,
+        );
+        if (probe != null) {
+          final total = _totalOf(probe);
+          final acceptRanges =
+              probe.statusCode == HttpStatus.partialContent ||
+              (probe.headers
+                      .value(HttpHeaders.acceptRangesHeader)
+                      ?.contains('bytes') ??
+                  false);
+          final contentType =
+              probe.headers.contentType?.toString() ??
+              'application/octet-stream';
+          await probe.drain<void>();
+          if (total != null && total > 0) {
+            meta = _UpstreamMeta(
+              total: total,
+              acceptRanges: acceptRanges,
+              contentType: contentType,
+            );
+            _putCachedMeta(upstreamUri.path, meta);
+          }
+        }
+      }
+
+      if (cancelled) {
+        return;
+      }
+
+      final total = meta?.total;
+      final acceptRanges = meta?.acceptRanges ?? false;
+      final contentType = meta?.contentType ?? 'application/octet-stream';
+
+      if (total != null && start >= total) {
+        resp.statusCode = HttpStatus.requestedRangeNotSatisfiable;
+        resp.headers.set(HttpHeaders.contentRangeHeader, 'bytes */$total');
+        await resp.close();
+        return;
+      }
 
       final last = total == null
           ? null
@@ -175,40 +268,100 @@ class MediaProxy {
           length == null ||
           length <= _minSplitBytes) {
         // 不分片：整体回源（保持内核原本的单连接行为）
-        await _pipeSingle(resp, client, upstreamUri, start, end, contentType);
+        await _pipeSingle(
+          resp,
+          client,
+          upstreamUri,
+          start,
+          end,
+          contentType,
+          incomingHeaders,
+        );
         return;
       }
 
       final n = connections;
       final int lastByte = last!;
-      final chunk = (length / n).ceil();
-      final parts = <HttpClientResponse>[];
-      for (var i = 0; i < n; i++) {
-        final s = start + i * chunk;
-        if (s > lastByte) {
-          break;
-        }
-        final e = min(lastByte, s + chunk - 1);
-        final r = await _open(client, upstreamUri, 'bytes=$s-$e');
-        // 关键校验：分段请求必须真的拿到 206 + 对应区间。
-        // B 站 CDN 偶尔对带 Range 的请求回 200 全量（等于忽略 Range），
-        // 若不加校验就会把整个文件塞进其中一段 → 回吐的字节数与
-        // Content-Length/Content-Range 对不上 → 内核解析失败、被判定为
-        // 「网络差」而自动换线并跳回 00:00（拖动 seek 崩溃的直接原因）。
-        if (r == null || r.statusCode != HttpStatus.partialContent) {
-          if (r != null) unawaited(r.drain<void>().catchError((_) {}));
-          for (final p in parts) {
-            unawaited(p.drain<void>().catchError((_) {}));
-          }
-          // 分段拿不到可靠区间就整体回源，交给内核按单连接处理
-          await _pipeSingle(resp, client, upstreamUri, start, end, contentType);
-          return;
-        }
-        parts.add(r);
+
+      // 构造阶梯大小的分片列表（首片 512KB 加速起播，后续 2MB 降低往返损耗），
+      // 避免把几十 MB 的剩余文件一次性拆成超大长连接。
+      final ranges = <(int, int)>[];
+      var cursor = start;
+      var isFirst = true;
+      while (cursor <= lastByte) {
+        final size = isFirst ? _initialChunkSize : _chunkSize;
+        isFirst = false;
+        final chunkEnd = min(lastByte, cursor + size - 1);
+        ranges.add((cursor, chunkEnd));
+        cursor = chunkEnd + 1;
       }
 
-      if (parts.isEmpty) {
-        await _pipeSingle(resp, client, upstreamUri, start, end, contentType);
+      Future<Uint8List?> fetchChunk(int s, int e) async {
+        final expected = e - s + 1;
+        for (var attempt = 0; attempt <= _chunkMaxRetries; attempt++) {
+          if (cancelled) {
+            return null;
+          }
+          final r = await _open(
+            client,
+            upstreamUri,
+            'bytes=$s-$e',
+            incomingHeaders,
+          );
+          if (r == null) {
+            continue;
+          }
+          // 关键校验：分段请求必须真的拿到 206 + 对应长度。
+          // B 站 CDN 偶尔对带 Range 的请求回 200 全量（等于忽略 Range），
+          // 若不加校验就会把整个文件塞进其中一段导致内核解析失败。
+          if (r.statusCode != HttpStatus.partialContent) {
+            unawaited(r.drain<void>().catchError((_) {}));
+            return null;
+          }
+          try {
+            final builder = BytesBuilder(copy: false);
+            await for (final data in r) {
+              if (cancelled) {
+                return null;
+              }
+              builder.add(data);
+              if (builder.length > expected) {
+                return null;
+              }
+            }
+            if (builder.length == expected) {
+              return builder.takeBytes();
+            }
+          } catch (_) {
+            // 上游中途断流：由外层重试当前 1MB 分片
+          }
+        }
+        return null;
+      }
+
+      // 先拉取首片，确保上游真的返回有效 206 数据后再下发响应头；
+      // 若首片拿不到 206，立刻退回单连接直透，不破坏流状态。
+      final inFlight = <int, Future<Uint8List?>>{};
+      final initialWindow = min(n, ranges.length);
+      for (var i = 0; i < initialWindow; i++) {
+        final (s, e) = ranges[i];
+        inFlight[i] = fetchChunk(s, e);
+      }
+
+      final firstBytes = await inFlight.remove(0);
+      if (cancelled) {
+        return;
+      }
+      if (firstBytes == null) {
+        await _pipeSingle(
+          resp,
+          client,
+          upstreamUri,
+          start,
+          end,
+          contentType,
+          incomingHeaders,
+        );
         return;
       }
 
@@ -220,18 +373,48 @@ class MediaProxy {
         'bytes $start-$lastByte/$total',
       );
       resp.headers.contentLength = length;
-      for (final p in parts) {
-        await resp.addStream(p);
+
+      // 输出首片并继续按滑动窗口预取后续分片（同时在飞不超过 n 片 = 2~4MB）
+      resp.add(firstBytes);
+      await resp.flush();
+
+      var nextToLaunch = initialWindow;
+      for (var i = 1; i < ranges.length; i++) {
+        if (cancelled) {
+          return;
+        }
+        while (nextToLaunch < ranges.length &&
+            inFlight.length < n &&
+            nextToLaunch < i + n) {
+          final (s, e) = ranges[nextToLaunch];
+          inFlight[nextToLaunch] = fetchChunk(s, e);
+          nextToLaunch++;
+        }
+        final chunkBytes = await inFlight.remove(i);
+        if (cancelled || chunkBytes == null) {
+          try {
+            await resp.close();
+          } catch (_) {}
+          return;
+        }
+        resp.add(chunkBytes);
+        await resp.flush();
       }
+
+      // 显式关闭响应：确保 http-persistent=yes 下 mpv 在结尾立刻收到干净的流结束信号。
+      await resp.close();
     } catch (_) {
       // 客户端拖动/断开、上游中断：能关就关，什么都不用做
       try {
         await resp.close();
       } catch (_) {}
     } finally {
+      cancelled = true;
       // 只有仍是最新一个请求时才摘掉登记，避免把后到的请求误删
       final key = upstream?.path;
-      if (key != null && identical(_active[key], client)) {
+      if (registeredAsActive &&
+          key != null &&
+          identical(_active[key], client)) {
         _active.remove(key);
       }
       client.close(force: true);
@@ -245,11 +428,12 @@ class MediaProxy {
     int start,
     int? end,
     String contentType,
+    HttpHeaders incomingHeaders,
   ) async {
     final range = (start > 0 || end != null)
         ? 'bytes=$start-${end ?? ''}'
         : null;
-    final res = await _open(client, upstream, range);
+    final res = await _open(client, upstream, range, incomingHeaders);
     if (res == null) {
       await _redirect(resp, upstream);
       return;
@@ -272,6 +456,7 @@ class MediaProxy {
       resp.headers.contentLength = len;
     }
     await resp.addStream(res);
+    await resp.close();
   }
 
   static Future<void> _redirect(HttpResponse resp, Uri upstream) async {
@@ -280,18 +465,30 @@ class MediaProxy {
     await resp.close();
   }
 
-  /// 上游请求头：B 站直链必须带 Referer，否则 CDN 会 403；带不上就退回 302 回源
-  static void _applyHeaders(HttpClientRequest req, Uri uri) {
-    req.headers.set(
-      HttpHeaders.userAgentHeader,
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    );
-    final host = uri.host;
-    if (host.endsWith('bilivideo.com') ||
-        host.endsWith('bilivideo.cn') ||
-        host.endsWith('bilibili.com')) {
-      req.headers.set(HttpHeaders.refererHeader, 'https://www.bilibili.com');
+  /// 透传 mpv 传入的 User-Agent / Referer，保证与直链签发方指纹一致：
+  /// - Web 令牌（含海外 mirror*ov）：mpv 已设置 Safari UA + Referer；
+  /// - APP 令牌（gRPC PlayView）：mpv 已设置官方 APP UA 且不带 Referer（带 Referer 会 403）。
+  static void _applyHeaders(
+    HttpClientRequest req,
+    Uri uri,
+    HttpHeaders incomingHeaders,
+  ) {
+    final incomingUa = incomingHeaders.value(HttpHeaders.userAgentHeader);
+    final ua = (incomingUa != null && incomingUa.isNotEmpty)
+        ? incomingUa
+        : BrowserUa.pc;
+    req.headers.set(HttpHeaders.userAgentHeader, ua);
+
+    final incomingReferer = incomingHeaders.value(HttpHeaders.refererHeader);
+    if (incomingReferer != null && incomingReferer.isNotEmpty) {
+      req.headers.set(HttpHeaders.refererHeader, incomingReferer);
+    } else if (!ua.contains('Bilibili')) {
+      final host = uri.host;
+      if (host.endsWith('bilivideo.com') ||
+          host.endsWith('bilivideo.cn') ||
+          host.endsWith('bilibili.com')) {
+        req.headers.set(HttpHeaders.refererHeader, 'https://www.bilibili.com');
+      }
     }
   }
 
@@ -299,10 +496,11 @@ class MediaProxy {
     HttpClient client,
     Uri uri,
     String? range,
+    HttpHeaders incomingHeaders,
   ) async {
     try {
       final req = await client.getUrl(uri);
-      _applyHeaders(req, uri);
+      _applyHeaders(req, uri, incomingHeaders);
       if (range != null) {
         req.headers.set(HttpHeaders.rangeHeader, range);
       }
