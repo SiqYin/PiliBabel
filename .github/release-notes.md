@@ -1,10 +1,9 @@
-### PiliBabel v3.10.14
+### PiliBabel v3.10.15
 
-**Configurable realtime-subtitle resume threshold.**
+**Local watch history when signed out & MediaProxy tail-stall fix.**
 
-- The "resume after buffering N seconds" value of "auto-pause when realtime subtitles lag" is now adjustable (5–120s, default 15) under Settings → AI translation, with a slider, a numeric input box (typing 5–120 snaps the slider), and a live seconds readout beneath the slider. Default is 15s.
-- Translation prefetch range and the resume decision both follow this value. "Pause until fully translated" stays off by default; "auto-pause when subtitles lag" stays on by default.
-- Fixes the case where turning off "pause until fully translated" still caused repeated pauses due to subtitle buffering (that pause actually came from the default-on auto-pause, whose resume threshold is now adjustable lower for quicker resuming).
-- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 192/192, and `verify_readmes.py` reports 44/44 READMEs at 3.10.14.
+- **Local watch history (PR #16)**: When signed out, watch history (UGC videos, bangumi/cinema/courses, live rooms, and articles) is now persisted locally in Hive (`GStorage.localHistory`, default 200 entries). The History page, History Search, and the "Mine" quick-access cards automatically switch to local records with category filtering, Simplified/Traditional-compatible search, single/multi-select/watched deletion, clear/pause toggles, immediate seek persistence, and automatic playback resume from any entry. Configurable limit added under Settings → Other settings → Local watch history limit.
+- **MediaProxy tail-stall fix (PR #17)**: Replaces whole-remainder splitting with tiered sliding-window chunking (512 KB initial chunk + 2 MB steady chunks, auto-retry, keep-alive connection reuse) to prevent late-stream CDN idle timeouts (`TCP Zero Window`), adds explicit `resp.close()` for `http-persistent=yes`, passes through mpv `User-Agent`/`Referer` with LRU metadata caching, and protects the final 3 seconds in `_checkPlaybackStall()` against false stall recovery.
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 195/195, and `verify_readmes.py` reports 44/44 READMEs at 3.10.15.
 
-**Thanks**: thanks to @masktao for reporting.
+**Thanks**: thanks to @mklm1525 for contributing both features/fixes via PR #16 and PR #17.

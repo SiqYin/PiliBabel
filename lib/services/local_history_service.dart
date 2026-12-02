@@ -307,6 +307,11 @@ abstract final class LocalHistoryService {
     _notifyMineController();
   }
 
+  /// 清空内存缓存（供 `GStorage.clear()` 同步调用）。
+  static void resetCache() {
+    _cache = null;
+  }
+
   /// 清空全部本地观看记录。
   static Future<void> clear() async {
     _cache = <HistoryItemModel>[];

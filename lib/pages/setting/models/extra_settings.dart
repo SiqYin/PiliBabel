@@ -408,8 +408,10 @@ List<SettingsModel> get extraSettings => [
   NormalModel(
     title: uiTx('本地观看记录上限'),
     leading: const Icon(Icons.history_toggle_off),
-    getSubtitle: () =>
-        uiTx('未登录时保存在本地的观看记录条数上限，当前：${Pref.localHistoryMaxCount} 条'),
+    getSubtitle: () => uiTxP(
+      '未登录时保存在本地的观看记录条数上限，当前：{0} 条',
+      [Pref.localHistoryMaxCount],
+    ),
     onTap: _showLocalHistoryMaxCountDialog,
   ),
   SwitchModel(
@@ -1371,8 +1373,9 @@ void _showLocalHistoryMaxCountDialog(
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         decoration: InputDecoration(
           suffixText: uiTx('条'),
-          helperText: uiTx(
-            '默认 ${Pref.defaultLocalHistoryMaxCount} 条，调小后会自动清理超出上限的旧记录',
+          helperText: uiTxP(
+            '默认 {0} 条，调小后会自动清理超出上限的旧记录',
+            [Pref.defaultLocalHistoryMaxCount],
           ),
           helperMaxLines: 2,
         ),

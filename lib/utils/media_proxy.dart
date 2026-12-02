@@ -25,10 +25,10 @@ class _UpstreamMeta {
 /// 播放内核默认用一条 TCP 连接顺序拉流，单连接在高延迟线路上很难吃满带宽，
 /// 起播和拖动后重新缓冲都会偏慢。这里在 App 内部起一个只监听本机回环的 HTTP
 /// 代理：内核照旧发一个普通 GET（带 Range），代理按固定大小的滑动窗口分片
-/// （每片 1MB、最多并发 N 片）向上游拉取，再按字节顺序回吐给内核。
+/// （首片 512KB、稳态每片 2MB、最多并发 N 片）向上游拉取，再按字节顺序回吐给内核。
 ///
 /// 相比早期把整个剩余文件一次性平分成 N 大段的做法：
-/// - 每片 1MB 会立刻读完并释放上游连接回 keep-alive 池，不会出现后半段连接长期
+/// - 首片 512KB、稳态每片 2MB 会立刻读完并释放上游连接回 keep-alive 池，不会出现后半段连接长期
 ///   无人消费触发 TCP Zero Window 被 CDN 超时断开、导致播到结尾几秒卡顿的问题；
 /// - 响应写完后显式调用 `resp.close()`，避免在 `http-persistent=yes` 下结尾挂起；
 /// - 透传 mpv 传入的 User-Agent / Referer（兼容 APP 令牌无 Referer 与海外镜像 UA）；
@@ -296,10 +296,11 @@ class MediaProxy {
         cursor = chunkEnd + 1;
       }
 
+      var chunkCancelled = false;
       Future<Uint8List?> fetchChunk(int s, int e) async {
         final expected = e - s + 1;
         for (var attempt = 0; attempt <= _chunkMaxRetries; attempt++) {
-          if (cancelled) {
+          if (cancelled || chunkCancelled) {
             return null;
           }
           final r = await _open(
@@ -321,7 +322,7 @@ class MediaProxy {
           try {
             final builder = BytesBuilder(copy: false);
             await for (final data in r) {
-              if (cancelled) {
+              if (cancelled || chunkCancelled) {
                 return null;
               }
               builder.add(data);
@@ -333,7 +334,7 @@ class MediaProxy {
               return builder.takeBytes();
             }
           } catch (_) {
-            // 上游中途断流：由外层重试当前 1MB 分片
+            // 上游中途断流：由外层重试当前分片
           }
         }
         return null;
@@ -353,6 +354,7 @@ class MediaProxy {
         return;
       }
       if (firstBytes == null) {
+        chunkCancelled = true;
         await _pipeSingle(
           resp,
           client,
