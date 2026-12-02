@@ -1,3 +1,4 @@
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/http/user.dart';
 import 'package:PiliPlus/utils/accounts.dart';
@@ -32,6 +33,12 @@ class HistoryBaseController extends GetxController {
           TextButton(
             onPressed: () async {
               Get.back();
+              if (!account.isLogin) {
+                await LocalHistoryService.clear();
+                SmartDialog.showToast(uiTx('清空观看历史'));
+                onSuccess();
+                return;
+              }
               SmartDialog.showLoading(msg: uiTx('请求中'));
               final res = await UserHttp.clearHistory(account: account);
               SmartDialog.dismiss();
@@ -66,6 +73,18 @@ class HistoryBaseController extends GetxController {
           ),
           TextButton(
             onPressed: () async {
+              if (!account.isLogin) {
+                this.pauseStatus.value = pauseStatus;
+                await GStorage.localCache.put(
+                  LocalCacheKey.historyPause,
+                  pauseStatus,
+                );
+                SmartDialog.showToast(
+                  pauseStatus ? uiTx('暂停观看历史') : uiTx('恢复观看历史'),
+                );
+                Get.back();
+                return;
+              }
               SmartDialog.showLoading(msg: uiTx('请求中'));
               final res = await UserHttp.pauseHistory(
                 pauseStatus,

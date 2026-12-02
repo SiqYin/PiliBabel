@@ -22,6 +22,7 @@ abstract final class GStorage {
   static late final Box<dynamic> setting;
   static late final Box<dynamic> video;
   static late final Box<int> watchProgress;
+  static late final Box<String> localHistory;
   static const exportableLocalCacheKeys = [
     'historyPause',
     'blackMids',
@@ -71,6 +72,12 @@ abstract final class GStorage {
           return deletedEntries > 4;
         },
       ).then((res) => watchProgress = res),
+      Hive.openBox<String>(
+        'localHistory',
+        compactionStrategy: (int entries, int deletedEntries) {
+          return deletedEntries > 10;
+        },
+      ).then((res) => localHistory = res),
     ]);
 
     if (Pref.saveReply) {
@@ -185,6 +192,7 @@ abstract final class GStorage {
       video.compact(),
       Accounts.account.compact(),
       watchProgress.compact(),
+      localHistory.compact(),
       ?reply?.compact(),
     ]);
   }
@@ -198,6 +206,7 @@ abstract final class GStorage {
       video.close(),
       Accounts.account.close(),
       watchProgress.close(),
+      localHistory.close(),
       ?reply?.close(),
     ]);
   }
@@ -211,6 +220,7 @@ abstract final class GStorage {
       video.clear(),
       Accounts.clear(),
       watchProgress.clear(),
+      localHistory.clear(),
       ?reply?.clear(),
     ]);
   }

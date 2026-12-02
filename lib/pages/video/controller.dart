@@ -66,6 +66,7 @@ import 'package:PiliPlus/plugin/pl_player/models/heart_beat_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/services/download/download_collection_service.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/pip_overlay_service.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_selection.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_playback_track.dart';
@@ -1768,6 +1769,18 @@ class VideoDetailController extends GetxController
           defaultST = Duration(milliseconds: progress);
         } else if (playUrlStartTime != null) {
           defaultST = playUrlStartTime;
+        } else if (defaultST == null && !Accounts.history.isLogin) {
+          final localProgressMs = LocalHistoryService.getSavedProgressMs(
+            aid: aid,
+            bvid: bvid,
+            cid: cid.value,
+            epid: isUgc ? null : epId,
+            seasonId: isUgc ? null : seasonId,
+            videoType: videoType,
+          );
+          if (localProgressMs != null && localProgressMs > 0) {
+            defaultST = Duration(milliseconds: localProgressMs);
+          }
         }
       }
 

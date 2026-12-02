@@ -188,6 +188,7 @@ abstract final class SettingBoxKey {
       liveQualityCellular = 'liveQualityCellular',
       fastForBackwardDuration = 'fastForBackwardDuration',
       recordSearchHistory = 'recordSearchHistory',
+      localHistoryMaxCount = 'localHistoryMaxCount',
       showPgcTimeline = 'showPgcTimeline',
       pageTransition = 'pageTransition',
       enablePredictiveBack = 'enablePredictiveBack',

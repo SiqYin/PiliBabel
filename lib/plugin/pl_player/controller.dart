@@ -36,6 +36,7 @@ import 'package:PiliPlus/plugin/pl_player/models/speed_lock_hint.dart';
 import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:PiliPlus/services/live_pip_overlay_service.dart';
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/pip_overlay_service.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/accounts.dart';
@@ -672,7 +673,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   late int? cacheVideoQa = PlatformUtils.isMobile ? null : Pref.defaultVideoQa;
   late int cacheAudioQa = Pref.defaultAudioQa;
-  bool enableHeart = true;
+  bool get enableHeart =>
+      !Pref.historyPause &&
+      (Accounts.heartbeat.isLogin || !Accounts.history.isLogin);
   late final String? hwdec = Pref.enableHA ? Pref.hardwareDecoding : null;
 
   late final progressType = Pref.btmProgressBehavior;
@@ -904,10 +907,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
             angleDegrees: Platform.isAndroid ? Pref.angleDegrees : null,
           )
           .listen(_onOrientationChanged);
-    }
-
-    if (!Accounts.heartbeat.isLogin || Pref.historyPause) {
-      enableHeart = false;
     }
 
     if (Platform.isAndroid) {
@@ -2650,6 +2649,24 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       position = Duration.zero;
     }
     _heartDuration = position.inSeconds;
+    if (isSeek &&
+        !isLive &&
+        !Accounts.history.isLogin &&
+        !Pref.historyPause &&
+        !isFileSource &&
+        dataStatus.value == DataStatus.loaded) {
+      unawaited(
+        LocalHistoryService.updateProgress(
+          aid: _aid,
+          bvid: _bvid,
+          cid: cid,
+          epid: _epid,
+          seasonId: _seasonId,
+          videoType: _videoType,
+          progress: position.inSeconds,
+        ),
+      );
+    }
 
     Future<void> seek() async {
       if (isSeek) {
@@ -3359,26 +3376,40 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     Future<void> send() {
-      return VideoHttp.heartBeat(
-        aid: aid ?? _aid,
-        bvid: bvid ?? _bvid,
-        cid: cid ?? this.cid,
-        progress: progress,
-        epid: epid ?? _epid,
-        seasonId: seasonId ?? _seasonId,
-        subType: pgcType ?? _pgcType,
-        videoType: videoType ?? _videoType,
-      );
+      if (Accounts.heartbeat.isLogin) {
+        return VideoHttp.heartBeat(
+          aid: aid ?? _aid,
+          bvid: bvid ?? _bvid,
+          cid: cid ?? this.cid,
+          progress: progress,
+          epid: epid ?? _epid,
+          seasonId: seasonId ?? _seasonId,
+          subType: pgcType ?? _pgcType,
+          videoType: videoType ?? _videoType,
+        );
+      }
+      if (!Accounts.history.isLogin && dataSource is! FileSource) {
+        return LocalHistoryService.updateProgress(
+          aid: aid ?? _aid,
+          bvid: bvid ?? _bvid,
+          cid: cid ?? this.cid,
+          epid: epid ?? _epid,
+          seasonId: seasonId ?? _seasonId,
+          videoType: videoType ?? _videoType,
+          progress: progress,
+        );
+      }
+      return Future.value();
     }
 
     switch (type) {
       case .playing:
-        if (progress - _heartDuration >= 5) {
+        if ((progress - _heartDuration).abs() >= 5) {
           _heartDuration = progress;
           return send();
         }
       case .status:
-        if (progress - _heartDuration >= 2) {
+        if ((progress - _heartDuration).abs() >= 2) {
           _heartDuration = progress;
           return send();
         }

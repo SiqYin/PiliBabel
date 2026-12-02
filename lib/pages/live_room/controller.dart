@@ -1,7 +1,7 @@
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
-import 'dart:async' show Timer, StreamSubscription;
+import 'dart:async' show Timer, StreamSubscription, unawaited;
 import 'dart:convert' show jsonDecode;
 import 'dart:math' as math;
 
@@ -14,6 +14,8 @@ import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/super_chat_type.dart';
 import 'package:PiliPlus/models/common/video/live_quality.dart';
 import 'package:PiliPlus/models/model_owner.dart';
+import 'package:PiliPlus/models_new/history/history.dart';
+import 'package:PiliPlus/models_new/history/list.dart';
 import 'package:PiliPlus/models_new/live/live_danmaku/danmaku_msg.dart';
 import 'package:PiliPlus/models_new/live/live_danmaku/live_emote.dart';
 import 'package:PiliPlus/models_new/live/live_dm_info/data.dart';
@@ -33,6 +35,7 @@ import 'package:PiliPlus/pages/video/widgets/header_control.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
+import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/logger.dart' show logger;
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/tcp/live.dart';
@@ -407,6 +410,27 @@ class LiveRoomController extends GetxController
       title.value = response.roomInfo?.title ?? '';
       watchedShow.value = response.watchedShow?.textLarge;
       videoPlayerServiceHandler?.onVideoDetailChange(response, roomId, heroTag);
+      if (!Accounts.history.isLogin && !Pref.historyPause) {
+        final roomInfo = response.roomInfo;
+        unawaited(
+          LocalHistoryService.record(
+            HistoryItemModel(
+              title: roomInfo?.title ?? '',
+              cover: roomInfo?.cover,
+              history: History(
+                oid: roomId,
+                business: 'live',
+              ),
+              videos: 1,
+              authorName: response.anchorInfo?.baseInfo?.uname,
+              authorMid: roomInfo?.uid ?? ruid,
+              badge: '直播中',
+              liveStatus: 1,
+              kid: roomId,
+            ),
+          ),
+        );
+      }
     } else {
       res.toast();
     }
