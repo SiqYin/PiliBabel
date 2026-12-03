@@ -2,6 +2,23 @@
 
 按 Keep a Changelog 的思路编写,留个记录,方便知道每次更新都改了什么,也方便用户查看更新内容.
 
+## 3.10.17
+
+**重構內建傳統蒙文（`mn-Mong`）翻譯管線為「官方西里爾蒙文單次翻譯＋本機離線高精度轉寫」（方案 A）＋ 修復 3.10.16 彈幕／字幕／介面字體被 `Noto Sans Mongolian` 覆蓋問題。**
+
+- **傳統蒙文（`mn-Mong`）內建翻譯管線重構（方案 A）**：
+  - 實測確認 B 站免費內建模型 `Index-Translate-35B-A3B` 對傳統蒙文提示詞成功率低（易退回西里爾蒙文或漏翻原文），3.10.16 的二次重譯機制導致大量介面與彈幕逾時丟失；現改為直走高成功率、單次請求的官方西里爾蒙文（`mn`）提示詞（約 1–3 秒返回），徹底移除二次重譯回退。
+  - 將 MIT 授權的 `@gege-mn/gege-converter` / `@gege-mn/mongol-bichig` 完整轉寫演算法移植為純 Dart 模組（`lib/services/ui_translate/mongolian_converter/`），並隨應用打包壓縮詞典 `assets/mongolian/cyrl_to_mong_lexicon.json.gz`（353,082 bytes ≈ 345 KB）與 `assets/mongolian/GEGE-LICENSE.txt`，於本機離線即時轉寫為傳統蒙文（`U+1800–U+18AF`）。
+  - 新增 87 條高頻 UI 離線傳統蒙文對照表（`mongolian_ui_translations.dart`），首頁／導航／設定等常見文案零請求即時命中；自備 API 仍直譯傳統蒙文，僅對零星混入的西里爾單詞作原地離線轉寫。
+  - `UiTranslateService.isStaleTranslation` 自動識別並淘汰 3.10.16 殘留的西里爾蒙文／漢字快取，切回語言即可自動自癒重翻。
+  - 語言選擇器（`LanguageSearchList`）中的傳統蒙文項目由原本紅色「官方清單外」提示改為藍色傳統蒙文標註，說明其由內建轉寫器自西里爾蒙文轉寫。
+- **修復彈幕、字幕與一般介面的字體覆蓋回歸**：
+  - 使用 `fontTools.subset` 將 `assets/fonts/NotoSansMongolian-Regular.ttf` 精簡為純傳統蒙文字形子集（388,172 → 335,932 bytes ≈ 328 KB，保留 175 個蒙文區塊與必需控制字形及完整 GSUB 連寫查找表，移除 346 個誤夾帶的 ASCII／拉丁字母／數字與 CJK 標點字形）。
+  - 將 `Pref.enableCustomDanmakuFont` 預設值由 `false` 改為 `true`（未主動切回系統字體時預設跟隨全域字體如「霞鶩文楷」或自選字體），並修復字體設定頁兩處「重置」同步將彈幕字體恢復為跟隨全域。
+  - `canvas_danmaku` 僅於彈幕內容實際包含傳統蒙文字元時才掛載蒙文回退字體，避免全域污染其餘彈幕排版；同時修復 `DanmakuScreen.didUpdateWidget` 在切換字體或回退清單時未觸發 `_updateOption` 重繪的問題。
+  - 全量排查字幕、評論區與主題樣式：`ThemeUtils` 於系統預設字體下僅在目標語言為 `mn-Mong` 時附加蒙文回退字體（切換語言即時刷新主題）；播放器字幕改直接繼承主題字體回退（移除無條件強制掛載）；語言選擇器僅在 `mn-Mong` 條目掛載蒙文回退；確認評論區正文無硬編碼字體、正常繼承全域字體。
+- 驗證：`flutter analyze` 0 error、全量 `flutter test` **211/211** 通過（含傳統蒙文轉寫、字體子集與彈幕渲染像素回歸、`mn-Mong` 藍色標註元件測試）、`verify_readmes.py` 45/45 一致且 `check_tail_traditional.py` 繁體檢查通過。
+
 ## 3.10.16
 
 **新增《藍色星原：旅謠》五語術語集（`azurpromilia`）＋ 傳統蒙文（橫排從左至右）README 與應用內翻譯目標 ＋ 內建無襯線傳統蒙文黑體字型 `Noto Sans Mongolian`。**

@@ -9,6 +9,8 @@ import 'package:PiliPlus/services/ui_translate/translate_provider.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/game_glossary.dart';
+import 'package:PiliPlus/services/ui_translate/mongolian_converter/mongolian_converter.dart';
+import 'package:PiliPlus/services/ui_translate/mongolian_ui_translations.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/translation_queue_policy.dart';
 import 'package:PiliPlus/services/ui_translate/vietnamese_ui_translations.dart';
@@ -551,6 +553,7 @@ class UiTranslateService extends GetxService {
     final pinned = _pinnedTranslations[src]?[langCode];
     if (pinned != null) return pinned;
     if (langCode == 'vi') return vietnameseUiTranslation(src);
+    if (langCode == 'mn-Mong') return mongolianUiTranslation(src);
     return null;
   }
 
@@ -602,6 +605,7 @@ class UiTranslateService extends GetxService {
         continue;
       }
       if (langCode == 'vi' && vietnameseUiTranslation(src) != null) continue;
+      if (langCode == 'mn-Mong' && mongolianUiTranslation(src) != null) continue;
       if (looksLikeNativeScript(src, nativeScript)) continue;
       service._pending.add(src);
     }
@@ -665,6 +669,10 @@ class UiTranslateService extends GetxService {
       final offline = vietnameseUiTranslation(src);
       if (offline != null) return offline;
     }
+    if (currentLanguage.code == 'mn-Mong') {
+      final offline = mongolianUiTranslation(src);
+      if (offline != null) return offline;
+    }
     // 术语表优先于缓存（3.6.5.1 修回）。
     //
     // 3.6.4 为了性能把顺序改成「缓存 → 术语表」，理由是术语表未命中整串时会
@@ -710,6 +718,10 @@ class UiTranslateService extends GetxService {
     if (glossary != null) return glossary;
     if (currentLanguage.code == 'vi') {
       final offline = vietnameseUiTranslation(src);
+      if (offline != null) return offline;
+    }
+    if (currentLanguage.code == 'mn-Mong') {
+      final offline = mongolianUiTranslation(src);
       if (offline != null) return offline;
     }
     final hit = _cache[src];
@@ -1527,7 +1539,12 @@ class UiTranslateService extends GetxService {
     SubtitleTranslationProxy? subtitleProxy,
     Map<String, UiTextWidth>? widths,
   }) async {
-    final lang = targetLang;
+    final bridgeMongolian =
+        usingBuiltinTranslate && currentLanguage.code == 'mn-Mong';
+    final lang = bridgeMongolian ? appLanguageByCode('mn').toModel : targetLang;
+    if (bridgeMongolian) {
+      await MongolianConverter.ensureLoaded();
+    }
     final rule = currentLanguage.scriptRule;
     final labelRule = _japaneseLabelRule;
     final context = contextLines.join('\n').trim();
@@ -1564,7 +1581,7 @@ class UiTranslateService extends GetxService {
                 '${currentLanguage.latinOnly ? '译文只能由拉丁字母、声调附加符号、连字号与标点组成，'
                     '一个汉字都不能出现（简体、繁体、日文汉字都不行）；'
                     '不得原样保留原文的任何片段，必须逐句翻译。\n\n' : ''}'
-                '${currentLanguage.mongolianScriptOnly ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF，即回鹘体蒙古文 ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ）按从左到右横排格式书写；'
+                '${currentLanguage.mongolianScriptOnly && !bridgeMongolian ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF，即回鹘体蒙古文 ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ）按从左到右横排格式书写；'
                     '绝对不能输出西里尔蒙文字母（А–Я/Ө/Ү），也不能保留汉字；必须逐句翻译。\n\n' : ''}'
                 '请将 user 消息翻译为$lang。只做翻译，'
                 '只输出译文本身：不要回答、解释、评论、补充，'
@@ -1611,25 +1628,6 @@ class UiTranslateService extends GetxService {
           out = stricter;
         }
       }
-      if (currentLanguage.mongolianScriptOnly &&
-          out.isNotEmpty &&
-          _hasTranslatableText(src) &&
-          (containsCyrillic(out) ||
-              containsHan(out) ||
-              !containsMongolianScript(out))) {
-        final stricter = await _retranslateMongolianScriptOnly(
-          src,
-          receiveTimeout: receiveTimeout,
-          subtitleProxy: subtitleProxy,
-        );
-        if (stricter != null &&
-            stricter.isNotEmpty &&
-            !containsCyrillic(stricter) &&
-            !containsHan(stricter) &&
-            containsMongolianScript(stricter)) {
-          out = stricter;
-        }
-      }
       if (out.isEmpty && _hasTranslatableText(src)) {
         if (subtitleMode) {
           // 字幕绝不能把「空译文」当成原文持久化：那会让整块永远失败，
@@ -1644,7 +1642,10 @@ class UiTranslateService extends GetxService {
       }
       results.add(out.isEmpty ? src : out);
     }
-    return _normalizeScripts(results, currentLanguage.script);
+    return _finalizeMongolianOutputs(
+      _normalizeScripts(results, currentLanguage.script),
+      currentLanguage.mongolianScriptOnly,
+    );
   }
 
   /// 纯罗马字目标的**重发**：第一次译文里出现汉字时，把「上一次不合格」
@@ -1686,40 +1687,26 @@ class UiTranslateService extends GetxService {
     return _stripMetaNotes(buf.toString()).trim();
   }
 
-  /// 传统蒙文目标的**重发**：第一次输出混入西里尔字母、汉字或未写出传统蒙文字母时，
-  /// 明说给模型并要求改用传统蒙文（Unicode U+1800–U+18AF）逐句重译一次。
-  Future<String?> _retranslateMongolianScriptOnly(
-    String src, {
-    Duration? receiveTimeout,
-    SubtitleTranslationProxy? subtitleProxy,
-  }) async {
-    if (!enabled) return null;
-    final buf = StringBuffer();
-    try {
-      await for (final chunk in AiChatService.streamChat(
-        messages: [
-          {
-            'role': 'system',
-            'content': '${currentLanguage.toModel}\n\n'
-                '上一次的输出混入了西里尔字母、汉字或未使用传统蒙文字母，已作废。'
-                '这一次必须只用传统蒙文（Unicode U+1800–U+18AF，ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ）逐句翻译，'
-                '从左到右横排输出；绝不可出现西里尔字母或汉字，只输出译文本身。',
-          },
-          {'role': 'user', 'content': src},
-        ],
-        model: translateModel,
-        apiUrl: translateApiUrl,
-        apiKey: translateApiKey,
-        extraBody: const <String, dynamic>{'enable_thinking': false},
-        receiveTimeout: receiveTimeout,
-        subtitleProxy: subtitleProxy,
-      )) {
-        buf.write(chunk);
+  /// 对 `mn-Mong` 译文执行本地收口：内置两段流水线先产出西里尔蒙文 `mn`，
+  /// 自备大模型偶发漏出西里尔词片段，均在此零请求转成纯传统蒙文（U+1800–U+18AF）。
+  static Future<List<String>> _finalizeMongolianOutputs(
+    List<String> values,
+    bool mongolianScriptOnly,
+  ) async {
+    if (!mongolianScriptOnly) return values;
+    var needsConvert = false;
+    for (final v in values) {
+      if (containsCyrillic(v)) {
+        needsConvert = true;
+        break;
       }
-    } catch (_) {
-      return null;
     }
-    return _stripMetaNotes(buf.toString()).trim();
+    if (!needsConvert) return values;
+    await MongolianConverter.ensureLoaded();
+    return [
+      for (final v in values)
+        containsCyrillic(v) ? MongolianConverter.convert(v) : v,
+    ];
   }
 
   /// 用内置多模态能力描述一张图片（视频封面）上的文字。
@@ -2169,6 +2156,7 @@ class UiTranslateService extends GetxService {
       if (_danmakuPreInFlight.contains(src)) continue;
       if (_pinnedTranslations[src]?[langCode] != null) continue;
       if (langCode == 'vi' && vietnameseUiTranslation(src) != null) continue;
+      if (langCode == 'mn-Mong' && mongolianUiTranslation(src) != null) continue;
       if (looksLikeNativeScript(src, nativeScript)) continue;
       batch.add(src);
     }
@@ -2239,6 +2227,10 @@ class UiTranslateService extends GetxService {
   ]) async {
     if (!enabled) throw StateError('Translation is disabled');
     final language = currentLanguage;
+    final bridgeMongolian =
+        usingBuiltinTranslate && language.code == 'mn-Mong';
+    final effectiveToModel =
+        bridgeMongolian ? appLanguageByCode('mn').toModel : language.toModel;
     final contextJson = jsonEncode(contextLines);
     final sourcesJson = jsonEncode(sources);
     final buffer = StringBuffer();
@@ -2251,9 +2243,9 @@ class UiTranslateService extends GetxService {
               '${language.scriptRule}\n'
               '${language.latinOnly ? '【硬约束·最高优先级】译文只能由拉丁字母、声调附加符号、连字号与标点组成，'
                   '一个汉字都不能出现；不得原样保留原文的任何片段，必须逐句翻译。\n' : ''}'
-              '${language.mongolianScriptOnly ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF）按从左到右横排书写；'
+              '${language.mongolianScriptOnly && !bridgeMongolian ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF）按从左到右横排书写；'
                   '绝不可输出西里尔字母或汉字，必须逐句翻译。\n' : ''}'
-              '将每条字幕翻译为${language.toModel}。'
+              '将每条字幕翻译为$effectiveToModel。'
               '只输出与输入数量和顺序相同的 JSON 字符串数组，'
               '不要解释、合并字幕或添加内容。输入行首编号只用于对齐，'
               '绝不可把编号、项目符号或序号放进 JSON 字符串。'
@@ -2292,7 +2284,10 @@ class UiTranslateService extends GetxService {
         if (parsed is List &&
             parsed.length == sources.length &&
             parsed.every((line) => line is String && line.trim().isNotEmpty)) {
-          return _normalizeScripts(parsed.cast<String>(), language.script);
+          return _finalizeMongolianOutputs(
+            _normalizeScripts(parsed.cast<String>(), language.script),
+            language.mongolianScriptOnly,
+          );
         }
       } catch (_) {}
     }
@@ -2420,13 +2415,16 @@ class UiTranslateService extends GetxService {
     )) {
       buf.write(chunk);
     }
-    return _normalizeScripts(
-      _parseArray(
-        buf.toString(),
-        sources.length,
-        strictLength: subtitleMode,
+    return _finalizeMongolianOutputs(
+      _normalizeScripts(
+        _parseArray(
+          buf.toString(),
+          sources.length,
+          strictLength: subtitleMode,
+        ),
+        currentLanguage.script,
       ),
-      currentLanguage.script,
+      currentLanguage.mongolianScriptOnly,
     );
   }
 
@@ -2574,6 +2572,11 @@ class UiTranslateService extends GetxService {
     if (d.isEmpty) return true;
     if (d == src.trim()) return true;
     if (lang == 'nan-TW-latn' && _hanRe.hasMatch(d)) return true;
+    if (lang == 'mn-Mong' &&
+        _hasTranslatableText(src) &&
+        (containsCyrillic(d) || containsHan(d) || !containsMongolianScript(d))) {
+      return true;
+    }
     if (looksSelfLooped(d)) return true;
     return false;
   }

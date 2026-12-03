@@ -267,9 +267,6 @@ Commit Hash: ${BuildConfig.commitHash}''',
             leading: const Icon(Icons.translate),
             title: Text(
               uiTxP('内置字体：{0}', [AppFont.bundledMongolianLabel]),
-              style: const TextStyle(
-                fontFamilyFallback: AppFont.bundledFontFallback,
-              ),
             ),
             subtitle: Text(
               'Noto Sans Mongolian · SIL Open Font License 1.1',

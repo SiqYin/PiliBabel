@@ -17,7 +17,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 # update when release
-version: 3.10.16+1
+version: 3.10.17+1
 environment:
   sdk: ">=3.13.0"
   flutter: 3.47.2
@@ -307,6 +307,9 @@ flutter:
     - assets/fonts/LXGWWenKai-OFL.txt
     # Noto Sans Mongolian 为 SIL OFL 1.1 授权，随字体一并分发许可文本
     - assets/fonts/NotoSansMongolian-OFL.txt
+    # gege-converter (MIT) 西里尔蒙文→传统蒙文词典资源与许可文本
+    - assets/mongolian/cyrl_to_mong_lexicon.json.gz
+    - assets/mongolian/GEGE-LICENSE.txt
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

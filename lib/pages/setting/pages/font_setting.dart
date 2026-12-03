@@ -221,6 +221,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
                 _selectedFont = null;
                 _selectedWeight = _normalFontWeight;
                 _selectedScale = 1;
+                _selectedDanmaku = DanmakuFontSource.global;
               }),
               child: Text(uiTx('重置')),
             ),
@@ -506,6 +507,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
                         _selectedFont = null;
                         _selectedWeight = _normalFontWeight;
                         _selectedScale = 1;
+                        _selectedDanmaku = DanmakuFontSource.global;
                       }),
                       child: Text(uiTx('重置')),
                     ),

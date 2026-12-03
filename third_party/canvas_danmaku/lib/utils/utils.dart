@@ -16,6 +16,24 @@ abstract final class DmUtils {
     _selfSendPaint.strokeWidth = strokeWidth;
   }
 
+  static bool _containsMongolianScript(String text) {
+    for (final rune in text.runes) {
+      if ((rune >= 0x1800 && rune <= 0x18AF) ||
+          (rune >= 0x11660 && rune <= 0x1167F)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static List<String>? _effectiveFallbackFor(
+    String text,
+    List<String>? fontFamilyFallback,
+  ) {
+    if (fontFamilyFallback == null || fontFamilyFallback.isEmpty) return null;
+    return _containsMongolianScript(text) ? fontFamilyFallback : null;
+  }
+
   static ui.Paragraph generateParagraph({
     required DanmakuContentItem content,
     required double fontSize,
@@ -25,6 +43,10 @@ abstract final class DmUtils {
   }) {
     // Use content.fontSize if available, otherwise use global fontSize
     final effectiveFontSize = content.fontSize ?? fontSize;
+    final effectiveFallback = _effectiveFallbackFor(
+      content.text,
+      fontFamilyFallback,
+    );
 
     final builder = ui.ParagraphBuilder(
       ui.ParagraphStyle(
@@ -43,13 +65,13 @@ abstract final class DmUtils {
         color: content.color,
         fontSize: effectiveFontSize,
         fontFamily: fontFamily,
-        fontFamilyFallback: fontFamilyFallback,
+        fontFamilyFallback: effectiveFallback,
       ),
       countTextStyle: ui.TextStyle(
         color: content.color,
         fontSize: effectiveFontSize * 0.6,
         fontFamily: fontFamily,
-        fontFamilyFallback: fontFamilyFallback,
+        fontFamilyFallback: effectiveFallback,
       ),
     );
 
@@ -68,6 +90,10 @@ abstract final class DmUtils {
   }) {
     // Use content.fontSize if available, otherwise use global fontSize
     final effectiveFontSize = content.fontSize ?? fontSize;
+    final effectiveFallback = _effectiveFallbackFor(
+      content.text,
+      fontFamilyFallback,
+    );
     double w = contentParagraph.maxIntrinsicWidth + strokeWidth;
     double h = contentParagraph.height + strokeWidth;
 
@@ -112,13 +138,13 @@ abstract final class DmUtils {
           fontSize: effectiveFontSize,
           foreground: strokePaint,
           fontFamily: fontFamily,
-          fontFamilyFallback: fontFamilyFallback,
+          fontFamilyFallback: effectiveFallback,
         ),
         countTextStyle: ui.TextStyle(
           fontSize: effectiveFontSize * 0.6,
           foreground: strokePaint,
           fontFamily: fontFamily,
-          fontFamilyFallback: fontFamilyFallback,
+          fontFamilyFallback: effectiveFallback,
         ),
       );
 
@@ -152,6 +178,10 @@ abstract final class DmUtils {
     List<String>? fontFamilyFallback,
     required double strokeWidth,
   }) {
+    final effectiveFallback = _effectiveFallbackFor(
+      content.text,
+      fontFamilyFallback,
+    );
     final builder =
         ui.ParagraphBuilder(
             ui.ParagraphStyle(
@@ -167,7 +197,7 @@ abstract final class DmUtils {
               color: content.color,
               fontSize: content.fontSize,
               fontFamily: fontFamily,
-              fontFamilyFallback: fontFamilyFallback,
+              fontFamilyFallback: effectiveFallback,
               shadows: content.hasStroke
                   ? [Shadow(color: Colors.black, blurRadius: strokeWidth)]
                   : null,

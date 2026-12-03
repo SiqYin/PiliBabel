@@ -1139,7 +1139,7 @@ abstract final class Pref {
       )];
 
   static bool get enableCustomDanmakuFont =>
-      _setting.get(SettingBoxKey.enableCustomDanmakuFont, defaultValue: false);
+      _setting.get(SettingBoxKey.enableCustomDanmakuFont, defaultValue: true);
 
   static String? get customDanmakuFontPath =>
       _setting.get(SettingBoxKey.customDanmakuFontPath);

@@ -62,7 +62,7 @@ PiliBabel ᠨᠢ **PiliNara / PiliPlus ᠤᠨ ᠪᠦᠬᠦ ᠴᠢᠳᠠᠪᠤ�
 - **ᠬᠤᠷᠳᠤᠨ ᠬᠡᠯᠡ ᠰᠣᠯᠢᠬᠤ** ᠪᠠ ᠰᠢᠰᠲ᠋ᠧᠮ ᠦᠨ ᠬᠡᠯᠡ ᠶᠢ ᠳᠠᠭᠠᠬᠤ / ᠰᠣᠩᠭᠣᠯᠲᠠ ᠪᠠᠨ ᠲᠦᠭᠵᠢᠬᠦ ᠰᠣᠯᠢᠯᠲᠠ᠃
 - **ᠲᠣᠭᠯᠠᠭᠠᠮ ᠪᠠ ᠲᠥᠰᠥᠯ ᠦᠨ ᠨᠡᠷ᠎ᠡ ᠲᠣᠮᠢᠶᠠᠨ ᠤ ᠰᠠᠩ᠃** 19 ᠬᠦᠰᠦᠨᠡᠭᠲᠦ (Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Honkai Impact 3rd, Arknights, Blue Archive, NIKKE, Umamusume, BanG Dream!, Reverse: 1999, Neverness to Everness, hololive, NIJISANJI, THE iDOLM@STER, Silver Palace, Petit Planet, Honkai: Nexus Anima ᠪᠠ **Azur Promilia / 蓝色星原：旅谣**) — ᠲᠤᠰ ᠪᠦᠷᠢ 5 ᠬᠡᠯᠡ᠂ **20,100+** ᠨᠡᠷ᠎ᠡ ᠲᠣᠮᠢᠶ᠎ᠠ᠃
 - **ᠠᠯᠪᠠᠨ ᠶᠣᠰᠤᠨ ᠤ AI ᠳᠠᠭᠤ ᠬᠣᠭᠣᠯᠠᠢ**᠂ **ᠬᠠᠢᠯᠲᠠ**᠂ **ᠰᠢᠨᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠴᠣᠩᠬᠣ**᠂ **ᠳᠡᠯᠡᠬᠡᠢ ᠳᠠᠶᠠᠭᠠᠷ ᠠᠵᠢᠯᠯᠠᠳᠠᠭ CDN**᠂ **Material You "ᠵᠢᠭᠤᠷ ᠪᠠ ᠥᠩᠭᠡ" (Theme & Colour)**᠃
-- **LXGW WenKai ᠪᠠ Noto Sans Mongolian ᠳᠣᠲᠣᠷ ᠠ ᠨᠢ ᠪᠠᠭᠲᠠᠭᠰᠠᠨ᠃** **LXGW WenKai (霞鹜文楷)** ᠪᠣᠯᠤᠨ ᠤᠯᠠᠮᠵᠢᠯᠠᠯᠲᠤ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ ᠦᠨ **Noto Sans Mongolian (SIL OFL 1.1, 379 KB)** ᠬᠠᠷ᠎ᠠ ᠦᠰᠦᠭ ᠦᠨ ᠹᠣᠨᠲ ᠠᠫᠫ ᠳᠣᠲᠣᠷ᠎ᠠ ᠰᠢᠭᠤᠳ ᠪᠠᠭᠲᠠᠭᠰᠠᠨ ᠲᠤᠯᠠ ᠰᠢᠰᠲ᠋ᠧᠮ ᠦᠨ ᠹᠣᠨᠲ ᠠᠴᠠ ᠬᠠᠮᠢᠶᠠᠷᠠᠬᠤ ᠦᠭᠡᠢ ᠪᠡᠷ UI᠂ ᠬᠡᠯᠡᠨ ᠦ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ᠂ ᠬᠠᠳᠠᠮᠠᠯ ᠪᠠ danmaku ᠳᠡᠭᠡᠷ᠎ᠡ ᠲᠣᠳᠣᠷᠬᠠᠢ ᠬᠠᠷᠠᠭᠳᠠᠨ᠎ᠠ᠃
+- **LXGW WenKai ᠪᠠ Noto Sans Mongolian ᠳᠣᠲᠣᠷ ᠠ ᠨᠢ ᠪᠠᠭᠲᠠᠭᠰᠠᠨ᠃** **LXGW WenKai (霞鹜文楷)** ᠪᠣᠯᠤᠨ ᠤᠯᠠᠮᠵᠢᠯᠠᠯᠲᠤ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ ᠦᠨ **Noto Sans Mongolian (SIL OFL 1.1, 328 KB)** ᠬᠠᠷ᠎ᠠ ᠦᠰᠦᠭ ᠦᠨ ᠹᠣᠨᠲ ᠠᠫᠫ ᠳᠣᠲᠣᠷ᠎ᠠ ᠰᠢᠭᠤᠳ ᠪᠠᠭᠲᠠᠭᠰᠠᠨ ᠲᠤᠯᠠ ᠰᠢᠰᠲ᠋ᠧᠮ ᠦᠨ ᠹᠣᠨᠲ ᠠᠴᠠ ᠬᠠᠮᠢᠶᠠᠷᠠᠬᠤ ᠦᠭᠡᠢ ᠪᠡᠷ UI᠂ ᠬᠡᠯᠡᠨ ᠦ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ᠂ ᠬᠠᠳᠠᠮᠠᠯ ᠪᠠ danmaku ᠳᠡᠭᠡᠷ᠎ᠡ ᠲᠣᠳᠣᠷᠬᠠᠢ ᠬᠠᠷᠠᠭᠳᠠᠨ᠎ᠠ᠃
 
 ## ᠰᠦᠯᠵᠢᠶᠡᠨ ᠡᠴᠡ ᠭᠠᠳᠠᠨᠠᠬᠢ ᠳᠠᠭᠤ ᠬᠠᠳᠠᠭᠠᠯᠠᠯᠲᠠ ᠪᠠ ᠳᠣᠲᠣᠭᠠᠳᠤ ᠲᠠᠲᠠᠯᠲᠠ (PiliBabel-ᠳᠤ ᠣᠨᠴᠠᠭᠠᠢ)
 
@@ -123,7 +123,7 @@ paru -S pilinara-bin
 
 <br/>
 
-## ᠥᠭᠡᠷᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ: 2.6.x → 3.10.16
+## ᠥᠭᠡᠷᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ: 2.6.x → 3.10.17
 
 - **2.6.x** — ᠳᠠᠭᠤ ᠺᠧᠱ ᠪᠠ ᠳᠣᠲᠣᠭᠠᠳᠤ ᠬᠠᠪᠲᠠᠰᠤ ᠷᠤᠤ ᠲᠠᠲᠠᠬᠤ ᠴᠢᠳᠠᠪᠤᠷᠢ᠃
 - **3.0.x** — ᠭᠠᠳᠠᠭᠠᠳᠤ ᠰᠦᠯᠵᠢᠶᠡᠨ ᠦ ᠥᠪᠡᠷ ᠢᠶᠡᠨ ᠰᠡᠷᠭᠦᠬᠦ ᠳᠠᠪᠬᠤᠷᠭ᠎ᠠ (host health, DNS cache, 412 cooldown, CDN speed test)᠃
@@ -131,7 +131,7 @@ paru -S pilinara-bin
 - **3.2.0** — ᠠᠯᠪᠠᠨ ᠶᠣᠰᠤᠨ ᠤ request fingerprint, gRPC failover, CDN ᠭᠠᠳᠠᠭᠠᠳᠤ edge ᠡᠷᠡᠮᠪᠡ᠃
 - **3.3.x** — dynamics gRPC, direct image pipeline, multi-connection segmented MediaProxy᠃
 - **3.4.0** — 0 analyzer errors / 0 warnings ᠪᠠ `docs/` ᠪᠦᠷᠢᠳᠬᠡᠯ᠃
-- **3.5.0–3.10.16** — 3.6.8, 3.6.9, 3.7.0, 3.7.1, 3.7.2, 3.7.3, 3.7.4, 3.7.5, 3.7.6, 3.7.7, 3.7.8, 3.7.9, 3.7.10, 3.7.11, 3.7.12, 3.8.0, 3.8.1, 3.8.2, 3.8.3, 3.8.4, 3.8.5, 3.8.6, 3.8.7, 3.8.8, 3.8.9, 3.8.10, 3.8.11, 3.8.12, 3.8.13, 3.8.14, 3.9.0, 3.9.1, 3.9.2, 3.9.3, 3.9.4, 3.9.5, 3.9.6, 3.9.7, 3.9.8, 3.9.9, 3.9.10, 3.10.0, 3.10.1, 3.10.2, 3.10.3, 3.10.4, 3.10.5, 3.10.6, 3.10.7, 3.10.8, 3.10.9, 3.10.10, 3.10.11, 3.10.12, 3.10.13, 3.10.14, 3.10.15 ᠪᠠ 3.10.16: 19 ᠬᠦᠰᠦᠨᠡᠭᠲᠦ 20,140 ᠨᠡᠷ᠎ᠡ ᠲᠣᠮᠢᠶ᠎ᠠ (Azur Promilia / 蓝色星原：旅谣 `azurpromilia` 263 ᠵᠦᠢᠯ ᠨᠡᠮᠡᠭᠰᠡᠨ)᠂ `README.mn-Mong.md` ᠪᠣᠯᠤᠨ ᠠᠫᠫ ᠳᠣᠲᠣᠷᠠᠬᠢ ᠵᠡᠭᠦᠨ ᠡᠴᠡ ᠪᠠᠷᠠᠭᠤᠨ ᠲᠢᠭᠰᠢ ᠬᠡᠪᠲᠡᠭᠡ ᠤᠯᠠᠮᠵᠢᠯᠠᠯᠲᠤ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ (`mn-Mong`) ᠨᠡᠮᠡᠵᠦ᠂ 379 KB **Noto Sans Mongolian** ᠬᠠᠷ᠎ᠠ ᠦᠰᠦᠭ ᠦᠨ ᠹᠣᠨᠲ ᠢ ᠠᠫᠫ ᠳᠣᠲᠣᠷ᠎ᠠ ᠪᠠᠭᠲᠠᠭᠠᠭᠰᠠᠨ᠃
+- **3.5.0–3.10.17** — 3.6.8, 3.6.9, 3.7.0, 3.7.1, 3.7.2, 3.7.3, 3.7.4, 3.7.5, 3.7.6, 3.7.7, 3.7.8, 3.7.9, 3.7.10, 3.7.11, 3.7.12, 3.8.0, 3.8.1, 3.8.2, 3.8.3, 3.8.4, 3.8.5, 3.8.6, 3.8.7, 3.8.8, 3.8.9, 3.8.10, 3.8.11, 3.8.12, 3.8.13, 3.8.14, 3.9.0, 3.9.1, 3.9.2, 3.9.3, 3.9.4, 3.9.5, 3.9.6, 3.9.7, 3.9.8, 3.9.9, 3.9.10, 3.10.0, 3.10.1, 3.10.2, 3.10.3, 3.10.4, 3.10.5, 3.10.6, 3.10.7, 3.10.8, 3.10.9, 3.10.10, 3.10.11, 3.10.12, 3.10.13, 3.10.14, 3.10.15 ᠪᠠ 3.10.16: 19 ᠬᠦᠰᠦᠨᠡᠭᠲᠦ 20,140 ᠨᠡᠷ᠎ᠡ ᠲᠣᠮᠢᠶ᠎ᠠ (Azur Promilia / 蓝色星原：旅谣 `azurpromilia` 263 ᠵᠦᠢᠯ ᠨᠡᠮᠡᠭᠰᠡᠨ)᠂ `README.mn-Mong.md` ᠪᠣᠯᠤᠨ ᠠᠫᠫ ᠳᠣᠲᠣᠷᠠᠬᠢ ᠵᠡᠭᠦᠨ ᠡᠴᠡ ᠪᠠᠷᠠᠭᠤᠨ ᠲᠢᠭᠰᠢ ᠬᠡᠪᠲᠡᠭᠡ ᠤᠯᠠᠮᠵᠢᠯᠠᠯᠲᠤ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ (`mn-Mong`) ᠨᠡᠮᠡᠵᠦ᠂ 328 KB **Noto Sans Mongolian** ᠬᠠᠷ᠎ᠠ ᠦᠰᠦᠭ ᠦᠨ ᠹᠣᠨᠲ ᠢ ᠠᠫᠫ ᠳᠣᠲᠣᠷ᠎ᠠ ᠪᠠᠭᠲᠠᠭᠠᠭᠰᠠᠨ᠃ 3.10.17 ᠨᠢ ᠳᠣᠲᠣᠭᠠᠳᠤ ᠤᠯᠠᠮᠵᠢᠯᠠᠯᠲᠤ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ (`mn-Mong`) ᠦᠨ ᠣᠷᠴᠢᠭᠤᠯᠭ᠎ᠠ ᠶᠢ ᠨᠢᠭᠡ ᠬᠤᠷᠳᠤᠨ ᠻᠢᠷᠢᠯᠯ ᠮᠣᠩᠭᠣᠯ (`mn`) ᠬᠦᠰᠡᠯᠲᠡ ᠪᠣᠯᠤᠨ MIT ᠵᠥᠪᠰᠢᠶᠡᠷᠡᠯᠲᠡᠢ `@gege-mn/gege-converter` ᠤᠨ ᠴᠡᠪᠡᠷ Dart ᠣᠹᠹᠯᠠᠢᠨ ᠬᠥᠷᠪᠡᠭᠦᠯᠦᠭᠴᠢ (~345 KB ᠱᠠᠬᠠᠭᠰᠠᠨ ᠲᠣᠯᠢ ᠪᠢᠴᠢᠭ᠂ 87 ᠣᠹᠹᠯᠠᠢᠨ UI ᠮᠥᠷ᠂ ᠬᠡᠯᠡ ᠰᠣᠩᠭᠣᠭᠴᠢ ᠳᠤᠬᠢ ᠬᠥᠬᠡ ᠲᠡᠮᠳᠡᠭᠯᠡᠯ᠂ `3.10.16` ᠤᠨ ᠺᠧᠱ ᠢ ᠥᠪᠡᠷ ᠢᠶᠡᠨ ᠰᠡᠷᠭᠦᠬᠦ) ᠳᠡᠭᠡᠷ᠎ᠡ ᠰᠢᠨᠡᠴᠢᠯᠡᠨ᠂ `Noto Sans Mongolian` ᠢ ᠵᠥᠪᠬᠡᠨ ᠮᠣᠩᠭᠣᠯ ᠦᠰᠦᠭ ᠦᠨ ᠳᠡᠳ᠋ ᠪᠦᠯᠦᠭ (~328 KB᠂ ASCII/CJK ᠴᠡᠭ ᠲᠡᠮᠳᠡᠭ ᠦᠭᠡᠢ) ᠪᠣᠯᠭᠠᠨ ᠲᠠᠢᠷᠠᠵᠤ᠂ `LXGW WenKai` ᠪᠣᠯᠤᠨ ᠥᠪᠡᠷ ᠦᠨ ᠰᠣᠩᠭᠣᠭᠰᠠᠨ ᠹᠣᠨᠲ danmaku᠂ ᠬᠠᠳᠠᠮᠠᠯ ᠪᠣᠯᠤᠨ UI ᠳᠡᠭᠡᠷ᠎ᠡ ᠬᠡᠪ ᠢᠶᠡᠷ ᠠᠵᠢᠯᠯᠠᠬᠤ ᠶᠢ ᠰᠡᠷᠭᠦᠭᠡᠪᠡ᠃
 
 ## ᠥᠪᠯᠡᠭᠳᠡᠭᠰᠡᠨ ᠴᠢᠳᠠᠪᠤᠷᠢ ᠶᠢᠨ ᠪᠦᠷᠢᠳᠬᠡᠯ (PiliNara / PiliPlus)
 
@@ -154,4 +154,5 @@ PiliBabel ᠪᠣᠯ ᠵᠥᠪᠬᠡᠨ **ᠰᠤᠷᠤᠯᠴᠠᠬᠤ ᠪᠠ ᠰ�
 - [Index-Translate](https://github.com/bilibili/Index-Translate)
 - [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) (霞鹜文楷, SIL OFL 1.1)
 - [Noto Sans Mongolian](https://github.com/notofonts/mongolian) (SIL OFL 1.1)
+- [@gege-mn/gege-converter](https://github.com/gege-mn/gege-converter) (`assets/mongolian/GEGE-LICENSE.txt`, MIT)
 - [saukhoai](https://github.com/saukhoai) ([PR #2](https://github.com/SiqYin/PiliBabel/pull/2)) & [@mklm1525](https://github.com/mklm1525) ([PR #16](https://github.com/SiqYin/PiliBabel/pull/16), [PR #17](https://github.com/SiqYin/PiliBabel/pull/17)) & [@masktao](https://github.com/masktao)

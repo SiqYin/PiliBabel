@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:PiliPlus/services/ai_chat/ai_chat_service.dart';
 import 'package:PiliPlus/services/ui_translate/translate_provider.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
+import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -209,11 +210,16 @@ class AiSettingController extends GetxController {
   }
 
   void saveUiTranslateLang(String value) {
-    if (uiTranslateLang.value == value) return;
+    final prev = uiTranslateLang.value;
+    if (prev == value) return;
     uiTranslateLang.value = value;
     Pref.uiTranslateLang = value;
     // 切换目标语言时重算「标题完全显示」的默认值（用户之后仍可手动调整）。
     Pref.videoTitleFull = _defaultVideoTitleFull;
+    // 系统默认字体下，主题回退字体列表按是否使用 mn-Mong 决定是否附加。
+    if (Pref.appFontFamily == null && (prev == 'mn-Mong' || value == 'mn-Mong')) {
+      Get.updateMyAppTheme();
+    }
     if (Get.isRegistered<UiTranslateService>()) {
       UiTranslateService.to.resetForNewLanguage();
       UiTranslateService.to.prewarm();

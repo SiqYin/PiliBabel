@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/language_search.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 
@@ -136,6 +137,27 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('传统蒙文（mn-Mong）显示蓝色传统蒙文转写说明而非红色官方清单外提示', (tester) async {
+      await pumpPicker(tester);
+      await tester.enterText(find.byType(TextField), 'mn-Mong');
+      await tester.pump();
+      final noteFinder = find.descendant(
+        of: find.byType(ListView),
+        matching: find.text(kMongolianTransliteratorNote),
+      );
+      expect(noteFinder, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.text('官方清单外 · 建议自备 API'),
+        ),
+        findsNothing,
+      );
+      final noteText = tester.widget<Text>(noteFinder);
+      expect(noteText.style?.color, const Color(0xFF1565C0));
+      expect(noteText.style?.fontFamilyFallback, AppFont.bundledFontFallback);
     });
 
     testWidgets('Tâi-gí 在列表里搜得到（输入自称即可命中）', (tester) async {

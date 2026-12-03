@@ -141,7 +141,6 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
           style: TextStyle(
             fontSize: _option.fontSize,
             fontFamily: _option.fontFamily,
-            fontFamilyFallback: _option.fontFamilyFallback,
             height: _option.lineHeight,
           ),
         ),
@@ -500,6 +499,13 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
   @override
   void didUpdateWidget(DanmakuScreen<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.option.fontFamily != oldWidget.option.fontFamily ||
+        !listEquals(
+          widget.option.fontFamilyFallback,
+          oldWidget.option.fontFamilyFallback,
+        )) {
+      _updateOption(widget.option);
+    }
     if (oldWidget.size != widget.size) {
       _init(widget.size);
     }

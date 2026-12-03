@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/language_search.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 
 void main() {
   group('传统蒙文（mn-Mong）支持', () {
@@ -81,6 +82,33 @@ void main() {
       expect(
         AppFont.bundledFontFallback,
         contains(AppFont.bundledMongolianFamily),
+      );
+    });
+
+    test('isStaleTranslation 自动判废 3.10.16 遗留的西里尔/中文混杂缓存', () {
+      expect(
+        UiTranslateService.isStaleTranslation('首页', 'Нүүр хуудас', 'mn-Mong'),
+        isTrue,
+      );
+      expect(
+        UiTranslateService.isStaleTranslation(
+          '动态',
+          'ᠮᠣᠩᠭᠣᠯ кирилл',
+          'mn-Mong',
+        ),
+        isTrue,
+      );
+      expect(
+        UiTranslateService.isStaleTranslation('首页', '首页', 'mn-Mong'),
+        isTrue,
+      );
+      expect(
+        UiTranslateService.isStaleTranslation(
+          '首页',
+          'ᠨᠢᠭᠤᠷ ᠬᠠᠭᠤᠳᠠᠰᠤ',
+          'mn-Mong',
+        ),
+        isFalse,
       );
     });
   });

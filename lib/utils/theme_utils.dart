@@ -35,12 +35,18 @@ abstract final class ThemeUtils {
     final fontWeight = Pref.appFontWeight;
     // 走解析后的族名：未设置过时解析为内置的霞鹜文楷
     final fontFamily = Pref.appFontFamily;
+    // 系统默认字体（fontFamily == null）仅在传统蒙文界面下附加内嵌回退字体，
+    // 避免非蒙文系统字体被 fontFamilyFallback[0] 抢走首选权。
+    final fontFamilyFallback =
+        (fontFamily != null || Pref.uiTranslateLang == 'mn-Mong')
+        ? AppFont.bundledFontFallback
+        : null;
 
     TextTheme? textTheme;
     if (fontWeight != .normal) {
       final textStyle = TextStyle(
         fontWeight: fontWeight,
-        fontFamilyFallback: AppFont.bundledFontFallback,
+        fontFamilyFallback: fontFamilyFallback,
       );
       textTheme = TextTheme(
         displayLarge: textStyle,
@@ -65,7 +71,7 @@ abstract final class ThemeUtils {
       useMaterial3: true,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
-      fontFamilyFallback: AppFont.bundledFontFallback,
+      fontFamilyFallback: fontFamilyFallback,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
         elevation: 0,
@@ -77,7 +83,7 @@ abstract final class ThemeUtils {
           fontSize: 16,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
-          fontFamilyFallback: AppFont.bundledFontFallback,
+          fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
         ),
       ),
@@ -91,7 +97,7 @@ abstract final class ThemeUtils {
         backgroundColor: colorScheme.secondaryContainer,
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
-          fontFamilyFallback: AppFont.bundledFontFallback,
+          fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
           color: colorScheme.onSecondaryContainer,
         ),
@@ -112,7 +118,7 @@ abstract final class ThemeUtils {
             letterSpacing: 0.1,
             fontWeight: FontWeight.w500,
             fontFamily: fontFamily,
-            fontFamilyFallback: AppFont.bundledFontFallback,
+            fontFamilyFallback: fontFamilyFallback,
           ),
         ),
       ),
@@ -141,7 +147,7 @@ abstract final class ThemeUtils {
           fontSize: 18,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
-          fontFamilyFallback: AppFont.bundledFontFallback,
+          fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
         ),
         backgroundColor: colorScheme.surface,
@@ -160,7 +166,7 @@ abstract final class ThemeUtils {
           fontSize: 14,
           color: Colors.white,
           fontFamily: fontFamily,
-          fontFamilyFallback: AppFont.bundledFontFallback,
+          fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
         ),
         decoration: const BoxDecoration(
