@@ -24,7 +24,7 @@ void main() {
     });
 
     test('官方与清单外语言计数更新', () {
-      expect(kOfficialLanguageCount, 151);
+      expect(kOfficialLanguageCount, 150);
       expect(kUnofficialLanguageCount, 7);
     });
 

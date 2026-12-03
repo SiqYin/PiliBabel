@@ -1,9 +1,10 @@
-### PiliBabel v3.10.15
+### PiliBabel v3.10.16
 
-**Local watch history when signed out & MediaProxy tail-stall fix.**
+**Azur Promilia 5-language glossary, Traditional Mongolian (horizontal LTR) UI/README support & bundled Noto Sans Mongolian font.**
 
-- **Local watch history (PR #16)**: When signed out, watch history (UGC videos, bangumi/cinema/courses, live rooms, and articles) is now persisted locally in Hive (`GStorage.localHistory`, default 200 entries). The History page, History Search, and the "Mine" quick-access cards automatically switch to local records with category filtering, Simplified/Traditional-compatible search, single/multi-select/watched deletion, clear/pause toggles, immediate seek persistence, and automatic playback resume from any entry. Configurable limit added under Settings → Other settings → Local watch history limit.
-- **MediaProxy tail-stall fix (PR #17)**: Replaces whole-remainder splitting with tiered sliding-window chunking (512 KB initial chunk + 2 MB steady chunks, auto-retry, keep-alive connection reuse) to prevent late-stream CDN idle timeouts (`TCP Zero Window`), adds explicit `resp.close()` for `http-persistent=yes`, passes through mpv `User-Agent`/`Referer` with LRU metadata caching, and protects the final 3 seconds in `_checkPlaybackStall()` against false stall recovery.
-- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 195/195, and `verify_readmes.py` reports 44/44 READMEs at 3.10.15.
-
-**Thanks**: thanks to @mklm1525 for contributing both features/fixes via PR #16 and PR #17.
+- **Azur Promilia glossary (`azurpromilia`)**: Added a 5-language glossary table (263 entries: 24 characters, 215 Kibos, 13 locations, 8 game concepts, 3 races; 210 complete across Simplified Chinese, Traditional Chinese, English, Japanese and Korean), cross-verified across all 5 official websites (`azurpromilia.manjuu.com`, `azurpromilia.jimi-global.com`, `azurpromilia.juumy-pte.com`, `azurpromilia.jp`, `azurpromilia.nexon.com`), Biligame Wiki, PromiliaDex, wikiru.jp, Fandom and Namuwiki. Glossary totals grow to 19 tables and 20,140 embedded entries (`glossary_tables.dart` + `game_glossary.dart`).
+- **Traditional Mongolian (`mn-Mong`) in-app language & README**:
+  - Added horizontal left-to-right Traditional Mongolian (`mn-Mong`, self-name `ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ`, `isRtl == false`, `nativeScript: 'mongolian'`, unofficial #7) right after Cyrillic Mongolian (`mn`) in the language picker, with ASCII & Chinese search aliases, `mn_Mong` locale resolution, and strict Unicode `U+1800–U+18AF` prompt rules + Cyrillic/Han leak auto-retranslation across UI and subtitles.
+  - Added [`README.mn-Mong.md`](README.mn-Mong.md) in horizontal LTR Traditional Mongolian and synchronized all 45 READMEs (`lang-switch`, unofficial count 6 → 7, glossary 18 → 19).
+- **Bundled Noto Sans Mongolian sans-serif font (~379 KB, SIL OFL 1.1)**: Bundled `NotoSansMongolian-Regular.ttf` (388,172 bytes) + `NotoSansMongolian-OFL.txt` and wired it via `fontFamilyFallback` across `ThemeUtils`, `PlPlayerController` subtitles, `canvas_danmaku` / `DanmakuOptions`, `LanguageSearchList`, and the About page credits — ensuring crisp sans-serif Traditional Mongolian rendering without relying on system fonts.
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 201/201 (including 6 new `mn-Mong` tests), `scan_project_name_cells.py` reports 0 contaminated `azurpromilia` cells, and `verify_readmes.py` reports 45/45 READMEs consistent at 3.10.16.

@@ -2,6 +2,17 @@
 
 按 Keep a Changelog 的思路编写,留个记录,方便知道每次更新都改了什么,也方便用户查看更新内容.
 
+## 3.10.16
+
+**新增《藍色星原：旅謠》五語術語集（`azurpromilia`）＋ 傳統蒙文（橫排從左至右）README 與應用內翻譯目標 ＋ 內建無襯線傳統蒙文黑體字型 `Noto Sans Mongolian`。**
+
+- **《藍色星原：旅謠》術語集（`azurpromilia`）**：依據五大官方網站（簡中、繁中、英文、日文、韓文）與 Biligame、PromiliaDex、wikiru.jp、Fandom 等資料來源交叉核對，收錄 263 條專有名詞（角色 24 條、奇波 215 條、地點 13 條、種族勢力 3 條、專有系統概念 8 條，其中五語全齊 210 條；無官方／維基來源者嚴格留空不機翻）；術語庫擴增至 **19 張表**、內嵌 **20,140** 條（`glossary_tables.dart` 與 `game_glossary.dart` 同步更新，零污染單元格）。
+- **應用內新增傳統蒙文（`mn-Mong`）與字型內嵌**：
+  - 於 `appLanguages` 新增 `mn-Mong`（自稱 `ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ`，現代常見水平從左到右橫寫、`isRtl == false`、`nativeScript: 'mongolian'`，緊鄰西里爾蒙文 `mn` 之後），補齊英文／中文搜尋別名與 `mn_Mong` locale 解析，並於內建／自備 API 介面與字幕翻譯中加入傳統蒙文字母（`U+1800–U+18AF`）約束及西里爾／漢字混入自動重譯。
+  - 內建無襯線（黑體）傳統蒙文字體 **Noto Sans Mongolian**（`assets/fonts/NotoSansMongolian-Regular.ttf`，388,172 bytes ≈ 379 KB，`SIL Open Font License 1.1`），透過 `AppFont.bundledFontFallback` 掛載至全域主題（`ThemeUtils`）、語言選擇列表（`LanguageSearchList`）、播放器字幕（`PlPlayerController`）、彈幕（`canvas_danmaku` 與 `DanmakuOptions`）及「關於」頁內建字體致謝，不依賴系統字體即可清晰識讀。
+- **多語 README 擴展與同步**：新增水平從左至右橫排傳統蒙文版 [`README.mn-Mong.md`](README.mn-Mong.md)，並同步全部 **45 份 README**（語言切換欄、清單外語言數 6 → 7、術語表數 18 → 19 與 20,100+ 條更新）。
+- 驗證：`flutter analyze` 0 error、全量 `flutter test` 201/201（含 `traditional_mongolian_language_test.dart` 新增 6 條斷言）、`verify_readmes.py` 45/45 一致且 `check_tail_traditional.py` 繁體檢查通過。
+
 ## 3.10.15
 
 **未登入狀態支援客戶端本地觀看記錄（預設 200 條）＋ 修復多連接代理（MediaProxy）結尾卡頓問題。**
