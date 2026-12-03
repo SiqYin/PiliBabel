@@ -1,15 +1,10 @@
-### PiliBabel v3.10.17
+### PiliBabel v3.10.18
 
-**Offline Cyrillic-to-Traditional Mongolian (`mn-Mong`) transliteration pipeline & full danmaku/subtitle/UI font coverage fix.**
+**Realtime-subtitle playback gating relaxed.**
 
-- **Built-in Traditional Mongolian (`mn-Mong`) pipeline overhaul**:
-  - Live probing showed bilibili's built-in `Index-Translate-35B-A3B` endpoint fails frequently on direct Traditional Mongolian prompts, causing v3.10.16's second-pass retry loop to stall and fall back to Cyrillic or untranslated text. Built-in `mn-Mong` translation now runs a single fast official Cyrillic Mongolian (`mn`) request (with zero second-pass retries) and converts locally offline using a pure-Dart port of MIT-licensed [`@gege-mn/gege-converter`](https://github.com/gege-mn/gege-converter) + [`@gege-mn/mongol-bichig`](https://github.com/gege-mn/mongol-bichig) (`lib/services/ui_translate/mongolian_converter/`, bundled gzipped lexicon `assets/mongolian/cyrl_to_mong_lexicon.json.gz`, ~345 KB, plus `assets/mongolian/GEGE-LICENSE.txt`).
-  - Added an **87-entry offline Traditional Mongolian UI dictionary** (`mongolian_ui_translations.dart`) for instant zero-network rendering of core tabs and navigation labels. Custom APIs still translate `mn-Mong` directly with in-place offline conversion of any stray Cyrillic tokens.
-  - Updated `UiTranslateService.isStaleTranslation` so leftover Cyrillic or Han cache entries from v3.10.16 automatically refresh without manual cache clearing.
-  - Replaced the red "unofficial" warning under Traditional Mongolian in `LanguageSearchList` with an adaptive blue Traditional Mongolian notice explaining that it uses the built-in transliterator from Cyrillic Mongolian.
-- **Danmaku, subtitle & app-wide font coverage fix (restoring bundled LXGW WenKai & user fonts)**:
-  - Subsetted `assets/fonts/NotoSansMongolian-Regular.ttf` from 388,172 to 335,932 bytes (~328 KB), stripping all 346 accidentally included ASCII/Latin/digit/CJK punctuation glyphs while preserving all 175 Mongolian/control glyphs and contextual GSUB shaping tables (`init`, `medi`, `fina`, `isol`, `rclt`).
-  - Changed `Pref.enableCustomDanmakuFont` default from `false` to `true` so danmaku follows the user/bundled global font (`LXGW WenKai` by default) unless explicitly switched to system font, and updated both font-setting Reset handlers to reset danmaku font source to global.
-  - Gated `canvas_danmaku` font fallback so `Noto Sans Mongolian` is only attached to danmaku that actually contain Mongolian script characters, and fixed `DanmakuScreen.didUpdateWidget` to propagate font / fallback changes immediately.
-  - Audited subtitles, comments, `ThemeUtils`, and pickers: `ThemeUtils` now attaches `AppFont.bundledFontFallback` under system default font only when `uiTranslateLang == 'mn-Mong'` (refreshing on language switch), subtitles inherit the theme fallback cleanly, and `LanguageSearchList` scopes `Noto Sans Mongolian` fallback to `mn-Mong` rows (comments confirmed clean).
-- **Verification**: `flutter analyze` 0 errors, full `flutter test` suite **211/211** passed (including offline converter golden/coverage tests, TTF cmap + `DmUtils.generateParagraph` pixel tests, and `LanguageSearchList` blue-note widget test), and `verify_readmes.py` **45/45** consistent at 3.10.17.
+- With "auto-pause when realtime subtitles lag" enabled, playback is now released as soon as the subtitle chunk at the current position is translated — it no longer requires "N seconds of continuous look-ahead coverage" and no longer falls back to "translate to the end", fixing the long-video case where it degenerated into "wait for the whole video to be translated".
+- The buffer value is redefined as "seconds of subtitles to prefetch ahead" (5–120s, default 15): it only affects translation look-ahead and no longer blocks playback; the settings text was updated accordingly.
+- "Pause until fully translated" stays off by default; "auto-pause when subtitles lag" stays on by default.
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 211/211, `verify_readmes.py` reports 45/45 READMEs at 3.10.18, and the Traditional-Chinese tail check passes.
+
+**Thanks**: thanks to @masktao for reporting.

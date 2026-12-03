@@ -3345,12 +3345,7 @@ class VideoDetailController extends GetxController
       _pausedForSubtitleTranslation = false;
       await PlPlayerController.playIfExists();
     }
-    final realtimeReady =
-        progress.isComplete ||
-        SubtitleRealtimeBufferPolicy.canStart(
-          progress,
-          Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
-        );
+    final realtimeReady = progress.isComplete || progress.currentPositionCovered;
     final mustWait = SubtitleRealtimeBufferPolicy.shouldBlockPlayback(
       progress,
       waitForComplete: waitForComplete,

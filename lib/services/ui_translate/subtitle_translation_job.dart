@@ -87,9 +87,10 @@ abstract final class SubtitleRealtimeBufferPolicy {
     if (progress.isComplete) return false;
     if (waitForComplete) return true;
     if (!autoPauseForBuffer) return false;
-    return translatedTrackSelected
-        ? shouldPause(progress)
-        : !canStart(progress, resumeAheadSeconds);
+    // 放宽放行条件：只看「当前播放位置所在的字幕分块是否已有译文」，
+    // 不再要求「前方连续 N 秒覆盖」，也不再用「译到结尾」兜底——避免长视频/慢引擎
+    // 下退化成「等整集翻译」。resumeAheadSeconds 现仅用于翻译预取 lookahead，不阻塞播放。
+    return !progress.currentPositionCovered;
   }
 }
 

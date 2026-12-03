@@ -623,7 +623,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
               title: Text(uiTx('实时字幕不足时自动暂停')),
               subtitle: Text(
                 uiTx(
-                  '缓冲不足时暂停视频，缓冲到下方设定秒数后自动继续；关闭后视频不中断，但未译区间可能暂时没有字幕',
+                  '当前播放位置的字幕尚未译出时暂停，译出即继续；下方为向前预取字幕的秒数；关闭后视频不中断，但未译区间可能暂时没有字幕',
                 ),
               ),
               value: Pref.subtitleTranslationAutoPauseForBuffer,
@@ -640,7 +640,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                   children: [
                     Row(
                       children: [
-                        Text(uiTx('自动继续缓冲阈值')),
+                        Text(uiTx('向前预取字幕秒数')),
                         const SizedBox(width: 12),
                         SizedBox(
                           width: 72,
@@ -686,7 +686,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                       },
                     ),
                     Text(
-                      uiTxP('译文达到 {0} 秒后自动继续', [
+                      uiTxP('向前预取 {0} 秒字幕', [
                         Pref.subtitleTranslationResumeAheadSeconds.toString(),
                       ]),
                       style: TextStyle(
