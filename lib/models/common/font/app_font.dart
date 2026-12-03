@@ -25,6 +25,24 @@ abstract final class AppFont {
   /// 内置字体项目主页，用于致谢
   static const String bundledHomepage = 'https://github.com/lxgw/LxgwWenKai';
 
+  /// 内置传统蒙文无衬线（黑体）回退字体族名：Noto Sans Mongolian (SIL OFL 1.1)。
+  ///
+  /// 传统蒙文（`mn-Mong`）默认使用无衬线黑体以保障横排识读清晰度，
+  /// 作为 `fontFamilyFallback` 挂入主题、语言列表、弹幕与字幕。
+  static const String bundledMongolianFamily = 'Noto Sans Mongolian';
+
+  /// 内置传统蒙文字体在界面上显示的名字
+  static const String bundledMongolianLabel = 'Noto Sans Mongolian';
+
+  /// 内置传统蒙文字体项目主页，用于致谢
+  static const String bundledMongolianHomepage =
+      'https://github.com/notofonts/mongolian';
+
+  /// 全局字体回退列表（含传统蒙文黑体，确保无需依赖系统字体）。
+  static const List<String> bundledFontFallback = <String>[
+    bundledMongolianFamily,
+  ];
+
   /// 「显式选择系统默认」的哨兵值。正常字体族名不会长成这个样子。
   static const String systemSentinel = '__system_default__';
 

@@ -38,6 +38,9 @@ class DanmakuOption {
   /// 自定义字体
   final String? fontFamily;
 
+  /// 回退字体族列表（例如内嵌的 Noto Sans Mongolian）
+  final List<String>? fontFamilyFallback;
+
   /// 滚动弹幕速度不随内容长度变化
   final bool scrollFixedVelocity;
 
@@ -72,6 +75,7 @@ class DanmakuOption {
     this.hideSpecial = false,
     this.strokeWidth = 1.5,
     this.fontFamily,
+    this.fontFamilyFallback,
     this.scrollFixedVelocity = false,
     this.massiveMode = false,
     this.static2Scroll = false,
@@ -92,6 +96,7 @@ class DanmakuOption {
     bool? hideSpecial,
     double? strokeWidth,
     String? fontFamily,
+    List<String>? fontFamilyFallback,
     bool? scrollFixedVelocity,
     bool? massiveMode,
     bool? static2Scroll,
@@ -110,6 +115,7 @@ class DanmakuOption {
       hideSpecial: hideSpecial ?? this.hideSpecial,
       strokeWidth: strokeWidth ?? this.strokeWidth,
       fontFamily: fontFamily ?? this.fontFamily,
+      fontFamilyFallback: fontFamilyFallback ?? this.fontFamilyFallback,
       scrollFixedVelocity: scrollFixedVelocity ?? this.scrollFixedVelocity,
       massiveMode: massiveMode ?? this.massiveMode,
       static2Scroll: static2Scroll ?? this.static2Scroll,

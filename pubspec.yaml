@@ -305,6 +305,8 @@ flutter:
     - assets/cdn_nodes.json
     # 霞鹜文楷为 SIL OFL 1.1 授权，随字体一并分发许可文本
     - assets/fonts/LXGWWenKai-OFL.txt
+    # Noto Sans Mongolian 为 SIL OFL 1.1 授权，随字体一并分发许可文本
+    - assets/fonts/NotoSansMongolian-OFL.txt
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 
@@ -321,3 +323,7 @@ flutter:
     - family: LXGW WenKai
       fonts:
         - asset: assets/fonts/LXGWWenKai-Regular.ttf
+    # 内置传统蒙文无衬线（黑体）回退字体：Noto Sans Mongolian (SIL OFL 1.1)
+    - family: Noto Sans Mongolian
+      fonts:
+        - asset: assets/fonts/NotoSansMongolian-Regular.ttf

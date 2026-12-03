@@ -18,6 +18,7 @@ final class ScrollDanmakuPainter extends BaseDanmakuPainter {
     required super.fontWeight,
     required super.strokeWidth,
     super.fontFamily,
+    super.fontFamilyFallback,
     required super.running,
     required super.tick,
     super.batchThreshold,
@@ -74,6 +75,7 @@ final class ScrollDanmakuPainter extends BaseDanmakuPainter {
       fontWeight,
       strokeWidth,
       fontFamily,
+      fontFamilyFallback,
     );
     if (!item.suspend) {
       final startPosition = size.width;

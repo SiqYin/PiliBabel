@@ -1,3 +1,4 @@
+import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/utils/extension/box_ext.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -50,6 +51,7 @@ abstract final class DanmakuOptions {
       hideSpecial: blockTypes.contains(7),
       strokeWidth: danmakuStrokeWidth,
       fontFamily: fontFamily,
+      fontFamilyFallback: AppFont.bundledFontFallback,
       scrollFixedVelocity: danmakuFixedV,
       massiveMode: danmakuMassiveMode,
       static2Scroll: danmakuStatic2Scroll,

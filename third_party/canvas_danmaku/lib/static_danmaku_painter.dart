@@ -1,5 +1,6 @@
 import 'package:canvas_danmaku/base_danmaku_painter.dart';
 import 'package:canvas_danmaku/models/danmaku_item.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 final class StaticDanmakuPainter extends CustomPainter {
@@ -11,6 +12,7 @@ final class StaticDanmakuPainter extends CustomPainter {
   final int fontWeight;
   final double strokeWidth;
   final String? fontFamily;
+  final List<String>? fontFamilyFallback;
   final int tick;
 
   StaticDanmakuPainter({
@@ -22,6 +24,7 @@ final class StaticDanmakuPainter extends CustomPainter {
     required this.fontWeight,
     required this.strokeWidth,
     this.fontFamily,
+    this.fontFamilyFallback,
     required this.tick,
   });
 
@@ -37,6 +40,7 @@ final class StaticDanmakuPainter extends CustomPainter {
             fontWeight,
             strokeWidth,
             fontFamily,
+            fontFamilyFallback,
           )
           ..xPosition = (size.width - item.width) / 2;
 
@@ -56,5 +60,6 @@ final class StaticDanmakuPainter extends CustomPainter {
       oldDelegate.fontSize != fontSize ||
       oldDelegate.fontWeight != fontWeight ||
       oldDelegate.strokeWidth != strokeWidth ||
-      oldDelegate.fontFamily != fontFamily;
+      oldDelegate.fontFamily != fontFamily ||
+      !listEquals(oldDelegate.fontFamilyFallback, fontFamilyFallback);
 }

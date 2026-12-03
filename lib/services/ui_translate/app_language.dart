@@ -76,6 +76,12 @@ class AppLanguage {
   /// 避免简体/繁体原文被整段或半段照抄进译文。
   bool get latinOnly => code == 'nan-TW-latn';
 
+  /// 是否要求译文严格使用**传统蒙文**（回鹘体蒙古文 Unicode U+1800–U+18AF）。
+  ///
+  /// 模型在遇到 `mn-Mong` 时常退化成西里尔蒙文或保留汉字原文，
+  /// 界面与字幕翻译拿到译文后会据此复核并重发纠正一次。
+  bool get mongolianScriptOnly => code == 'mn-Mong';
+
   /// 追加到系统提示词里的**字形硬约束**，用目标字形本身书写。
   ///
   /// 为什么要单独写一段：系统提示词通篇是简体，翻繁體目标时会把模型带偏，
@@ -293,6 +299,25 @@ bool containsHan(String text) {
   return false;
 }
 
+/// 文本里是否出现传统蒙文字母（Unicode U+1820–U+18AA / 扩展区 U+11660–U+1167F）。
+bool containsMongolianScript(String text) {
+  for (final rune in text.runes) {
+    if ((rune >= 0x1820 && rune <= 0x18AA) ||
+        (rune >= 0x11660 && rune <= 0x1167F)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// 文本里是否出现西里尔字母（U+0400–U+04FF）。
+bool containsCyrillic(String text) {
+  for (final rune in text.runes) {
+    if (rune >= 0x0400 && rune <= 0x04FF) return true;
+  }
+  return false;
+}
+
 /// 判断文本是不是简体中文写的。
 ///
 /// 口径：含汉字，且不含日文假名或韩文谚文，也不含繁体专属字形或日文汉字
@@ -380,11 +405,15 @@ bool looksLikeNativeScript(String text, String? nativeScript) {
       'thai' => rune >= 0x0E00 && rune <= 0x0E7F,
       'tibetan' => rune >= 0x0F00 && rune <= 0x0FFF,
       'hebrew' => rune >= 0x0590 && rune <= 0x05FF,
+      'mongolian' =>
+        (rune >= 0x1820 && rune <= 0x18AA) ||
+            (rune >= 0x11660 && rune <= 0x1167F),
       _ => false,
     };
     final ch = String.fromCharCode(rune);
     // 空白与常见标点不计入分母，否则「Hello, 世界!」这类会被标点稀释
     final isBlank = ch.trim().isEmpty ||
+        (rune >= 0x1800 && rune <= 0x180F) ||
         '，。！？、；：（）「」『』【】《》…—～·.,!?;:()[]{}"\'`~-'.contains(ch);
     if (!isBlank) total++;
     if (matchedFlag) matched++;
@@ -503,6 +532,17 @@ const List<AppLanguage> appLanguages = <AppLanguage>[
   AppLanguage('it', 'Italiano', 'Italiano'),
   AppLanguage('ms', 'Bahasa Melayu', 'Bahasa Melayu'),
   AppLanguage('mn', 'Монгол', 'Монгол (Кириллица)'),
+  AppLanguage(
+    'mn-Mong',
+    'ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ',
+    '传统蒙文（回鹘体蒙古文 / ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ，Unicode U+1800–U+18AF）。'
+        '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF），'
+        '按现代书面传统蒙文拼写从左到右横排输出；'
+        '绝不可输出西里尔蒙文（如 Кирилл 字母 А–Я/Ө/Ү），也绝不可保留汉字或汉语拼音。',
+    nativeScript: 'mongolian',
+    official: false,
+    variantOf: 'Монгол',
+  ),
   AppLanguage('ru', 'Русский', 'Русский'),
   AppLanguage('es', 'Español', 'Español'),
   AppLanguage('th', 'ไทย', 'ไทย', nativeScript: 'thai'),
@@ -671,8 +711,23 @@ const AppLanguage defaultAppLanguage = AppLanguage(
 /// 历史条目判死。新增语言时**把它的代码加进下面这个集合**即可。
 const Set<String> kAliasRequiredCodes = <String>{
   'nan-TW-latn', // Tâi-gí：â / í 带调号，普通键盘打不出来
+  'mn-Mong', // 传统蒙文：ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ 普通键盘打不出来
 };
 const Map<String, List<String>> kLanguageSearchAliases = {
+  'mn': ['mongolian', 'cyrillic mongolian', 'khalkha', '蒙古语', '西里尔蒙文', '蒙语'],
+  'mn-Mong': [
+    'traditional mongolian',
+    'mongolian script',
+    'mongolian',
+    'hudum',
+    'bichig',
+    'mongol bichig',
+    '传统蒙文',
+    '传统蒙古文',
+    '回鹘蒙文',
+    '蒙文',
+    '蒙古语',
+  ],
   'ar': ['arabic', 'arabiya', '阿拉伯语', '阿拉伯'],
   'he': ['hebrew', '希伯来语', '希伯来'],
   'ug': ['uyghur', 'uighur', 'uyghurche', '维吾尔语', '维吾尔'],
@@ -798,6 +853,7 @@ bool firstStrongIsRtl(String value) {
         (ch >= 0x4E00 && ch <= 0x9FFF) || // CJK
         (ch >= 0x3040 && ch <= 0x30FF) || // Kana
         (ch >= 0xAC00 && ch <= 0xD7AF) || // Hangul
+        (ch >= 0x1800 && ch <= 0x18AF) || // Mongolian (horizontal LTR)
         (ch == 0x200E)) {
       return false;
     }
@@ -847,6 +903,12 @@ String languageCodeFromLocale(String localeName) {
   final parts = localeName.split(RegExp(r'[_-]'));
   final lang = parts.isNotEmpty ? parts.first.toLowerCase() : '';
   final region = parts.length > 1 ? parts[1].toUpperCase() : '';
+
+  // 传统蒙文（如 mn_Mong / mn-Mong / mn_Mong_CN）：优先于纯 lang=='mn' 精确匹配，
+  // 否则会被吞进西里尔蒙文 'mn'。
+  if (lang == 'mn' && parts.skip(1).any((p) => p.toUpperCase() == 'MONG')) {
+    return 'mn-Mong';
+  }
 
   // 精确匹配
   if (appLanguages.any((l) => l.code == lang)) return lang;

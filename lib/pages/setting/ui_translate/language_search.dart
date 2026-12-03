@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:get/get.dart';
@@ -36,6 +37,7 @@ const List<String> _legacyLanguageOrder = <String>[
   'it',
   'ms',
   'mn',
+  'mn-Mong',
   'ru',
   'es',
   'th',
@@ -270,7 +272,12 @@ class _LanguageSearchListState extends State<LanguageSearchList> {
                           ),
                         ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  title: Text(language.name),
+                  title: Text(
+                    language.name,
+                    style: const TextStyle(
+                      fontFamilyFallback: AppFont.bundledFontFallback,
+                    ),
+                  ),
                   trailing: selected ? const Icon(Icons.check) : null,
                   onTap: () => widget.onSelected(language.code),
                 );

@@ -262,6 +262,20 @@ Commit Hash: ${BuildConfig.commitHash}''',
               style: subTitleStyle,
             ),
           ),
+          ListTile(
+            onTap: () => PageUtils.launchURL(AppFont.bundledMongolianHomepage),
+            leading: const Icon(Icons.translate),
+            title: Text(
+              uiTxP('内置字体：{0}', [AppFont.bundledMongolianLabel]),
+              style: const TextStyle(
+                fontFamilyFallback: AppFont.bundledFontFallback,
+              ),
+            ),
+            subtitle: Text(
+              'Noto Sans Mongolian · SIL Open Font License 1.1',
+              style: subTitleStyle,
+            ),
+          ),
           if (Platform.isAndroid)
             ListTile(
               onTap: PiliAndroidHelper.openLinkVerifySettings,

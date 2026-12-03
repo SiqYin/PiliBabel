@@ -8,6 +8,7 @@ import 'package:canvas_danmaku/scroll_danmaku_painter.dart';
 import 'package:canvas_danmaku/special_danmaku_painter.dart';
 import 'package:canvas_danmaku/static_danmaku_painter.dart';
 import 'package:canvas_danmaku/utils/utils.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -140,6 +141,7 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
           style: TextStyle(
             fontSize: _option.fontSize,
             fontFamily: _option.fontFamily,
+            fontFamilyFallback: _option.fontFamilyFallback,
             height: _option.lineHeight,
           ),
         ),
@@ -168,6 +170,7 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
       fontSize: _option.fontSize,
       fontWeight: _option.fontWeight,
       fontFamily: _option.fontFamily,
+      fontFamilyFallback: _option.fontFamilyFallback,
     );
 
     final danmakuWidth = (content.selfSend
@@ -195,6 +198,7 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
           fontWeight: _option.fontWeight,
           strokeWidth: _option.strokeWidth,
           fontFamily: _option.fontFamily,
+          fontFamilyFallback: _option.fontFamilyFallback,
         ));
 
     for (var i = 0; i < _trackCount; i++) {
@@ -268,6 +272,7 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
                 fontWeight: _option.fontWeight,
                 strokeWidth: _option.strokeWidth,
                 fontFamily: _option.fontFamily,
+                fontFamilyFallback: _option.fontFamilyFallback,
               )),
         );
         if (_running && !_ticker.isActive) {
@@ -335,7 +340,8 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
     final clearParagraph = fontSizeChanged ||
         option.fontWeight != _option.fontWeight ||
         option.strokeWidth != _option.strokeWidth ||
-        option.fontFamily != _option.fontFamily;
+        option.fontFamily != _option.fontFamily ||
+        !listEquals(option.fontFamilyFallback, _option.fontFamilyFallback);
 
     final needRestart = _ticker.isActive && clearScroll && clearParagraph;
     if (needRestart) {
@@ -536,6 +542,7 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
                     fontWeight: _option.fontWeight,
                     strokeWidth: _option.strokeWidth,
                     fontFamily: _option.fontFamily,
+                    fontFamilyFallback: _option.fontFamilyFallback,
                     running: _running,
                     tick: value,
                   ),
@@ -560,6 +567,7 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
                     fontWeight: _option.fontWeight,
                     strokeWidth: _option.strokeWidth,
                     fontFamily: _option.fontFamily,
+                    fontFamilyFallback: _option.fontFamilyFallback,
                     tick: _notifier.value,
                   ),
                   size: widget.size,
@@ -581,6 +589,7 @@ class _DanmakuScreenState<T> extends State<DanmakuScreen<T>>
                     fontWeight: _option.fontWeight,
                     strokeWidth: _option.strokeWidth,
                     fontFamily: _option.fontFamily,
+                    fontFamilyFallback: _option.fontFamilyFallback,
                     running: _running,
                     tick: value,
                   ),

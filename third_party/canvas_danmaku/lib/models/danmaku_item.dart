@@ -74,14 +74,16 @@ class DanmakuItem<T> {
     double fontSize,
     int fontWeight,
     double strokeWidth,
-    String? fontFamily,
-  ) {
+    String? fontFamily, [
+    List<String>? fontFamilyFallback,
+  ]) {
     if (image == null) {
       final paragraph = DmUtils.generateParagraph(
         content: content,
         fontSize: fontSize,
         fontWeight: fontWeight,
         fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
       );
       image = DmUtils.recordDanmakuImage(
         contentParagraph: paragraph,
@@ -90,6 +92,7 @@ class DanmakuItem<T> {
         fontWeight: fontWeight,
         strokeWidth: strokeWidth,
         fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
       );
       width = paragraph.maxIntrinsicWidth +
           strokeWidth +

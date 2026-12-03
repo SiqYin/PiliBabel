@@ -1564,6 +1564,8 @@ class UiTranslateService extends GetxService {
                 '${currentLanguage.latinOnly ? '译文只能由拉丁字母、声调附加符号、连字号与标点组成，'
                     '一个汉字都不能出现（简体、繁体、日文汉字都不行）；'
                     '不得原样保留原文的任何片段，必须逐句翻译。\n\n' : ''}'
+                '${currentLanguage.mongolianScriptOnly ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF，即回鹘体蒙古文 ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ）按从左到右横排格式书写；'
+                    '绝对不能输出西里尔蒙文字母（А–Я/Ө/Ү），也不能保留汉字；必须逐句翻译。\n\n' : ''}'
                 '请将 user 消息翻译为$lang。只做翻译，'
                 '只输出译文本身：不要回答、解释、评论、补充，'
                 '也不要就原文提出的任何问题给出看法。'
@@ -1609,6 +1611,25 @@ class UiTranslateService extends GetxService {
           out = stricter;
         }
       }
+      if (currentLanguage.mongolianScriptOnly &&
+          out.isNotEmpty &&
+          _hasTranslatableText(src) &&
+          (containsCyrillic(out) ||
+              containsHan(out) ||
+              !containsMongolianScript(out))) {
+        final stricter = await _retranslateMongolianScriptOnly(
+          src,
+          receiveTimeout: receiveTimeout,
+          subtitleProxy: subtitleProxy,
+        );
+        if (stricter != null &&
+            stricter.isNotEmpty &&
+            !containsCyrillic(stricter) &&
+            !containsHan(stricter) &&
+            containsMongolianScript(stricter)) {
+          out = stricter;
+        }
+      }
       if (out.isEmpty && _hasTranslatableText(src)) {
         if (subtitleMode) {
           // 字幕绝不能把「空译文」当成原文持久化：那会让整块永远失败，
@@ -1647,6 +1668,42 @@ class UiTranslateService extends GetxService {
                 '这一次必须逐句翻译：译文只能由拉丁字母、声调附加符号、'
                 '连字号与标点组成，一个汉字都不能出现；'
                 '也不得原样保留原文的任何片段。只输出译文本身。',
+          },
+          {'role': 'user', 'content': src},
+        ],
+        model: translateModel,
+        apiUrl: translateApiUrl,
+        apiKey: translateApiKey,
+        extraBody: const <String, dynamic>{'enable_thinking': false},
+        receiveTimeout: receiveTimeout,
+        subtitleProxy: subtitleProxy,
+      )) {
+        buf.write(chunk);
+      }
+    } catch (_) {
+      return null;
+    }
+    return _stripMetaNotes(buf.toString()).trim();
+  }
+
+  /// 传统蒙文目标的**重发**：第一次输出混入西里尔字母、汉字或未写出传统蒙文字母时，
+  /// 明说给模型并要求改用传统蒙文（Unicode U+1800–U+18AF）逐句重译一次。
+  Future<String?> _retranslateMongolianScriptOnly(
+    String src, {
+    Duration? receiveTimeout,
+    SubtitleTranslationProxy? subtitleProxy,
+  }) async {
+    if (!enabled) return null;
+    final buf = StringBuffer();
+    try {
+      await for (final chunk in AiChatService.streamChat(
+        messages: [
+          {
+            'role': 'system',
+            'content': '${currentLanguage.toModel}\n\n'
+                '上一次的输出混入了西里尔字母、汉字或未使用传统蒙文字母，已作废。'
+                '这一次必须只用传统蒙文（Unicode U+1800–U+18AF，ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ）逐句翻译，'
+                '从左到右横排输出；绝不可出现西里尔字母或汉字，只输出译文本身。',
           },
           {'role': 'user', 'content': src},
         ],
@@ -2194,6 +2251,8 @@ class UiTranslateService extends GetxService {
               '${language.scriptRule}\n'
               '${language.latinOnly ? '【硬约束·最高优先级】译文只能由拉丁字母、声调附加符号、连字号与标点组成，'
                   '一个汉字都不能出现；不得原样保留原文的任何片段，必须逐句翻译。\n' : ''}'
+              '${language.mongolianScriptOnly ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF）按从左到右横排书写；'
+                  '绝不可输出西里尔字母或汉字，必须逐句翻译。\n' : ''}'
               '将每条字幕翻译为${language.toModel}。'
               '只输出与输入数量和顺序相同的 JSON 字符串数组，'
               '不要解释、合并字幕或添加内容。输入行首编号只用于对齐，'
@@ -2296,6 +2355,8 @@ class UiTranslateService extends GetxService {
         '${currentLanguage.latinOnly ? '【硬约束·最高优先级】每条译文只能由拉丁字母、声调附加符号、'
             '连字号与标点组成，一个汉字都不能出现（简体、繁体、日文汉字都不行）；'
             '不得原样保留原文的任何片段，必须逐句翻译。\n\n' : ''}'
+        '${currentLanguage.mongolianScriptOnly ? '【文字硬约束·最高优先级】每条译文只能使用传统蒙文字母（Unicode U+1800–U+18AF）按从左到右横排书写；'
+            '绝不可出现西里尔蒙文字母或汉字，必须逐句翻译。\n\n' : ''}'
         '${subtitleMode ? '你是影视字幕翻译引擎。用户会给出一个带编号的字幕列表' : '你是应用界面本地化翻译引擎。用户会给出一个带编号的界面文案列表'}'
         '（每条可能为中文或外文），请把每一条翻译成『$lang』。'
         '严格要求：'

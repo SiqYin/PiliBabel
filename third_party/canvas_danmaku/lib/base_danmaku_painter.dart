@@ -1,4 +1,5 @@
 import 'package:canvas_danmaku/canvas_danmaku.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 abstract base class BaseDanmakuPainter extends CustomPainter {
@@ -7,6 +8,7 @@ abstract base class BaseDanmakuPainter extends CustomPainter {
   final int fontWeight;
   final double strokeWidth;
   final String? fontFamily;
+  final List<String>? fontFamilyFallback;
   final bool running;
   final int batchThreshold;
   final int tick;
@@ -19,6 +21,7 @@ abstract base class BaseDanmakuPainter extends CustomPainter {
     required this.fontWeight,
     required this.strokeWidth,
     this.fontFamily,
+    this.fontFamilyFallback,
     required this.running,
     required this.tick,
     this.batchThreshold = 10, // 默认值为10，可以自行调整
@@ -48,6 +51,7 @@ abstract base class BaseDanmakuPainter extends CustomPainter {
         oldDelegate.fontSize != fontSize ||
         oldDelegate.fontWeight != fontWeight ||
         oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.fontFamily != fontFamily;
+        oldDelegate.fontFamily != fontFamily ||
+        !listEquals(oldDelegate.fontFamilyFallback, fontFamilyFallback);
   }
 }

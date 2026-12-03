@@ -55,6 +55,8 @@ class _GlossaryTablesPageState extends State<GlossaryTablesPage> {
     'silverpalace': '白银之城',
     'petitplanet': '星布谷地',
     'honkainexusanima': '崩坏：因缘精灵',
+    // 3.10.16：蓝色星原：旅谣
+    'azurpromilia': '蓝色星原：旅谣',
   };
 
   /// 词表分组：按「游戏」与「企划」两类展示。
@@ -62,6 +64,7 @@ class _GlossaryTablesPageState extends State<GlossaryTablesPage> {
     'genshin', 'hsr', 'zzz', 'wuwa', 'hi3', 'ak', 'ba', 'nikke',
     'uma', 'bd', 'r1999', 'yh',
     'silverpalace', 'petitplanet', 'honkainexusanima',
+    'azurpromilia',
   ];
   static const List<String> _projectIds = ['holo', 'niji', 'imas'];
 

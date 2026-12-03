@@ -704,6 +704,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     wordSpacing: 0.1,
     color: Colors.white,
     fontWeight: FontWeight.values[fontWeight],
+    fontFamilyFallback: AppFont.bundledFontFallback,
     backgroundColor: bgOpacity == 0
         ? null
         : Colors.black.withValues(alpha: bgOpacity),

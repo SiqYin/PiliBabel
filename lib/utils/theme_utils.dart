@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
@@ -37,7 +38,10 @@ abstract final class ThemeUtils {
 
     TextTheme? textTheme;
     if (fontWeight != .normal) {
-      final textStyle = TextStyle(fontWeight: fontWeight);
+      final textStyle = TextStyle(
+        fontWeight: fontWeight,
+        fontFamilyFallback: AppFont.bundledFontFallback,
+      );
       textTheme = TextTheme(
         displayLarge: textStyle,
         displayMedium: textStyle,
@@ -61,6 +65,7 @@ abstract final class ThemeUtils {
       useMaterial3: true,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
+      fontFamilyFallback: AppFont.bundledFontFallback,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
         elevation: 0,
@@ -72,6 +77,7 @@ abstract final class ThemeUtils {
           fontSize: 16,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
+          fontFamilyFallback: AppFont.bundledFontFallback,
           color: colorScheme.onSurface,
         ),
       ),
@@ -85,6 +91,7 @@ abstract final class ThemeUtils {
         backgroundColor: colorScheme.secondaryContainer,
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: AppFont.bundledFontFallback,
           fontWeight: fontWeight,
           color: colorScheme.onSecondaryContainer,
         ),
@@ -105,6 +112,7 @@ abstract final class ThemeUtils {
             letterSpacing: 0.1,
             fontWeight: FontWeight.w500,
             fontFamily: fontFamily,
+            fontFamilyFallback: AppFont.bundledFontFallback,
           ),
         ),
       ),
@@ -133,6 +141,7 @@ abstract final class ThemeUtils {
           fontSize: 18,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
+          fontFamilyFallback: AppFont.bundledFontFallback,
           color: colorScheme.onSurface,
         ),
         backgroundColor: colorScheme.surface,
@@ -151,6 +160,7 @@ abstract final class ThemeUtils {
           fontSize: 14,
           color: Colors.white,
           fontFamily: fontFamily,
+          fontFamilyFallback: AppFont.bundledFontFallback,
           fontWeight: fontWeight,
         ),
         decoration: const BoxDecoration(
