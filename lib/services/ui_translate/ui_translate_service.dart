@@ -1705,7 +1705,9 @@ class UiTranslateService extends GetxService {
     await MongolianConverter.ensureLoaded();
     return [
       for (final v in values)
-        containsCyrillic(v) ? MongolianConverter.convert(v) : v,
+        containsCyrillic(v)
+            ? MongolianConverter.localizeSymbols(MongolianConverter.convert(v))
+            : v,
     ];
   }
 

@@ -225,7 +225,9 @@ class VideoCardV extends StatelessWidget {
                   uiTxTight(videoItem.title),
                   maxLines: titleMaxLines ?? (Pref.videoTitleFull ? 4 : 2),
                   overflow: .ellipsis,
-                  style: const TextStyle(height: 1.38),
+                  style: TextStyle(
+                    height: Pref.uiTranslateLang == 'mn-Mong' ? 1.0 : 1.38,
+                  ),
                 ),
               ),
             ),

@@ -43,10 +43,15 @@ abstract final class ThemeUtils {
         : null;
 
     TextTheme? textTheme;
-    if (fontWeight != .normal) {
+    // 传统蒙文用竖写字体在横排界面渲染时行盒偏高，压低行高避免多行溢出/被裁。
+    final isMong = Pref.uiTranslateLang == 'mn-Mong';
+    if (fontWeight != .normal || isMong) {
       final textStyle = TextStyle(
-        fontWeight: fontWeight,
+        fontWeight: fontWeight == .normal ? null : fontWeight,
         fontFamilyFallback: fontFamilyFallback,
+        height: isMong ? 1.0 : null,
+        leadingDistribution:
+            isMong ? TextLeadingDistribution.even : null,
       );
       textTheme = TextTheme(
         displayLarge: textStyle,

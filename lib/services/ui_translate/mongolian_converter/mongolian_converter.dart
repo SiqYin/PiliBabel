@@ -67,4 +67,47 @@ abstract final class MongolianConverter {
     }
     return buf.toString();
   }
+
+  /// 传统蒙文数字/标点本地化：把阿拉伯数字 0–9 与常见西文句读标点转写为
+  /// 传统蒙古文对应字符（数字 U+1810–1819；句号 U+1803、逗号 U+1802、
+  /// 冒号 U+1804、感叹 U+1805、省略 U+1801）。由译文管线在 [convert] 之后调用，
+  /// 保持 [convert] 本身与 gege-converter golden 输出一致；跳过 `{...}` 占位符内部；
+  /// 动态数字（播放量/时长等）不经此转换；括号/引号等无传统蒙文对应者保持原样。
+  static String localizeSymbols(String s) {
+    final out = StringBuffer();
+    var depth = 0;
+    for (final r in s.runes) {
+      final ch = String.fromCharCode(r);
+      if (ch == '{') {
+        depth++;
+        out.write(ch);
+        continue;
+      }
+      if (ch == '}') {
+        if (depth > 0) depth--;
+        out.write(ch);
+        continue;
+      }
+      if (depth > 0) {
+        out.write(ch);
+        continue;
+      }
+      if (r >= 0x30 && r <= 0x39) {
+        out.writeCharCode(0x1810 + (r - 0x30));
+        continue;
+      }
+      final mapped = switch (ch) {
+        '.' => '\u1803',
+        ',' => '\u1802',
+        ':' => '\u1804',
+        ';' => '\u1802',
+        '!' => '\u1805',
+        '?' => '\u1802',
+        '\u2026' => '\u1801',
+        _ => null,
+      };
+      out.write(mapped ?? ch);
+    }
+    return out.toString();
+  }
 }
