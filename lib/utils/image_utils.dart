@@ -192,12 +192,12 @@ abstract final class ImageUtils {
       );
     }
     try {
-      final futures = imgList.map((url) async {
+      final futures = imgList.map((source) async {
+        // 默认保存原图：去掉 B 站图片的 "@480w_270h_1c.webp" 之类缩放/格式后缀，
+        // 取最高分辨率原图，不降低任何分辨率。
+        final url = originImgUrl(source);
         final name = Utils.getFileName(url);
-
-        final file = await CacheManager.manager.getSingleFile(
-          url.http2https,
-        );
+        final file = await CacheManager.manager.getSingleFile(url);
         return (filePath: file.path, name: name, statusCode: 200);
       });
       final result = await Future.wait(futures, eagerError: true);
@@ -250,6 +250,14 @@ abstract final class ImageUtils {
     r'\.(jpg|jpeg|png|webp|gif|avif)$',
     caseSensitive: false,
   );
+
+  /// 还原 B 站图片的原始地址：去掉 `@480w_270h_1c.webp` 等缩放/格式后缀，
+  /// 用于「保存封面/原图」时获取最高分辨率原图（不影响显示用的 thumbnailUrl）。
+  static String originImgUrl(String? src) {
+    if (src == null || src.isEmpty) return '';
+    return src.replaceFirst(_thumbRegex, '').http2https;
+  }
+
   static String safeThumbnailUrl(String? src) {
     if (src != null && _suffixRegex.hasMatch(src)) {
       return thumbnailUrl(src);

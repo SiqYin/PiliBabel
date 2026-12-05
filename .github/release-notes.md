@@ -1,10 +1,6 @@
-### PiliBabel v3.10.19
+### PiliBabel v3.10.20
 
-**Traditional Mongolian (mn-Mong) layout and numerals.**
+**Video covers are now saved at their original resolution.**
 
-- **Line height**: when the language is mn-Mong, all TextTheme styles get `height: 1.0` + even leading; the home-feed card title height changes from 1.38 to 1.0. Fixes clipped 4-line titles and multi-line buttons (e.g. the "Mine" quick entries) whose third line pressed onto the divider / overflowed.
-- **Numerals/punctuation**: after Cyrillic→Traditional-Mongolian transliteration, the translation pipeline converts Arabic digits 0–9 to Mongolian digits (U+1810–1819) and common Western sentence punctuation to Traditional Mongolian punctuation (。᠃, ，᠂, ：᠄, ！᠅, …᠁); `{0}` placeholders are skipped; dynamic numbers (views/duration/progress) are not globally replaced; brackets/quotes with no Traditional Mongolian equivalent are left as-is.
-- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 211/211, `verify_readmes.py` reports 45/45 READMEs at 3.10.19, Traditional-Chinese tail check passes.
-- Note: the default line height 1.0 may need real-device fine-tuning.
-
-**Thanks**: thanks to @masktao for reporting.
+- Saving a video cover strips Bilibili's `@…` resize/format suffix and downloads the highest-resolution original image, so a saved cover is never downscaled. It adds `ImageUtils.originImgUrl` and only affects the saved file, not the thumbnails used for on-screen display.
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 211/211, `verify_readmes.py` reports 45/45 READMEs at 3.10.20, and the Traditional-Chinese tail check passes.
