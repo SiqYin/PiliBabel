@@ -437,14 +437,26 @@ abstract final class PageUtils {
     String url, {
     LaunchMode mode = LaunchMode.externalApplication,
   }) async {
+    final uri = Uri.parse(url);
     try {
-      final uri = Uri.parse(url);
-      if (!await launchUrl(uri, mode: mode)) {
-        SmartDialog.showToast('Could not launch $url');
-      }
-    } catch (e) {
-      SmartDialog.showToast(e.toString());
+      if (await launchUrl(uri, mode: mode)) return;
+    } catch (_) {
+      // 系统没有能处理该 Intent 的 Activity（例如未安装 Google Maps）时会抛
+      // PlatformException(ACTIVITY_NOT_FOUND)。不要让原始异常文本弹给用户。
     }
+    // 回退：把 intent://www.google.com/... 还原成 https 网页，改用浏览器打开，
+    // 避免「无对应 App」时直接失败并把底层 Intent 原文暴露出来。
+    if (uri.scheme == 'intent' && uri.host.isNotEmpty) {
+      try {
+        final web = Uri.parse('https://${uri.host}${uri.path}');
+        if (await launchUrl(web, mode: LaunchMode.externalApplication)) {
+          return;
+        }
+      } catch (_) {
+        // 回退也失败时继续走下面的友好提示。
+      }
+    }
+    SmartDialog.showToast(uiTx('无法打开外部应用，可能未安装对应的 App'));
   }
 
   static Future<void> handleWebview(

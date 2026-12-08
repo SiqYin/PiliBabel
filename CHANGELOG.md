@@ -2,6 +2,14 @@
 
 按 Keep a Changelog 的思路编写,留个记录,方便知道每次更新都改了什么,也方便用户查看更新内容.
 
+## 3.10.21
+
+**修復打開外部連結失敗時的容錯（不再彈出原始異常代碼）。**
+
+- 內置 WebView 遇到 `intent://` 外部連結、設備上無對應 App（例如未安裝 Google Maps）時，`PageUtils.launchURL` 會自動把 `intent://host/path` 還原為 `https://host/path` 用瀏覽器打開；仍失敗才給友好提示「無法打開外部應用，可能未安裝對應的 App」，不再把 `PlatformException(ACTIVITY_NOT_FOUND, …)` 原文彈給用戶。
+- 一般 https 連結啟動失敗亦改為友好提示（不再輸出英文 Could not launch）。
+- 驗證：`flutter analyze` 0 error、全量 `flutter test` 211/211、README 45/45（3.10.21）、尾句繁體校驗通過。
+
 ## 3.10.20
 
 **保存視頻封面改為默認原圖（最高分辨率）。**
