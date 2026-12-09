@@ -22,6 +22,7 @@ import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -327,7 +328,12 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
                         children: [
                           const Icon(Icons.volume_up, size: 20),
                           Text(
-                            '播放器音量: ${(double.tryParse(player.getProperty('volume')) ?? 0).toStringAsFixed(1)}%',
+                            Pref.enableAppVolume
+                                ? uiTx('应用内音量开启时不生效')
+                                : uiTxP(
+                                    '播放器音量: {0}%',
+                                    [Pref.playerVolume.toStringAsFixed(0)],
+                                  ),
                             style: const TextStyle(fontSize: 14),
                           ),
                         ],
@@ -335,7 +341,11 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
                       onTap: () => showPlayerVolumeDialog(
                         context,
                         () {},
-                        onChanged: player.setVolume,
+                        onChanged: (value) =>
+                            widget.plPlayerController.setVolumeCapped(
+                              player,
+                              value / 100,
+                            ),
                       ),
                     ),
                 ],

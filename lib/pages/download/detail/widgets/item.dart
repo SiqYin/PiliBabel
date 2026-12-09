@@ -396,6 +396,7 @@ CoverTranslateButton(cover: entry.cover),
                     if (entry.isCompleted) ...[
                       Positioned(
                         left: 0,
+                        right: showMoreButton ? 29 : 0,
                         bottom: 0,
                         child: Obx(
                           () {
@@ -404,6 +405,8 @@ CoverTranslateButton(cover: entry.cover),
                             final owner = entry.ownerName;
                             return Text(
                               '${CacheManager.formatSize(entry.totalBytes)}${owner != null ? '  ${uiTx(owner)}' : ''}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 12,
                                 height: 1.6,

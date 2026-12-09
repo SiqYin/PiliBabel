@@ -166,6 +166,10 @@ class _MainAppState extends PopScopeState<MainApp>
     if (PlPlayerController.instance?.isDesktopPip ?? false) {
       return;
     }
+    if (await windowManager.isFullScreen() ||
+        await windowManager.isMaximized()) {
+      return;
+    }
     final Offset offset = await windowManager.getPosition();
     _setting.put(SettingBoxKey.windowPosition, [offset.dx, offset.dy]);
   }
@@ -173,6 +177,10 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   Future<void> onWindowResized() async {
     if (PlPlayerController.instance?.isDesktopPip ?? false) {
+      return;
+    }
+    if (await windowManager.isFullScreen() ||
+        await windowManager.isMaximized()) {
       return;
     }
     final Rect bounds = await windowManager.getBounds();

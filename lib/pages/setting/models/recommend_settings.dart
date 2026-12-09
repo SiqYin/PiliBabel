@@ -23,6 +23,23 @@ List<SettingsModel> get recommendSettings => [
     getSubtitle: () => '当前:「${Pref.rcmdMode.label}」',
     onTap: _showRcmdModeDialog,
   ),
+  getVideoFilterSelectModel(
+    title: uiTx('单次加载视频上限'),
+    suffix: uiTx('条'),
+    key: SettingBoxKey.rcmdLoadLimit,
+    values: [0, 10, 20, 30],
+    isFilter: false,
+    getValue: () => Pref.rcmdLoadLimit,
+    saveValue: Pref.setRcmdLoadLimit,
+    valueLabelBuilder: (value) =>
+        value == 0 ? uiTx('不限制') : uiTxP('{0} 条', [value]),
+    subtitleBuilder: (value) => uiTxP(
+      '分批展示已获取的推荐视频，当前设为「{0}」',
+      [value == 0 ? uiTx('不限制') : uiTxP('{0} 条', [value])],
+    ),
+    customValueValidator: (value) =>
+        value > 0 ? null : uiTx('请输入大于 0 的整数，或选择「不限制」'),
+  ),
   SwitchModel(
     title: uiTx('保留首页推荐刷新'),
     subtitle: uiTx('下拉刷新时保留上次内容'),
@@ -33,7 +50,8 @@ List<SettingsModel> get recommendSettings => [
       try {
         Get.find<RcmdController>()
           ..enableSaveLastData = value
-          ..lastRefreshAt = null;
+          ..lastRefreshAt = null
+          ..loadingState.refresh();
       } catch (e) {
         if (kDebugMode) debugPrint('$e');
       }
@@ -49,7 +67,8 @@ List<SettingsModel> get recommendSettings => [
       try {
         Get.find<RcmdController>()
           ..savedRcmdTip = value
-          ..lastRefreshAt = null;
+          ..lastRefreshAt = null
+          ..loadingState.refresh();
       } catch (e) {
         if (kDebugMode) debugPrint('$e');
       }

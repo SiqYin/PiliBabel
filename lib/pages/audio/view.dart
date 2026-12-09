@@ -46,6 +46,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -807,10 +808,12 @@ class _AudioPageState extends State<AudioPage> {
                     dense: true,
                     leading: const Icon(Icons.volume_up, size: 20),
                     title: Text(
-                      uiTxP(
-                        '播放器音量: {0}%',
-                        [player.getProperty('volume').subLength(3)],
-                      ),
+                      Pref.enableAppVolume
+                          ? uiTx('应用内音量开启时不生效')
+                          : uiTxP(
+                              '播放器音量: {0}%',
+                              [Pref.playerVolume.toStringAsFixed(0)],
+                            ),
                       style: const TextStyle(fontSize: 14),
                     ),
                     onTap: () {
@@ -818,7 +821,10 @@ class _AudioPageState extends State<AudioPage> {
                       showPlayerVolumeDialog(
                         context,
                         () {},
-                        onChanged: player.setVolume,
+                        onChanged: (value) => _controller.setVolumeCapped(
+                          player,
+                          value / 100,
+                        ),
                       );
                     },
                   ),

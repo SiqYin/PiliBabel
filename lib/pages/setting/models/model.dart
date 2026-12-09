@@ -438,17 +438,32 @@ SettingsModel getVideoFilterSelectModel({
   int defaultValue = 0,
   bool isFilter = true,
   ValueChanged<int>? onChanged,
+  ValueGetter<int>? getValue,
+  Future<void> Function(int)? saveValue,
+  String Function(int)? valueLabelBuilder,
+  String Function(int)? subtitleBuilder,
+  String? Function(int)? customValueValidator,
 }) {
   assert(!isFilter || onChanged != null);
-  int value = GStorage.setting.get(key, defaultValue: defaultValue);
+  assert(
+    (getValue == null) == (saveValue == null),
+    'getValue 和 saveValue 必须成对提供',
+  );
+  final persistValue =
+      saveValue ?? (int value) => GStorage.setting.put(key, value);
+  int value =
+      getValue?.call() ?? GStorage.setting.get(key, defaultValue: defaultValue);
   return NormalModel(
-    title: '$title${isFilter ? '过滤' : ''}',
+    title: '$title${isFilter ? uiTx('过滤') : ''}',
     leading: const Icon(Icons.timelapse_outlined),
     subtitle: subtitle,
     getSubtitle: subtitle == null
-        ? () => isFilter
-              ? '过滤掉$title小于「$value${suffix ?? ""}」的视频'
-              : '当前$title:「$value${suffix ?? ""}」'
+        ? () {
+            if (subtitleBuilder != null) return subtitleBuilder(value);
+            return isFilter
+                ? uiTxP('过滤掉{0}小于「{1}{2}」的视频', [title, value, suffix ?? ''])
+                : uiTxP('当前{0}:「{1}{2}」', [title, value, suffix ?? '']);
+          }
         : null,
     onTap: (context, setState) async {
       var result = await showDialog<int>(
@@ -457,12 +472,18 @@ SettingsModel getVideoFilterSelectModel({
           title: uiTx('选择$title${isFilter ? '（0即不过滤）' : ''}'),
           value: value,
           values:
-              (values
+              (List<int>.of(values)
                     ..addIf(!values.contains(value), value)
                     ..sort())
-                  .map((e) => (e, suffix == null ? e.toString() : '$e $suffix'))
+                  .map(
+                    (e) => (
+                      e,
+                      valueLabelBuilder?.call(e) ??
+                          (suffix == null ? e.toString() : '$e $suffix'),
+                    ),
+                  )
                   .toList()
-                ..add((-1, '自定义')),
+                ..add((-1, uiTx('自定义'))),
         ),
       );
       if (result != null) {
@@ -488,9 +509,18 @@ SettingsModel getVideoFilterSelectModel({
                 ),
                 TextButton(
                   onPressed: () {
-                    // 上游修复：增加了 try-catch 防止解析错误
                     try {
-                      result = int.parse(valueStr);
+                      final parsed = int.tryParse(valueStr);
+                      if (parsed == null) {
+                        SmartDialog.showToast(uiTx('请输入有效的整数'));
+                        return;
+                      }
+                      final error = customValueValidator?.call(parsed);
+                      if (error != null) {
+                        SmartDialog.showToast(error);
+                        return;
+                      }
+                      result = parsed;
                       Get.back();
                     } catch (e) {
                       SmartDialog.showToast(e.toString());
@@ -502,11 +532,17 @@ SettingsModel getVideoFilterSelectModel({
             ),
           );
         }
-        if (result != -1) {
-          value = result!;
-          setState();
+        final selected = result;
+        if (selected != null && selected != -1) {
+          try {
+            await persistValue(selected);
+          } catch (e) {
+            SmartDialog.showToast(uiTxP('保存失败：{0}', [e]));
+            return;
+          }
+          value = selected;
           onChanged?.call(value);
-          GStorage.setting.put(key, value);
+          if (context.mounted) setState();
         }
       }
     },

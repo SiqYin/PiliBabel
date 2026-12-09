@@ -86,6 +86,7 @@ class _RcmdPageState extends State<RcmdPage>
     ColorScheme colorScheme,
     LoadingState<List<dynamic>?> loadingState,
   ) {
+    final lastRefreshAt = controller.lastRefreshAt;
     return switch (loadingState) {
       Loading() => _buildSkeleton,
       Success(:final response) =>
@@ -96,11 +97,12 @@ class _RcmdPageState extends State<RcmdPage>
                   // 距末尾还有 6 项就预取下一页：此前只在最后一项构建时才触发，
                   // 等于「滚到底才开始一次网络往返」，海外 RTT 高时必然看到白块。
                   // 基类 queryData 自带 isLoading 在途去重，多触发几次不会重复请求。
-                  if (index >= response.length - 6) {
+                  // 启用单次加载上限时改由 _loadMoreOnScroll 在真正向下滚近底部时触发。
+                  if (index >= response.length - 6 && Pref.rcmdLoadLimit == 0) {
                     controller.onLoadMore();
                   }
-                  if (controller.lastRefreshAt != null) {
-                    if (controller.lastRefreshAt == index) {
+                  if (lastRefreshAt != null) {
+                    if (lastRefreshAt == index) {
                       return GestureDetector(
                         onTap: () => controller
                           ..animateToTop()
@@ -119,7 +121,7 @@ class _RcmdPageState extends State<RcmdPage>
                         ),
                       );
                     }
-                    final actualIndex = index > controller.lastRefreshAt!
+                    final actualIndex = index > lastRefreshAt
                         ? index - 1
                         : index;
                     return VideoCardV(
@@ -146,7 +148,7 @@ class _RcmdPageState extends State<RcmdPage>
                     );
                   }
                 },
-                itemCount: controller.lastRefreshAt != null
+                itemCount: lastRefreshAt != null
                     ? response.length + 1
                     : response.length,
               )

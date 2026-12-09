@@ -58,6 +58,7 @@ mixin BlockMixin on GetxController {
   bool get preInitPlayer;
   int get currPosInMilliseconds;
   bool get isFullScreen => false;
+  bool get canAutoSkip => true;
 
   bool get isUgc;
   late final isBlock = isUgc || !blockConfig.enablePgcSkip;
@@ -86,6 +87,7 @@ mixin BlockMixin on GetxController {
       _blockListener?.cancel();
       final skipWhenSeekIntoSegment = blockConfig.blockSkipWhenSeekIntoSegment;
       _blockListener = player?.stream.position.listen((position) {
+        if (!canAutoSkip) return;
         int currentPos = position.inSeconds;
         if (currentPos != _lastBlockPos) {
           _lastBlockPos = currentPos;
@@ -100,12 +102,12 @@ mixin BlockMixin on GetxController {
                 (skipWhenSeekIntoSegment && item.segment.contains(msPos))) {
               switch (item.skipType) {
                 case SkipType.alwaysSkip:
-                  onSkip(item, isSeek: false);
+                  onSkip(item, isSeek: false, userInitiated: false);
                   break;
                 case SkipType.skipOnce:
                   if (!item.hasSkipped) {
                     item.hasSkipped = true;
-                    onSkip(item, isSeek: false);
+                    onSkip(item, isSeek: false, userInitiated: false);
                   }
                   break;
                 case SkipType.skipManually:
@@ -167,11 +169,15 @@ mixin BlockMixin on GetxController {
                           if (player!.state.playing) {
                             future = onSkip(
                               segmentModel,
+                              userInitiated: false,
                             );
                           } else {
                             player!.stream.playing.firstWhere((e) {
                               if (e) {
-                                future = onSkip(segmentModel);
+                                future = onSkip(
+                                  segmentModel,
+                                  userInitiated: false,
+                                );
                                 return true;
                               }
                               return false;
@@ -255,7 +261,11 @@ mixin BlockMixin on GetxController {
     }
   }
 
-  Future<void>? seekTo(Duration duration, {required bool isSeek});
+  Future<void>? seekTo(
+    Duration duration, {
+    required bool isSeek,
+    bool userInitiated = true,
+  });
 
   void _skipToast(SegmentModel item) {
     if (autoPlay && Pref.blockToast) {
@@ -270,11 +280,13 @@ mixin BlockMixin on GetxController {
     SegmentModel item, {
     bool isSkip = true,
     bool isSeek = true,
+    bool userInitiated = true,
   }) async {
     try {
       await seekTo(
         Duration(milliseconds: item.segment.$2),
         isSeek: isSeek,
+        userInitiated: userInitiated,
       );
       if (isSkip) {
         _skipToast(item);

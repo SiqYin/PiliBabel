@@ -58,6 +58,7 @@ class _RelatedVideoPanelState extends State<RelatedVideoPanel>
                 itemBuilder: (context, index) {
                   return VideoCardH(
                     videoItem: response[index],
+                    adaptive: true,
                     onRemove: () => _relatedController.loadingState
                       ..value.data!.removeAt(index)
                       ..refresh(),

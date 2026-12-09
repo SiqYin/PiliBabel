@@ -52,7 +52,7 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:PiliPlus/utils/video_utils.dart';
 import 'package:fixnum/fixnum.dart' show Int64;
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -211,14 +211,16 @@ class AudioController extends GetxController
       _lastVolume = null;
     }
     desktopVolume.value = volume;
-    player?.setVolume(volume * 100);
+    setVolumeCapped(player, volume);
   }
 
   void syncVolume([_]) {
     final volume = desktopVolume.value;
-    PlPlayerController.instance
-      ?..volume.value = volume
-      ..videoPlayerController?.setVolume(volume * 100);
+    if (PlPlayerController.instance case final instance?) {
+      instance
+        ..volume.value = volume
+        ..setVolumeCapped(instance.videoPlayerController, volume);
+    }
     GStorage.setting.put(SettingBoxKey.desktopVolume, volume.toPrecision(3));
   }
 
@@ -363,6 +365,7 @@ class AudioController extends GetxController
 
   Future<void>? onSeek(Duration duration) {
     if (kDebugMode) debugPrint('AudioController: onSeek to $duration');
+    _videoDetailController?.syncPositionFromAudio(duration);
     return player?.seek(duration);
   }
 
@@ -760,20 +763,25 @@ class AudioController extends GetxController
     if (_hasInit) return;
     _hasInit = true;
     assert(player == null, _subscriptions = null);
+    final initialVolume = PlatformUtils.isDesktop
+        ? desktopVolume.value
+        : (Pref.enableAppVolume ? 1.0 : Pref.playerVolume / 100);
     try {
       player = await Player.create(
         configuration: PlayerConfiguration(
           options: {
             if (Platform.isAndroid) 'ao': Pref.audioOutput,
-            'volume': PlatformUtils.isDesktop
-                ? (desktopVolume.value * 100).toString()
-                : (Pref.enableAppVolume ? 100.0 : Pref.playerVolume).toString(),
+            'volume': (initialVolume <= 1.0 ? initialVolume * 100 : 100.0)
+                .toString(),
             'volume-max': kMaxVolume.toString(),
             // C1.1 音频走专用缓存档（按时长给足，不按视频码率那套放大）
             ...Pref.initAudioBuffer(),
           },
         ),
       );
+      if (initialVolume > 1.0) {
+        await setVolumeCapped(player, initialVolume);
+      }
     } catch (e, s) {
       // 建播放器失败（内核初始化不了、音频输出被占）必须允许下次重试：
       // _hasInit 若继续保持 true，本页之后每一次 open 都会静默空转，
@@ -789,6 +797,26 @@ class AudioController extends GetxController
       player = null;
       return;
     }
+    _bindPlayerStreams();
+  }
+
+  @visibleForTesting
+  void attachForTesting({
+    required Player testPlayer,
+    VideoDetailController? videoDetailController,
+  }) {
+    _hasInit = true;
+    player = testPlayer;
+    _videoDetailController = videoDetailController;
+    heroTag = videoDetailController?.heroTag ?? '';
+    animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+    _bindPlayerStreams();
+  }
+
+  void _bindPlayerStreams() {
     final stream = player!.stream;
     _subscriptions = [
       stream.position.listen((position) {
@@ -796,7 +824,7 @@ class AudioController extends GetxController
         final seconds = position.inSeconds;
         if (seconds != this.position.value) {
           this.position.value = seconds;
-          _videoDetailController?.playedTime = position;
+          _videoDetailController?.syncPositionFromAudio(position);
           videoPlayerServiceHandler?.onPositionChange(position);
         }
       }),
@@ -872,7 +900,10 @@ class AudioController extends GetxController
           }
           return;
         }
-        _videoDetailController?.playedTime = player!.state.duration;
+        final dur = player?.state.duration;
+        if (dur != null && dur > Duration.zero) {
+          _videoDetailController?.syncPositionFromAudio(dur);
+        }
         videoPlayerServiceHandler?.onStatusChange(
           PlayerStatus.completed,
           false,
@@ -1283,7 +1314,11 @@ class AudioController extends GetxController
   int? get timeLength => player?.state.duration.inMilliseconds ?? 0;
 
   @override
-  Future<void>? seekTo(Duration duration, {required bool isSeek}) =>
+  Future<void>? seekTo(
+    Duration duration, {
+    required bool isSeek,
+    bool userInitiated = true,
+  }) =>
       onSeek(duration);
 
   @override

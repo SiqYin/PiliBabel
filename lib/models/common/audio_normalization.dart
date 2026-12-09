@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 import 'package:PiliPlus/models/video/play/url.dart' show Volume;
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:PiliPlus/utils/volume_boost.dart';
+import 'package:media_kit/media_kit.dart' show Player;
 
 enum AudioNormalization {
   disable('禁用'),
@@ -81,5 +83,11 @@ mixin AudioNormalizationMixin {
       return map;
     }
     return {_kNormalizationKey: audioNormalization};
+  }
+
+  /// [volume] 为播放器音量倍数，1.0 即 100%。
+  Future<void>? setVolumeCapped(Player? player, double volume) {
+    if (player == null) return null;
+    return VolumeBoost.setVolume(player, volume);
   }
 }

@@ -248,10 +248,14 @@ void main() async {
     );
     windowManager.waitUntilReadyToShow(windowOptions, () async {
       final windowSize = Pref.windowSize;
-      await windowManager.setBounds(
-        await calcWindowPosition(windowSize) & windowSize,
-      );
-      if (Pref.isWindowMaximized) await windowManager.maximize();
+      final (:bounds, :shouldMaximize) = await calcWindowBounds(windowSize);
+      await windowManager.setBounds(bounds);
+      if (Platform.isLinux && await windowManager.isFullScreen()) {
+        await windowManager.setFullScreen(false);
+      }
+      if (Pref.isWindowMaximized || (Platform.isLinux && shouldMaximize)) {
+        await windowManager.maximize();
+      }
       await windowManager.show();
       await windowManager.focus();
     });
