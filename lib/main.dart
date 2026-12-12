@@ -97,7 +97,33 @@ Future<void> _initTmpPath() async {
   tmpDirPath = (await getTemporaryDirectory()).path;
 }
 
+/// 便携版标记文件名。打便携包时在 exe 同目录放一个同名的空文件，应用启动即
+/// 判定为便携模式，把全部数据（hive 配置 / 图片缓存 / WebView 数据 / 默认下载
+/// 目录）都落到 exe 同目录下的 [_portableDataDirName] 里，实现「解压即用、拷走
+/// 带走」。便携包与安装包是同一份 exe，只能靠这个标记文件区分，安装版不含它。
+const _portableMarkerName = 'portable';
+
+/// 便携模式下的数据目录名（位于 exe 同目录）。
+const _portableDataDirName = 'PiliBabelData';
+
 Future<void> _initAppPath() async {
+  // 便携模式优先：exe 同目录存在标记文件时，数据目录改用 exe 旁的 data 文件夹，
+  // 不再写入 %APPDATA%\com.example\PiliBabel。仅 Windows 启用（对应便携 zip）。
+  if (Platform.isWindows) {
+    try {
+      final exeDir = path.dirname(Platform.resolvedExecutable);
+      if (File(path.join(exeDir, _portableMarkerName)).existsSync()) {
+        final dataDir = Directory(path.join(exeDir, _portableDataDirName));
+        if (!dataDir.existsSync()) {
+          dataDir.createSync(recursive: true);
+        }
+        appSupportDirPath = dataDir.path;
+        return;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('portable detection error: $e');
+    }
+  }
   appSupportDirPath = (await getApplicationSupportDirectory()).path;
 }
 

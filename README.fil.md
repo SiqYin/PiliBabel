@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.10.22
+## Talaan ng pagbabago: 2.6.x → 3.10.23
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -164,6 +164,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.9.x** — Pagkuha ng mga bagong feature mula sa PiliNara, pag-ayos ng lokal na download sa audio player, agarang paghahanap sa lahat ng search box na tumatanggap ng Simplified at Traditional Chinese, switch upang sumunod sa wika ng sistema, nakahiwalay na stream para sa pakikinig ng audio, nababagong laki ng font ng oras sa player, at paghila ng window kahit walang title bar.
 - **3.10.0–3.10.21** — Fullscreen layout editor, may-thread na mga komento, pamamahala ng fans medal, lokal na kasaysayan ng panonood kahit hindi naka-sign in at pag-ayos sa paghinto ng MediaProxy sa dulo ng video, naaayos na segundo ng pang-unang pagbasa ng subtitle, offline na transliterasyon para sa Tradisyonal na Mongolian gamit ang pinaikling font na Noto Sans Mongolian, pag-save ng cover sa orihinal na resolusyon, at pagbubukas sa browser para sa mga panlabas na link.
 - **3.10.22** — Isinama ang mga pagpapahusay mula sa PiliNara 2.2.1 (prayoridad sa pagpapatuloy ng panonood sa maraming account at pag-iingat sa manu-manong seek, pagsasabay ng progreso pagbalik mula sa pahina ng audio, pagpapalakas ng lakas ng tunog na nakahiwalay bawat mode, pane resizer na dikit sa gilid, switch para sa speed lock sa matagalang pindot, limitasyon ng batch sa mga rekomendasyon, at proteksyon sa hangganan ng window sa desktop); muling sinuri at pinalawak ang 19 na talahanayan ng glosaryo tungo sa 20,381 beripikadong entry (pinalawak ang *Silver Palace* at *Honkai: Nexus Anima* at tinanggal ang mga kalat na linya at sirang template).
+- **3.10.23** — Ang portable build ay tunay nang portable: ang mga setting, image cache, at WebView data ay nakaimbak sa folder na `PiliBabelData` sa tabi ng executable sa halip na `%APPDATA%`; ang direktoryo ng image cache ay maaari nang i-customize tulad ng download cache.
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

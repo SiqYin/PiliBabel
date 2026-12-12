@@ -1195,6 +1195,19 @@ abstract final class Pref {
   static num get maxCacheSize =>
       _setting.get(SettingBoxKey.maxCacheSize) ?? 1 << 30;
 
+  /// 图片缓存自定义目录；为空表示使用默认（应用数据目录下的
+  /// cached_network_image_ce）。仅桌面端生效。
+  static String? get imageCachePath =>
+      _setting.get(SettingBoxKey.imageCachePath);
+
+  static Future<void> setImageCachePath(String? value) async {
+    if (value == null || value.isEmpty) {
+      await _setting.delete(SettingBoxKey.imageCachePath);
+      return;
+    }
+    await _setting.put(SettingBoxKey.imageCachePath, value);
+  }
+
   static bool get optTabletNav =>
       _setting.get(SettingBoxKey.optTabletNav, defaultValue: true);
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.10.22
+## Journal des modifications : 2.6.x → 3.10.23
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.9.x** — Portage des nouveautés PiliNara, téléchargement local corrigé depuis le lecteur audio, recherche instantanée tolérante simplifié/traditionnel sur tous les champs, suivi automatique de la langue système, flux audio indépendant de la vidéo, taille d'horloge ajustable et déplacement sans bordure.
 - **3.10.0–3.10.21** — Éditeur d'interface plein écran, commentaires en fils, gestion des médailles de fan, historique local hors connexion et correction des gels en fin de MediaProxy, avance réglable des sous-titres, translittération mongole traditionnelle hors ligne avec police Noto Sans Mongolian allégée, sauvegarde des couvertures en résolution native et repli navigateur des liens externes.
 - **3.10.22** — Synchronisation des améliorations de PiliNara 2.2.1 (reprise multi-compte et maintien du seek manuel, synchronisation au retour de la page audio, amplification du volume isolée par mode, séparateur de volets affleurant, interrupteur de verrouillage de vitesse par appui long, taille des lots de recommandations et protection des bornes de fenêtre bureau) ; ré-audit et enrichissement du glossaire à 20 381 entrées vérifiées sur 19 tables (*Silver Palace*, *Honkai: Nexus Anima* complétés ; bruits et modèles corrompus nettoyés).
+- **3.10.23** — La version portable est désormais réellement portable : réglages, cache d'images et données WebView sont stockés dans un dossier `PiliBabelData` à côté de l'exécutable plutôt que dans `%APPDATA%` ; le répertoire du cache d'images est maintenant personnalisable comme celui du cache de téléchargement.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

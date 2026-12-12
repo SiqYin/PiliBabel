@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.10.22
+## Changelog: 2.6.x → 3.10.23
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -168,6 +168,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.9.x** — Upstream PiliNara feature sync, audio player local download fix, cross-script Simplified/Traditional live search across all search boxes, follow-system-language switch, decoupled listen-only audio streaming, resizable player time font, and frameless window dragging.
 - **3.10.0–3.10.21** — Fullscreen layout editor, threaded comments, fans-medal management, signed-out local watch history & MediaProxy stall fixes, adjustable subtitle lookahead, offline Traditional Mongolian transliteration with subsetted Noto Sans Mongolian font, original-resolution cover saving, and browser fallback for external links.
 - **3.10.22** — Syncs PiliNara 2.2.1 improvements (multi-account playback resume, audio-page return progress sync, volume boost with mode isolation, edge-flush pane resizer, long-press speed-lock toggle, recommendation batch size, and desktop window bounds guard); re-audits and expands the 19-table game glossary to 20,381 verified entries (expanding *Silver Palace* and *Honkai: Nexus Anima* while removing noisy rows and broken template cells).
+- **3.10.23** — Portable build is now truly portable: settings, image cache, and WebView data are stored under a `PiliBabelData` folder next to the executable instead of `%APPDATA%`; the image-cache directory is now customizable like the download cache.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

@@ -91,6 +91,12 @@ List<SettingsModel> get extraSettings => [
       leading: const Icon(Icons.storage),
       onTap: _showDownPathDialog,
     ),
+    NormalModel(
+      title: uiTx('图片缓存路径'),
+      getSubtitle: () => Pref.imageCachePath ?? uiTx('默认（应用数据目录内）'),
+      leading: const Icon(Icons.image_outlined),
+      onTap: _showImageCachePathDialog,
+    ),
   ] else if (Platform.isAndroid)
     SwitchModel(
       title: uiTx('允许三方APP访问私有存储'),
@@ -900,6 +906,46 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
             setState();
             Get.find<DownloadService>().initDownloadList();
             GStorage.setting.put(SettingBoxKey.downloadPath, path);
+          },
+          child: Text(uiTx('设置新路径'), style: const TextStyle(fontSize: 14)),
+        ),
+      ],
+    ),
+  );
+}
+
+void _showImageCachePathDialog(BuildContext context, VoidCallback setState) {
+  showDialog(
+    context: context,
+    builder: (context) => SimpleDialog(
+      clipBehavior: Clip.hardEdge,
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      children: [
+        if (Pref.imageCachePath != null)
+          DialogOption(
+            onPressed: () {
+              Get.back();
+              Utils.copyText(Pref.imageCachePath!);
+            },
+            child: Text(uiTx('复制'), style: const TextStyle(fontSize: 14)),
+          ),
+        DialogOption(
+          onPressed: () async {
+            Get.back();
+            await Pref.setImageCachePath(null);
+            setState();
+            SmartDialog.showToast(uiTx('已重置，重启应用后生效'));
+          },
+          child: Text(uiTx('重置为默认'), style: const TextStyle(fontSize: 14)),
+        ),
+        DialogOption(
+          onPressed: () async {
+            Get.back();
+            final path = await FilePicker.getDirectoryPath();
+            if (path == null || path.isEmpty) return;
+            await Pref.setImageCachePath(path);
+            setState();
+            SmartDialog.showToast(uiTx('已设置，重启应用后生效'));
           },
           child: Text(uiTx('设置新路径'), style: const TextStyle(fontSize: 14)),
         ),

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.10.22
+## Dziennik zmian: 2.6.x → 3.10.23
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.9.x** — Przeniesienie nowości z PiliNara, poprawka lokalnego pobierania w odtwarzaczu audio, natychmiastowe wyszukiwanie z obsługą pisma uproszczonego i tradycyjnego we wszystkich polach, przełącznik języka systemu, niezależny strumień audio, skalowany zegar odtwarzacza i przeciąganie okien bez paska tytułu.
 - **3.10.0–3.10.21** — Edytor układu pełnoekranowego, wątkowane komentarze, zarządzanie odznakami fanów, lokalna historia oglądania bez logowania i usunięcie zacięć na końcu w MediaProxy, regulowane wyprzedzenie napisów, offline'owa transliteracja tradycyjnego pisma mongolskiego z odchudzonym fontem Noto Sans Mongolian, zapis okładek w pełnej rozdzielczości oraz awaryjne otwieranie linków zewnętrznych w przeglądarce.
 - **3.10.22** — Synchronizacja usprawnień z PiliNara 2.2.1 (priorytet wznawiania między kontami z ochroną ręcznego przewijania, synchronizacja postępu po powrocie ze strony audio, podbicie głośności z izolacją trybów, przylegający suwak podziału paneli, przełącznik blokady prędkości przy dłuższym przytrzymaniu, rozmiar partii rekomendacji i ochrona granic okna na pulpicie); ponowny przegląd 19 tabel słownika i rozszerzenie do 20 381 zweryfikowanych haseł (uzupełniono *Silver Palace* i *Honkai: Nexus Anima*, usunięto szum i uszkodzone szablony).
+- **3.10.23** — Wersja przenośna jest teraz naprawdę przenośna: ustawienia, pamięć podręczna obrazów i dane WebView są zapisywane w folderze `PiliBabelData` obok pliku wykonywalnego zamiast w `%APPDATA%`; katalog pamięci podręcznej obrazów można teraz dostosować tak jak pamięć podręczną pobierania.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

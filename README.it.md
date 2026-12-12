@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.10.22
+## Cronologia delle modifiche: 2.6.x → 3.10.23
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.9.x** — Porting delle novità da PiliNara, correzione del download locale dal lettore audio, ricerca istantanea compatibile con cinese semplificato/tradizionale in tutti i campi, interruttore per seguire la lingua di sistema, streaming audio scollegato dal video, carattere dell'orologio ridimensionabile e trascinamento di finestre senza barra del titolo.
 - **3.10.0–3.10.21** — Editor del layout a schermo intero, commenti a thread, gestione delle medaglie fan, cronologia locale senza accesso e correzione dei blocchi finali di MediaProxy, anticipo dei sottotitoli regolabile, traslitterazione offline del mongolo tradizionale con font Noto Sans Mongolian alleggerito, salvataggio delle copertine alla risoluzione originale e apertura nel browser per i link esterni.
 - **3.10.22** — Integra i miglioramenti di PiliNara 2.2.1 (priorità di ripresa multi-account e tutela della ricerca manuale, sincronizzazione dell'avanzamento al rientro dalla pagina audio, potenziamento volume isolato per modalità, divisore di riquadri a filo bordo, selettore di blocco velocità alla pressione prolungata, dimensione del lotto nei consigliati e controllo dei margini finestra su desktop); riesamina e amplia le 19 tabelle del glossario a 20.381 voci verificate (ampliando *Silver Palace* e *Honkai: Nexus Anima* ed eliminando righe spurie e modelli danneggiati).
+- **3.10.23** — La versione portable ora è davvero portatile: impostazioni, cache delle immagini e dati WebView vengono salvati in una cartella `PiliBabelData` accanto all'eseguibile invece che in `%APPDATA%`; la directory della cache immagini è ora personalizzabile come quella dei download.
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

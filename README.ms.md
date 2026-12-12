@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.10.22
+## Senarai perubahan: 2.6.x → 3.10.23
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.9.x** — Penyegerakan ciri baharu PiliNara, pembetulan muat turun tempatan pada pemain audio, carian langsung serasi Ringkas/Tradisional di semua kotak carian, suis ikut bahasa sistem, strim audio berasingan daripada video, saiz fon masa pemain boleh laras dan seretan tetingkap tanpa bar tajuk.
 - **3.10.0–3.10.21** — Penyunting susun atur skrin penuh, komen berutas, pengurusan lencana peminat, sejarah tontonan tempatan tanpa log masuk dan pembetulan sangkut penghujung MediaProxy, had pratangkap sari kata boleh laras, transliterasi Mongolia Tradisional luar talian dengan fon Noto Sans Mongolian terjuzuk, simpan kulit resolusi asal dan sandaran pelayar bagi pautan luar.
 - **3.10.22** — Menyelaraskan penambahbaikan PiliNara 2.2.1 (keutamaan sambung main berbilang akaun dan perlindungan seret manual, penyegerakan kemajuan apabila kembali dari halaman audio, penggalak kelantangan terasing mengikut mod, pembahagi panel rapat tepi, suis kunci kelajuan tekan lama, had kelompok cadangan dan pengawal sempadan tetingkap desktop); mengaudit semula serta mengembangkan 19 jadual glosari kepada 20,381 entri disahkan (menambah *Silver Palace* dan *Honkai: Nexus Anima* sambil membuang baris hingar dan templat rosak).
+- **3.10.23** — Versi mudah alih kini benar-benar mudah alih: tetapan, cache imej dan data WebView disimpan dalam folder `PiliBabelData` di sebelah fail boleh laku dan bukan di `%APPDATA%`; direktori cache imej kini boleh disesuaikan seperti cache muat turun.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

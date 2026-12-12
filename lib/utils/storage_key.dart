@@ -96,6 +96,7 @@ abstract final class SettingBoxKey {
       preReleaseUpdate = 'preReleaseUpdate',
       skipVersion = 'skipVersion',
       maxCacheSize = 'maxCacheSize',
+      imageCachePath = 'imageCachePath',
       defaultShowComment = 'defaultShowComment',
       replySortType = 'replySortType',
       reply2SortType = 'reply2SortType',

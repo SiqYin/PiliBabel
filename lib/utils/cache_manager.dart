@@ -44,6 +44,16 @@ abstract final class CacheManager {
     cacheDirectoryProvider:
         PlatformUtils.isDesktop
             ? () async {
+              // 优先用用户自定义的图片缓存目录；未设置或失效时回落到应用数据
+              // 目录下的 cached_network_image_ce。
+              final custom = Pref.imageCachePath;
+              if (custom != null && custom.isNotEmpty) {
+                final customDir = Directory(custom);
+                if (!customDir.existsSync()) {
+                  await customDir.create(recursive: true);
+                }
+                return customDir;
+              }
               final appSupportDirectory =
                   await getApplicationSupportDirectory();
               return Directory(

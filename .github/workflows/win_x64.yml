@@ -64,6 +64,9 @@ jobs:
 
       - name: Compress
         run: |
+          # 便携包标记：在 exe 同目录放一个空的 portable 文件，应用启动即进入便携
+          # 模式，把配置/缓存写入 exe 旁的 PiliBabelData 目录，而非 %APPDATA%。
+          New-Item -ItemType File -Path "Release/PiliBabel-Win/portable" -Force
           Compress-Archive -Path "Release/PiliBabel-Win" -DestinationPath "PiliBabel_windows_${{env.version}}_x64_portable.zip"
         shell: pwsh
 

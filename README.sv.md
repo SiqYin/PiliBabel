@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.10.22
+## Ändringslogg: 2.6.x → 3.10.23
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.9.x** — Portade nyheter från PiliNara, fixad lokal nedladdning i ljudspelaren, omedelbar sökning med stöd för förenklad och traditionell kinesiska i alla sökfält, reglage för systemspråk, frikopplad ljudströmning utan videoladdning, skalbar tidsfont och fönsterdragning utan namnlist.
 - **3.10.0–3.10.21** — Layoutredigerare i helskärm, trådade kommentarer, hantering av fanmedaljer, lokal visningshistorik utan inloggning och fixade avslutningsstopp i MediaProxy, justerbar förhandsladdning av undertexter, offline-translitterering till traditionell mongoliska med bantad Noto Sans Mongolian-font, sparning av omslag i originalupplösning och webbläsarreserv för externa länkar.
 - **3.10.22** — Synkroniserar förbättringar från PiliNara 2.2.1 (återupptagning mellan flera konton med skydd för manuell spolning, förloppssynk vid återgång från ljudsidan, volymförstärkning isolerad per läge, kantansluten paneldelare, växel för hastighetslås vid långtryck, batchstorlek i rekommendationer samt skydd för skrivbordsfönstrets gränser); omgranskar och utökar de 19 ordlistorna till 20 381 verifierade poster (*Silver Palace* och *Honkai: Nexus Anima* utökade, brus och trasiga mallceller borttagna).
+- **3.10.23** — Den portabla versionen är nu verkligt portabel: inställningar, bildcache och WebView-data sparas i mappen `PiliBabelData` bredvid den körbara filen i stället för `%APPDATA%`; mappen för bildcache kan nu anpassas precis som nedladdningscachen.
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

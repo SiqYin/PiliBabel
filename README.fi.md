@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.10.22
+## Muutoshistoria: 2.6.x → 3.10.23
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.9.x** — PiliNaran uusien ominaisuuksien tuonti, äänisoittimen paikallisen latauksen korjaus, yksinkertaistettua ja perinteistä kiinaa tukeva välitön haku kaikissa hakukentissä, järjestelmän kielen seurantakytkin, videon latauksesta erotettu äänitoisto, skaalautuva ajan fontti ja kehyksettömän ikkunan vetäminen.
 - **3.10.0–3.10.21** — Koko näytön asettelumuokkain, ketjutetut kommentit, fanimitalien hallinta, paikallinen katseluhistoria ilman kirjautumista sekä MediaProxyn lopun töksähtelykorjaukset, säädettävä tekstityksen ennakkokuormitus, offline-translitterointi perinteiselle mongolille karsitulla Noto Sans Mongolian -fontilla, kansikuvien tallennus alkuperäistarkkuudella ja selainvaratie ulkoisille linkeille.
 - **3.10.22** — Tuo PiliNara 2.2.1:n parannukset (tilien välinen toiston jatko ja manuaalisen kelauksen suojaus, edistymisen synkronointi äänisivulta palattaessa, tilakohtaisesti eristetty äänenvoimakkuuden tehostus, reunaan istuva ruutujakaja, pitkän painalluksen nopeuslukituksen kytkin, suosituserän koko ja työpöytäikkunan rajojen suojaus); tarkastaa uudelleen ja laajentaa 19 sanastotaulukkoa 20 381 vahvistettuun merkintään (*Silver Palace* ja *Honkai: Nexus Anima* täydennetty, kohinarivit ja rikkinäiset mallineet siivottu).
+- **3.10.23** — Siirrettävä versio on nyt aidosti siirrettävä: asetukset, kuvavälimuisti ja WebView-tiedot tallennetaan `PiliBabelData`-kansioon suoritettavan tiedoston viereen `%APPDATA%`:n sijaan; kuvavälimuistin hakemisto on nyt mukautettavissa kuten latausvälimuisti.
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

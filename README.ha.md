@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.10.22
+## Tarihin canje-canje: 2.6.x → 3.10.23
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.9.x** — Ɗauko sabbin fasalolin PiliNara, gyaran saukewar gida a mai kunna sauti, binciken take mai karɓar Sauƙaƙƙen/Al'adun Sinanci a duk akwatunan nema, maɓallin bin harshen na'ura, raba yaɗa sauti da ɗora bidiyo, girman rubutun lokaci mai daidaitawa da jan taga babu sandar take.
 - **3.10.0–3.10.21** — Mai gyaran tsarin cikakken allo, sharhi mai rassa, sarrafa lambobin yabo na magoya baya, tarihin kallo na gida ba tare da shiga ba da gyaran tsayawar ƙarshe a MediaProxy, saita daƙiƙun riga-kafi na rubutun ƙasa, canza rubutun Mongoliya na Gargajiya ba tare da intanet ba tare da rage girman font na Noto Sans Mongolian, adana murfi cikin asalin inganci da buɗe masu bincike ga hanyoyin haɗin waje.
 - **3.10.22** — An daidaita ingantattun abubuwa daga PiliNara 2.2.1 (fifikon cigaba da kunnawa tsakanin asusu da kariyar ja da hannu, daidaita ci gaba yayin komawa daga shafin sauti, ƙara ƙarar sauti da aka ware kowane yanayi, mai raba allo mai manne da gefe, maɓallin kulle gudu ta danna-dogon-lokaci, adadin rukuni na shawarwari da kariyar iyakokin taga a kwamfuta); an sake duba da faɗaɗa teburan ƙamus 19 zuwa kalmomi 20,381 da aka tantance (an faɗaɗa *Silver Palace* da *Honkai: Nexus Anima* tare da cire layukan hayaniya da samfuran da suka lalace).
+- **3.10.23** — Sigar portable yanzu ta zama ta gaske mai ɗaukar kai: ana ajiye saituna, cache ɗin hoto da bayanan WebView a cikin babban fayil ɗin `PiliBabelData` kusa da fayil ɗin aiwatarwa maimakon `%APPDATA%`; yanzu ana iya daidaita babban fayil ɗin cache ɗin hoto kamar cache ɗin saukarwa.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

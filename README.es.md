@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.10.22
+## Historial de cambios: 2.6.x → 3.10.23
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.9.x** — Portabilidad de mejoras de PiliNara, corrección de descarga local en modo audio, búsqueda instantánea simplificado/tradicional en toda la app, seguimiento del idioma del sistema, audio desacoplado del vídeo, fuente de reloj ajustable y arrastre de ventanas sin bordes.
 - **3.10.0–3.10.21** — Editor de interfaz a pantalla completa, comentarios en hilo, gestión de medallas de fans, historial local sin sesión, corrección de cortes finales en MediaProxy, anticipación de subtítulos configurable, transliteración sin conexión al mongol tradicional con fuente Noto Sans Mongolian recortada, guardado de portadas en resolución original y respaldo en navegador para enlaces externos.
 - **3.10.22** — Sincroniza las mejoras de PiliNara 2.2.1 (reanudación multi-cuenta y conservación del seek manual, sincronización de progreso al volver del audio, refuerzo de volumen aislado por modo, divisor de paneles al ras, interruptor de bloqueo de velocidad por pulsación larga, tamaño de lote en recomendados y resguardo de límites de ventana en escritorio); además reaudita y amplía las 19 tablas del glosario a 20 381 entradas verificadas (ampliando *Silver Palace* y *Honkai: Nexus Anima*, y eliminando ruido y plantillas dañadas).
+- **3.10.23** — La versión portátil ahora es realmente portátil: los ajustes, la caché de imágenes y los datos de WebView se guardan en una carpeta `PiliBabelData` junto al ejecutable en lugar de `%APPDATA%`; el directorio de caché de imágenes ya se puede personalizar como el de descargas.
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 
