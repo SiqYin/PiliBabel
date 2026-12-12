@@ -27,6 +27,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ensure unzip for flutter-action
+        # windows-latest 镜像已不自带 unzip，subosito/flutter-action 的 setup.sh
+        # 用它解压 Flutter SDK，缺失会 `unzip: command not found`（exit 127）。
+        run: choco install unzip -y --no-progress
+        shell: pwsh
+
       - name: Setup flutter
         uses: subosito/flutter-action@v2
         with:
