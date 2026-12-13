@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.23
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.24
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.10.0–3.10.21** — Kihariri cha mpangilio wa skrini nzima, maoni ya matawi, usimamizi wa medali za mashabiki, historia ya ndani ya kutazama bila kuingia na suluhu la kukwama mwishoni mwa MediaProxy, urefu unaoweza kubadilishwa wa kupakia manukuu mapema, unukuzi wa Kimongolia cha Jadi nje ya mtandao kwa fonti iliyopunguzwa ya Noto Sans Mongolian, kuhifadhi majalada katika ubora halisi na kufungua kivinjari kwa viungo vya nje.
 - **3.10.22** — Inasawazisha maboresho ya PiliNara 2.2.1 (kipaumbele cha kuendelea kutazama kati ya akaunti nyingi na ulinzi wa kupeleka mbele kwa mkono, usawazishaji wa maendeleo unaporudi kutoka ukurasa wa sauti, nyongeza ya sauti iliyotengwa kwa kila hali, kigawanya vidirisha kinacholingana na ukingo, swichi ya kufunga kasi kwa kubonyeza muda mrefu, ukubwa wa fungu la mapendekezo na ulinzi wa mipaka ya dirisha kwenye kompyuta); inakagua upya na kupanua majedwali 19 ya kamusi hadi maingizo 20,381 yaliyothibitishwa (*Silver Palace* na *Honkai: Nexus Anima* zimepanuliwa, mistari yenye kelele na violezo vilivyoharibika vimesafishwa).
 - **3.10.23** — Toleo la kubebeka sasa linaweza kubebeka kikweli: mipangilio, akiba ya picha na data ya WebView huhifadhiwa katika folda ya `PiliBabelData` kando ya faili tekelezwa badala ya `%APPDATA%`; saraka ya akiba ya picha sasa inaweza kubinafsishwa kama akiba ya vipakuliwa.
+- **3.10.24** — Kamusi ya michezo mingi imesasishwa na kupanuliwa: michezo 19 / viingilio 21,442 vilivyojengwa ndani. Silver Palace iko tayari kuzindua kwa viingilio 227 katika lugha tano (wahusika, mfumo wa vita, sarafu ya gacha, matukio), Arknights inafuata seva ya Kichina 80.2.0, Honkai: Star Rail inaongeza viingilio 1,071 na Uma 16.
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

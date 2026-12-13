@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.10.23
+## Değişiklik günlüğü: 2.6.x → 3.10.24
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -165,6 +165,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.10.0–3.10.21** — Tam ekran düzenleyici, dallanmış yorumlar, hayran rozeti yönetimi, oturumsuz yerel izleme geçmişi ve MediaProxy son takılma düzeltmeleri, ayarlanabilir altyazı ön yükleme süresi, küçültülmüş Noto Sans Mongolian yazı tipiyle çevrimdışı Geleneksel Moğolca çevriyazısı, özgün çözünürlükte kapak kaydetme ve dış bağlantılar için tarayıcı yedeği.
 - **3.10.22** — PiliNara 2.2.1 iyileştirmelerini eşitler (çoklu hesapta kaldığı yerden devam önceliği ve elle sarma koruması, ses sayfasından dönüşte ilerleme eşitleme, moda göre yalıtılmış ses yükseltme, kenara sıfır bölme çubuğu, uzun basarak hız kilitleme anahtarı, öneri grup boyutu ve masaüstü pencere sınır koruması); 19 tablolu terimler sözlüğünü yeniden denetleyip 20.381 doğrulanmış girdiye genişletir (*Silver Palace* ve *Honkai: Nexus Anima* zenginleştirildi, gürültülü satırlar ve bozuk şablonlar temizlendi).
 - **3.10.23** — Taşınabilir sürüm artık gerçekten taşınabilir: ayarlar, görsel önbelleği ve WebView verileri `%APPDATA%` yerine çalıştırılabilir dosyanın yanındaki `PiliBabelData` klasörüne kaydediliyor; görsel önbelleği dizini artık indirme önbelleği gibi özelleştirilebiliyor.
+- **3.10.24** — Çok dilli oyun sözlüğü yenilendi ve genişletildi: 19 oyun / 21.442 yerleşik girdi. Silver Palace, lansmana hazır: 227 beş dilli girdi (karakterler, savaş sistemi, gacha para birimi, etkinlikler), Arknights Çin sunucusu 80.2.0'i izliyor, Honkai: Star Rail 1.071 ve Uma 16 girdi ekliyor.
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

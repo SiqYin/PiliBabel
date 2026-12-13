@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.10.23
+## Histórico de alterações: 2.6.x → 3.10.24
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.10.0–3.10.21** — Editor de layout em tela cheia, comentários em árvore, gestão de medalhas de fã, histórico local sem login, correções no fim de vídeo no MediaProxy, antecipação ajustável de legendas, transliteração off-line para mongol tradicional com fonte Noto Sans Mongolian reduzida, capas em resolução original e fallback no navegador para links externos.
 - **3.10.22** — Sincroniza melhorias do PiliNara 2.2.1 (retomada multi-conta com proteção de seek manual, sincronização de progresso ao voltar da tela de áudio, reforço de volume isolado por modo, divisor de painéis rente à borda, chave para trava de velocidade por toque longo, limite de lote nas recomendações e proteção dos limites da janela no desktop); reaudita e amplia o glossário de 19 tabelas para 20.381 entradas verificadas (expandindo *Silver Palace* e *Honkai: Nexus Anima* e limpando ruídos e células quebradas).
 - **3.10.23** — A versão portátil agora é realmente portátil: configurações, cache de imagens e dados do WebView ficam numa pasta `PiliBabelData` ao lado do executável em vez de `%APPDATA%`; o diretório do cache de imagens agora pode ser personalizado como o de downloads.
+- **3.10.24** — Glossário multilíngue de jogos atualizado e ampliado: 19 jogos / 21.442 entradas embutidas. Silver Palace está pronto para o lançamento com 227 entradas em cinco idiomas (personagens, sistema de combate, moeda de gacha, eventos), Arknights segue o servidor chinês 80.2.0, Honkai: Star Rail ganha 1.071 entradas e Uma 16.
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

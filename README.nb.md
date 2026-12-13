@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.10.23
+## Endringslogg: 2.6.x → 3.10.24
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.10.0–3.10.21** — Oppsettsredigering i fullskjerm, trådede kommentarer, behandling av fanmedaljer, lokal historikk uten innlogging og løsning på stopp mot slutten i MediaProxy, justerbart forsprang for undertekster, frakoblet translitterering til tradisjonell mongolsk med beskåret Noto Sans Mongolian-skrift, lagring av omslag i originaloppløsning og nettleserreserveløsning for eksterne lenker.
 - **3.10.22** — Synkroniserer forbedringer fra PiliNara 2.2.1 (gjenopptaking mellom flere kontoer og vern av manuell spoling, fremdriftssynk når du returnerer fra lydsiden, volumforsterkning adskilt per modus, kantsammenføyd paneldeler, bryter for fartslaas ved langt trykk, batchstørrelse for anbefalinger og vern av vindusgrenser på skrivebordet); ettergår og utvider alle 19 ordlistene til 20 381 bekreftede oppføringer (*Silver Palace* og *Honkai: Nexus Anima* utvidet, støy og ødelagte malceller ryddet opp).
 - **3.10.23** — Den bærbare versjonen er nå virkelig bærbar: innstillinger, bildecache og WebView-data lagres i mappen `PiliBabelData` ved siden av den kjørbare filen i stedet for `%APPDATA%`; mappen for bildecache kan nå tilpasses som nedlastingscachen.
+- **3.10.24** — Flerspråkig spillordbok oppdatert og utvidet: 19 spill / 21 442 innebygde oppføringer. Silver Palace er klar til lanseringen med 227 oppføringer på fem språk (personer, kampsystem, gacha-valuta, arrangementer), Arknights følger den kinesiske serveren 80.2.0, Honkai: Star Rail legger til 1 071 oppføringer, og Uma 16.
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

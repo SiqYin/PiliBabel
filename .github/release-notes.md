@@ -1,9 +1,8 @@
-### PiliBabel v3.10.23
+### PiliBabel v3.10.24
 
-**Truly portable Windows build and a customizable image-cache directory.**
+**Multilingual game glossary fully refreshed and expanded for the Silver Palace launch.**
 
-- **Truly portable build**: The Windows portable package (`*_portable.zip`) now ships a `portable` marker file next to the executable. On launch, the app detects it and stores all data — Hive settings, image cache, WebView data, and the default download folder — inside a `PiliBabelData` folder beside the exe instead of `%APPDATA%\com.example\PiliBabel`. The installer build has no marker and keeps using the system application-data directory, so the two variants do not interfere.
-- **Customizable image-cache directory**: A new "Image cache path" setting on desktop lets you choose, reset, or copy the image-cache folder just like the download cache (takes effect after restart). When unset, the default location is used.
-- **Verification**: `flutter analyze --no-pub` reports 0 errors, the full `flutter test` suite passes 266/266, `verify_readmes.py` passes 45/45 at 3.10.23, and the Traditional-Chinese tail check passes.
-
-**Thanks**: Thanks to @masktao for the report.
+- **Glossary refresh**: All 19 game tables rebuilt from current upstream data — 21,442 embedded entries, 7,434 aliases, 2,856 fragment forms (up from 20,381 / 7,450 / 2,851).
+- **Silver Palace launch-ready**: 149 → 227 entries with five languages complete on 151 of them. New official five-language names for 21 characters and their titles, the combat system (Stun, Execution, Tactical Assault, the four combat roles, Casual Mode), six resonance effects, gacha currency (Revelation, Reactor Crystal, Simulation/Judgement/Deduction Shots, Philosopher's Stone, Gleamdrift Key), the Truthfinder's Warrant reward line, launch bundles (Grand Opening, Verity's Box, Puzzler's Box) and events (Starlight Gleaning, Mystery Unveiled, Curious Deductions). Also corrected three attribute rows whose Japanese values were misaligned.
+- **Arknights** follows the CN server 80.2.0 (5,771 rows, no regressions); **Honkai: Star Rail** grows 6,407 → 7,478; **Uma Musume** 348 → 364.
+- **Verification**: `verify_readmes.py` passes 45/45 at 3.10.24, the Traditional-Chinese tail check passes, and the full CI build is green on all three platforms.

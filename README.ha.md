@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.10.23
+## Tarihin canje-canje: 2.6.x → 3.10.24
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.10.0–3.10.21** — Mai gyaran tsarin cikakken allo, sharhi mai rassa, sarrafa lambobin yabo na magoya baya, tarihin kallo na gida ba tare da shiga ba da gyaran tsayawar ƙarshe a MediaProxy, saita daƙiƙun riga-kafi na rubutun ƙasa, canza rubutun Mongoliya na Gargajiya ba tare da intanet ba tare da rage girman font na Noto Sans Mongolian, adana murfi cikin asalin inganci da buɗe masu bincike ga hanyoyin haɗin waje.
 - **3.10.22** — An daidaita ingantattun abubuwa daga PiliNara 2.2.1 (fifikon cigaba da kunnawa tsakanin asusu da kariyar ja da hannu, daidaita ci gaba yayin komawa daga shafin sauti, ƙara ƙarar sauti da aka ware kowane yanayi, mai raba allo mai manne da gefe, maɓallin kulle gudu ta danna-dogon-lokaci, adadin rukuni na shawarwari da kariyar iyakokin taga a kwamfuta); an sake duba da faɗaɗa teburan ƙamus 19 zuwa kalmomi 20,381 da aka tantance (an faɗaɗa *Silver Palace* da *Honkai: Nexus Anima* tare da cire layukan hayaniya da samfuran da suka lalace).
 - **3.10.23** — Sigar portable yanzu ta zama ta gaske mai ɗaukar kai: ana ajiye saituna, cache ɗin hoto da bayanan WebView a cikin babban fayil ɗin `PiliBabelData` kusa da fayil ɗin aiwatarwa maimakon `%APPDATA%`; yanzu ana iya daidaita babban fayil ɗin cache ɗin hoto kamar cache ɗin saukarwa.
+- **3.10.24** — Kamus na yanayin da harshen yiri da faɗa ƙaramin: 19 game / 21,442 shirin cikin. Silver Palace yanzu shi da gaske a bamu da hankali: 227 kalmar cikin batuna harkokin zane-zane (manyan suka, yanayin yawo, kudi na gacha, harkokin); Arknights yana biya tsari na Sin 80.2.0; Honkai: Star Rail kafa 1,071 kalma; Uma kafa 16 kalma.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

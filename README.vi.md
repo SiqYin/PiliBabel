@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.10.23
+## Nhật ký thay đổi: 2.6.x → 3.10.24
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.10.0–3.10.21** — Trình chỉnh sửa bố cục toàn màn hình, bình luận phân nhánh, quản lý huy hiệu fan, lịch sử xem cục bộ khi chưa đăng nhập và sửa khựng cuối MediaProxy, chỉnh số giây tải trước phụ đề, chuyển tự tiếng Mông Cổ truyền thống ngoại tuyến kèm phông Noto Sans Mongolian rút gọn, lưu ảnh bìa độ phân giải gốc và mở trình duyệt dự phòng cho liên kết ngoài.
 - **3.10.22** — Đồng bộ cải tiến từ PiliNara 2.2.1 (ưu tiên khôi phục vị trí phát đa tài khoản và giữ thao tác tua tay, đồng bộ tiến độ khi rời trang nghe âm thanh, tăng âm lượng tách biệt từng chế độ, thanh chia khung sát viền, công tắc khóa tốc độ khi nhấn giữ, giới hạn lô đề xuất và bảo vệ khung cửa sổ máy tính); rà soát lại và mở rộng 19 bảng thuật ngữ lên 20.381 mục đã xác thực (bổ sung *Silver Palace*, *Honkai: Nexus Anima* và loại bỏ mục nhiễu cùng mẫu hỏng).
 - **3.10.23** — Bản portable giờ thực sự portable: cài đặt, bộ nhớ đệm ảnh và dữ liệu WebView được lưu trong thư mục `PiliBabelData` cạnh tệp thực thi thay vì `%APPDATA%`; thư mục bộ nhớ đệm ảnh nay có thể tùy chỉnh giống bộ nhớ đệm tải xuống.
+- **3.10.24** — Từ điển game đa ngôn ngữ được làm mới và mở rộng: 19 game / 21.442 mục nhúng. Silver Palace đã sẵn sàng ra mắt với 227 mục bằng năm ngôn ngữ (nhân vật, hệ thống chiến đấu, tiền gacha, sự kiện), Arknights đồng bộ máy chủ Trung Quốc 80.2.0, Honkai: Star Rail thêm 1.071 mục và Uma thêm 16 mục.
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.10.23
+## Wijzigingslog: 2.6.x → 3.10.24
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.10.0–3.10.21** — Editor voor volledig scherm, geneste reacties, beheer van fanmedailles, lokale kijkgeschiedenis zonder inloggen en verholpen haperingen aan het einde via MediaProxy, instelbare ondertitel-vooruitloop, offline omzetting naar Traditioneel Mongools met verkleind Noto Sans Mongolian-lettertype, omslagen opslaan in originele resolutie en browserterugval voor externe links.
 - **3.10.22** — Synchroniseert verbeteringen uit PiliNara 2.2.1 (hervatting tussen meerdere accounts met behoud van handmatig spoelen, voortgangssynchronisatie bij terugkeer uit audio, modusspecifieke volumeversterking, naadloze deelbalk aan de rand, schakelaar voor snelheidsvergrendeling bij lang indrukken, batchlimiet voor aanbevelingen en bescherming van desktopvenstergrenzen); controleert en breidt alle 19 termenlijsten uit tot 20.381 geverifieerde termen (*Silver Palace* en *Honkai: Nexus Anima* uitgebreid, ruisregels en kapotte sjablonen opgeschoond).
 - **3.10.23** — De draagbare versie is nu echt draagbaar: instellingen, afbeeldingscache en WebView-gegevens worden opgeslagen in een map `PiliBabelData` naast het uitvoerbare bestand in plaats van `%APPDATA%`; de map voor de afbeeldingscache is nu aanpasbaar, net als de downloadcache.
+- **3.10.24** — Meertalige spellenwoordenboek bijgewerkt en uitgebreid: 19 spellen / 21.442 ingebedde items. Silver Palace is klaar voor de lancering met 227 items in vijf talen (personages, vechtsysteem, gacha-valuta, evenementen), Arknights volgt de Chinese server 80.2.0, Honkai: Star Rail krijgt 1.071 items en Uma 16.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 
