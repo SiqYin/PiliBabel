@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.10.24
+## Senarai perubahan: 2.6.x → 3.10.25
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.10.22** — Menyelaraskan penambahbaikan PiliNara 2.2.1 (keutamaan sambung main berbilang akaun dan perlindungan seret manual, penyegerakan kemajuan apabila kembali dari halaman audio, penggalak kelantangan terasing mengikut mod, pembahagi panel rapat tepi, suis kunci kelajuan tekan lama, had kelompok cadangan dan pengawal sempadan tetingkap desktop); mengaudit semula serta mengembangkan 19 jadual glosari kepada 20,381 entri disahkan (menambah *Silver Palace* dan *Honkai: Nexus Anima* sambil membuang baris hingar dan templat rosak).
 - **3.10.23** — Versi mudah alih kini benar-benar mudah alih: tetapan, cache imej dan data WebView disimpan dalam folder `PiliBabelData` di sebelah fail boleh laku dan bukan di `%APPDATA%`; direktori cache imej kini boleh disesuaikan seperti cache muat turun.
 - **3.10.24** — Glosari permainan pelbagai bahasa dikemas kini dan diperluas: 19 permainan / 21.442 entri terbenam. Silver Palace bersedia untuk pelancaran dengan 227 entri lima bahasa (watak, sistem pertarungan, mata wang gacha, acara), Arknights meniru pelayan China 80.2.0, Honkai: Star Rail menambah 1.071 entri, dan Uma menambah 16.
+- **3.10.25** — Terjemahan sari kata kelompok tidak lagi menyekat main balik: jika segmen semasa tidak sempat diterjemah (huluan perlahan/gagal), main balik kembali ke sari kata asal dan terus berjalan bukannya berhenti selamanya; sambung semula secara manual tidak lagi ditarik balik ke jeda, dan had masa/cubaan setiap segmen dipendekkan.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

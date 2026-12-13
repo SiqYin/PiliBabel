@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.10.24
+## Ändringslogg: 2.6.x → 3.10.25
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.10.22** — Synkroniserar förbättringar från PiliNara 2.2.1 (återupptagning mellan flera konton med skydd för manuell spolning, förloppssynk vid återgång från ljudsidan, volymförstärkning isolerad per läge, kantansluten paneldelare, växel för hastighetslås vid långtryck, batchstorlek i rekommendationer samt skydd för skrivbordsfönstrets gränser); omgranskar och utökar de 19 ordlistorna till 20 381 verifierade poster (*Silver Palace* och *Honkai: Nexus Anima* utökade, brus och trasiga mallceller borttagna).
 - **3.10.23** — Den portabla versionen är nu verkligt portabel: inställningar, bildcache och WebView-data sparas i mappen `PiliBabelData` bredvid den körbara filen i stället för `%APPDATA%`; mappen för bildcache kan nu anpassas precis som nedladdningscachen.
 - **3.10.24** — Flerspråkig spelordbok uppdaterad och utökad: 19 spel / 21 442 inbäddade poster. Silver Palace är redo för lanseringen med 227 poster på fem språk (karaktärer, stridssystem, gacha-valuta, evenemang), Arknights följer den kinesiska servern 80.2.0, Honkai: Star Rail lägger till 1 071 poster och Uma 16.
+- **3.10.25** — Batchöversättning av undertexter blockerar inte längre uppspelningen: om det aktuella segmentet inte hinner översättas (långsam/fallerande uppström), faller uppspelningen tillbaka till originalundertexten och fortsätter i stället för att pausa för evigt; manuell återupptagning dras inte längre tillbaka till paus, och timeouts/omförsök per segment har kortats.
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

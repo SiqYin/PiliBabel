@@ -2055,6 +2055,9 @@ class VideoDetailController extends GetxController
   SubtitleTranslationSubscription? _subtitleSubscription;
   Worker? _subtitlePositionWorker;
   bool _pausedForSubtitleTranslation = false;
+  // 当前段已放弃「为字幕暂停」的阻塞（失败/超时降级放行），直到该段译出或会话结束。
+  bool _subtitleBufferGiveUp = false;
+  DateTime? _subtitlePauseStartedAt;
   int _subtitleErrorNotifiedGeneration = -1;
   int _subtitleGeneration = 0;
   bool _manualSubtitle = false;
@@ -2694,6 +2697,8 @@ class VideoDetailController extends GetxController
     _subtitleSubscription?.detach();
     _subtitleSubscription = null;
     _pausedForSubtitleTranslation = false;
+    _subtitleBufferGiveUp = false;
+    _subtitlePauseStartedAt = null;
     _subtitlePositionWorker?.dispose();
     _subtitlePositionWorker = null;
     _subtitleRefreshTrackId = null;
@@ -3132,6 +3137,10 @@ class VideoDetailController extends GetxController
           targetLanguage: target,
           resumeAheadSeconds:
               Pref.subtitleTranslationResumeAheadSeconds.toDouble(),
+          // 播放页：单块超时收紧到 15s、最多重试 1 次（快速失败 → 当前块判失败后
+          // 由 shouldBlockPlayback 降级放行，不再长时间卡住播放）。后台预翻译仍用默认 60s。
+          attemptTimeout: const Duration(seconds: 15),
+          maxRetries: 1,
           translate: (lines) async {
             if (Pref.uiTranslateLang != target) {
               throw StateError('Subtitle language changed');
@@ -3429,6 +3438,7 @@ class VideoDetailController extends GetxController
     // 我们这边会话放弃统一在 whenComplete 处理）。
     if (_pausedForSubtitleTranslation && !waitForComplete && !autoPauseForBuffer) {
       _pausedForSubtitleTranslation = false;
+      _subtitlePauseStartedAt = null;
       await PlPlayerController.playIfExists();
     }
     final realtimeReady = progress.isComplete || progress.currentPositionCovered;
@@ -3447,8 +3457,43 @@ class VideoDetailController extends GetxController
           !translatedSelected) {
         await setSubtitle(0);
       }
+      // 降级放行只作用于「实时缓冲自动暂停」路径；用户显式勾选「等翻译完成再播放」时
+      // 仍保持等待，其失败兜底交给协调器收尾（whenComplete）恢复。
+      if (!waitForComplete) {
+        // P1：已为字幕暂停，但用户手动把播放点开了（暂停标记还在而播放器在放）：
+        // 尊重用户意图，进入「本段降级放行」，本次不再自动暂停。
+        if (_pausedForSubtitleTranslation &&
+            plPlayerController.playerStatus.isPlaying) {
+          _pausedForSubtitleTranslation = false;
+          _subtitleBufferGiveUp = true;
+        }
+        // P3：为等当前块译出而暂停已超过宽限（上游慢/挂），放弃阻塞、放行原文继续播；
+        // 后台协调器仍会在后续轮次重试该块，用户也可点击重试。
+        if (!_subtitleBufferGiveUp &&
+            _pausedForSubtitleTranslation &&
+            _subtitlePauseStartedAt != null &&
+            DateTime.now().difference(_subtitlePauseStartedAt!) >=
+                const Duration(seconds: 12)) {
+          _subtitleBufferGiveUp = true;
+        }
+        if (_subtitleBufferGiveUp) {
+          _pausedForSubtitleTranslation = false;
+          _subtitlePauseStartedAt = null;
+          if (!plPlayerController.playerStatus.isPlaying) {
+            await PlPlayerController.playIfExists();
+          }
+          subtitleTranslationStatus.value = progress.failedChunks > 0
+              ? uiTxP(
+                  '本段暂无译文，正在后台重试（{0} 个分块出错，可点重试）',
+                  [progress.failedChunks],
+                )
+              : uiTx('本段暂无译文，正在后台翻译，已继续播放');
+          return;
+        }
+      }
       if (plPlayerController.playerStatus.isPlaying) {
         _pausedForSubtitleTranslation = true;
+        _subtitlePauseStartedAt ??= DateTime.now();
         await PlPlayerController.pauseIfExists();
       }
       if (waitForComplete) {
@@ -3466,6 +3511,10 @@ class VideoDetailController extends GetxController
       }
       return;
     }
+
+    // 不再阻塞：清除降级/计时状态，恢复正常放行。
+    _subtitleBufferGiveUp = false;
+    _subtitlePauseStartedAt = null;
 
     final now = DateTime.now();
     final renderChanged = progress.renderRevision > _lastSubtitleRenderRevision;
@@ -3487,6 +3536,7 @@ class VideoDetailController extends GetxController
         selectedSubtitleTrackId.value == update.trackId &&
         (progress.isComplete || realtimeReady)) {
       _pausedForSubtitleTranslation = false;
+      _subtitlePauseStartedAt = null;
       await PlPlayerController.playIfExists();
     }
   }

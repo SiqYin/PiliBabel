@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.24
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.25
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.10.22** — Inasawazisha maboresho ya PiliNara 2.2.1 (kipaumbele cha kuendelea kutazama kati ya akaunti nyingi na ulinzi wa kupeleka mbele kwa mkono, usawazishaji wa maendeleo unaporudi kutoka ukurasa wa sauti, nyongeza ya sauti iliyotengwa kwa kila hali, kigawanya vidirisha kinacholingana na ukingo, swichi ya kufunga kasi kwa kubonyeza muda mrefu, ukubwa wa fungu la mapendekezo na ulinzi wa mipaka ya dirisha kwenye kompyuta); inakagua upya na kupanua majedwali 19 ya kamusi hadi maingizo 20,381 yaliyothibitishwa (*Silver Palace* na *Honkai: Nexus Anima* zimepanuliwa, mistari yenye kelele na violezo vilivyoharibika vimesafishwa).
 - **3.10.23** — Toleo la kubebeka sasa linaweza kubebeka kikweli: mipangilio, akiba ya picha na data ya WebView huhifadhiwa katika folda ya `PiliBabelData` kando ya faili tekelezwa badala ya `%APPDATA%`; saraka ya akiba ya picha sasa inaweza kubinafsishwa kama akiba ya vipakuliwa.
 - **3.10.24** — Kamusi ya michezo mingi imesasishwa na kupanuliwa: michezo 19 / viingilio 21,442 vilivyojengwa ndani. Silver Palace iko tayari kuzindua kwa viingilio 227 katika lugha tano (wahusika, mfumo wa vita, sarafu ya gacha, matukio), Arknights inafuata seva ya Kichina 80.2.0, Honkai: Star Rail inaongeza viingilio 1,071 na Uma 16.
+- **3.10.25** — Tafsiri ya nakala za manukuu kwa mafungu haizuii tena uchezaji: ikiwa sehemu ya sasa haikutafsiriwa kwa wakati (chanzo cha juu polepole/kushindwa), uchezaji hurudi kwenye manukuu asili na kuendelea badala ya kusimama milele; kuendelea kwa mkono hakurudishwi kwenye kusitisha tena, na muda/wajaribio kwa kila sehemu vimefupishwa.
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

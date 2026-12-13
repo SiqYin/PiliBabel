@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.10.24
+## Catatan perubahan: 2.6.x → 3.10.25
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.10.22** — Menyinkronkan pembaruan PiliNara 2.2.1 (prioritas lanjut tonton lintas akun dan perlindungan geser manual, sinkronisasi progres saat kembali dari halaman audio, penguat volume terisolasi per mode, pembagi panel rapat tepi, sakelar kunci kecepatan tekan-lama, ukuran batch rekomendasi, dan penjaga batas jendela desktop); meninjau ulang serta memperluas 19 tabel glosarium gim menjadi 20.381 entri terverifikasi (melengkapi *Silver Palace* dan *Honkai: Nexus Anima*, serta membersihkan baris bising dan sel templat rusak).
 - **3.10.23** — Versi portabel kini benar-benar portabel: pengaturan, cache gambar, dan data WebView disimpan di folder `PiliBabelData` di samping file eksekusi, bukan di `%APPDATA%`; direktori cache gambar kini dapat disesuaikan seperti cache unduhan.
 - **3.10.24** — Glosari game multibahasa diperbarui dan diperluas: 19 game / 21.442 entri tersemat. Silver Palace kini siap luncur dengan 227 entri lima bahasa (karakter, sistem pertarungan, mata uang gacha, acara), Arknights mengikuti server Tiongkok 80.2.0, Honkai: Star Rail menambah 1.071 entri, dan Uma menambah 16.
+- **3.10.25** — Terjemahan subtitle batch tidak lagi membuat pemutaran tersendat: jika segmen saat ini tidak selesai diterjemahkan (upstream lambat/gagal), pemutaran kembali ke subtitle asli dan terus berjalan alih-alih berhenti selamanya; melanjutkan secara manual tidak lagi ditarik kembali ke jeda, dan batas waktu/percobaan per segmen dipersingkat.
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

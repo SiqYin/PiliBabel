@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.10.24
+## Changelog: 2.6.x → 3.10.25
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.10.22** — Syncs PiliNara 2.2.1 improvements (multi-account playback resume, audio-page return progress sync, volume boost with mode isolation, edge-flush pane resizer, long-press speed-lock toggle, recommendation batch size, and desktop window bounds guard); re-audits and expands the 19-table game glossary to 20,381 verified entries (expanding *Silver Palace* and *Honkai: Nexus Anima* while removing noisy rows and broken template cells).
 - **3.10.23** — Portable build is now truly portable: settings, image cache, and WebView data are stored under a `PiliBabelData` folder next to the executable instead of `%APPDATA%`; the image-cache directory is now customizable like the download cache.
 - **3.10.24** — Multilingual game glossary refreshed and expanded: 19 games / 21,442 embedded entries. Silver Palace is now launch-ready with 227 five-language entries (characters, combat system, gacha currency, events), Arknights follows the CN server 80.2.0, Honkai: Star Rail gains 1,071 entries, and Uma gains 16.
+- **3.10.25** — Subtitle batch translation no longer stalls playback: if the current segment can't be translated in time (slow/failing upstream), playback falls back to the original subtitle and keeps going instead of pausing forever; a manual resume is no longer pulled back into pause, and per-segment timeouts/retries are shortened for faster recovery.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.10.24
+## Değişiklik günlüğü: 2.6.x → 3.10.25
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -166,6 +166,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.10.22** — PiliNara 2.2.1 iyileştirmelerini eşitler (çoklu hesapta kaldığı yerden devam önceliği ve elle sarma koruması, ses sayfasından dönüşte ilerleme eşitleme, moda göre yalıtılmış ses yükseltme, kenara sıfır bölme çubuğu, uzun basarak hız kilitleme anahtarı, öneri grup boyutu ve masaüstü pencere sınır koruması); 19 tablolu terimler sözlüğünü yeniden denetleyip 20.381 doğrulanmış girdiye genişletir (*Silver Palace* ve *Honkai: Nexus Anima* zenginleştirildi, gürültülü satırlar ve bozuk şablonlar temizlendi).
 - **3.10.23** — Taşınabilir sürüm artık gerçekten taşınabilir: ayarlar, görsel önbelleği ve WebView verileri `%APPDATA%` yerine çalıştırılabilir dosyanın yanındaki `PiliBabelData` klasörüne kaydediliyor; görsel önbelleği dizini artık indirme önbelleği gibi özelleştirilebiliyor.
 - **3.10.24** — Çok dilli oyun sözlüğü yenilendi ve genişletildi: 19 oyun / 21.442 yerleşik girdi. Silver Palace, lansmana hazır: 227 beş dilli girdi (karakterler, savaş sistemi, gacha para birimi, etkinlikler), Arknights Çin sunucusu 80.2.0'i izliyor, Honkai: Star Rail 1.071 ve Uma 16 girdi ekliyor.
+- **3.10.25** — Altyazı toplu çevirisi artık oynatmayı kilitlemiyor: geçerli bölüm zamanında çevrilemezse (üst kaynak yavaş/hatalı), oynatma orijinal altyazıya dönüp devam eder, sonsuza dek durmaz; elle devam ettirme artık duraklamaya geri çekilmez ve bölüm başına zaman aşımı/yeniden deneme sayısı kısaltıldı.
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

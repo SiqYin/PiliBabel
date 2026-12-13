@@ -251,7 +251,7 @@ void main() {
     final twentySeconds = await updates[1]!.future;
     expect(twentySeconds.coverageAheadSeconds, 20);
     expect(SubtitleRealtimeBufferPolicy.canStart(twentySeconds, 60), isFalse);
-    expect(SubtitleRealtimeBufferPolicy.shouldPause(twentySeconds), isFalse);
+
 
     gates[1].complete();
     final fortySeconds = await updates[2]!.future;
@@ -266,13 +266,55 @@ void main() {
     job.setPosition(46);
     final lowBuffer = await lowBufferUpdate.future;
     expect(lowBuffer.coverageAheadSeconds, 14);
-    expect(SubtitleRealtimeBufferPolicy.shouldPause(lowBuffer), isTrue);
+
 
     job.cancel();
     for (final gate in gates.skip(3)) {
       gate.complete();
     }
     await running;
+  });
+
+  test('a failed current chunk degrades playback instead of blocking it', () {
+    final failed = SubtitleTranslationProgress(
+      phase: SubtitleTranslationPhase.translating,
+      completedChunks: 0,
+      totalChunks: 5,
+      processedCues: 20,
+      translatedCues: 0,
+      verifiedCues: 0,
+      totalCues: 100,
+      failedChunks: 1,
+      currentPositionCovered: false,
+      coverageAheadSeconds: 0,
+      remainingTimelineCovered: false,
+      renderRevision: 0,
+      renderedChunks: const [],
+      currentChunkFailed: true,
+    );
+    // 当前块已判失败 → 不再为它阻塞播放（降级放行原文），且允许开始观看。
+    expect(
+      SubtitleRealtimeBufferPolicy.shouldBlockPlayback(
+        failed,
+        waitForComplete: false,
+        autoPauseForBuffer: true,
+        translatedTrackSelected: true,
+        resumeAheadSeconds: 15,
+      ),
+      isFalse,
+    );
+    expect(SubtitleRealtimeBufferPolicy.canStart(failed, 15), isTrue);
+    // 「等翻译完成再播放」仍最高优先：用户显式选择时不能被降级放行绕过。
+    expect(
+      SubtitleRealtimeBufferPolicy.shouldBlockPlayback(
+        failed,
+        waitForComplete: true,
+        autoPauseForBuffer: true,
+        translatedTrackSelected: true,
+        resumeAheadSeconds: 15,
+      ),
+      isTrue,
+    );
   });
 
   test('does not reuse a cache identity when only cue timing changes', () {

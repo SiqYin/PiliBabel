@@ -36,6 +36,7 @@ class SubtitleTranslationProgress {
     required this.remainingTimelineCovered,
     required this.renderRevision,
     required this.renderedChunks,
+    this.currentChunkFailed = false,
   });
 
   final SubtitleTranslationPhase phase;
@@ -52,27 +53,28 @@ class SubtitleTranslationProgress {
   final int renderRevision;
   final List<int> renderedChunks;
 
+  /// 当前播放位置所在分块是否已被判定失败（本轮已移出待译集）。
+  /// 用于「当前段译不出来时降级放行原文」，避免死等整个会话放弃。
+  final bool currentChunkFailed;
+
   bool get isComplete => phase == SubtitleTranslationPhase.ready;
 
   double get ratio => totalCues == 0 ? 0 : translatedCues / totalCues;
 }
 
 abstract final class SubtitleRealtimeBufferPolicy {
-  static const double pauseAheadSeconds = 15;
-
   /// 「缓冲到多少秒才自动继续播放」由调用方传入（用户可在设置里调，默认 15、范围 5~120）。
+  /// 与 [shouldBlockPlayback] 统一：当前块已译且前方覆盖到 resumeAhead、或已译到结尾、
+  /// 或当前块已被判定失败（降级放行）、或整轨已完成，都可以开始/继续观看。
   static bool canStart(
     SubtitleTranslationProgress progress,
     double resumeAheadSeconds,
   ) =>
-      progress.currentPositionCovered &&
-      (progress.coverageAheadSeconds >= resumeAheadSeconds ||
-          progress.remainingTimelineCovered);
-
-  static bool shouldPause(SubtitleTranslationProgress progress) =>
-      !progress.currentPositionCovered ||
-      (!progress.remainingTimelineCovered &&
-          progress.coverageAheadSeconds < pauseAheadSeconds);
+      progress.isComplete ||
+      progress.currentChunkFailed ||
+      (progress.currentPositionCovered &&
+          (progress.coverageAheadSeconds >= resumeAheadSeconds ||
+              progress.remainingTimelineCovered));
 
   /// 播放是否应被字幕翻译阻塞。集中判定替代散在调用方的内联逻辑：
   /// waitForComplete 最高优先；关掉「实时不足自动暂停」后译文轨被选中
@@ -90,6 +92,9 @@ abstract final class SubtitleRealtimeBufferPolicy {
     // 放宽放行条件：只看「当前播放位置所在的字幕分块是否已有译文」，
     // 不再要求「前方连续 N 秒覆盖」，也不再用「译到结尾」兜底——避免长视频/慢引擎
     // 下退化成「等整集翻译」。resumeAheadSeconds 现仅用于翻译预取 lookahead，不阻塞播放。
+    // 当前块已被判定失败（接口拒绝/超时/校验不过）：降级放行原文继续播放，
+    // 不再为等它而死锁；后台协调器仍会在后续轮次重试该块。
+    if (progress.currentChunkFailed) return false;
     return !progress.currentPositionCovered;
   }
 }
@@ -790,7 +795,6 @@ abstract final class SubtitleCues {
 }
 
 class SubtitleTranslationJob {
-  static const _maxRetries = 2;
 
   SubtitleTranslationJob({
     required this.cues,
@@ -804,6 +808,7 @@ class SubtitleTranslationJob {
     this.cacheDirectory,
     this.retryDelay = const Duration(milliseconds: 250),
     this.attemptTimeout = const Duration(seconds: 60),
+    this.maxRetries = 2,
     this.contextOverlap = 4,
     this.targetLanguage,
     this.resumeAheadSeconds = 60,
@@ -819,6 +824,9 @@ class SubtitleTranslationJob {
   final SubtitleTranslationUpdate onUpdate;
   final Duration retryDelay;
   final Duration attemptTimeout;
+
+  /// 单个分块的最大重试次数（不含首次）。播放期可传更小值以快速失败。
+  final int maxRetries;
   final int contextOverlap;
   final String? targetLanguage;
 
@@ -1131,7 +1139,7 @@ class SubtitleTranslationJob {
     List<String> context,
     List<String> translatedContext,
   ) async {
-    for (var attempt = 0; attempt <= _maxRetries; attempt++) {
+    for (var attempt = 0; attempt <= maxRetries; attempt++) {
       try {
         final request =
             translateWithContext?.call(source, context) ?? translate(source);
@@ -1147,7 +1155,7 @@ class SubtitleTranslationJob {
         );
       } catch (error, stackTrace) {
         // Local state changes cannot be fixed by retrying and must stop work.
-        if (_cancelled || error is StateError || attempt == _maxRetries) {
+        if (_cancelled || error is StateError || attempt == maxRetries) {
           Error.throwWithStackTrace(error, stackTrace);
         }
         final delay = Duration(
@@ -1394,6 +1402,7 @@ class SubtitleTranslationJob {
         remainingTimelineCovered: coverage.remainingTimelineCovered,
         renderRevision: _renderRevision,
         renderedChunks: List.unmodifiable(renderedChunks),
+        currentChunkFailed: coverage.currentChunkFailed,
       ),
     );
   }
@@ -1402,6 +1411,7 @@ class SubtitleTranslationJob {
     bool currentPositionCovered,
     double coverageAheadSeconds,
     bool remainingTimelineCovered,
+    bool currentChunkFailed,
   })
   _coverageAtPosition() {
     if (cues.isEmpty) {
@@ -1409,6 +1419,7 @@ class SubtitleTranslationJob {
         currentPositionCovered: false,
         coverageAheadSeconds: 0,
         remainingTimelineCovered: false,
+        currentChunkFailed: false,
       );
     }
     final position = positionSeconds.toDouble();
@@ -1420,6 +1431,7 @@ class SubtitleTranslationJob {
         currentPositionCovered: true,
         coverageAheadSeconds: 0,
         remainingTimelineCovered: true,
+        currentChunkFailed: false,
       );
     }
     final currentChunk = cueIndex ~/ chunkSize;
@@ -1428,6 +1440,7 @@ class SubtitleTranslationJob {
         currentPositionCovered: false,
         coverageAheadSeconds: 0,
         remainingTimelineCovered: false,
+        currentChunkFailed: _failedChunkIndexes.contains(currentChunk),
       );
     }
     var lastChunk = currentChunk;
@@ -1440,6 +1453,7 @@ class SubtitleTranslationJob {
       currentPositionCovered: true,
       coverageAheadSeconds: max(0, coverageEnd - position),
       remainingTimelineCovered: lastChunk == total - 1,
+      currentChunkFailed: false,
     );
   }
 

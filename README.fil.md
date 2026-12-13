@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.10.24
+## Talaan ng pagbabago: 2.6.x → 3.10.25
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -166,6 +166,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.10.22** — Isinama ang mga pagpapahusay mula sa PiliNara 2.2.1 (prayoridad sa pagpapatuloy ng panonood sa maraming account at pag-iingat sa manu-manong seek, pagsasabay ng progreso pagbalik mula sa pahina ng audio, pagpapalakas ng lakas ng tunog na nakahiwalay bawat mode, pane resizer na dikit sa gilid, switch para sa speed lock sa matagalang pindot, limitasyon ng batch sa mga rekomendasyon, at proteksyon sa hangganan ng window sa desktop); muling sinuri at pinalawak ang 19 na talahanayan ng glosaryo tungo sa 20,381 beripikadong entry (pinalawak ang *Silver Palace* at *Honkai: Nexus Anima* at tinanggal ang mga kalat na linya at sirang template).
 - **3.10.23** — Ang portable build ay tunay nang portable: ang mga setting, image cache, at WebView data ay nakaimbak sa folder na `PiliBabelData` sa tabi ng executable sa halip na `%APPDATA%`; ang direktoryo ng image cache ay maaari nang i-customize tulad ng download cache.
 - **3.10.24** — Na-update at na-expand ang multilingual game glossary: 19 laro / 21,442 embedded entries. Handa na ang Silver Palace sa launch na may 227 entries sa limang wika (character, combat system, gacha currency, events), sinusunod ng Arknights ang Chinese server 80.2.0, nagdaragdag ng 1,071 entries ang Honkai: Star Rail at 16 ang Uma.
+- **3.10.25** — Hindi na hinaharang ng batch na pagsasalin ng subtitle ang pag-play: kung hindi maisalin nang nasa oras ang kasalukuyang segment (mabagal/bigo ang upstream), bumabalik ang playback sa orihinal na subtitle at nagpapatuloy sa halip na huminto nang tuluyan; ang manu-manong pag-resume ay hindi na hinihila pabalik sa pause, at pinaikli ang timeout/retry kada segment.
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 
