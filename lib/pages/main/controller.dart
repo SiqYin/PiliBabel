@@ -94,6 +94,12 @@ class MainController extends GetxController
     super.onInit();
     if (Pref.autoUpdate) {
       Update.checkUpdate();
+      // 启动瞬间网络/代理/DNS 常未就绪：延迟二次重查（force 绕过节流）。
+      // 首次成功后再查到同版本会被 `_lastNotifiedTag` 去重，不会重复弹窗；
+      // 两次都失败则触发一次轻提示（失败可见化）。
+      Future<void>.delayed(const Duration(seconds: 10), () {
+        if (!isClosed) Update.checkUpdate(true, true);
+      });
     }
 
     setNavBarConfig();

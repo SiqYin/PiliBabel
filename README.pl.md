@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.10.25
+## Dziennik zmian: 2.6.x → 3.10.26
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -167,6 +167,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.10.23** — Wersja przenośna jest teraz naprawdę przenośna: ustawienia, pamięć podręczna obrazów i dane WebView są zapisywane w folderze `PiliBabelData` obok pliku wykonywalnego zamiast w `%APPDATA%`; katalog pamięci podręcznej obrazów można teraz dostosować tak jak pamięć podręczną pobierania.
 - **3.10.24** — Wielojęzyczny słownik gier odświeżony i rozszerzony: 19 gier / 21 442 wbudowanych wpisów. Silver Palace jest gotowy do premiery z 227 wpisami w pięciu językach (postacie, system walki, waluta gacha, wydarzenia), Arknights podąża za chińskim serwerem 80.2.0, Honkai: Star Rail otrzymuje 1 071 wpisów, a Uma 16.
 - **3.10.25** — Wsadowe tłumaczenie napisów nie blokuje już odtwarzania: jeśli bieżący fragment nie zdąży się przetłumaczyć (wolne/błędne źródło), odtwarzanie wraca do oryginalnego napisu i trwa dalej zamiast zatrzymywać się na zawsze; ręczne wznowienie nie jest już cofane do pauzy, a limity czasu i ponowienia na fragment skrócono.
+- **3.10.26** — Ulepszona weryfikacja aktualizacji: ponowna weryfikacja po powrocie na pierwszy plan (z ograniczeniem) i jeszcze raz wkrótce po uruchomieniu, aby długo otwarta aplikacja nie przegapiła nowej wersji; jeśli automatyczna weryfikacja nadal zawodzi, zamiast całkowitej ciszy pojawia się krótkie powiadomienie.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

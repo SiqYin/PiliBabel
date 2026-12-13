@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.10.25
+## Cronologia delle modifiche: 2.6.x → 3.10.26
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -167,6 +167,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.10.23** — La versione portable ora è davvero portatile: impostazioni, cache delle immagini e dati WebView vengono salvati in una cartella `PiliBabelData` accanto all'eseguibile invece che in `%APPDATA%`; la directory della cache immagini è ora personalizzabile come quella dei download.
 - **3.10.24** — Glossario multilingue dei giochi aggiornato e ampliato: 19 giochi / 21.442 voci incorporate. Silver Palace è pronto al lancio con 227 voci in cinque lingue (personaggi, sistema di combattimento, valuta gacha, eventi), Arknights segue il server cinese 80.2.0, Honkai: Star Rail aggiunge 1.071 voci e Uma 16.
 - **3.10.25** — La traduzione batch dei sottotitoli non blocca più la riproduzione: se il segmento corrente non viene tradotto in tempo (sorgente lenta/guasta), la riproduzione torna al sottotitolo originale e continua invece di fermarsi per sempre; la ripresa manuale non viene più riportata in pausa, e timeout/tentativi per segmento sono ridotti.
+- **3.10.26** — Miglioramento del controllo aggiornamenti: ricontrolla al ritorno in primo piano (con limitazione) e ancora una volta poco dopo l'avvio, così un'app aperta a lungo non perde una nuova versione; se il controllo automatico fallisce ancora, mostra un breve avviso invece del silenzio totale.
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

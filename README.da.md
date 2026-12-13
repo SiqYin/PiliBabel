@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.10.25
+## Ændringslog: 2.6.x → 3.10.26
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -167,6 +167,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.10.23** — Den bærbare version er nu virkelig bærbar: indstillinger, billedcache og WebView-data gemmes i mappen `PiliBabelData` ved siden af den kørbare fil i stedet for `%APPDATA%`; mappen til billedcache kan nu tilpasses ligesom downloadcache.
 - **3.10.24** — Flersproget spilleordbog opdateret og udvidet: 19 spil / 21.442 indlejrede poster. Silver Palace er klar til lanceringen med 227 poster på fem sprog (personager, kampsystem, gacha-valuta, begivenheder), Arknights følger den kinesiske server 80.2.0, Honkai: Star Rail tilføjer 1.071 poster, og Uma tilføjer 16.
 - **3.10.25** — Batch-oversættelse af undertekster blokerer ikke længere afspilningen: hvis det aktuelle segment ikke bliver oversat i tide (langsom/fejlende upstream), falder afspilningen tilbage til den oprindelige undertekst og fortsætter i stedet for at pause for evigt; manuel genoptagelse trækkes ikke længere tilbage til pause, og timeouts/genforsøg pr. segment er forkortet.
+- **3.10.26** — Forbedret opdateringstjek: tjekker igen ved tilbagevenden til forgrunden (begrænset) og endnu en gang kort efter start, så en app, der har været åben længe, ikke går glip af en ny version; hvis det automatiske tjek stadig fejler, vises en kort meddelelse i stedet for total tavshed.
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

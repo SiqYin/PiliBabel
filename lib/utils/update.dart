@@ -23,9 +23,33 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class Update {
+  /// 自动检查的节流窗口：回前台/启动可能多次触发，避免频繁请求与重复弹窗。
+  static const Duration _autoCheckMinInterval = Duration(minutes: 30);
+  static DateTime? _lastAutoCheckAt;
+
+  /// 本进程内已提示过（弹出更新对话框）的版本 tag，避免同版本重复弹。
+  static String? _lastNotifiedTag;
+
+  /// 延迟二次检查仍失败时是否已轻提示过，避免每次启动刷屏。
+  static bool _autoFailureToastShown = false;
+
   // 检查更新
-  static Future<void> checkUpdate([bool isAuto = true]) async {
+  static Future<void> checkUpdate([
+    bool isAuto = true,
+    bool force = false,
+  ]) async {
     if (kDebugMode) return;
+    // 自动检查节流：非 force 时，距上次自动检查不足窗口则跳过。
+    // 回前台(AppLifecycleState.resumed) 与启动二次重查都走这里，靠它去抖；
+    // 延迟二次重查传 force=true 以绕过节流、覆盖「启动瞬间网络未就绪」。
+    if (isAuto && !force) {
+      final now = DateTime.now();
+      if (_lastAutoCheckAt != null &&
+          now.difference(_lastAutoCheckAt!) < _autoCheckMinInterval) {
+        return;
+      }
+    }
+    if (isAuto) _lastAutoCheckAt = DateTime.now();
     SmartDialog.dismiss();
     try {
       // 有界退避重试：覆盖「启动瞬间网络/代理尚未就绪」的窗口。更新检查本是
@@ -37,6 +61,14 @@ abstract final class Update {
           SmartDialog.showToast(uiTx('检查更新失败，GitHub接口未返回数据，请检查网络'));
         } else {
           _logCheckFailed();
+          // 失败可见化：延迟二次(force)仍拉取失败时轻提示一次，不再完全静默；
+          // 首次(启动)失败保持静默，给网络/代理自愈留时间。
+          if (force && !_autoFailureToastShown) {
+            _autoFailureToastShown = true;
+            SmartDialog.showToast(
+              uiTx('检查更新失败，请检查网络；可在「设置 - 检查更新」中重试'),
+            );
+          }
         }
         return;
       }
@@ -77,9 +109,12 @@ abstract final class Update {
         if (!isAuto) {
           SmartDialog.showToast(uiTx('已是最新版本'));
         }
-      } else if (isAuto && Pref.skipVersion == data['tag_name']) {
-        // 用户已选择跳过此版本，静默忽略
+      } else if (isAuto &&
+          (Pref.skipVersion == data['tag_name'] ||
+              _lastNotifiedTag == data['tag_name'])) {
+        // 用户已选择跳过此版本，或本进程已提示过该版本：静默忽略，避免回前台/二次检查重复弹窗
       } else {
+        if (isAuto) _lastNotifiedTag = '${data['tag_name']}';
         Map<String, dynamic>? bestAsset;
         if (Platform.isAndroid) {
           bestAsset = await _findBestAsset(data);

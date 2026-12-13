@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.25
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.26
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -167,6 +167,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.10.23** — Toleo la kubebeka sasa linaweza kubebeka kikweli: mipangilio, akiba ya picha na data ya WebView huhifadhiwa katika folda ya `PiliBabelData` kando ya faili tekelezwa badala ya `%APPDATA%`; saraka ya akiba ya picha sasa inaweza kubinafsishwa kama akiba ya vipakuliwa.
 - **3.10.24** — Kamusi ya michezo mingi imesasishwa na kupanuliwa: michezo 19 / viingilio 21,442 vilivyojengwa ndani. Silver Palace iko tayari kuzindua kwa viingilio 227 katika lugha tano (wahusika, mfumo wa vita, sarafu ya gacha, matukio), Arknights inafuata seva ya Kichina 80.2.0, Honkai: Star Rail inaongeza viingilio 1,071 na Uma 16.
 - **3.10.25** — Tafsiri ya nakala za manukuu kwa mafungu haizuii tena uchezaji: ikiwa sehemu ya sasa haikutafsiriwa kwa wakati (chanzo cha juu polepole/kushindwa), uchezaji hurudi kwenye manukuu asili na kuendelea badala ya kusimama milele; kuendelea kwa mkono hakurudishwi kwenye kusitisha tena, na muda/wajaribio kwa kila sehemu vimefupishwa.
+- **3.10.26** — Uboreshaji wa ukaguzi wa sasisho: hukagua tena unaporejea mbele (kwa kikomo) na mara moja zaidi muda mfupi baada ya kuanza, ili programu iliyofunguliwa kwa muda mrefu isikose toleo jipya; ikiwa ukaguzi wa kiotomatiki bado unashindwa, arifa fupi huonyeshwa badala ya ukimya kamili.
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.10.25
+## Wijzigingslog: 2.6.x → 3.10.26
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -167,6 +167,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.10.23** — De draagbare versie is nu echt draagbaar: instellingen, afbeeldingscache en WebView-gegevens worden opgeslagen in een map `PiliBabelData` naast het uitvoerbare bestand in plaats van `%APPDATA%`; de map voor de afbeeldingscache is nu aanpasbaar, net als de downloadcache.
 - **3.10.24** — Meertalige spellenwoordenboek bijgewerkt en uitgebreid: 19 spellen / 21.442 ingebedde items. Silver Palace is klaar voor de lancering met 227 items in vijf talen (personages, vechtsysteem, gacha-valuta, evenementen), Arknights volgt de Chinese server 80.2.0, Honkai: Star Rail krijgt 1.071 items en Uma 16.
 - **3.10.25** — Batch-ondertitelvertaling blokkeert de weergave niet meer: als het huidige segment niet op tijd vertaald wordt (trage/mislukte upstream), valt de weergave terug op de originele ondertitel en gaat door in plaats van voorgoed te pauzeren; handmatig hervatten wordt niet meer teruggetrokken in pauze, en time-outs/pogingen per segment zijn verkort.
+- **3.10.26** — Verbeterde update-controle: controleert opnieuw bij terugkeer naar de voorgrond (met beperking) en nog eens kort na het starten, zodat een lang geopende app een nieuwe versie niet mist; als de automatische controle nog steeds mislukt, verschijnt een korte melding in plaats van volledige stilte.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

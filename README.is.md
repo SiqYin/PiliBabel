@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.10.25
+## Breytingaskrá: 2.6.x → 3.10.26
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -167,6 +167,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.10.23** — Flytjanlega útgáfan er nú sannarlega flytjanleg: stillingar, myndaskyndaforði og WebView-gögn vistast í möppunni `PiliBabelData` við hlið keyrsluskrárinnar í stað `%APPDATA%`; möppu myndaskyndaforðans er nú hægt að sérsníða eins og niðurhalsskyndaforðann.
 - **3.10.24** — Fjöltyngilegt orðasafn leikja uppfært og víða: 19 leikir / 21 442 fælinguð inngöngur. Silver Palace er búið að vera tilbúið að ræsa með 227 inngöngum á fimm tungumálum (persónur, bardagakerfi, gjaldmiðill, atburðir), Arknights fylgir Kínverska netþjóninum 80.2.0, Honkai: Star Rail bætir við 1 071 inngöngum og Uma 16.
 - **3.10.25** — Hópfþýðing texta stöðvar ekki lengur spilun: ef núverandi hluti þýðist ekki í tæka tíð (hæg/brestur uppstreymis), fellur spilunin aftur á upprunalega textann og heldur áfram í stað þess að stöðvast að eilífu; handvirk endurræsing er ekki lengur dregin aftur í pásu, og tímar/forsendur fyrir hvern hluta eru styttri.
+- **3.10.26** — Bætt uppfærsluathugun: athugar aftur við endurkomu í forgrunn (takmörkuð) og enn einu sinni skömmu eftir ræsingu, svo app sem hefur verið opið lengi missi ekki nýja útgáfu; ef sjálfvirk athugun mistekst enn birtist stutt tilkynning í stað algjörrar þögn.
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

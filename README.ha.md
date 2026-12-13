@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.10.25
+## Tarihin canje-canje: 2.6.x → 3.10.26
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -167,6 +167,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.10.23** — Sigar portable yanzu ta zama ta gaske mai ɗaukar kai: ana ajiye saituna, cache ɗin hoto da bayanan WebView a cikin babban fayil ɗin `PiliBabelData` kusa da fayil ɗin aiwatarwa maimakon `%APPDATA%`; yanzu ana iya daidaita babban fayil ɗin cache ɗin hoto kamar cache ɗin saukarwa.
 - **3.10.24** — Kamus na yanayin da harshen yiri da faɗa ƙaramin: 19 game / 21,442 shirin cikin. Silver Palace yanzu shi da gaske a bamu da hankali: 227 kalmar cikin batuna harkokin zane-zane (manyan suka, yanayin yawo, kudi na gacha, harkokin); Arknights yana biya tsari na Sin 80.2.0; Honkai: Star Rail kafa 1,071 kalma; Uma kafa 16 kalma.
 - **3.10.25** — Fassarar jumla ta fassarar ƙasa ba ta daina tsayar da kunnawa ba: idan ɓangaren na yanzu ba a iya fassara shi cikin lokaci ba (mai jinkiri/rauni na sama), kunnawa tana komawa ga ainihin fassarar ƙasa kuma tana ci gaba maimakon tsayawa har abada; sake farawa da hannu ba a ja shi zuwa dakatawa ba, kuma an taƙaita lokaci/sake gwadawa na kowane ɓangare.
+- **3.10.26** — Ingantaccen binciken sabuntawa: yana sake dubawa lokacin komawa gaban allo (mai iyaka) da kuma sau ɗaya jim kaɗan bayan farawa, don app da ya daɗe a buɗe kada ya rasa sabon sigar; idan binciken atomatik ya ci gaba da gazawa, ana nuna ɗan sanarwa maimakon cikakken shiru.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 
