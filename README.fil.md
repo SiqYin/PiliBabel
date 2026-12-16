@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.10.26
+## Talaan ng pagbabago: 2.6.x → 3.10.27
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -168,6 +168,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.10.24** — Na-update at na-expand ang multilingual game glossary: 19 laro / 21,442 embedded entries. Handa na ang Silver Palace sa launch na may 227 entries sa limang wika (character, combat system, gacha currency, events), sinusunod ng Arknights ang Chinese server 80.2.0, nagdaragdag ng 1,071 entries ang Honkai: Star Rail at 16 ang Uma.
 - **3.10.25** — Hindi na hinaharang ng batch na pagsasalin ng subtitle ang pag-play: kung hindi maisalin nang nasa oras ang kasalukuyang segment (mabagal/bigo ang upstream), bumabalik ang playback sa orihinal na subtitle at nagpapatuloy sa halip na huminto nang tuluyan; ang manu-manong pag-resume ay hindi na hinihila pabalik sa pause, at pinaikli ang timeout/retry kada segment.
 - **3.10.26** — Pagpapabuti ng pagsuri ng update: muling nagsusuri kapag bumalik sa foreground (may throttle) at isa pang beses ilang sandali pagkatapos magsimula, para hindi makaligtaan ng app na matagal nakabukas ang bagong bersyon; kung nabigo pa rin ang awtomatikong pagsuri, may maikling abiso sa halip na ganap na tahimik.
+- **3.10.27** — Sync mula sa upstream: ang two-finger double-tap sa player ay nag-toggle ng danmaku (may bagong setting switch); ang HTTP/2 ay nag-aanunsyo na rin ng http/1.1 kaya hindi na nabibigo ang TLS handshake sa mga server na http/1.1 lang ang sinusuportahan.
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

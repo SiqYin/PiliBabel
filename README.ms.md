@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.10.26
+## Senarai perubahan: 2.6.x → 3.10.27
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -168,6 +168,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.10.24** — Glosari permainan pelbagai bahasa dikemas kini dan diperluas: 19 permainan / 21.442 entri terbenam. Silver Palace bersedia untuk pelancaran dengan 227 entri lima bahasa (watak, sistem pertarungan, mata wang gacha, acara), Arknights meniru pelayan China 80.2.0, Honkai: Star Rail menambah 1.071 entri, dan Uma menambah 16.
 - **3.10.25** — Terjemahan sari kata kelompok tidak lagi menyekat main balik: jika segmen semasa tidak sempat diterjemah (huluan perlahan/gagal), main balik kembali ke sari kata asal dan terus berjalan bukannya berhenti selamanya; sambung semula secara manual tidak lagi ditarik balik ke jeda, dan had masa/cubaan setiap segmen dipendekkan.
 - **3.10.26** — Penambahbaikan semakan kemas kini: menyemak semula apabila kembali ke latar hadapan (berhad) dan sekali lagi sejurus selepas dimulakan, supaya aplikasi yang lama terbuka tidak terlepas versi baharu; jika semakan automatik masih gagal, notis ringkas dipaparkan dan bukan senyap sepenuhnya.
+- **3.10.27** — Penyegerakan huluan: ketik dua kali dengan dua jari pada pemain untuk menogol danmaku (suis tetapan baharu); HTTP/2 kini turut mengiklankan http/1.1 supaya pelayan yang hanya menyokong http/1.1 tidak lagi gagal genggaman tangan TLS.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

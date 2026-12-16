@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.10.26
+## Tarihin canje-canje: 2.6.x → 3.10.27
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -168,6 +168,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.10.24** — Kamus na yanayin da harshen yiri da faɗa ƙaramin: 19 game / 21,442 shirin cikin. Silver Palace yanzu shi da gaske a bamu da hankali: 227 kalmar cikin batuna harkokin zane-zane (manyan suka, yanayin yawo, kudi na gacha, harkokin); Arknights yana biya tsari na Sin 80.2.0; Honkai: Star Rail kafa 1,071 kalma; Uma kafa 16 kalma.
 - **3.10.25** — Fassarar jumla ta fassarar ƙasa ba ta daina tsayar da kunnawa ba: idan ɓangaren na yanzu ba a iya fassara shi cikin lokaci ba (mai jinkiri/rauni na sama), kunnawa tana komawa ga ainihin fassarar ƙasa kuma tana ci gaba maimakon tsayawa har abada; sake farawa da hannu ba a ja shi zuwa dakatawa ba, kuma an taƙaita lokaci/sake gwadawa na kowane ɓangare.
 - **3.10.26** — Ingantaccen binciken sabuntawa: yana sake dubawa lokacin komawa gaban allo (mai iyaka) da kuma sau ɗaya jim kaɗan bayan farawa, don app da ya daɗe a buɗe kada ya rasa sabon sigar; idan binciken atomatik ya ci gaba da gazawa, ana nuna ɗan sanarwa maimakon cikakken shiru.
+- **3.10.27** — Daidaitawa da sama: danna sau biyu da yatsu biyu akan mai kunnawa yana kunna/kashe danmaku (sabuwar maɓallin saiti); yanzu HTTP/2 yana sanar da http/1.1 don kada sabar da ke da http/1.1 kawai su kasa TLS handshake.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

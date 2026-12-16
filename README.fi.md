@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.10.26
+## Muutoshistoria: 2.6.x → 3.10.27
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -168,6 +168,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.10.24** — Monikielinen pelisanasto päivitetty ja laajennettu: 19 peliä / 21 442 upotettua sanaa. Silver Palace on valmiina julkaisuun 227 sanaan viidellä kielellä (hahmot, taistelujärjestelmä, gacha-valuutta, tapahtumat), Arknights seuraa kiinalaista palvelinta 80.2.0, Honkai: Star Rail lisää 1 071 sanaa ja Uma 16.
 - **3.10.25** — Tekstityksen eräkäännös ei enää pysäytä toistoa: jos nykyistä jaksoa ei ehditä kääntää (hidas/vikaantuva lähde), toisto palaa alkuperäiseen tekstitykseen ja jatkuu sen sijaan että pysähtyisi ikuisesti; manuaalinen jatkaminen ei enää palaa taukoon, ja jakson aikakatkaisut/uudelleenyritykset on lyhennetty.
 - **3.10.26** — Parannettu päivitystarkistus: tarkistaa uudelleen palattaessa etualalle (rajoitettu) ja vielä kerran pian käynnistyksen jälkeen, jotta kauan auki ollut sovellus ei jää paitsi uudesta versiosta; jos automaattinen tarkistus epäonnistuu edelleen, näytetään lyhyt ilmoitus täyden hiljaisuuden sijaan.
+- **3.10.27** — Ylävirran synkronointi: kahden sormen kaksoisnapautus soittimessa vaihtaa danmakun (uusi asetuskytkin); HTTP/2 ilmoittaa nyt myös http/1.1:n, joten vain http/1.1:tä tukevat palvelimet eivät enää epäonnistu TLS-kättelyssä.
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

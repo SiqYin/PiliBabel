@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.10.26
+## Catatan perubahan: 2.6.x → 3.10.27
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -168,6 +168,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.10.24** — Glosari game multibahasa diperbarui dan diperluas: 19 game / 21.442 entri tersemat. Silver Palace kini siap luncur dengan 227 entri lima bahasa (karakter, sistem pertarungan, mata uang gacha, acara), Arknights mengikuti server Tiongkok 80.2.0, Honkai: Star Rail menambah 1.071 entri, dan Uma menambah 16.
 - **3.10.25** — Terjemahan subtitle batch tidak lagi membuat pemutaran tersendat: jika segmen saat ini tidak selesai diterjemahkan (upstream lambat/gagal), pemutaran kembali ke subtitle asli dan terus berjalan alih-alih berhenti selamanya; melanjutkan secara manual tidak lagi ditarik kembali ke jeda, dan batas waktu/percobaan per segmen dipersingkat.
 - **3.10.26** — Peningkatan pemeriksaan pembaruan: memeriksa ulang saat kembali ke latar depan (dibatasi) dan sekali lagi tak lama setelah mulai, agar aplikasi yang lama terbuka tidak melewatkan versi baru; jika pemeriksaan otomatis tetap gagal, muncul pemberitahuan singkat alih-alih diam sepenuhnya.
+- **3.10.27** — Sinkronisasi upstream: ketuk dua kali dengan dua jari di pemutar untuk mengalihkan danmaku (ada sakelar pengaturan baru); HTTP/2 kini juga mengiklankan http/1.1 sehingga server yang hanya mendukung http/1.1 tidak lagi gagal handshake TLS.
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

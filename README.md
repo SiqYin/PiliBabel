@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.10.26
+## Changelog: 2.6.x → 3.10.27
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.10.24** — Multilingual game glossary refreshed and expanded: 19 games / 21,442 embedded entries. Silver Palace is now launch-ready with 227 five-language entries (characters, combat system, gacha currency, events), Arknights follows the CN server 80.2.0, Honkai: Star Rail gains 1,071 entries, and Uma gains 16.
 - **3.10.25** — Subtitle batch translation no longer stalls playback: if the current segment can't be translated in time (slow/failing upstream), playback falls back to the original subtitle and keeps going instead of pausing forever; a manual resume is no longer pulled back into pause, and per-segment timeouts/retries are shortened for faster recovery.
 - **3.10.26** — Update check improvements: re-checks when returning to the foreground (throttled) and once more shortly after launch, so a long-running app no longer misses a new release; if the auto check still fails, a brief notice is shown instead of failing silently.
+- **3.10.27** — Upstream sync: two-finger double-tap on the player toggles danmaku (with a new settings switch); HTTP/2 now also advertises http/1.1 so servers that only speak http/1.1 no longer fail the TLS handshake.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

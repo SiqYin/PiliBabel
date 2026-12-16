@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.10.26
+## Nhật ký thay đổi: 2.6.x → 3.10.27
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -168,6 +168,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.10.24** — Từ điển game đa ngôn ngữ được làm mới và mở rộng: 19 game / 21.442 mục nhúng. Silver Palace đã sẵn sàng ra mắt với 227 mục bằng năm ngôn ngữ (nhân vật, hệ thống chiến đấu, tiền gacha, sự kiện), Arknights đồng bộ máy chủ Trung Quốc 80.2.0, Honkai: Star Rail thêm 1.071 mục và Uma thêm 16 mục.
 - **3.10.25** — Dịch phụ đề theo lô không còn làm treo phát lại: nếu đoạn hiện tại không kịp dịch (nguồn chậm/lỗi), phát lại quay về phụ đề gốc và tiếp tục thay vì tạm dừng mãi mãi; phát lại thủ công không còn bị kéo về trạng thái tạm dừng, và thời gian chờ/số lần thử mỗi đoạn được rút ngắn.
 - **3.10.26** — Cải thiện kiểm tra cập nhật: kiểm tra lại khi quay lại nền trước (có giới hạn tần suất) và thêm một lần ngay sau khi khởi động, để ứng dụng mở lâu không bỏ lỡ bản mới; nếu kiểm tra tự động vẫn thất bại, hiển thị thông báo ngắn thay vì im lặng hoàn toàn.
+- **3.10.27** — Đồng bộ thượng nguồn: chạm hai lần bằng hai ngón trên trình phát để bật/tắt danmaku (có công tắc cài đặt mới); HTTP/2 nay cũng khai báo http/1.1 để các máy chủ chỉ hỗ trợ http/1.1 không còn lỗi bắt tay TLS.
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

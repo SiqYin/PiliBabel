@@ -235,6 +235,9 @@ class Request {
         : 0;
     final connectionManager = _enableHttp2
         ? ConnectionManager(
+            // 同时声明 http/1.1：只提供 http/1.1 的服务端（RFC 7301 严格实现）
+            // 会在 TLS 握手阶段以 no_application_protocol 拒绝仅声明 h2 的客户端。
+            supportedProtocols: const ['h2', 'http/1.1'],
             idleTimeout: HttpTimeout.idle,
             onClientCreate: enableSystemProxy
                 ? (_, config) => config

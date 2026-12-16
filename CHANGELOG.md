@@ -6,6 +6,15 @@
 
 按 Keep a Changelog 的思路编写,留个记录,方便知道每次更新都改了什么,也方便用户查看更新内容.
 
+## 3.10.27
+
+**上游同步：雙指雙擊開關彈幕 ＋ HTTP/2 相容 http/1.1。**
+
+- **雙指雙擊開關彈幕（PiliNara `8bbec15b2`）**：新增 `TwoFingerDoubleTapGestureRecognizer`，播放頁雙指雙擊螢幕快捷開關彈幕（帶「已開啟／已關閉彈幕」提示），控制鎖定或未啟用時不響應；設定新增「雙指雙擊開關彈幕」開關（`enableTwoFingerDoubleTapDm`，預設開）；含 12 項手勢辨識單測。
+- **HTTP/2 相容 http/1.1（PiliPlus `0a095bd27`）**：`ConnectionManager` 的 `supportedProtocols` 由僅 `h2` 改為 `['h2', 'http/1.1']`，修正只提供 http/1.1 的伺服器在 TLS 握手階段以 `no_application_protocol` 拒絕的問題。
+- **說明**：PiliPlus 12-13~16 其餘提交經逐條評估，多為本庫已自研覆蓋或不適用（依賴升級／平台渲染／macOS AppDelegate 等），其餘大改按 L 級另批，本次不併入。
+- 驗證：`flutter analyze` 0 error、全量 `flutter test` 279/279、README 45/45（3.10.27）、尾句繁體校驗通過。
+
 ## 3.10.26
 
 **改進更新檢查：回前景與啟動後補查，不再長期收不到新版本推送。**

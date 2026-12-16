@@ -33,7 +33,7 @@ List<SettingsModel> get playSettings => [
     setKey: SettingBoxKey.enableShowDanmaku,
     defaultVal: true,
   ),
-  if (PlatformUtils.isMobile)
+  if (PlatformUtils.isMobile) ...[
     SwitchModel(
       title: uiTx('启用点击弹幕'),
       subtitle: uiTx('点击弹幕悬停，支持点赞、复制、举报操作'),
@@ -41,6 +41,14 @@ List<SettingsModel> get playSettings => [
       setKey: SettingBoxKey.enableTapDm,
       defaultVal: true,
     ),
+    SwitchModel(
+      title: uiTx('双指双击开关弹幕'),
+      subtitle: uiTx('播放页双指双击屏幕快捷开启或关闭弹幕'),
+      leading: const Icon(CustomIcons.dm_settings),
+      setKey: SettingBoxKey.enableTwoFingerDoubleTapDm,
+      defaultVal: true,
+    ),
+  ],
   NormalModel(
     onTap: (context, setState) => Get.toNamed('/playSpeedSet'),
     leading: const Icon(Icons.speed_outlined),

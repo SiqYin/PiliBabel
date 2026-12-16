@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.10.26
+## Journal des modifications : 2.6.x → 3.10.27
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -168,6 +168,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.10.24** — Glossaire multilingue des jeux rafraîchi et étendu : 19 jeux / 21 442 entrées embarquées. Silver Palace est prêt au lancement avec 227 entrées en cinq langues (personnages, système de combat, monnaie de gacha, événements), Arknights suit le serveur chinois 80.2.0, Honkai : Star Rail gagne 1 071 entrées et Uma 16.
 - **3.10.25** — La traduction par lots des sous-titres ne bloque plus la lecture : si le segment courant ne peut pas être traduit à temps (amont lent/en échec), la lecture revient au sous-titre d'origine et continue au lieu de se mettre en pause indéfiniment ; une reprise manuelle n'est plus ramenée en pause, et les délais/essais par segment sont raccourcis pour récupérer plus vite.
 - **3.10.26** — Amélioration de la vérification des mises à jour : nouvelle vérification au retour au premier plan (limité) et une fois de plus juste après le lancement, pour qu'une appli longtemps ouverte ne manque plus une nouvelle version ; si la vérification automatique échoue encore, une brève notification s'affiche au lieu d'un silence total.
+- **3.10.27** — Synchro amont : un double-tap à deux doigts sur le lecteur bascule les danmaku (nouveau réglage) ; HTTP/2 annonce désormais aussi http/1.1, donc les serveurs ne parlant que http/1.1 n'échouent plus à la poignée de main TLS.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 
