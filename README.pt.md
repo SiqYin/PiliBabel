@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.10.28
+## Histórico de alterações: 2.6.x → 3.10.29
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.10.26** — Melhoria na verificação de atualizações: nova verificação ao voltar ao primeiro plano (limitada) e mais uma logo após o início, para que um app aberto por muito tempo não perca uma nova versão; se a verificação automática ainda falhar, um breve aviso é exibido em vez de silêncio total.
 - **3.10.27** — Sincronização upstream: toque duplo com dois dedos no player alterna o danmaku (novo ajuste); o HTTP/2 agora também anuncia http/1.1, então servidores que só falam http/1.1 não falham mais no handshake TLS.
 - **3.10.28** — A página do vídeo agora mostra um único identificador: o número BV sempre que o vídeo tiver um (incluindo vídeos antigos, já que os números BV são atribuídos de forma determinística), recaindo para o número AV apenas quando o vídeo realmente não tem número BV.
+- **3.10.29** — Expansão massiva do glossário: 19→20 tabelas e 19.457→34.668 entradas. Restaura ~11 mil termos oficiais ocultos por uma lista de categorias demasiado restrita (termos de gameplay de Genshin, itens/habilidades de HSR/ZZZ, termos de Reverse:1999); adiciona a nova tabela **Ananta (无限大)** com o nome oficial em cinco idiomas; expande Petit Planet para 443 entradas (criaturas/itens via BWIKI, outros idiomas não confirmados); completa o multilíngue dos personagens jogáveis de Wuthering Waves / HSR / ZZZ.
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

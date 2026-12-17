@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.10.28
+## Journal des modifications : 2.6.x → 3.10.29
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.10.26** — Amélioration de la vérification des mises à jour : nouvelle vérification au retour au premier plan (limité) et une fois de plus juste après le lancement, pour qu'une appli longtemps ouverte ne manque plus une nouvelle version ; si la vérification automatique échoue encore, une brève notification s'affiche au lieu d'un silence total.
 - **3.10.27** — Synchro amont : un double-tap à deux doigts sur le lecteur bascule les danmaku (nouveau réglage) ; HTTP/2 annonce désormais aussi http/1.1, donc les serveurs ne parlant que http/1.1 n'échouent plus à la poignée de main TLS.
 - **3.10.28** — La page vidéo n'affiche plus qu'un seul identifiant : le numéro BV dès que la vidéo en possède un (y compris les anciennes vidéos, le numéro BV étant attribué de façon déterministe), et ne revient au numéro AV que si la vidéo n'en a réellement pas.
+- **3.10.29** — Extension massive du lexique de jeux : 19→20 tables et 19 457→34 668 entrées. Restaure ~11 000 termes officiels masqués par une liste blanche de catégories trop stricte (termes de gameplay de Genshin, objets/compétences de HSR/ZZZ, termes de Reverse:1999) ; ajoute la nouvelle table **Ananta (无限大)** avec le nom officiel en cinq langues ; étend Petit Planet à 443 entrées (créatures/objets via BWIKI, autres langues non confirmées) ; complète le multilingue des personnages jouables de Wuthering Waves / HSR / ZZZ.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.10.28
+## Değişiklik günlüğü: 2.6.x → 3.10.29
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -170,6 +170,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.10.26** — Güncelleme denetimi iyileştirildi: ön plana dönünce (sınırlandırılmış) ve açılıştan kısa süre sonra bir kez daha denetler; böylece uzun süre açık kalan uygulama yeni sürümü kaçırmaz; otomatik denetim yine başarısız olursa tam sessizlik yerine kısa bir bildirim gösterilir.
 - **3.10.27** — Üst kaynak senkronizasyonu: oynatıcıda iki parmakla çift dokunma danmakuyu açar/kapatır (yeni ayar anahtarı); HTTP/2 artık http/1.1'i de bildiriyor, böylece yalnızca http/1.1 destekleyen sunucular TLS el sıkışmasında başarısız olmuyor.
 - **3.10.28** — Video sayfası artık tek bir kimlik gösteriyor: videonun BV numarası varsa her zaman BV numarası (eski videolar dahil, çünkü BV numaraları deterministik olarak türetilir), yalnızca videonun gerçekten BV numarası yoksa AV numarasına geri düşer.
+- **3.10.29** — Oyun sözlüğünde büyük genişleme: 19→20 tablo ve 19.457→34.668 girdi. Aşırı dar kategori listesiyle gizlenen ~11 bin resmi terim geri kazanıldı (Genshin oynanış terimleri, HSR/ZZZ eşya/yetenekler, Reverse:1999 terimleri); resmi beş dilli oyun adıyla yeni **Ananta (无限大)** tablosu eklendi; Petit Planet 443 girdiye genişletildi (canlı/eşyalar BWIKI'den, diğer diller doğrulanmadı); Wuthering Waves / HSR / ZZZ oynanabilir karakterlerin çok dilli hâli tamamlandı.
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

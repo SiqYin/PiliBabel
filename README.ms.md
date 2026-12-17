@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.10.28
+## Senarai perubahan: 2.6.x → 3.10.29
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.10.26** — Penambahbaikan semakan kemas kini: menyemak semula apabila kembali ke latar hadapan (berhad) dan sekali lagi sejurus selepas dimulakan, supaya aplikasi yang lama terbuka tidak terlepas versi baharu; jika semakan automatik masih gagal, notis ringkas dipaparkan dan bukan senyap sepenuhnya.
 - **3.10.27** — Penyegerakan huluan: ketik dua kali dengan dua jari pada pemain untuk menogol danmaku (suis tetapan baharu); HTTP/2 kini turut mengiklankan http/1.1 supaya pelayan yang hanya menyokong http/1.1 tidak lagi gagal genggaman tangan TLS.
 - **3.10.28** — Halaman video kini hanya menampilkan satu ID video: nombor BV sejika videonya memilikinya (termasuk video lama, kerana nombor BV diterbitkan secara deterministik), dan hanya kembali kepada nombor AV jika video benar-benar tidak mempunyai nombor BV.
+- **3.10.29** — Peluasan besar glosari permainan: 19→20 jadual dan 19,457→34,668 entri. Memulihkan ~11 ribu istilah rasmi yang tersembunyi oleh senarai kategori terlalu sempit (istilah permainan Genshin, item/kemahiran HSR/ZZZ, istilah Reverse:1999); menambah jadual baharu **Ananta (无限大)** dengan nama permainan rasmi lima bahasa; memperluas Petit Planet kepada 443 entri (makhluk/item dari BWIKI, bahasa lain belum disahkan); melengkapi berbilang bahasa watak boleh dimainkan Wuthering Waves / HSR / ZZZ.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

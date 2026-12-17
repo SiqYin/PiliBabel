@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.10.28
+## Dziennik zmian: 2.6.x → 3.10.29
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.10.26** — Ulepszona weryfikacja aktualizacji: ponowna weryfikacja po powrocie na pierwszy plan (z ograniczeniem) i jeszcze raz wkrótce po uruchomieniu, aby długo otwarta aplikacja nie przegapiła nowej wersji; jeśli automatyczna weryfikacja nadal zawodzi, zamiast całkowitej ciszy pojawia się krótkie powiadomienie.
 - **3.10.27** — Synchronizacja z upstreamem: dwukrotne dotknięcie dwoma palcami w odtwarzaczu przełącza danmaku (nowy przełącznik w ustawieniach); HTTP/2 ogłasza teraz także http/1.1, więc serwery obsługujące tylko http/1.1 nie zawodzą już na uzgadnianiu TLS.
 - **3.10.28** — Strona filmu pokazuje teraz tylko jeden identyfikator: numer BV, ilekroć film go ma (także starsze filmy, ponieważ numery BV są wyznaczane deterministycznie), i dopiero gdy film naprawdę nie ma numeru BV, wyświetlany jest numer AV.
+- **3.10.29** — Ogromne rozszerzenie słownika gier: 19→20 tabel i 19 457→34 668 wpisów. Przywrócono ~11 tys. oficjalnych terminów ukrytych przez zbyt wąską listę kategorii (terminy rozgrywki Genshin, przedmioty/umiejętności HSR/ZZZ, terminy Reverse:1999); dodano nową tabelę **Ananta (无限大)** z oficjalną nazwą gry w pięciu językach; rozszerzono Petit Planet do 443 wpisów (stwory/przedmioty z BWIKI, inne języki niepotwierdzone); uzupełniono wielojęzyczność grywalnych postaci Wuthering Waves / HSR / ZZZ.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

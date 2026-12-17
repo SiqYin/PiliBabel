@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.10.28
+## Muutoshistoria: 2.6.x → 3.10.29
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.10.26** — Parannettu päivitystarkistus: tarkistaa uudelleen palattaessa etualalle (rajoitettu) ja vielä kerran pian käynnistyksen jälkeen, jotta kauan auki ollut sovellus ei jää paitsi uudesta versiosta; jos automaattinen tarkistus epäonnistuu edelleen, näytetään lyhyt ilmoitus täyden hiljaisuuden sijaan.
 - **3.10.27** — Ylävirran synkronointi: kahden sormen kaksoisnapautus soittimessa vaihtaa danmakun (uusi asetuskytkin); HTTP/2 ilmoittaa nyt myös http/1.1:n, joten vain http/1.1:tä tukevat palvelimet eivät enää epäonnistu TLS-kättelyssä.
 - **3.10.28** — Videosivu näyttää nyt vain yhden tunnisteen: BV-numeron aina kun videolla on sellainen (myös vanhemmat videot, sillä BV-numerot johdetaan määrättyä kaavaa pitkin), ja AV-numeroon palataan vain, jos videolla ei oikeasti ole BV-numeroa.
+- **3.10.29** — Pelisanaston massiivinen laajennus: 19→20 taulukkoa ja 19 457→34 668 merkintää. Palauttaa ~11 000 virallista termiä, jotka piiloutuivat liian kapean kategorialistan taakse (Genshinin pelitermit, HSR/ZZZ-esineet ja -taidot, Reverse:1999-termi); lisää uuden **Ananta (无限大)** -taulukon virallisella viisikielisellä pelinimellä; laajentaa Petit Planetin 443 merkintään (olennot/esineet BWIKI:stä, muut kielet vahvistamatta); täydentää Wuthering Waves / HSR / ZZZ -pelattavien hahmojen monikielisyyden.
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

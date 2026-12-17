@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.10.28
+## Changelog: 2.6.x → 3.10.29
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.10.26** — Update check improvements: re-checks when returning to the foreground (throttled) and once more shortly after launch, so a long-running app no longer misses a new release; if the auto check still fails, a brief notice is shown instead of failing silently.
 - **3.10.27** — Upstream sync: two-finger double-tap on the player toggles danmaku (with a new settings switch); HTTP/2 now also advertises http/1.1 so servers that only speak http/1.1 no longer fail the TLS handshake.
 - **3.10.28** — The video page now shows a single video ID: the BV number whenever the video has one (older videos included, since BV numbers are derived deterministically), falling back to the AV number only when a video genuinely has no BV number.
+- **3.10.29** — Massive game-glossary expansion: 19→20 tables and 19,457→34,668 embedded entries. Restores ~11k official terms previously hidden by an over-narrow category whitelist (Genshin gameplay terms, HSR/ZZZ items & skills, Reverse:1999 terms); adds the new **Ananta (无限大)** table with official five-language game name; expands Petit Planet to 443 entries (creatures/items from BWIKI, other languages marked unconfirmed); completes multilingual fill-ins for Wuthering Waves / HSR / ZZZ playable characters.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.10.28
+## Talaan ng pagbabago: 2.6.x → 3.10.29
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -170,6 +170,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.10.26** — Pagpapabuti ng pagsuri ng update: muling nagsusuri kapag bumalik sa foreground (may throttle) at isa pang beses ilang sandali pagkatapos magsimula, para hindi makaligtaan ng app na matagal nakabukas ang bagong bersyon; kung nabigo pa rin ang awtomatikong pagsuri, may maikling abiso sa halip na ganap na tahimik.
 - **3.10.27** — Sync mula sa upstream: ang two-finger double-tap sa player ay nag-toggle ng danmaku (may bagong setting switch); ang HTTP/2 ay nag-aanunsyo na rin ng http/1.1 kaya hindi na nabibigo ang TLS handshake sa mga server na http/1.1 lang ang sinusuportahan.
 - **3.10.28** — Ang page ng video ay nagpapakita na lang ngayon ng isang video ID: ang BV number kapag mayroon ang video (kasama ang mga lumang video, dahil ang BV number ay deterministic na nahango), at magpapakita lang ng AV number kapag talagang walang BV number ang video.
+- **3.10.29** — Malaking pagpapalawak ng glosaryo ng laro: 19→20 talahanayan at 19,457→34,668 entry. Naibalik ang ~11 libong opisyal na termino na nakatago dati dahil sa napakakitid na whitelist ng kategorya (termino sa gameplay ng Genshin, item/skill ng HSR/ZZZ, termino ng Reverse:1999); idinagdag ang bagong talahanayan **Ananta (无限大)** na may opisyal na pangalan ng laro sa limang wika; pinalawak ang Petit Planet sa 443 entry (nilalang/item mula sa BWIKI, ibang wika hindi pa nakumpirma); nakumpleto ang multilingual ng mga nalalaro na karakter ng Wuthering Waves / HSR / ZZZ.
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

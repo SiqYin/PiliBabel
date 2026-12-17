@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.10.28
+## Wijzigingslog: 2.6.x → 3.10.29
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.10.26** — Verbeterde update-controle: controleert opnieuw bij terugkeer naar de voorgrond (met beperking) en nog eens kort na het starten, zodat een lang geopende app een nieuwe versie niet mist; als de automatische controle nog steeds mislukt, verschijnt een korte melding in plaats van volledige stilte.
 - **3.10.27** — Upstream-sync: dubbeltikken met twee vingers op de speler schakelt danmaku (nieuwe instellingsschakelaar); HTTP/2 adverteert nu ook http/1.1, zodat servers die alleen http/1.1 spreken niet meer falen bij de TLS-handshake.
 - **3.10.28** — De videopagina toont nu één enkele ID: het BV-nummer zodra de video er een heeft (oudere video's inbegrepen, omdat BV-nummers deterministisch worden afgeleid), en valt alleen terug op het AV-nummer wanneer een video er werkelijk geen heeft.
+- **3.10.29** — Enorme uitbreiding van het spellenwoordenboek: 19→20 tabellen en 19.457→34.668 vermeldingen. Herstelt ~11.000 officiële termen die verborgen waren door een te strikte categorielijst (Genshin-gameplaytermen, HSR/ZZZ-items & skills, Reverse:1999-termen); voegt de nieuwe tabel **Ananta (无限大)** toe met officiële vijfvoudige spelnaam; breidt Petit Planet uit naar 443 vermeldingen (wezens/items uit BWIKI, andere talen onbevestigd); voltooit meertaligheid van speelbare personages van Wuthering Waves / HSR / ZZZ.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 
