@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.10.27
+## Catatan perubahan: 2.6.x → 3.10.28
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.10.25** — Terjemahan subtitle batch tidak lagi membuat pemutaran tersendat: jika segmen saat ini tidak selesai diterjemahkan (upstream lambat/gagal), pemutaran kembali ke subtitle asli dan terus berjalan alih-alih berhenti selamanya; melanjutkan secara manual tidak lagi ditarik kembali ke jeda, dan batas waktu/percobaan per segmen dipersingkat.
 - **3.10.26** — Peningkatan pemeriksaan pembaruan: memeriksa ulang saat kembali ke latar depan (dibatasi) dan sekali lagi tak lama setelah mulai, agar aplikasi yang lama terbuka tidak melewatkan versi baru; jika pemeriksaan otomatis tetap gagal, muncul pemberitahuan singkat alih-alih diam sepenuhnya.
 - **3.10.27** — Sinkronisasi upstream: ketuk dua kali dengan dua jari di pemutar untuk mengalihkan danmaku (ada sakelar pengaturan baru); HTTP/2 kini juga mengiklankan http/1.1 sehingga server yang hanya mendukung http/1.1 tidak lagi gagal handshake TLS.
+- **3.10.28** — Halaman video kini hanya menampilkan satu ID video: nomor BV kapan pun videonya memilikinya (termasuk video lama, karena nomor BV diturunkan secara deterministik), dan hanya kembali ke nomor AV jika video benar-benar tidak memiliki nomor BV.
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

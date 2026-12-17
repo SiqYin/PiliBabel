@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.10.27
+## Senarai perubahan: 2.6.x → 3.10.28
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.10.25** — Terjemahan sari kata kelompok tidak lagi menyekat main balik: jika segmen semasa tidak sempat diterjemah (huluan perlahan/gagal), main balik kembali ke sari kata asal dan terus berjalan bukannya berhenti selamanya; sambung semula secara manual tidak lagi ditarik balik ke jeda, dan had masa/cubaan setiap segmen dipendekkan.
 - **3.10.26** — Penambahbaikan semakan kemas kini: menyemak semula apabila kembali ke latar hadapan (berhad) dan sekali lagi sejurus selepas dimulakan, supaya aplikasi yang lama terbuka tidak terlepas versi baharu; jika semakan automatik masih gagal, notis ringkas dipaparkan dan bukan senyap sepenuhnya.
 - **3.10.27** — Penyegerakan huluan: ketik dua kali dengan dua jari pada pemain untuk menogol danmaku (suis tetapan baharu); HTTP/2 kini turut mengiklankan http/1.1 supaya pelayan yang hanya menyokong http/1.1 tidak lagi gagal genggaman tangan TLS.
+- **3.10.28** — Halaman video kini hanya menampilkan satu ID video: nombor BV sejika videonya memilikinya (termasuk video lama, kerana nombor BV diterbitkan secara deterministik), dan hanya kembali kepada nombor AV jika video benar-benar tidak mempunyai nombor BV.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

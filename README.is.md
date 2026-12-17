@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.10.27
+## Breytingaskrá: 2.6.x → 3.10.28
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.10.25** — Hópfþýðing texta stöðvar ekki lengur spilun: ef núverandi hluti þýðist ekki í tæka tíð (hæg/brestur uppstreymis), fellur spilunin aftur á upprunalega textann og heldur áfram í stað þess að stöðvast að eilífu; handvirk endurræsing er ekki lengur dregin aftur í pásu, og tímar/forsendur fyrir hvern hluta eru styttri.
 - **3.10.26** — Bætt uppfærsluathugun: athugar aftur við endurkomu í forgrunn (takmörkuð) og enn einu sinni skömmu eftir ræsingu, svo app sem hefur verið opið lengi missi ekki nýja útgáfu; ef sjálfvirk athugun mistekst enn birtist stutt tilkynning í stað algjörrar þögn.
 - **3.10.27** — Samstilling við uppstreymi: tvísmellur með tveimur fingrum á spilaranum kveikir/slekkur danmaku (ný stillingarrof); HTTP/2 tilkynnir nú einnig http/1.1 svo þjónar sem styðja aðeins http/1.1 mistakist ekki lengur í TLS-handabandi.
+- **3.10.28** — Myndsíðan sýnir nú aðeins eitt auðkenni: BV-númerið ef myndbandið er með það (eldri myndbönd innifalin, þar sem BV-númer eru reiknuð á ákveðinn hátt), og fellur aðeins aftur á AV-númer ef myndbandið er í raun ekki með BV-númer.
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.10.27
+## Ændringslog: 2.6.x → 3.10.28
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.10.25** — Batch-oversættelse af undertekster blokerer ikke længere afspilningen: hvis det aktuelle segment ikke bliver oversat i tide (langsom/fejlende upstream), falder afspilningen tilbage til den oprindelige undertekst og fortsætter i stedet for at pause for evigt; manuel genoptagelse trækkes ikke længere tilbage til pause, og timeouts/genforsøg pr. segment er forkortet.
 - **3.10.26** — Forbedret opdateringstjek: tjekker igen ved tilbagevenden til forgrunden (begrænset) og endnu en gang kort efter start, så en app, der har været åben længe, ikke går glip af en ny version; hvis det automatiske tjek stadig fejler, vises en kort meddelelse i stedet for total tavshed.
 - **3.10.27** — Upstream-synk: dobbelttryk med to fingre på afspilleren skifter danmaku (ny indstillingskontakt); HTTP/2 annoncerer nu også http/1.1, så servere, der kun taler http/1.1, ikke længere fejler i TLS-handshaket.
+- **3.10.28** — Videosiden viser nu kun ét id: BV-nummeret, når videoen har et (ældre videoer inkluderet, da BV-numre beregnes deterministisk), og falder kun tilbage til AV-nummeret, når en video faktisk ikke har et BV-nummer.
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

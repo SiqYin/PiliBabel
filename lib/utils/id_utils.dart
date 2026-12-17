@@ -52,6 +52,19 @@ abstract final class IdUtils {
     return (tmp & MASK_CODE) ^ XOR_CODE;
   }
 
+  /// 视频简介区展示的稿件编号（点按即复制返回的字符串）。
+  ///
+  /// 只给**一个**编号：有 BV 号时只给 BV 号——包括 BV 号上线前的早期稿件，
+  /// 只要接口已经返回了 bvid 就一律显示 BV 号；只有稿件确实没有 BV 号
+  /// （bvid 为空）时才退回 av 号；两者都没有（如番剧单集）时返回 null，
+  /// 调用方不显示。
+  static String? videoIdLabel({String? bvid, int? aid}) {
+    final bv = bvid?.trim() ?? '';
+    if (bv.isNotEmpty) return bv;
+    if (aid != null && aid > 0) return 'av$aid';
+    return null;
+  }
+
   // 匹配
   static AvBvRes matchAvorBv({String? input}) {
     if (input == null || input.isEmpty) {

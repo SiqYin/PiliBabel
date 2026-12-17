@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.10.27
+## Journal des modifications : 2.6.x → 3.10.28
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.10.25** — La traduction par lots des sous-titres ne bloque plus la lecture : si le segment courant ne peut pas être traduit à temps (amont lent/en échec), la lecture revient au sous-titre d'origine et continue au lieu de se mettre en pause indéfiniment ; une reprise manuelle n'est plus ramenée en pause, et les délais/essais par segment sont raccourcis pour récupérer plus vite.
 - **3.10.26** — Amélioration de la vérification des mises à jour : nouvelle vérification au retour au premier plan (limité) et une fois de plus juste après le lancement, pour qu'une appli longtemps ouverte ne manque plus une nouvelle version ; si la vérification automatique échoue encore, une brève notification s'affiche au lieu d'un silence total.
 - **3.10.27** — Synchro amont : un double-tap à deux doigts sur le lecteur bascule les danmaku (nouveau réglage) ; HTTP/2 annonce désormais aussi http/1.1, donc les serveurs ne parlant que http/1.1 n'échouent plus à la poignée de main TLS.
+- **3.10.28** — La page vidéo n'affiche plus qu'un seul identifiant : le numéro BV dès que la vidéo en possède un (y compris les anciennes vidéos, le numéro BV étant attribué de façon déterministe), et ne revient au numéro AV que si la vidéo n'en a réellement pas.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

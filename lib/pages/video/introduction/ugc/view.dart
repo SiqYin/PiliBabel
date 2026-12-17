@@ -289,29 +289,19 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
   }
 
   List<Widget> _infos(VideoDetailData videoDetail) => [
-    const SizedBox(height: 8, width: .infinity),
-    Row(
-      spacing: 12,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        GestureDetector(
-          onTap: () => Utils.copyText('${videoDetail.bvid}'),
-          child: Text(
-            videoDetail.bvid ?? '',
-            style: TextStyle(fontSize: 14, color: colorScheme.secondary),
-          ),
+    // 稿件编号只显示一个（3.8.12～3.10.27 曾同时显示 BV 号与 av 号）：
+    // 有 BV 号只显示 BV 号；仅当稿件没有 BV 号时才退回 av 号。点按复制。
+    if (IdUtils.videoIdLabel(bvid: videoDetail.bvid, aid: videoDetail.aid)
+        case final videoId?) ...[
+      const SizedBox(height: 8, width: .infinity),
+      GestureDetector(
+        onTap: () => Utils.copyText(videoId),
+        child: Text(
+          videoId,
+          style: TextStyle(fontSize: 14, color: colorScheme.secondary),
         ),
-        // 3.8.12 起同时显示 av 号（上游 3882683af），点按复制。
-        if (videoDetail.aid case final aid?)
-          GestureDetector(
-            onTap: () => Utils.copyText('av$aid'),
-            child: Text(
-              'av$aid',
-              style: TextStyle(fontSize: 14, color: colorScheme.secondary),
-            ),
-          ),
-      ],
-    ),
+      ),
+    ],
     if (videoDetail.descV2 case final descV2? when descV2.isNotEmpty) ...[
       const SizedBox(height: 8),
       SelectionText.rich(

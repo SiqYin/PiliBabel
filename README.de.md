@@ -155,7 +155,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.10.27
+## Änderungsverlauf: 2.6.x → 3.10.28
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.10.25** — Die Batch-Untertitelübersetzung blockiert die Wiedergabe nicht mehr: Kann das aktuelle Segment nicht rechtzeitig übersetzt werden (Upstream langsam/fehlerhaft), fällt die Wiedergabe auf den Originaluntertitel zurück und läuft weiter, statt dauerhaft zu pausieren; ein manuelles Fortsetzen wird nicht mehr in die Pause zurückgeholt, und Zeitlimits/Wiederholungen pro Segment sind verkürzt.
 - **3.10.26** — Update-Prüfung verbessert: erneute Prüfung bei Rückkehr in den Vordergrund (gedrosselt) und noch einmal kurz nach dem Start, damit eine lange laufende App keine neue Version mehr verpasst; schlägt die automatische Prüfung weiterhin fehl, erscheint ein kurzer Hinweis statt völliger Stille.
 - **3.10.27** — Upstream-Sync: Zwei-Finger-Doppeltippen im Player schaltet Danmaku um (neuer Einstellungs-Schalter); HTTP/2 gibt nun auch http/1.1 an, sodass Server mit ausschließlich http/1.1 nicht mehr am TLS-Handshake scheitern.
+- **3.10.28** — Die Videoseite zeigt jetzt nur noch eine einzige ID: die BV-Nummer, sobald das Video eine hat (ältere Videos eingeschlossen, da BV-Nummern deterministisch vergeben werden), und fällt nur dann auf die AV-Nummer zurück, wenn ein Video tatsächlich keine BV-Nummer hat.
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

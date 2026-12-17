@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.10.27
+## Talaan ng pagbabago: 2.6.x → 3.10.28
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -169,6 +169,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.10.25** — Hindi na hinaharang ng batch na pagsasalin ng subtitle ang pag-play: kung hindi maisalin nang nasa oras ang kasalukuyang segment (mabagal/bigo ang upstream), bumabalik ang playback sa orihinal na subtitle at nagpapatuloy sa halip na huminto nang tuluyan; ang manu-manong pag-resume ay hindi na hinihila pabalik sa pause, at pinaikli ang timeout/retry kada segment.
 - **3.10.26** — Pagpapabuti ng pagsuri ng update: muling nagsusuri kapag bumalik sa foreground (may throttle) at isa pang beses ilang sandali pagkatapos magsimula, para hindi makaligtaan ng app na matagal nakabukas ang bagong bersyon; kung nabigo pa rin ang awtomatikong pagsuri, may maikling abiso sa halip na ganap na tahimik.
 - **3.10.27** — Sync mula sa upstream: ang two-finger double-tap sa player ay nag-toggle ng danmaku (may bagong setting switch); ang HTTP/2 ay nag-aanunsyo na rin ng http/1.1 kaya hindi na nabibigo ang TLS handshake sa mga server na http/1.1 lang ang sinusuportahan.
+- **3.10.28** — Ang page ng video ay nagpapakita na lang ngayon ng isang video ID: ang BV number kapag mayroon ang video (kasama ang mga lumang video, dahil ang BV number ay deterministic na nahango), at magpapakita lang ng AV number kapag talagang walang BV number ang video.
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

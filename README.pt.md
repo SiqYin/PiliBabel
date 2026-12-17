@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.10.27
+## Histórico de alterações: 2.6.x → 3.10.28
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.10.25** — A tradução em lote das legendas não trava mais a reprodução: se o segmento atual não for traduzido a tempo (upstream lento/com falha), a reprodução volta à legenda original e continua em vez de pausar para sempre; retomar manualmente não é mais puxado de volta para pausa, e os tempos limite/retentativas por segmento são reduzidos.
 - **3.10.26** — Melhoria na verificação de atualizações: nova verificação ao voltar ao primeiro plano (limitada) e mais uma logo após o início, para que um app aberto por muito tempo não perca uma nova versão; se a verificação automática ainda falhar, um breve aviso é exibido em vez de silêncio total.
 - **3.10.27** — Sincronização upstream: toque duplo com dois dedos no player alterna o danmaku (novo ajuste); o HTTP/2 agora também anuncia http/1.1, então servidores que só falam http/1.1 não falham mais no handshake TLS.
+- **3.10.28** — A página do vídeo agora mostra um único identificador: o número BV sempre que o vídeo tiver um (incluindo vídeos antigos, já que os números BV são atribuídos de forma determinística), recaindo para o número AV apenas quando o vídeo realmente não tem número BV.
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 
