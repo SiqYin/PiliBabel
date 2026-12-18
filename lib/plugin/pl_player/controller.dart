@@ -186,6 +186,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   bool _autoPlay = false;
 
+  /// 進「聽視頻」頁時置真：抑制正在進行的 setDataSource 於載入完成後自動起播。
+  /// 一次性：在自動播放檢查處消費後即重置，避免影響後續的正常起播。
+  bool suppressAutoplayOnce = false;
+
   // 记录历史记录
   int? _aid;
   String? _bvid;
@@ -2494,11 +2498,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     //   await this.seekTo(seekTo);
     // }
 
-    // 自动播放
-    if (_autoPlay) {
+    // 自动播放（進「聽視頻」頁時 suppressAutoplayOnce 抑制本次起播，一次性）
+    if (_autoPlay && !suppressAutoplayOnce) {
       playIfExists();
       // await play(duration: duration);
     }
+    suppressAutoplayOnce = false;
   }
 
   List<StreamSubscription>? _subscriptions;

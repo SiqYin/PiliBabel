@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.10.29
+## Tarihin canje-canje: 2.6.x → 3.10.30
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -171,6 +171,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.10.27** — Daidaitawa da sama: danna sau biyu da yatsu biyu akan mai kunnawa yana kunna/kashe danmaku (sabuwar maɓallin saiti); yanzu HTTP/2 yana sanar da http/1.1 don kada sabar da ke da http/1.1 kawai su kasa TLS handshake.
 - **3.10.28** — Shafin bidiyo yanzu yana nuna guda daya kawai: lambar BV duk lokacin da bidiyo ke da ita (tsoffin bidiyo sun hada, domin a iya samun lambar BV ta hanyar kayyadda), kuma ana nuna lambar AV kawai idan bidiyo ba shi da lambar BV a gaskiya.
 - **3.10.29** — Faɗaɗa ƙamus ɗin wasa sosai: teburi 19→20 da shigarwa 19,457→34,668. An dawo da kusan dubu 11 na kalmomin hukuma waɗanda jerin rukunin da ya yi ƙunci ya ɓoye (kalmomin wasan Genshin, kayan/skill na HSR/ZZZ, kalmomin Reverse:1999); an ƙara sabon tebur **Ananta (无限大)** tare da sunan wasa na hukuma a harsuna biyar; an faɗaɗa Petit Planet zuwa shigarwa 443 (halittu/kaya daga BWIKI, sauran harsuna ba a tabbatar ba); an kammala harsuna da yawa na jaruman Wuthering Waves / HSR / ZZZ da za a iya wasa.
+- **3.10.30** — An gyara matsalar sauti biyu a «sauraron bidiyo»: idan an buɗe shafin sauti yayin da bidiyo ke lodi, bidiyo zai fara kansa a baya bayan loda. Yanzu ana dakile autoplay mai jira sau ɗaya kuma ana soke init callback na wannan lodin da zarar an bar shafin don sauti.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

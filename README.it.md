@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.10.29
+## Cronologia delle modifiche: 2.6.x → 3.10.30
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -171,6 +171,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.10.27** — Sincronizzazione upstream: doppio tocco con due dita sul player attiva/disattiva i danmaku (nuovo interruttore nelle impostazioni); HTTP/2 ora annuncia anche http/1.1, così i server che supportano solo http/1.1 non falliscono più l'handshake TLS.
 - **3.10.28** — La pagina del video ora mostra un solo identificatore: il numero BV ogni volta che il video lo possiede (incluse le vecchie video, poiché i numeri BV sono derivati in modo deterministico), e ricorre al numero AV solo quando il video realmente non ha un numero BV.
 - **3.10.29** — Enorme espansione del glossario: 19→20 tabelle e 19.457→34.668 voci. Ripristina ~11.000 termini ufficiali nascosti da una whitelist di categorie troppo stretta (termini di gameplay di Genshin, oggetti/abilità di HSR/ZZZ, termini di Reverse:1999); aggiunge la nuova tabella **Ananta (无限大)** con il nome ufficiale in cinque lingue; estende Petit Planet a 443 voci (creature/oggetti da BWIKI, altre lingue non confermate); completa il multilingua dei personaggi giocabili di Wuthering Waves / HSR / ZZZ.
+- **3.10.30** — Risolve il bug del doppio audio in «ascolta il video»: se la pagina audio veniva aperta mentre il video stava ancora caricando, il video partiva comunque automaticamente in background al termine. Ora l'autoplay in attesa viene soppresso una sola volta e il callback di init di quel caricamento viene annullato appena la pagina viene abbandonata per l'audio.
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

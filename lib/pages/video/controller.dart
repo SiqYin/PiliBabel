@@ -1408,6 +1408,11 @@ class VideoDetailController extends GetxController
       pgcType: isUgc ? null : pgcType,
       videoType: videoType,
       onInit: () {
+        // 已切「聽視頻」頁：本頁這次載入已作廢，絕不能起播（否則與音頻重疊）
+        if (_abandonedForAudio) {
+          plPlayerController.videoPlayerController?.stop();
+          return;
+        }
         videoState.value = true;
         setSubtitle(vttSubtitlesIndex.value);
       },
@@ -4500,6 +4505,8 @@ class VideoDetailController extends GetxController
     }
     _autoPlayBeforeAudio = _autoPlay.value;
     _abandonedForAudio = true;
+    // 抑制本頁正在進行的 setDataSource 於載入完成後自動起播，否則會與聽視頻頁的音頻重疊
+    p.suppressAutoplayOnce = true;
     _queryGen++;
     isQuerying = false;
     _queryStartedAt = null;
@@ -4527,6 +4534,7 @@ class VideoDetailController extends GetxController
       return false;
     }
     _abandonedForAudio = false;
+    plPlayerController.suppressAutoplayOnce = false;
     _autoPlay.value = _autoPlayBeforeAudio;
     return true;
   }

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.10.29
+## Nhật ký thay đổi: 2.6.x → 3.10.30
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -171,6 +171,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.10.27** — Đồng bộ thượng nguồn: chạm hai lần bằng hai ngón trên trình phát để bật/tắt danmaku (có công tắc cài đặt mới); HTTP/2 nay cũng khai báo http/1.1 để các máy chủ chỉ hỗ trợ http/1.1 không còn lỗi bắt tay TLS.
 - **3.10.28** — Trang video giờ chỉ hiển thị một mã định danh: số BV bất cứ khi nào video có (bao gồm cả video cũ, vì số BV được suy ra tất định), chỉ quay lại số AV khi video thực sự không có số BV.
 - **3.10.29** — Mở rộng lớn từ điển game: 19→20 bảng và 19.457→34.668 mục. Khôi phục ~11 nghìn thuật ngữ chính thức từng bị ẩn bởi danh sách thể loại quá hẹp (thuật ngữ lối chơi Genshin, vật phẩm/kỹ năng HSR/ZZZ, thuật ngữ Reverse:1999); thêm bảng **Ananta (无限大)** mới với tên game chính thức năm ngôn ngữ; mở rộng Petit Planet lên 443 mục (sinh vật/vật phẩm từ BWIKI, ngôn ngữ khác chưa xác nhận); hoàn thiện đa ngôn ngữ cho nhân vật chơi được của Wuthering Waves / HSR / ZZZ.
+- **3.10.30** — Sửa lỗi âm thanh trùng khi «nghe video»: nếu mở trang âm thanh trong lúc video còn tải, video vẫn tự phát ở nền sau khi tải xong. Nay autoplay đang chờ được chặn một lần và callback khởi tạo của lượt tải đó bị hủy ngay khi trang được bỏ lại cho âm thanh.
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

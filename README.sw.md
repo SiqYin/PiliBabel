@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.29
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.30
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -171,6 +171,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.10.27** — Usawazishaji wa juu: gusa mara mbili kwa vidole viwili kwenye kicheza hubadilisha danmaku (swichi mpya ya mipangilio); sasa HTTP/2 inatangaza pia http/1.1 ili seva zinazotumia http/1.1 pekee zisishindwe kwenye TLS handshake.
 - **3.10.28** — Ukurasa wa video sasa unaonyesha kitambulisho kimoja tu: namba ya BV wakati video inayo (pamoja na video za zamani, kwa sababu namba ya BV hupatikana kwa njia iliyobainishwa), na inarudi kwa namba ya AV tu ikiwa video haina namba ya BV kweli.
 - **3.10.29** — Upanuzi mkubwa wa kamusi ya michezo: majedwali 19→20 na maingizo 19,457→34,668. Hurejesha takriban elfu 11 za istilahi rasmi zilizofichwa na orodha finyu ya kategoria (istilahi za uchezaji wa Genshin, vitu/ujuzi vya HSR/ZZZ, istilahi za Reverse:1999); huongeza jedwali jipya **Ananta (无限大)** na jina rasmi la mchezo kwa lugha tano; hupanua Petit Planet hadi maingizo 443 (viumbe/vitu kutoka BWIKI, lugha nyingine hazijathibitishwa); hukamilisha lugha nyingi za wahusika wanaoweza kuchezwa wa Wuthering Waves / HSR / ZZZ.
+- **3.10.30** — Kurekebisha hitilafu ya sauti mara mbili katika «sikiliza video»: ikiwa ukurasa wa sauti ulifunguliwa wakati video bado inapakia, video ilianza yenyewe chinichini baada ya kupakia. Sasa autoplay inayosubiri inazuiwa mara moja na init callback ya upakiaji huo inaghairiwa mara tu ukurasa unapoachwa kwa ajili ya sauti.
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

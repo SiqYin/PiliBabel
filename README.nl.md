@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.10.29
+## Wijzigingslog: 2.6.x → 3.10.30
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -171,6 +171,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.10.27** — Upstream-sync: dubbeltikken met twee vingers op de speler schakelt danmaku (nieuwe instellingsschakelaar); HTTP/2 adverteert nu ook http/1.1, zodat servers die alleen http/1.1 spreken niet meer falen bij de TLS-handshake.
 - **3.10.28** — De videopagina toont nu één enkele ID: het BV-nummer zodra de video er een heeft (oudere video's inbegrepen, omdat BV-nummers deterministisch worden afgeleid), en valt alleen terug op het AV-nummer wanneer een video er werkelijk geen heeft.
 - **3.10.29** — Enorme uitbreiding van het spellenwoordenboek: 19→20 tabellen en 19.457→34.668 vermeldingen. Herstelt ~11.000 officiële termen die verborgen waren door een te strikte categorielijst (Genshin-gameplaytermen, HSR/ZZZ-items & skills, Reverse:1999-termen); voegt de nieuwe tabel **Ananta (无限大)** toe met officiële vijfvoudige spelnaam; breidt Petit Planet uit naar 443 vermeldingen (wezens/items uit BWIKI, andere talen onbevestigd); voltooit meertaligheid van speelbare personages van Wuthering Waves / HSR / ZZZ.
+- **3.10.30** — Lost de dubbele-audiofout bij «video luisteren» op: werd de audiopagina geopend terwijl de video nog laadde, dan startte de video na het laden alsnog op de achtergrond. De wachtende autoplay wordt nu één keer onderdrukt en de init-callback van die laadactie wordt afgebroken zodra de pagina voor audio wordt verlaten.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 
