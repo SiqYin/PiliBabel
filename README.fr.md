@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.10.30
+## Journal des modifications : 2.6.x → 3.10.31
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.10.28** — La page vidéo n'affiche plus qu'un seul identifiant : le numéro BV dès que la vidéo en possède un (y compris les anciennes vidéos, le numéro BV étant attribué de façon déterministe), et ne revient au numéro AV que si la vidéo n'en a réellement pas.
 - **3.10.29** — Extension massive du lexique de jeux : 19→20 tables et 19 457→34 668 entrées. Restaure ~11 000 termes officiels masqués par une liste blanche de catégories trop stricte (termes de gameplay de Genshin, objets/compétences de HSR/ZZZ, termes de Reverse:1999) ; ajoute la nouvelle table **Ananta (无限大)** avec le nom officiel en cinq langues ; étend Petit Planet à 443 entrées (créatures/objets via BWIKI, autres langues non confirmées) ; complète le multilingue des personnages jouables de Wuthering Waves / HSR / ZZZ.
 - **3.10.30** — Corrige le bug de double audio de « écouter la vidéo » : si la page audio était ouverte pendant le chargement de la vidéo, la vidéo démarrait encore automatiquement en arrière-plan après le chargement. L'autoplay en attente est désormais supprimé (une seule fois) et le rappel d'init de ce chargement est annulé dès que la page est abandonnée pour l'audio.
+- **3.10.31** — La traduction des sous-titres et des danmaku utilise désormais le glossaire des jeux : une ligne de sous-titre ou un danmaku correspondant exactement à une entrée du glossaire reprend directement la traduction officielle (sans appel au modèle), et les termes présents dans une phrase sont injectés dans le prompt de traduction comme terminologie obligatoire.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

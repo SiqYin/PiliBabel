@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.10.30
+## Breytingaskrá: 2.6.x → 3.10.31
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.10.28** — Myndsíðan sýnir nú aðeins eitt auðkenni: BV-númerið ef myndbandið er með það (eldri myndbönd innifalin, þar sem BV-númer eru reiknuð á ákveðinn hátt), og fellur aðeins aftur á AV-númer ef myndbandið er í raun ekki með BV-númer.
 - **3.10.29** — Gríðarleg stækkun leikjaskýringabókar: 19→20 töflur og 19.457→34.668 færslur. Endurheimtir ~11 þúsund opinber hugtök sem faldist bak við of þröngan flokka. Genshin-leikferlishugtök, HSR/ZZZ hlutir og hæfileikar, Reverse:1999 hugtök; bætir við nýju töflunni **Ananta (无限大)** með opinberu fimm mála leikheiti; stækkar Petit Planet í 443 færslur (verur/hlutir frá BWIKI, önnur mál óstaðfest); klárar fjöltyngi spilanlegra persóna í Wuthering Waves / HSR / ZZZ.
 - **3.10.30** — Lagar tvíhljóðs-villuna í «hlusta á myndband»: ef hljóðsíðan var opnuð meðan myndbandið hlaðaðist enn, byrjaði myndbandið samt sjálfkrafa í bakgrunni að hleðslu lokinni. Biðandi sjálfvirk spilun er nú bæld einu sinni og init-callback þeirrar hleðslu er hætt um leið og síðan er yfirgefin fyrir hljóðið.
+- **3.10.31** — Þýðing á myndtexta og danmaku notar nú leikjaskýringabókina: textalína eða danmaku sem passar nákvæmlega við færslu í skýringabókinni notar opinberu þýðinguna beint (án líkanskalls), og hugtök inni í setningum eru sprautuð inn í þýðingabeiðnina sem skilyrðislaus hugtakanotkun.
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

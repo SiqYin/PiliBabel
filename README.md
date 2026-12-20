@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.10.30
+## Changelog: 2.6.x → 3.10.31
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.10.28** — The video page now shows a single video ID: the BV number whenever the video has one (older videos included, since BV numbers are derived deterministically), falling back to the AV number only when a video genuinely has no BV number.
 - **3.10.29** — Massive game-glossary expansion: 19→20 tables and 19,457→34,668 embedded entries. Restores ~11k official terms previously hidden by an over-narrow category whitelist (Genshin gameplay terms, HSR/ZZZ items & skills, Reverse:1999 terms); adds the new **Ananta (无限大)** table with official five-language game name; expands Petit Planet to 443 entries (creatures/items from BWIKI, other languages marked unconfirmed); completes multilingual fill-ins for Wuthering Waves / HSR / ZZZ playable characters.
 - **3.10.30** — Fixes the “listen to video” double-audio bug: if you opened the audio page while the video was still loading, the video would still auto-start once loading finished and play on top of the audio. The pending video load's autoplay is now suppressed (one-shot) and its init callback is aborted once the page is abandoned for the audio page, so the loading video no longer starts behind the audio.
+- **3.10.31** — Subtitle translation and danmaku translation now use the game glossary: a subtitle line or danmaku that exactly matches a glossary entry uses the official translation directly (no model call), and terms found inside sentences are injected into the translation prompt as required terminology.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

@@ -1,6 +1,7 @@
-### PiliBabel v3.10.30
+### PiliBabel v3.10.31
 
-**Fixes the “listen to video” double-audio bug.**
+**Subtitle translation and danmaku translation now use the game glossary.**
 
-- **No more video starting behind the audio**: If you opened the audio-only page while the video was still loading, the video would still auto-start once loading finished and play on top of the audio. The pending video load's autoplay is now suppressed one-shot (`PlPlayerController.suppressAutoplayOnce`) and its init callback is aborted when the page has been abandoned for the audio page (`_abandonedForAudio`) — the loading video no longer starts behind the audio, and returning to the video page clears the suppression and re-fetches the stream.
-- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 284/284, `verify_readmes.py` passes 45/45 at 3.10.30, and the Traditional-Chinese tail check passes.
+- **Official terminology in subtitles and danmaku**: When a subtitle line or a danmaku exactly matches an entry in the game glossary, its official translation is used directly without calling the model. For sentences that contain glossary terms, those terms are injected into the translation prompt as required terminology, so character names, items and game-specific terms stay consistent with the glossary.
+- **Width-aware terminology**: Subtitle lines use the normal width selection and danmaku use the compact short-form selection (the same rule as community-context text). The built-in model's batched subtitle path now also receives the glossary hints, and the glossary index is built on demand when a subtitle or danmaku translation starts before warm-up finishes.
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 287/287, `verify_readmes.py` passes 45/45 at 3.10.31, and the Traditional-Chinese tail check passes.

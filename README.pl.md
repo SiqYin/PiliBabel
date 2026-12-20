@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.10.30
+## Dziennik zmian: 2.6.x → 3.10.31
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.10.28** — Strona filmu pokazuje teraz tylko jeden identyfikator: numer BV, ilekroć film go ma (także starsze filmy, ponieważ numery BV są wyznaczane deterministycznie), i dopiero gdy film naprawdę nie ma numeru BV, wyświetlany jest numer AV.
 - **3.10.29** — Ogromne rozszerzenie słownika gier: 19→20 tabel i 19 457→34 668 wpisów. Przywrócono ~11 tys. oficjalnych terminów ukrytych przez zbyt wąską listę kategorii (terminy rozgrywki Genshin, przedmioty/umiejętności HSR/ZZZ, terminy Reverse:1999); dodano nową tabelę **Ananta (无限大)** z oficjalną nazwą gry w pięciu językach; rozszerzono Petit Planet do 443 wpisów (stwory/przedmioty z BWIKI, inne języki niepotwierdzone); uzupełniono wielojęzyczność grywalnych postaci Wuthering Waves / HSR / ZZZ.
 - **3.10.30** — Naprawiono błąd podwójnego dźwięku w «słuchaj wideo»: jeśli stronę audio otwarto podczas ładowania wideo, po zakończeniu ładowania wideo i tak startowało w tle. Teraz oczekujące autoodtwarzanie jest raz tłumione, a wywołanie init tego ładowania jest anulowane, gdy tylko strona zostaje opuszczona na rzecz audio.
+- **3.10.31** — Tłumaczenie napisów i danmaku korzysta teraz ze słownika gier: linia napisów lub danmaku dokładnie zgodna z wpisem słownika używa bezpośrednio oficjalnego tłumaczenia (bez wywołania modelu), a terminy występujące w zdaniach są wstrzykiwane do promptu tłumaczenia jako obowiązkowa terminologia.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

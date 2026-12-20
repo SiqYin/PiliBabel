@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.10.30
+## Tarihin canje-canje: 2.6.x → 3.10.31
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.10.28** — Shafin bidiyo yanzu yana nuna guda daya kawai: lambar BV duk lokacin da bidiyo ke da ita (tsoffin bidiyo sun hada, domin a iya samun lambar BV ta hanyar kayyadda), kuma ana nuna lambar AV kawai idan bidiyo ba shi da lambar BV a gaskiya.
 - **3.10.29** — Faɗaɗa ƙamus ɗin wasa sosai: teburi 19→20 da shigarwa 19,457→34,668. An dawo da kusan dubu 11 na kalmomin hukuma waɗanda jerin rukunin da ya yi ƙunci ya ɓoye (kalmomin wasan Genshin, kayan/skill na HSR/ZZZ, kalmomin Reverse:1999); an ƙara sabon tebur **Ananta (无限大)** tare da sunan wasa na hukuma a harsuna biyar; an faɗaɗa Petit Planet zuwa shigarwa 443 (halittu/kaya daga BWIKI, sauran harsuna ba a tabbatar ba); an kammala harsuna da yawa na jaruman Wuthering Waves / HSR / ZZZ da za a iya wasa.
 - **3.10.30** — An gyara matsalar sauti biyu a «sauraron bidiyo»: idan an buɗe shafin sauti yayin da bidiyo ke lodi, bidiyo zai fara kansa a baya bayan loda. Yanzu ana dakile autoplay mai jira sau ɗaya kuma ana soke init callback na wannan lodin da zarar an bar shafin don sauti.
+- **3.10.31** — Fassarar subtitle da danmaku yanzu tana amfani da ƙamus ɗin wasa: layin subtitle ko danmaku da ya yi daidai da shigarwa a ƙamus ɗin yana ɗaukar fassarar hukuma kai tsaye (ba tare da kiran samfurin ba), kuma kalmomin da ke cikin jimloli ana saka su cikin saƙon fassarar a matsayin kalmomin dole.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

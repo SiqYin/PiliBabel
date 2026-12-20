@@ -882,6 +882,19 @@ class UiTranslateService extends GetxService {
   @visibleForTesting
   static void warmGlossaryForTest() => _warmNow();
 
+  /// 字幕／弹幕等异步内容翻译在发请求前调用：确保术语表索引已就绪。
+  ///
+  /// 与首帧渲染不同，这些路径不在同步 build 里，按需构建不会卡启动；
+  /// 若索引是本次才构建的，递增修订号让已渲染的界面与弹幕重新按术语表取词。
+  static bool ensureGlossaryReady() {
+    if (_glossaryFormIndex != null) return false;
+    _warmNow();
+    if (Get.isRegistered<UiTranslateService>()) {
+      to._bumpRevisionSoon();
+    }
+    return true;
+  }
+
   /// 用户改了某一类术语集的开关后调用：作废已构建的索引，下次查询按新状态重建。
   static void rebuildGlossaryIndex() {
     _glossaryFormIndex = null;
@@ -2091,22 +2104,50 @@ class UiTranslateService extends GetxService {
       throw StateError('Subtitle translation is disabled');
     }
     if (sources.isEmpty) return const [];
-    final widths = {for (final s in sources) s: hintWidth};
-    final result = usingBuiltinTranslate && sources.length > 1
-        ? await _translateBuiltinSubtitleBatch(sources, contextLines, subtitleProxy)
-        : await _translateChunk(
-            sources,
-            contextLines: contextLines,
-            receiveTimeout: const Duration(seconds: 60),
-            subtitleMode: true,
-            subtitleProxy: subtitleProxy,
-            widths: widths,
-          );
-    if (result.length != sources.length ||
-        result.any((text) => text.trim().isEmpty)) {
+    // 字幕／弹幕与界面翻译共用同一张术语表：整行恰好是术语时直接采用官方译名
+    // （不送模型）；其余行在提示词里注入命中的术语（见 _glossaryPromptHints）。
+    ensureGlossaryReady();
+    final langCode = currentLanguage.code;
+    final resolved = List<String?>.filled(sources.length, null);
+    final pending = <int>[];
+    for (var i = 0; i < sources.length; i++) {
+      final exact = _glossaryTranslate(sources[i], langCode, hintWidth);
+      if (exact != null && exact.trim().isNotEmpty) {
+        resolved[i] = exact;
+      } else {
+        pending.add(i);
+      }
+    }
+    if (pending.isNotEmpty) {
+      final pendingSources = [for (final i in pending) sources[i]];
+      final widths = {for (final s in pendingSources) s: hintWidth};
+      final result = usingBuiltinTranslate && pendingSources.length > 1
+          ? await _translateBuiltinSubtitleBatch(
+              pendingSources,
+              contextLines,
+              subtitleProxy,
+              widths,
+            )
+          : await _translateChunk(
+              pendingSources,
+              contextLines: contextLines,
+              receiveTimeout: const Duration(seconds: 60),
+              subtitleMode: true,
+              subtitleProxy: subtitleProxy,
+              widths: widths,
+            );
+      if (result.length != pendingSources.length) {
+        throw const FormatException('Incomplete subtitle translation');
+      }
+      for (var j = 0; j < pending.length; j++) {
+        resolved[pending[j]] = result[j];
+      }
+    }
+    final output = [for (final value in resolved) value!];
+    if (output.any((text) => text.trim().isEmpty)) {
       throw const FormatException('Incomplete subtitle translation');
     }
-    return result;
+    return output;
   }
 
   /// 弹幕批量预翻译的在飞去重：分段合并/开关切换会多次触发，
@@ -2147,6 +2188,7 @@ class UiTranslateService extends GetxService {
     bool Function()? isCancelled,
   }) async {
     if (!enabled || !translateContent || isSourceLanguage) return;
+    ensureGlossaryReady();
     final langCode = currentLanguage.code;
     final nativeScript = currentLanguage.nativeScript;
     final batch = <String>[];
@@ -2154,6 +2196,8 @@ class UiTranslateService extends GetxService {
     for (final src in contents) {
       if (src.isEmpty || !seen.add(src)) continue;
       if (!_hasTranslatableText(src)) continue;
+      // 整条弹幕就是术语表词条：渲染时 uiTx 会同步命中官方译名，不必送模型。
+      if (_glossaryTranslate(src, langCode, UiTextWidth.tight) != null) continue;
       if (_cache.containsKey(src)) continue;
       if (_danmakuPreInFlight.contains(src)) continue;
       if (_pinnedTranslations[src]?[langCode] != null) continue;
@@ -2226,6 +2270,7 @@ class UiTranslateService extends GetxService {
     List<String> sources,
     List<String> contextLines, [
     SubtitleTranslationProxy? subtitleProxy,
+    Map<String, UiTextWidth>? widths,
   ]) async {
     if (!enabled) throw StateError('Translation is disabled');
     final language = currentLanguage;
@@ -2235,6 +2280,12 @@ class UiTranslateService extends GetxService {
         bridgeMongolian ? appLanguageByCode('mn').toModel : language.toModel;
     final contextJson = jsonEncode(contextLines);
     final sourcesJson = jsonEncode(sources);
+    // 字幕／弹幕同样接入术语表：把本批原文命中的术语作为强制译法注入提示词。
+    final glossaryRule = _glossaryPromptHints(
+      sources,
+      language.code,
+      widths: widths,
+    );
     final buffer = StringBuffer();
     try {
       await for (final piece in AiChatService.streamChat(
@@ -2256,6 +2307,7 @@ class UiTranslateService extends GetxService {
               'CONTEXT_ONLY_JSON 不是待翻译字幕，只用于保持人物称谓和语气一致；'
               '绝不可翻译、复述、合并或输出其中任何元素。'
               '只翻译 TRANSLATE_ONLY_JSON，并且输出数组长度必须严格等于它的长度。'
+              '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}'
               '\nCONTEXT_ONLY_JSON=$contextJson',
         },
         {
@@ -2300,6 +2352,7 @@ class UiTranslateService extends GetxService {
       contextLines: contextLines,
       receiveTimeout: const Duration(seconds: 60),
       subtitleMode: true,
+      widths: widths,
     );
   }
 
