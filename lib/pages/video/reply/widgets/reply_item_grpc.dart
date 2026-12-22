@@ -1372,18 +1372,24 @@ class ReplyItemGrpc extends StatelessWidget {
               ),
             ),
           ListTile(
-            onTap: () {
+            onTap: () async {
               Get.back();
-              Utils.copyText(message);
+              // 复制口径与展示一致（3.10.32）：官方译文优先，再按条目 id 经
+              // 评论取词；异步等译文到齐，避免界面已是译文、复制到手的却是原文。
+              Utils.copyText(await displayMessageForCopy(item, isSubReply));
             },
             minLeadingWidth: 0,
             leading: const Icon(Icons.copy_all_outlined, size: 19),
             title: Text(uiTx('复制全部'), style: style),
           ),
           ListTile(
-            onTap: () {
+            onTap: () async {
               Get.back();
-              showReplyCopyDialog(context, message, item.content.emotes);
+              showReplyCopyDialog(
+                context,
+                await displayMessageForCopy(item, isSubReply),
+                item.content.emotes,
+              );
             },
             minLeadingWidth: 0,
             leading: const Icon(Icons.copy_outlined, size: 19),

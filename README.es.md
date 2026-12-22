@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.10.31
+## Historial de cambios: 2.6.x → 3.10.32
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -173,6 +173,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.10.29** — Ampliación masiva del glosario: 19→20 tablas y 19.457→34.668 entradas. Restaura ~11.000 términos oficiales ocultos por una lista blanca de categorías demasiado estricta (términos de juego de Genshin, objetos/habilidades de HSR/ZZZ, términos de Reverse:1999); añade la nueva tabla **Ananta (无限大)** con el nombre oficial en cinco idiomas; amplía Petit Planet a 443 entradas (criaturas/objetos de BWIKI, otros idiomas sin confirmar); completa el multilingüe de los personajes jugables de Wuthering Waves / HSR / ZZZ.
 - **3.10.30** — Corrige el bug de audio duplicado de «escuchar el vídeo»: si se abría la página de audio mientras el vídeo cargaba, el vídeo seguía iniciándose automáticamente en segundo plano al terminar. Ahora se suprime una sola vez el autoplay pendiente y se cancela el callback de inicialización de esa carga en cuanto la página se abandona por el audio.
 - **3.10.31** — La traducción de subtítulos y danmaku ya usa el glosario de juegos: una línea de subtítulo o un danmaku que coincida exactamente con una entrada del glosario usa directamente la traducción oficial (sin llamar al modelo), y los términos que aparecen dentro de una frase se inyectan en el prompt de traducción como terminología obligatoria.
+- **3.10.32** — Las acciones de copia ahora entregan el texto mostrado (traducido): la copia por pulsación larga del título del vídeo y de la lista de danmaku, la copia por toque de los nombres de usuario y el panel «copiar todo / copia libre» de los comentarios devuelven la traducción mostrada en pantalla en lugar del original; la copia de comentarios espera a que llegue la traducción, y los elementos en «mostrar original» siguen copiando el original.
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.31
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.32
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -173,6 +173,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.10.29** — Upanuzi mkubwa wa kamusi ya michezo: majedwali 19→20 na maingizo 19,457→34,668. Hurejesha takriban elfu 11 za istilahi rasmi zilizofichwa na orodha finyu ya kategoria (istilahi za uchezaji wa Genshin, vitu/ujuzi vya HSR/ZZZ, istilahi za Reverse:1999); huongeza jedwali jipya **Ananta (无限大)** na jina rasmi la mchezo kwa lugha tano; hupanua Petit Planet hadi maingizo 443 (viumbe/vitu kutoka BWIKI, lugha nyingine hazijathibitishwa); hukamilisha lugha nyingi za wahusika wanaoweza kuchezwa wa Wuthering Waves / HSR / ZZZ.
 - **3.10.30** — Kurekebisha hitilafu ya sauti mara mbili katika «sikiliza video»: ikiwa ukurasa wa sauti ulifunguliwa wakati video bado inapakia, video ilianza yenyewe chinichini baada ya kupakia. Sasa autoplay inayosubiri inazuiwa mara moja na init callback ya upakiaji huo inaghairiwa mara tu ukurasa unapoachwa kwa ajili ya sauti.
 - **3.10.31** — Tafsiri ya manukuu na danmaku sasa inatumia kamusi ya michezo: mstari wa manukuu au danmaku unaolingana kabisa na ingizo la kamusi hutumia tafsiri rasmi moja kwa moja (bila kuita modeli), na istilahi zilizo ndani ya sentensi huwekwa kwenye kidokezo cha tafsiri kama istilahi za lazima.
+- **3.10.32** — Vitendo vya kunakili sasa vinatoa maandishi yanayoonyeshwa (yaliyotafsiriwa): kunakili kwa kubonyeza kwa muda mrefu kichwa cha video na orodha ya danmaku, kunakili kwa kugusa majina ya watumiaji, na paneli «nakili zote/nakili huru» ya maoni hutumia tafsiri inayoonyeshwa kwenye skrini badala ya ya asili; nakili ya maoni inasubiri tafsiri ifike, na ingizo zilizo kwenye «onyesha asili» bado nakili asili.
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

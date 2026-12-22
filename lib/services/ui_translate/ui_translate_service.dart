@@ -405,6 +405,14 @@ class UiTranslateService extends GetxService {
     return _tx(src, UiTextWidth.tight);
   }
 
+  /// [commentText] 的异步版：等译文真正到齐再返回。复制整条评论这类
+  /// 一次性动作（不参与渲染，通常拿不到缓存）用它，避免复制到手的仍是原文。
+  /// 「显示原文」态原样返回；其余与 [txAsync] 同口径（关闭／无待翻内容原样返回）。
+  Future<String> commentTextAsync(String src, String id) async {
+    if (_originalIds.contains(id)) return src;
+    return txAsync(src);
+  }
+
   /// 弹幕翻译确认弹窗的提示文案。
   ///
   /// **源文案用英文**，两个作用：
@@ -2832,3 +2840,11 @@ String uiTxComment(String src, String id) =>
     Get.isRegistered<UiTranslateService>()
     ? UiTranslateService.to.commentText(src, id)
     : src;
+
+/// [uiTxComment] 的异步版：等译文真正到齐再返回。复制整条评论这类一次性
+/// 动作（不参与渲染、首次拿不到缓存）用它，避免界面已是译文、复制到手的仍是原文。
+/// 「显示原文」态与翻译关闭时原样返回。
+Future<String> uiTxCommentAsync(String src, String id) =>
+    Get.isRegistered<UiTranslateService>()
+    ? UiTranslateService.to.commentTextAsync(src, id)
+    : Future.value(src);

@@ -1,7 +1,7 @@
-### PiliBabel v3.10.31
+### PiliBabel v3.10.32
 
-**Subtitle translation and danmaku translation now use the game glossary.**
+**Copy actions now give you the displayed (translated) text.**
 
-- **Official terminology in subtitles and danmaku**: When a subtitle line or a danmaku exactly matches an entry in the game glossary, its official translation is used directly without calling the model. For sentences that contain glossary terms, those terms are injected into the translation prompt as required terminology, so character names, items and game-specific terms stay consistent with the glossary.
-- **Width-aware terminology**: Subtitle lines use the normal width selection and danmaku use the compact short-form selection (the same rule as community-context text). The built-in model's batched subtitle path now also receives the glossary hints, and the glossary index is built on demand when a subtitle or danmaku translation starts before warm-up finishes.
-- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 287/287, `verify_readmes.py` passes 45/45 at 3.10.31, and the Traditional-Chinese tail check passes.
+- **What changed**: Long-press copy on the video title and the danmaku list, tap-to-copy on profile names, and the reply "copy all / free copy" panel used to put the *original untranslated* text on the clipboard even though the interface showed the translation. All of these now copy exactly what is displayed — the translation when one is shown, the original otherwise.
+- **How**: Title / danmaku list / profile-name copy reuse the same `uiTx` lookup the UI renders with (cache hit = translation). The reply copy uses the new async lookup `commentTextAsync`, which waits for the translation to arrive before copying (official "show translation" replies prefer the official translation; entries switched to "show original" still copy the original). 3 new unit tests cover the behavior.
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 290/290, `verify_readmes.py` passes 45/45 at 3.10.32, and the Traditional-Chinese tail check passes.

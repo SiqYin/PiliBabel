@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.10.31
+## Wijzigingslog: 2.6.x → 3.10.32
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -173,6 +173,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.10.29** — Enorme uitbreiding van het spellenwoordenboek: 19→20 tabellen en 19.457→34.668 vermeldingen. Herstelt ~11.000 officiële termen die verborgen waren door een te strikte categorielijst (Genshin-gameplaytermen, HSR/ZZZ-items & skills, Reverse:1999-termen); voegt de nieuwe tabel **Ananta (无限大)** toe met officiële vijfvoudige spelnaam; breidt Petit Planet uit naar 443 vermeldingen (wezens/items uit BWIKI, andere talen onbevestigd); voltooit meertaligheid van speelbare personages van Wuthering Waves / HSR / ZZZ.
 - **3.10.30** — Lost de dubbele-audiofout bij «video luisteren» op: werd de audiopagina geopend terwijl de video nog laadde, dan startte de video na het laden alsnog op de achtergrond. De wachtende autoplay wordt nu één keer onderdrukt en de init-callback van die laadactie wordt afgebroken zodra de pagina voor audio wordt verlaten.
 - **3.10.31** — Ondertitel- en danmakuvertaling gebruiken nu het spellenwoordenboek: een ondertitelregel of danmaku die exact overeenkomt met een woordenboekitem krijgt direct de officiële vertaling (zonder modelaanroep), en termen binnen zinnen worden als verplichte terminologie in de vertaalprompt geïnjecteerd.
+- **3.10.32** — Kopieeracties geven nu de weergegeven (vertaalde) tekst: kopiëren met lange indruk op de videotitel en de danmakulijst, kopiëren door op gebruikersnamen te tikken en het paneel «alles kopiëren/vrij kopiëren» van reacties geven de op het scherm getoonde vertaling in plaats van het origineel; het kopiëren van reacties wacht op de vertaling, en items in «origineel tonen» kopiëren nog steeds het origineel.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

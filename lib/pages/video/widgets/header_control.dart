@@ -1794,7 +1794,8 @@ class HeaderControlState extends State<HeaderControl>
         return ListTile(
           dense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-          onLongPress: () => Utils.copyText(item.content.text),
+          // 复制口径与展示一致（3.10.32）：列表展示走 uiTx，复制也取同一译文。
+          onLongPress: () => Utils.copyText(uiTx(item.content.text)),
           title: Text(
             uiTx(item.content.text),
             style: const TextStyle(fontSize: 14),

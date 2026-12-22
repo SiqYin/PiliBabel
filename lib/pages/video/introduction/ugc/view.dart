@@ -282,7 +282,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     return GestureDetector(
       onLongPress: () {
         Feedback.forLongPress(context);
-        Utils.copyText(videoDetail.title ?? '');
+        // 复制口径与展示一致（3.10.32）：标题展示走 uiTx，复制也取同一译文。
+        Utils.copyText(uiTx(videoDetail.title ?? ''));
       },
       child: _buildVideoTitle(videoDetail, isExpand: isExpand),
     );

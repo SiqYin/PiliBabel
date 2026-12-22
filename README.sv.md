@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.10.31
+## Ändringslogg: 2.6.x → 3.10.32
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -173,6 +173,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.10.29** — Stor utökning av spelglossaret: 19→20 tabeller och 19 457→34 668 poster. Återställer ~11 000 officiella termer som dolts av en alltför snäv kategorilista (Genshin-gameplaytermer, HSR/ZZZ-föremål & skills, Reverse:1999-termer); lägger till den nya tabellen **Ananta (无限大)** med officiellt femspråkigt spelnamn; utökar Petit Planet till 443 poster (varelser/föremål från BWIKI, andra språk obekräftade); kompletterar flerspråkighet för spelbara karaktärer i Wuthering Waves / HSR / ZZZ.
 - **3.10.30** — Rättar dubbelljudsbuggen i «lyssna på video»: om ljudsidan öppnades medan videon fortfarande laddades startade videon ändå automatiskt i bakgrunden efter laddning. Den väntande autoplayen undertrycks nu en gång och init-callbacken för den laddningen avbryts så snart sidan lämnas för ljudet.
 - **3.10.31** — Undertext- och danmaku-översättning använder nu spelglossaret: en undertextrad eller danmaku som exakt matchar en glossarpost använder direkt den officiella översättningen (utan modellanrop), och termer i meningar injiceras i översättningsprompten som obligatorisk terminologi.
+- **3.10.32** — Kopieringsåtgärder ger nu den visade (översatta) texten: långtryckskopiering av videotiteln och danmaku-listan, kopiering genom tryck på användarnamn samt panelen «kopiera alla/fri kopiering» i kommentarer lämnar ut översättningen som visas på skärmen i stället för originalet; kommentarskopiering väntar in översättningen, och poster i «visa original» kopierar fortfarande originalet.
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.10.31
+## Değişiklik günlüğü: 2.6.x → 3.10.32
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -173,6 +173,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.10.29** — Oyun sözlüğünde büyük genişleme: 19→20 tablo ve 19.457→34.668 girdi. Aşırı dar kategori listesiyle gizlenen ~11 bin resmi terim geri kazanıldı (Genshin oynanış terimleri, HSR/ZZZ eşya/yetenekler, Reverse:1999 terimleri); resmi beş dilli oyun adıyla yeni **Ananta (无限大)** tablosu eklendi; Petit Planet 443 girdiye genişletildi (canlı/eşyalar BWIKI'den, diğer diller doğrulanmadı); Wuthering Waves / HSR / ZZZ oynanabilir karakterlerin çok dilli hâli tamamlandı.
 - **3.10.30** — «Videoyu dinle» çift ses hatası düzeltildi: video hâlâ yüklenirken ses sayfası açılırsa, yükleme bitince video arka planda otomatik başlıyordu. Artık bekleyen otomatik oynatma bir kez bastırılıyor ve sayfa ses için terk edilir edilmez o yüklemenin init geri çağırması iptal ediliyor.
 - **3.10.31** — Altyazı ve danmaku çevirisi artık oyun sözlüğünü kullanıyor: sözlük girdisiyle tam olarak eşleşen bir altyazı satırı veya danmaku doğrudan resmi çeviriyi alır (model çağrısı yapılmaz); cümle içindeki terimler zorunlu terminoloji olarak çeviri istemine eklenir.
+- **3.10.32** — Kopyalama eylemleri artık görüntülenen (çevrilmiş) metni veriyor: video başlığı ve danmaku listesinde uzun basarak kopyalama, kullanıcı adlarına dokunarak kopyalama ve yorumların «tümünü kopyala/serbest kopyalama» paneli, özgün metin yerine ekranda gösterilen çeviriyi verir; yorum kopyalaması çevirinin gelmesini bekler ve «özgünü göster» konumundaki girdiler yine özgünü kopyalar.
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

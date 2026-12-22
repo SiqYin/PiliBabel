@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.10.31
+## Catatan perubahan: 2.6.x → 3.10.32
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -173,6 +173,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.10.29** — Ekspansi besar glosarium game: 19→20 tabel dan 19.457→34.668 entri. Memulihkan ~11 ribu istilah resmi yang tersembunyi oleh daftar kategori yang terlalu sempit (istilah gameplay Genshin, item/skill HSR/ZZZ, istilah Reverse:1999); menambah tabel baru **Ananta (无限大)** dengan nama game resmi lima bahasa; memperluas Petit Planet menjadi 443 entri (makhluk/item dari BWIKI, bahasa lain belum dikonfirmasi); melengkapi multibahasa karakter yang dapat dimainkan Wuthering Waves / HSR / ZZZ.
 - **3.10.30** — Memperbaiki bug audio ganda pada «dengarkan video»: jika halaman audio dibuka saat video masih dimuat, video tetap mulai otomatis di latar belakang setelah selesai dimuat. Kini autoplay tertunda ditekan sekali dan callback init dari pemuatan itu dibatalkan begitu halaman ditinggalkan untuk audio.
 - **3.10.31** — Terjemahan subtitle dan danmaku kini memakai glosarium game: baris subtitle atau danmaku yang persis cocok dengan entri glosarium langsung memakai terjemahan resmi (tanpa memanggil model), dan istilah di dalam kalimat disuntikkan ke prompt terjemahan sebagai terminologi wajib.
+- **3.10.32** — Aksi salin kini mengembalikan teks yang ditampilkan (hasil terjemahan): salin dengan tekan lama pada judul video dan daftar danmaku, salin dengan ketukan pada nama pengguna, serta panel «salin semua/salin bebas» pada komentar memberikan terjemahan yang tampil di layar alih-alih teks asli; salinan komentar menunggu terjemahan tiba, dan entri yang diatur «tampilkan asli» tetap menyalin teks asli.
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

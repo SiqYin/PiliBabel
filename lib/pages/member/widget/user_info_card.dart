@@ -207,7 +207,8 @@ class UserInfoCard extends StatelessWidget {
         crossAxisAlignment: .center,
         children: [
           GestureDetector(
-            onTap: () => Utils.copyText(card.name!),
+            // 复制口径与展示一致（3.10.32）：昵称展示走 uiTx，复制也取同一译文。
+            onTap: () => Utils.copyText(uiTx(card.name!)),
             child: Text(
               uiTx(card.name!),
               strutStyle: const StrutStyle(

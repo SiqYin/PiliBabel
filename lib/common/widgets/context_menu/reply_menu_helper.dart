@@ -111,3 +111,14 @@ void showReplyCopyDialog(
     ),
   );
 }
+
+/// 复制整条评论用：与展示口径一致的整条正文。
+/// 官方「显示翻译」开启时优先官方译文（与 _buildContent 的判定一致），
+/// 再按条目 id 经评论取词（含「显示原文」开关）；异步等译文到齐，
+/// 避免「界面已是译文、复制到手的还是原文」（3.10.32）。
+Future<String> displayMessageForCopy(ReplyInfo item, bool isSubReply) {
+  final content = !isSubReply && item.replyControl.showTranslation
+      ? item.translatedContent
+      : item.content;
+  return uiTxCommentAsync(content.message, item.id.toString());
+}

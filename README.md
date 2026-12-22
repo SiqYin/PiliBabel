@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.10.31
+## Changelog: 2.6.x → 3.10.32
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -177,6 +177,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.10.29** — Massive game-glossary expansion: 19→20 tables and 19,457→34,668 embedded entries. Restores ~11k official terms previously hidden by an over-narrow category whitelist (Genshin gameplay terms, HSR/ZZZ items & skills, Reverse:1999 terms); adds the new **Ananta (无限大)** table with official five-language game name; expands Petit Planet to 443 entries (creatures/items from BWIKI, other languages marked unconfirmed); completes multilingual fill-ins for Wuthering Waves / HSR / ZZZ playable characters.
 - **3.10.30** — Fixes the “listen to video” double-audio bug: if you opened the audio page while the video was still loading, the video would still auto-start once loading finished and play on top of the audio. The pending video load's autoplay is now suppressed (one-shot) and its init callback is aborted once the page is abandoned for the audio page, so the loading video no longer starts behind the audio.
 - **3.10.31** — Subtitle translation and danmaku translation now use the game glossary: a subtitle line or danmaku that exactly matches a glossary entry uses the official translation directly (no model call), and terms found inside sentences are injected into the translation prompt as required terminology.
+- **3.10.32** — Copy actions now hand you the displayed (translated) text: long-press copy on the video title and the danmaku list, tap-to-copy on profile names, and the reply "copy all / free copy" panel all take the translation shown on screen instead of the original; the reply copy waits for the translation to arrive, and entries switched to "show original" still copy the original.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 
