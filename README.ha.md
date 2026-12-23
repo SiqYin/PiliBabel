@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.10.32
+## Tarihin canje-canje: 2.6.x → 3.10.33
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.10.30** — An gyara matsalar sauti biyu a «sauraron bidiyo»: idan an buɗe shafin sauti yayin da bidiyo ke lodi, bidiyo zai fara kansa a baya bayan loda. Yanzu ana dakile autoplay mai jira sau ɗaya kuma ana soke init callback na wannan lodin da zarar an bar shafin don sauti.
 - **3.10.31** — Fassarar subtitle da danmaku yanzu tana amfani da ƙamus ɗin wasa: layin subtitle ko danmaku da ya yi daidai da shigarwa a ƙamus ɗin yana ɗaukar fassarar hukuma kai tsaye (ba tare da kiran samfurin ba), kuma kalmomin da ke cikin jimloli ana saka su cikin saƙon fassarar a matsayin kalmomin dole.
 - **3.10.32** — Ayyukan kwafi yanzu yana ba da rubutun da ake nunawa (an fassara): kwafi da danna kaɗaɗɗen lokaci a kan taken bidiyo da jerin danmaku, kwafi da taɓa sunayen masu amfani, da kuma panel «kwafi duka/kwafi mai 'yanci» na sharhi yana ba da fassarar da ake nunawa a kan allo maimakon na asali; kwafin sharhi yana jiran zuwan fassara, kuma shigarwa a cikin «nuna asali» suna ci gaba da kwafin na asali.
+- **3.10.33** — Masu gyara jeri (masu amfani da aka toshe, kalmomin da aka haramta da jerin saituna masu kama) sun sami tacewa: danna maɗan neman a kan take don tace shigarwa a gida ta kalmar shiga ko UID, da babu sakamako «babu sakamako masu dacewa»; matsayin kewaya yana sake saita yayin rubutu, kuma gazawar tabbatar da ajiya tana fita daga tacewa ta atomatik don alamun kurakurai su kasance ana gani.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

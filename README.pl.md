@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.10.32
+## Dziennik zmian: 2.6.x → 3.10.33
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.10.30** — Naprawiono błąd podwójnego dźwięku w «słuchaj wideo»: jeśli stronę audio otwarto podczas ładowania wideo, po zakończeniu ładowania wideo i tak startowało w tle. Teraz oczekujące autoodtwarzanie jest raz tłumione, a wywołanie init tego ładowania jest anulowane, gdy tylko strona zostaje opuszczona na rzecz audio.
 - **3.10.31** — Tłumaczenie napisów i danmaku korzysta teraz ze słownika gier: linia napisów lub danmaku dokładnie zgodna z wpisem słownika używa bezpośrednio oficjalnego tłumaczenia (bez wywołania modelu), a terminy występujące w zdaniach są wstrzykiwane do promptu tłumaczenia jako obowiązkowa terminologia.
 - **3.10.32** — Akcje kopiowania zwracają teraz wyświetlany (przetłumaczony) tekst: kopiowanie długim przytrzymaniem tytułu filmu i listy danmaku, kopiowanie dotknięciem nazw użytkowników oraz panel «kopiuj wszystko/kopiowanie swobodne» komentarzy oddają tłumaczenie pokazywane na ekranie zamiast oryginału; kopiowanie komentarzy czeka na nadejście tłumaczenia, a wpisy w trybie «pokaż oryginał» nadal kopiują oryginał.
+- **3.10.33** — Edytory list (zablokowani użytkownicy, zbanowane słowa kluczowe i podobne listy ustawień) zyskały filtr: dotknij przycisku wyszukiwania na pasku tytułu, aby lokalnie filtrować wpisy po słowie kluczowym lub UID, z pustym stanem «brak wyników»; pozycja przewijania resetuje się podczas pisania, a nieudana walidacja zapisu automatycznie opuszcza filtr, aby oznaczenia błędów były nadal widoczne.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

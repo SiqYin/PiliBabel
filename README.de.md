@@ -155,7 +155,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.10.32
+## Änderungsverlauf: 2.6.x → 3.10.33
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.10.30** — Behebt den Doppel-Audio-Fehler bei „Video hören“: Wurde die Audio-Seite geöffnet, während das Video noch lud, startete das Video nach dem Laden trotzdem im Hintergrund. Das ausstehende Autoplay wird jetzt einmalig unterdrückt und der Init-Callback dieses Ladevorgangs abgebrochen, sobald die Seite für die Audio-Seite verlassen wird.
 - **3.10.31** — Untertitel- und Danmaku-Übersetzung nutzen jetzt das Spiel-Glossar: Eine Untertitelzeile oder ein Danmaku, die exakt einem Glossareintrag entsprechen, übernimmt direkt die offizielle Übersetzung (ohne Modellaufruf); Begriffe innerhalb von Sätzen werden als verbindliche Terminologie in den Übersetzungs-Prompt injiziert.
 - **3.10.32** — Kopieraktionen geben jetzt den angezeigten (übersetzten) Text zurück: Langdruck-Kopieren bei Videotitel und Danmaku-Liste, Tipp-Kopieren bei Nutzernamen sowie „Alles kopieren / freies Kopieren“ bei Kommentaren liefern die auf dem Bildschirm angezeigte Übersetzung statt des Originals; das Kommentar-Kopieren wartet auf die Übersetzung, und auf „Original anzeigen“ gestellte Einträge kopieren weiterhin das Original.
+- **3.10.33** — Listen-Editoren (blockierte Nutzer, gesperrte Stichwörter und ähnliche Einstellungslisten) erhalten einen Filter: Über die Filterschaltfläche in der Titelleiste lassen sich Einträge lokal nach Stichwort oder UID filtern, mit leerem Zustand „keine Treffer“; die Scrollposition wird beim Tippen zurückgesetzt, und eine fehlgeschlagene Speicherprüfung verlässt den Filter automatisch, damit Fehlermarkierungen sichtbar bleiben.
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

@@ -325,6 +325,7 @@ SettingsModel getListUidWithNameModel({
             title: title,
             initialItems: items,
             hintText: uiTx('输入用户UID'),
+            searchHint: uiTx('筛选用户名或 UID'),
             itemLabel: 'UID',
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],

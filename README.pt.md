@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.10.32
+## Histórico de alterações: 2.6.x → 3.10.33
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.10.30** — Corrige o bug de áudio duplicado de «ouvir o vídeo»: se a página de áudio fosse aberta enquanto o vídeo ainda carregava, o vídeo ainda iniciava automaticamente em segundo plano ao terminar. O autoplay pendente é agora suprimido uma única vez e o callback de inicialização daquela carga é abortado assim que a página é abandonada pelo áudio.
 - **3.10.31** — A tradução de legendas e danmaku agora usa o glossário de jogos: uma linha de legenda ou um danmaku que corresponda exatamente a uma entrada do glossário usa diretamente a tradução oficial (sem chamada ao modelo), e os termos presentes em frases são injetados no prompt de tradução como terminologia obrigatória.
 - **3.10.32** — As ações de cópia agora devolvem o texto exibido (traduzido): a cópia por toque longo no título do vídeo e na lista de danmaku, a cópia por toque nos nomes de usuário e o painel «copiar tudo / cópia livre» dos comentários passam a entregar a tradução mostrada na tela em vez do original; a cópia de comentários aguarda a chegada da tradução, e os itens em «mostrar original» continuam copiando o original.
+- **3.10.33** — Os editores de listas (usuários bloqueados, palavras-chave banidas e listas de configurações semelhantes) ganharam um filtro: toque no botão de filtrar da barra de título para filtrar entradas localmente por palavra-chave ou UID, com estado vazio «nenhuma correspondência»; a posição de rolagem é reiniciada ao digitar, e uma validação de salvamento com falha sai do filtro automaticamente para que as marcações de erro fiquem visíveis.
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

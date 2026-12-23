@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.10.32
+## Catatan perubahan: 2.6.x → 3.10.33
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.10.30** — Memperbaiki bug audio ganda pada «dengarkan video»: jika halaman audio dibuka saat video masih dimuat, video tetap mulai otomatis di latar belakang setelah selesai dimuat. Kini autoplay tertunda ditekan sekali dan callback init dari pemuatan itu dibatalkan begitu halaman ditinggalkan untuk audio.
 - **3.10.31** — Terjemahan subtitle dan danmaku kini memakai glosarium game: baris subtitle atau danmaku yang persis cocok dengan entri glosarium langsung memakai terjemahan resmi (tanpa memanggil model), dan istilah di dalam kalimat disuntikkan ke prompt terjemahan sebagai terminologi wajib.
 - **3.10.32** — Aksi salin kini mengembalikan teks yang ditampilkan (hasil terjemahan): salin dengan tekan lama pada judul video dan daftar danmaku, salin dengan ketukan pada nama pengguna, serta panel «salin semua/salin bebas» pada komentar memberikan terjemahan yang tampil di layar alih-alih teks asli; salinan komentar menunggu terjemahan tiba, dan entri yang diatur «tampilkan asli» tetap menyalin teks asli.
+- **3.10.33** — Editor daftar (pengguna diblokir, kata kunci terlarang, dan daftar pengaturan serupa) kini memiliki filter: ketuk tombol filter di bilah judul untuk menyaring entri secara lokal berdasarkan kata kunci atau UID, dengan keadaan kosong «tidak ada hasil yang cocok»; posisi gulir diatur ulang saat mengetik, dan kegagalan validasi saat menyimpan otomatis keluar dari filter agar tanda kesalahan tetap terlihat.
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

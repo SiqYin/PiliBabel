@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.10.32
+## Ændringslog: 2.6.x → 3.10.33
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.10.30** — Retter dobbeltlyd-fejlen i «lyt til video»: hvis lydsiden blev åbnet, mens videoen stadig indlæstes, startede videoen stadig automatisk i baggrunden efter indlæsning. Den ventende autoplay undertrykkes nu én gang, og init-callback for den indlæsning annulleres, så snart siden forlades til lyden.
 - **3.10.31** — Undertekst- og danmaku-oversættelse bruger nu spilordbogen: en undertekstlinje eller danmaku, der præcist matcher en ordbogspost, bruger direkte den officielle oversættelse (uden modelkald), og termer i sætninger indsættes i oversættelsesprompten som obligatorisk terminologi.
 - **3.10.32** — Kopieringshandlinger giver nu den viste (oversatte) tekst: langtrykskopiering af videotitlen og danmaku-listen, kopiering ved tryk på brugernavne og panelet «kopiér alt/fri kopiering» i kommentarer udleverer den viste oversættelse i stedet for originalen; kommentarkopiering venter på oversættelsen, og poster i «vis original» kopierer stadig originalen.
+- **3.10.33** — Listeeditorer (blokerede brugere, forbudte nøgleord og lignende indstillingslister) har fået et filter: tryk på søgeknappen i titellinjen for at filtrere poster lokalt efter nøgleord eller UID, med tom tilstand «ingen matchende resultater»; rullepositionen nulstilles under indtastning, og en mislykket gem-validering forlader automatisk filteret, så fejlmarkeringer forbliver synlige.
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

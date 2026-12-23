@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.10.32
+## Muutoshistoria: 2.6.x → 3.10.33
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.10.30** — Korjaa «kuuntele videota» -toiston kaksoisäänivirhe: jos äänisivu avattiin videon vielä latautuessa, video käynnistyi silti taustalla latauksen jälkeen. Odottava automaattitoisto estetään nyt kerran ja kyseisen latauksen init-callback perutaan heti, kun sivu jätetään äänelle.
 - **3.10.31** — Tekstitys- ja danmaku-käännös käyttää nyt pelisanastoa: sanastomerkintää täsmälleen vastaava tekstitysrivi tai danmaku käyttää suoraan virallista käännöstä (ilman mallikutsua), ja lauseissa esiintyvät termit lisätään käännöspromptiin pakollisena terminologiana.
 - **3.10.32** — Kopiointitoiminnot palauttavat nyt näytetyn (käännety)n tekstin: videotitteleen ja danmaku-luettelon paina pitkään -kopiointi, käyttäjänimien napautuskopiointi sekä kommenttien «kopioi kaikki/vapaa kopiointi» -paneeli antavat näytöllä näkyvän käännöksen alkutekstin sijaan; kommenttien kopiointi odottaa käännöksen saapumista, ja «näytä alkuteksti» -tilassa olevat merkinnät kopioivat yhä alkutekstin.
+- **3.10.33** — Listaeditorit (estetyt käyttäjät, kielletyt avainsanat ja vastaavat asetuslistat) saivat suodattimen: napauta otsikkopalkin hakupainiketta suodattaaksesi kohteita paikallisesti avainsanan tai UID:n mukaan tyhjällä tilalla «ei osumia»; vierityspositio nollataan kirjoittaessa ja epäonnistunut tallennuksen vahvistus poistuu suodattimesta automaattisesti, jotta virhemerkillöt pysyvät näkyvissä.
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 
