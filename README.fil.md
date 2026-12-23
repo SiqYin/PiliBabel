@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.11.0
+## Talaan ng pagbabago: 2.6.x → 3.11.1
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -163,6 +163,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.9.x–3.10.21** — PiliNara sync, live na paghahanap sa simplified/traditional, pagsunod sa wika ng system, hiwalay na audio-only mode, fullscreen layout editor, threaded na komento, lokal na watch history nang walang login, offline na traditional Mongolian (`mn-Mong`) na may pinutol na font, at pag-drag ng frameless window.
 - **3.10.22–3.10.35** — PiliNara 2.2.1 at PiliPlus sync (portable na `PiliBabelData`, two-finger double-tap para sa danmaku, SponsorBlock `bsb.prts.cc`, list filter, `skip` button), hindi humihintong subtitle fallback, iisang BV video ID, pagkopya ng isinaling teksto, at pagbabago sa `GlossaryMatcher` (context disambiguation, 2-char proper nouns, paglinis ng Ruby/Wiki, reverse lookup, at title context sa danmaku).
 - **3.11.0** — Pinahusay ang glossary matching (traditional→simplified source normalization, +64 bantay sa karaniwang salita, shared na konteksto ng iisang video para sa subtitle/danmaku, at title context sa subtitle) at natapos ang 3-tier na opisyal na pagpapalawak (+8,818 field, +5,685 kumpletong 5-wika na entry tungo sa 31,014 / 34,663 sa 20 laro; 34,684 naka-embed na termino kabilang ang `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz`, at `imas`/`holo`/`niji`).
+- **3.11.1** — Pinabilis ang `GlossaryMatcher` gamit ang 2-code-unit prefix-length bitmask index, iisang-daanang scan ng konteksto at termino, O(1) BMP traditional→simplified lookup, at zero-allocation na hot path (index build 7.6× mas mabilis sa ~260 ms, exact lookup 35×, feed/EN/subtitle/danmaku scan 102×–660×, 500-char komento 763× mas mabilis sa 5.8 ms; 100% pareho ang resulta at pinananatili ang cache).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

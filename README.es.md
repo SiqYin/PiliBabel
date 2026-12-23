@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.11.0
+## Historial de cambios: 2.6.x → 3.11.1
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.9.x–3.10.21** — Sincronización con PiliNara, búsqueda en vivo simplificado/tradicional, idioma del sistema, solo audio desacoplado, editor de diseño a pantalla completa, comentarios en hilo, historial local sin sesión, mongol tradicional sin conexión (`mn-Mong`) con fuente recortada y arrastre de ventana sin bordes.
 - **3.10.22–3.10.35** — Sincronización de PiliNara 2.2.1 y PiliPlus (`PiliBabelData` portátil, doble toque con dos dedos para danmaku, SponsorBlock `bsb.prts.cc`, filtro de listas, botón `skip`), subtítulos sin pausas eternas, ID único BV, copia del texto traducido y renovación de `GlossaryMatcher` (desambiguación por contexto, nombres propios de 2 caracteres, limpieza Ruby/Wiki, búsqueda inversa y título de vídeo en danmaku).
 - **3.11.0** — Refina el emparejamiento del glosario (normalización tradicional→simplificado en origen, +64 filtros de palabras cotidianas, contexto compartido por vídeo en subtítulos/danmaku y título de vídeo para subtítulos) y completa la ampliación oficial en 3 fases (+8.818 campos, +5.685 entradas completas en 5 idiomas hasta 31.014 / 34.663 en 20 juegos; 34.684 términos integrados, incluidos `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` e `imas`/`holo`/`niji`).
+- **3.11.1** — Optimiza `GlossaryMatcher` con un índice de máscara de bits por prefijo de 2 unidades, escaneo en una sola pasada de contexto y términos, tabla O(1) BMP tradicional→simplificado y rutas rápidas sin asignaciones (índice 7,6× más rápido en ~260 ms, búsqueda exacta 35×, escaneo de feed/EN/subtítulos/danmaku 102×–660×, comentarios de 500 caracteres 763× más rápidos en 5,8 ms; paridad total y caché conservada).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

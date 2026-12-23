@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.11.0
+## Breytingaskrá: 2.6.x → 3.11.1
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.9.x–3.10.21** — PiliNara-samstilling, lifandi leit í einfölduðu/hefðbundnu letri, fylgja kerfistungumáli, aðskilin hljóðspilun, heilskjás útlitsritill, þráðaðar athugasemdir, staðbundin saga án innskráningar, ótengd hefðbundin mongólska (`mn-Mong`) með skorinni leturgerð og rammalaus gluggaflutningur.
 - **3.10.22–3.10.35** — PiliNara 2.2.1- og PiliPlus-samstilling (færanlegt `PiliBabelData`, tveggja fingra tvísmellur fyrir danmaku, SponsorBlock `bsb.prts.cc`, listafiltur, `skip`-hnappur), stöðug textavaraleið, eitt BV-auðkenni, afritun þýdds texta og `GlossaryMatcher`-endurbætur (samhengisgreining, 2-stafa sérnöfn, Ruby/Wiki-hreinsun, öfug leit og titilsamhengi fyrir danmaku).
 - **3.11.0** — Betrumbætir orðalistasamsvörun (hefðbundið→einfaldað inntaksstaðlað, +64 dagleg orðavörn, sameiginlegt myndbandssamhengi fyrir texta/danmaku og titill í textum) og lýkur 3-þrepa opinberri stækkun (+8.818 reitir, +5.685 fullgildar 5-tungumála færslur í 31.014 / 34.663 í 20 leikjum; 34.684 innbyggð hugtök þ.m.t. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` og `imas`/`holo`/`niji`).
+- **3.11.1** — Hraðar `GlossaryMatcher` með 2-kóðaeininga forskeytislengdar bitagrímuvísi, einferðar skönnun fyrir samhengi og hugtök, O(1) BMP hefðbundið→einfaldað töflu og úthlutunarlausum hraðleiðum (vísismíði 7,6× hraðari ~260 ms, nákvæm leit 35×, straumur/EN/texti/danmaku 102×–660×, 500 stafa athugasemdir 763× hraðari 5,8 ms; 100% sömu niðurstöður og skyndiminni haldið).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

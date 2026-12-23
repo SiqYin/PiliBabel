@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.11.0
+## Muutoshistoria: 2.6.x → 3.11.1
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.9.x–3.10.21** — PiliNara-synkronointi, välitön yksinkertaistettu/perinteinen haku, järjestelmän kielen seuranta, erotettu äänitila, koko näytön asettelueditori, ketjutetut kommentit, paikallinen historia ilman kirjautumista, offline-perinteinen mongoli (`mn-Mong`) kevennetyllä fontilla ja kehyksettömän ikkunan siirto.
 - **3.10.22–3.10.35** — PiliNara 2.2.1- ja PiliPlus-sync (siirrettävä `PiliBabelData`, kahden sormen kaksoisnapautus danmakulle, SponsorBlock `bsb.prts.cc`, listasuodatin, `skip`-painike), jumittamaton tekstitysvararatkaisu, yksi BV-videotunnus, käännetyn tekstin kopiointi ja `GlossaryMatcher`-uudistus (kontekstierottelu, 2-merkkiset erisnimet, Ruby/Wiki-siivous, käänteishaku ja otsikkokonteksti danmakulle).
 - **3.11.0** — Hioo sanastovastavuutta (perinteinen→yksinkertaistettu lähdenormalisointi, +64 arkisanasuojaa, jaettu videokonteksti tekstityksille/danmakulle ja videon otsikko tekstityksille) ja päättää 3-vaiheisen virallisen laajennuksen (+8 818 kenttää, +5 685 täyttä 5 kielen tietuetta tasolle 31 014 / 34 663 kahdessakymmenessä pelissä; 34 684 upotettua termiä ml. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` ja `imas`/`holo`/`niji`).
+- **3.11.1** — Nopeuttaa `GlossaryMatcher`-hakua 2 koodiyksikön etuliitepituus-bittimaski-indeksillä, yhden läpikäynnin konteksti-/termiskannauksella, O(1) BMP perinteinen→yksinkertaistettu -taulukolla ja allokaatiovapailla kuumilla poluilla (indeksin rakennus 7,6× nopeampi ~260 ms, tarkka haku 35×, syöte/EN/tekstitys/danmaku 102×–660×, 500 merkin kommentit 763× nopeampia 5,8 ms; täsmälleen samat tulokset ja välimuisti säilyy).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

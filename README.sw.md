@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.11.0
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.11.1
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.9.x–3.10.21** — Ulandanishaji wa PiliNara, utafutaji wa papo hapo wa maandishi rahisi/ya jadi, kufuata lugha ya mfumo, hali ya sauti pekee iliyotenganishwa, kihariri cha mpangilio wa skrini nzima, maoni ya nyuzi, historia ya ndani bila kuingia, Kimongolia cha jadi nje ya mtandao (`mn-Mong`) chenye fonti iliyopunguzwa na kuburuta dirisha lisilo na mpaka.
 - **3.10.22–3.10.35** — Ulandanishaji wa PiliNara 2.2.1 na PiliPlus (`PiliBabelData` inayobebeka, gonga mara mbili kwa vidole viwili kwa danmaku, SponsorBlock `bsb.prts.cc`, kichujio cha orodha, kitufe cha `skip`), uchezaji usiosimama manukuu yakichelewa, kitambulisho kimoja cha BV, nakala ya tafsiri na marekebisho ya `GlossaryMatcher` (utofautishaji wa muktadha, majina mafupi, usafi wa Ruby/Wiki, utafutaji wa kinyume na muktadha wa kichwa).
 - **3.11.0** — Huboresha ulinganishaji wa kamusi (kurekebisha maandishi ya jadi→rahisi kwenye chanzo, +64 kinga za maneno ya kawaida, muktadha wa pamoja wa video moja kwa manukuu/danmaku na kichwa cha video kwenye manukuu) na kukamilisha upanuzi rasmi wa hatua 3 (+8,818 sehemu, +5,685 maingizo kamili ya lugha 5 hadi 31,014 / 34,663 katika michezo 20; istilahi 34,684 zikiwemo `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` na `imas`/`holo`/`niji`).
+- **3.11.1** — Huongeza kasi ya `GlossaryMatcher` kwa fahirisi ya bitmask ya kiambishi cha vitengo 2, uchanganuzi wa mkupuo mmoja wa muktadha na istilahi, jedwali la O(1) BMP jadi→rahisi na njia za haraka bila ugawaji mpya (ujenzi wa fahirisi 7.6× haraka ~260 ms, utafutaji halisi 35×, orodha/EN/manukuu/danmaku 102×–660×, maoni ya herufi 500 763× haraka 5.8 ms; matokeo sawa 100% na kache inahifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

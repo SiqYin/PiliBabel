@@ -155,7 +155,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.11.0
+## Änderungsverlauf: 2.6.x → 3.11.1
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.9.x–3.10.21** — PiliNara-Abgleich, schriftübergreifende Vereinfacht-/Traditionell-Suche, Systemsprache folgen, entkoppelte Audio-Wiedergabe, Vollbild-Layout-Editor, verschachtelte Kommentare, lokaler Verlauf ohne Login, Offline-Traditionell-Mongolisch (`mn-Mong`) samt Teilmengenschrift und rahmenloses Fensterziehen.
 - **3.10.22–3.10.35** — PiliNara-2.2.1- und PiliPlus-Sync (portables `PiliBabelData`, Zwei-Finger-Doppeltipp für Danmaku, SponsorBlock `bsb.prts.cc`, Listenfilter, `skip`-Schaltfläche), blockierungsfreie Untertitel-Rückfallebene, einzelne BV-Video-ID, übersetztes Kopieren und `GlossaryMatcher`-Umbau (Kontext-Disambiguierung, 2-Zeichen-Eigennamen, Ruby/Wiki-Bereinigung, umgekehrte Suche, Danmaku-Titelkontext).
 - **3.11.0** — Verfeinert den Glossarabgleich (Traditionell→Vereinfacht-Quellnormalisierung, +64 Alltagswort-Filter, gemeinsamer Videokontext für Untertitel/Danmaku, Videotitel-Kontext für Untertitel) und schließt die dreistufige offizielle Glossarerweiterung ab (+8.818 Felder, +5.685 vollständige 5-Sprachen-Einträge auf 31.014 / 34.663 in 20 Spielen; 34.684 eingebettete Begriffe inkl. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` und `imas`/`holo`/`niji`).
+- **3.11.1** — Beschleunigt `GlossaryMatcher` durch einen 2-Codeunit-Präfixlängen-Bitmaskenindex, Einpass-Scan für Kontext und Begriffe, O(1)-BMP-Traditionell→Vereinfacht-Tabelle und allokationsfreie Hot-Paths (Indexaufbau 7,6× schneller bei ~260 ms, Exaktsuche 35×, Feed-/EN-/Untertitel-/Danmaku-Scan 102×–660×, 500-Zeichen-Kommentare 763× schneller bei 5,8 ms; 100 % gleiche Treffer, Cache bleibt erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

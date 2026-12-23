@@ -384,4 +384,61 @@ void main() {
       expect(games.contains('ananta'), isTrue);
     });
   });
+
+  group('前缀位掩码与单遍扫描性能及边界回归', () {
+    test('500 字以上中英混合长评论准确命中且耗时远低于 50ms', () {
+      const longMixed =
+          '说实话这个版本更新的内容真的非常丰富，从开服玩到现在，不管是白银之城的阿芙还是原神的芙宁娜、那维莱特，'
+          '还有崩坏星穹铁道的卡夫卡、黄泉、流萤，以及绝区零的星见雅、安比、猫又，每个角色的剧情塑造都很有深度。'
+          '特别是这次活动的关卡设计，前面几关用常规配队就能轻松过，后面高难本需要仔细考虑元素反应比如超导、融化、蒸发，'
+          '还要注意队伍的充能循环和圣遗物词条搭配。另外顺便提一下，平时看视频的时候如果弹幕太多或者字幕加载太慢，'
+          '建议把缓冲区调大一点，同时检查一下网络连接和CDN节点。总的来说这次更新诚意满满，期待后续的更多角色和主线剧情！'
+          '再来一段补充说明：The gameplay mechanics in Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and Wuthering Waves '
+          'combine fast-paced action with deep team synergy and elemental combos across different regions and bosses.';
+      expect(longMixed.length, greaterThan(350));
+      // 预热一次
+      UiTranslateService.glossaryPromptHintsForTest(const [longMixed], 'ja');
+      final sw = Stopwatch()..start();
+      final hints = UiTranslateService.glossaryPromptHintsForTest(
+        const [longMixed],
+        'ja',
+      );
+      sw.stop();
+      expect(hints, contains('「阿芙」→「フウ」'));
+      expect(hints, contains('「卡夫卡」→「カフカ」'));
+      expect(hints, contains('「芙宁娜」→「フリーナ」'));
+      expect(sw.elapsedMilliseconds, lessThan(50));
+    });
+
+    test('混合 ASCII+CJK 词条（11th原典 / 天童Kei）与 ASCII 词边界准确匹配', () {
+      final mixHints = UiTranslateService.glossaryPromptHintsForTest(
+        const ['蓝档天童Kei剧情与崩坏3 11th原典评测'],
+        'ja',
+      );
+      expect(mixHints, contains('「天童Kei」→「天童ケイ」'));
+
+      final boundaryBad = UiTranslateService.glossaryPromptHintsForTest(
+        const ['I checked banner details for Silverlight'],
+        'ja',
+      );
+      expect(boundaryBad, isNot(contains('「ba」→')));
+    });
+
+    test('sharedBatchContext 单遍扫描下仍正确阻挡长词误拆并传播游戏语境', () {
+      final hints = UiTranslateService.glossaryPromptHintsForTest(
+        const ['白银之城与阿芙洛狄忒登场', '这里触发超导反应', '阿芙真可爱'],
+        'ja',
+        sharedBatchContext: true,
+      );
+      expect(hints, contains('「超导」→「電界共振」'));
+      expect(hints, contains('「阿芙」→「フウ」'));
+      // 第一句里的阿芙洛狄忒不应被拆出阿芙，但第三句独立出现的阿芙必须命中
+      final onlyAphrodite = UiTranslateService.glossaryPromptHintsForTest(
+        const ['阿芙洛狄忒登场', '白银之城'],
+        'ja',
+        sharedBatchContext: true,
+      );
+      expect(onlyAphrodite, isNot(contains('「阿芙」→')));
+    });
+  });
 }

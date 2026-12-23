@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.11.0
+## Catatan perubahan: 2.6.x → 3.11.1
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.9.x–3.10.21** — Sinkronisasi PiliNara, pencarian langsung aksara sederhana/tradisional, ikuti bahasa sistem, pemisahan mode audio, editor tata letak layar penuh, komentar berulir, riwayat tonton lokal tanpa login, bahasa Mongolia tradisional luring (`mn-Mong`) dengan font ringkas, dan seret jendela tanpa bingkai.
 - **3.10.22–3.10.35** — Sinkronisasi PiliNara 2.2.1 & PiliPlus (`PiliBabelData` portabel, ketuk ganda dua jari untuk danmaku, SponsorBlock `bsb.prts.cc`, filter daftar, tombol `skip`), cadangan takarir tanpa macet, ID video BV tunggal, salin teks terjemahan, dan perombakan `GlossaryMatcher` (disambiguasi konteks, nama diri 2 karakter, pembersihan Ruby/Wiki, pencarian balik, dan konteks judul untuk danmaku).
 - **3.11.0** — Menyempurnakan pencocokan glosarium (normalisasi sumber tradisional→sederhana, +64 penjaga kata sehari-hari, konteks bersama satu video untuk takarir/danmaku, serta konteks judul video pada takarir) dan menuntaskan perluasan glosarium resmi 3 tahap (+8.818 bidang, +5.685 entri 5 bahasa lengkap menjadi 31.014 / 34.663 di 20 game; 34.684 istilah tertanam termasuk `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz`, dan `imas`/`holo`/`niji`).
+- **3.11.1** — Mempercepat `GlossaryMatcher` dengan indeks bitmask panjang awalan 2 unit kode, pemindaian konteks/istilah satu kali jalan, tabel O(1) BMP tradisional→sederhana, dan jalur panas tanpa alokasi (pembuatan indeks 7,6× lebih cepat ~260 ms, pencarian tepat 35×, pemindaian umpan/EN/takarir/danmaku 102×–660×, komentar 500 karakter 763× lebih cepat 5,8 ms; hasil identik 100% dan cache tetap aman).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

@@ -240,6 +240,9 @@ final Map<String, String> _hantToHans = <String, String>{
   for (final entry in _hansToHant.entries) entry.value: entry.key,
 };
 
+/// 只读暴露「繁體 → 简体」一对一映射表，供 [GlossaryMatcher] 构建 O(1) 查表数组。
+Map<String, String> get hantToHansTable => _hantToHans;
+
 /// 按目标字形做一次确定性归一化，压掉模型偶发的串字形。
 ///
 /// [script] 为 `'Hans'` / `'Hant'` 之外的任何值（含 null）时原样返回，

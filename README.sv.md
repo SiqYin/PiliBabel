@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.11.0
+## Ändringslogg: 2.6.x → 3.11.1
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.9.x–3.10.21** — PiliNara-synk, direktsökning på förenklad/traditionell skrift, följ systemspråk, frikopplat ljudläge, layoutredigerare i helskärm, trådade kommentarer, lokal historik utan inloggning, offline traditionell mongoliska (`mn-Mong`) med reducerat typsnitt och ramlös fönsterdragning.
 - **3.10.22–3.10.35** — PiliNara 2.2.1- och PiliPlus-synk (portabel `PiliBabelData`, dubbeltryck med två fingrar för danmaku, SponsorBlock `bsb.prts.cc`, listfilter, `skip`-knapp), stabil undertext-reserv, ensamt BV-video-ID, översatt kopiering och `GlossaryMatcher`-ombyggnad (kontextavgränsning, korta egennamn, Ruby/Wiki-städning, omvänd sökning och titelkontext för danmaku).
 - **3.11.0** — Förfinar ordlistematchning (traditionell→förenklad källnormalisering, +64 skydd för vardagsord, delad videokontext för undertexter/danmaku och videotitelkontext för undertexter) och slutför 3-stegs officiell utökning (+8 818 fält, +5 685 fullständiga 5-språksposter till 31 014 / 34 663 i 20 spel; 34 684 inbäddade termer inkl. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` och `imas`/`holo`/`niji`).
+- **3.11.1** — Snabbar upp `GlossaryMatcher` med ett 2-kodenheters prefixlängds-bitmaskindex, enpasskanning för kontext och termer, O(1) BMP traditionell→förenklad tabell och allokeringsfria snabbvägar (indexbyggnad 7,6× snabbare ~260 ms, exakt sökning 35×, flöde/EN/undertext/danmaku 102×–660×, 500-teckens kommentarer 763× snabbare 5,8 ms; 100 % samma träffar och cachen bevaras).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

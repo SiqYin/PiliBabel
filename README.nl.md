@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.11.0
+## Wijzigingslog: 2.6.x → 3.11.1
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.9.x–3.10.21** — PiliNara-synchronisatie, live zoeken in vereenvoudigd/traditioneel, systeemtaal volgen, losgekoppelde audioweergave, schermvullende indeling-editor, geneste reacties, lokale geschiedenis zonder login, offline traditioneel Mongools (`mn-Mong`) met compact lettertype en randloos slepen.
 - **3.10.22–3.10.35** — PiliNara 2.2.1- en PiliPlus-sync (draagbare `PiliBabelData`, dubbeltik met twee vingers voor danmaku, SponsorBlock `bsb.prts.cc`, lijstfilter, `skip`-knop), niet-blokkerende ondertitel-fallback, enkele BV-ID, vertaald kopiëren en `GlossaryMatcher`-herziening (contextdisambiguatie, 2-teken eigennamen, Ruby/Wiki-opschoning, omgekeerd zoeken en videotitel bij danmaku).
 - **3.11.0** — Verfijnt woordenlijstkoppeling (traditioneel→vereenvoudigd bronnormalisatie, +64 gewone-woordenfilters, gedeelde videocontext voor ondertitels/danmaku en videotitelcontext voor ondertitels) en rondt de 3-traps officiële uitbreiding af (+8.818 velden, +5.685 volledige 5-talige items naar 31.014 / 34.663 over 20 games; 34.684 ingebedde termen incl. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` en `imas`/`holo`/`niji`).
+- **3.11.1** — Versnelt `GlossaryMatcher` met een 2-code-unit prefix-lengte bitmaskerindex, één-ronde context-/termenscan, O(1) BMP traditioneel→vereenvoudigd tabel en allocatievrije snelle paden (indexopbouw 7,6× sneller op ~260 ms, exacte zoekopdracht 35×, feed-/EN-/ondertitel-/danmakuscan 102×–660×, reacties van 500 tekens 763× sneller op 5,8 ms; gelijke uitkomst en cache behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

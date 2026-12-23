@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.11.0
+## Senarai perubahan: 2.6.x → 3.11.1
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.9.x–3.10.21** — Penyelarasan PiliNara, carian terus ringkas/tradisional, ikut bahasa sistem, mod audio terpisah, editor susun atur skrin penuh, komen berutas, sejarah tontonan tempatan tanpa log masuk, bahasa Mongolia tradisional luar talian (`mn-Mong`) dengan fon ringkas dan seret tetingkap tanpa bingkai.
 - **3.10.22–3.10.35** — Penyelarasan PiliNara 2.2.1 & PiliPlus (`PiliBabelData` mudah alih, ketik dua kali dua jari untuk danmaku, SponsorBlock `bsb.prts.cc`, penapis senarai, butang `skip`), sari kata tanpa tersekat, ID video BV tunggal, salinan teks terjemahan dan rombakan `GlossaryMatcher` (penjelasan konteks, kata nama khas 2 aksara, pembersihan Ruby/Wiki, carian songsang dan konteks tajuk danmaku).
 - **3.11.0** — Menambah baik padanan glosari (penormalan sumber tradisional→ringkas, +64 penapis perkataan harian, konteks bersama satu video untuk sari kata/danmaku dan konteks tajuk video untuk sari kata) serta melengkapkan peluasan glosari rasmi 3 peringkat (+8,818 medan, +5,685 entri 5 bahasa penuh kepada 31,014 / 34,663 merentas 20 permainan; 34,684 istilah terbenam termasuk `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` dan `imas`/`holo`/`niji`).
+- **3.11.1** — Mempercepat `GlossaryMatcher` dengan indeks bitmask panjang awalan 2 unit kod, imbasan konteks/istilah sekali lalu, jadual O(1) BMP tradisional→ringkas dan laluan panas tanpa peruntukan (pembinaan indeks 7,6× lebih pantas ~260 ms, carian tepat 35×, imbasan suapan/EN/sari kata/danmaku 102×–660×, ulasan 500 aksara 763× lebih pantas 5,8 ms; padanan 100% sama dan cache dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.11.0
+## Değişiklik günlüğü: 2.6.x → 3.11.1
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -163,6 +163,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.9.x–3.10.21** — PiliNara eşitlemesi, basitleştirilmiş/geleneksel anlık arama, sistem dilini takip, ayrıştırılmış ses modu, tam ekran yerleşim düzenleyicisi, dizili yorumlar, oturumsuz yerel geçmiş, alt kümeli yazı tipine sahip çevrimdışı geleneksel Moğolca (`mn-Mong`) ve çerçevesiz pencere sürükleme.
 - **3.10.22–3.10.35** — PiliNara 2.2.1 ve PiliPlus eşitlemesi (taşınabilir `PiliBabelData`, iki parmakla çift dokunuş danmaku, SponsorBlock `bsb.prts.cc`, liste filtresi, `skip` düğmesi), donmayan altyazı geri dönüşü, tekil BV video kimliği, çevrilmiş metin kopyalama ve `GlossaryMatcher` yenilemesi (bağlamsal belirsizlik giderme, 2 karakterli özel adlar, Ruby/Wiki temizliği, ters arama ve danmaku başlık bağlamı).
 - **3.11.0** — Sözlük eşleşmesini geliştirir (geleneksel→basitleştirilmiş kaynak normalleştirmesi, +64 günlük kelime koruması, tek video için ortak altyazı/danmaku bağlamı, altyazılara video başlığı aktarımı) ve 3 aşamalı resmi çok dilli sözlük genişletmesini tamamlar (+8.818 alan, +5.685 tam 5 dilli kayıtla 20 oyunda 31.014 / 34.663; `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` %100, `bd` %100, `zzz` ve `imas`/`holo`/`niji` dahil 34.684 gömülü terim).
+- **3.11.1** — `GlossaryMatcher` performansını 2 kod birimli önek-uzunluk bit maskesi dizini, tek geçişli bağlam/terim taraması, O(1) BMP geleneksel→basitleştirilmiş tablosu ve ayırmasız sıcak yollarla yeniler (dizin oluşturma 7,6× hızlı ~260 ms, tam eşleşme 35×, akış/EN/altyazı/danmaku taraması 102×–660×, 500 karakterlik yorumlar 763× hızlı 5,8 ms; %100 aynı sonuç ve önbellek korunur).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

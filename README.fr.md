@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.11.0
+## Journal des modifications : 2.6.x → 3.11.1
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.9.x–3.10.21** — Synchronisation PiliNara, recherche instantanée simplifié/traditionnel, suivi de la langue système, audio seul découplé, éditeur de disposition plein écran, commentaires en fil, historique local hors connexion, mongol traditionnel hors ligne (`mn-Mong`) avec police réduite et déplacement de fenêtre sans bordure.
 - **3.10.22–3.10.35** — Synchronisation PiliNara 2.2.1 et PiliPlus (`PiliBabelData` portable, double-tap à deux doigts pour les danmaku, SponsorBlock `bsb.prts.cc`, filtre de liste, bouton `skip`), reprise sans blocage sur sous-titres lents, identifiant BV unique, copie du texte traduit et refonte de `GlossaryMatcher` (désambiguïsation contextuelle, noms propres courts, nettoyage Ruby/Wiki, recherche inversée, contexte de titre pour les danmaku).
 - **3.11.0** — Affine la correspondance du glossaire (normalisation traditionnel→simplifié à la source, +64 garde-fous de mots courants, contexte partagé par vidéo pour sous-titres/danmaku, titre vidéo transmis aux sous-titres) et finalise l’extension officielle en 3 paliers (+8 818 champs, +5 685 entrées complètes en 5 langues à 31 014 / 34 663 sur 20 jeux ; 34 684 termes embarqués dont `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` et `imas`/`holo`/`niji`).
+- **3.11.1** — Accélère `GlossaryMatcher` avec un index de masque de bits par préfixe sur 2 unités de code, une analyse en passe unique contexte/termes, une table O(1) BMP traditionnel→simplifié et des chemins critiques sans allocation (indexation 7,6× plus rapide à ~260 ms, recherche exacte 35×, balayage flux/EN/sous-titres/danmaku 102×–660×, commentaires de 500 caractères 763× plus rapides à 5,8 ms ; parité totale et cache conservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

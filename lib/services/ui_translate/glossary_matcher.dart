@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/game_glossary.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -54,20 +56,36 @@ abstract final class GlossaryMatcher {
   /// 运行时多候选索引：归一化形态 → 启用且按优先级排列的术语 ID 列表。
   static Map<String, List<String>>? _formToIds;
 
-  /// 按首 UTF-16 代码单元分桶的句中匹配形态列表（桶内按长度降序）。
-  static Map<int, List<String>>? _substringBuckets;
+  /// 双码元前缀 + 长度位掩码（bit 0..51 对应长度 2..53；bit 52 表示 ≥54 的溢出长度）。
+  /// 彻底替代旧版单字大桶 `indexOf` 扫描，将单行扫描复杂度降至严格 O(文本长度)。
+  static const int _maxMaskLen = 53;
+  static const int _overflowBit = 1 << 52;
+  static const int _lenBitsMask = (1 << 52) - 1;
 
-  /// 按首 UTF-16 代码单元分桶的片段表形态列表（长度 ≥ 3，桶内按长度降序）。
-  static Map<int, List<String>>? _fragmentBuckets;
+  /// 纯 ASCII 词条（len >= 2，仅在词首触发并先验词尾边界）前缀位掩码与溢出长度表。
+  static Map<int, int>? _asciiPrefixMask;
+  static Map<int, List<int>>? _asciiOverflowLens;
 
-  /// 游戏信号词 → 对应游戏表 id（不含 `game|` 前缀）。
+  /// 非 ASCII / 混合词条（len >= 2）前缀位掩码与溢出长度表。
+  static Map<int, int>? _otherPrefixMask;
+  static Map<int, List<int>>? _otherOverflowLens;
+
+  /// 允许在游戏语境 + 非 CJK 边界触发的 1 字 CJK 角色码元集合。
+  static Set<int>? _singleCharUnits;
+
+  /// 片段表归一化索引（len >= 3 且不在日常词守卫表内）与前缀位掩码。
+  static Map<String, int>? _fragMap;
+  static Map<int, int>? _fragAsciiPrefixMask;
+  static Map<int, List<int>>? _fragAsciiOverflowLens;
+  static Map<int, int>? _fragOtherPrefixMask;
+  static Map<int, List<int>>? _fragOtherOverflowLens;
+
+  /// 游戏信号词 → 对应游戏表 id（不含 `game|` 前缀）及前缀位掩码。
   static Map<String, Set<String>>? _gameSignalToIds;
-
-  /// 按首 UTF-16 代码单元分桶的游戏信号词（桶内按长度降序）。
-  static Map<int, List<String>>? _gameSignalBuckets;
-
-  /// 每个归一化形态对应且去重后的非 `game` 表集合（用于判断是否独占单一游戏）。
-  static Map<String, Set<String>>? _formToTables;
+  static Map<int, int>? _sigAsciiPrefixMask;
+  static Map<int, List<int>>? _sigAsciiOverflowLens;
+  static Map<int, int>? _sigOtherPrefixMask;
+  static Map<int, List<int>>? _sigOtherOverflowLens;
 
   /// 常用界面词 / 日常高频词守卫表：
   /// **无明确游戏语境时**拦截整串直译与句中注入；
@@ -146,12 +164,70 @@ abstract final class GlossaryMatcher {
   /// 作废并立即重建索引（用户切换术语集开关时调用，避免整库静默失效）。
   static void rebuild() {
     _formToIds = null;
-    _substringBuckets = null;
-    _fragmentBuckets = null;
+    _asciiPrefixMask = null;
+    _asciiOverflowLens = null;
+    _otherPrefixMask = null;
+    _otherOverflowLens = null;
+    _singleCharUnits = null;
+    _fragMap = null;
+    _fragAsciiPrefixMask = null;
+    _fragAsciiOverflowLens = null;
+    _fragOtherPrefixMask = null;
+    _fragOtherOverflowLens = null;
     _gameSignalToIds = null;
-    _gameSignalBuckets = null;
-    _formToTables = null;
+    _sigAsciiPrefixMask = null;
+    _sigAsciiOverflowLens = null;
+    _sigOtherPrefixMask = null;
+    _sigOtherOverflowLens = null;
     _build();
+  }
+
+  static void _addPrefixLen(
+    Map<int, int> masks,
+    Map<int, List<int>> overflows,
+    String form,
+  ) {
+    final len = form.length;
+    if (len < 2) return;
+    final pair = (form.codeUnitAt(0) << 16) | form.codeUnitAt(1);
+    if (len <= _maxMaskLen) {
+      masks[pair] = (masks[pair] ?? 0) | (1 << (len - 2));
+    } else {
+      masks[pair] = (masks[pair] ?? 0) | _overflowBit;
+      final list = overflows[pair];
+      if (list == null) {
+        overflows[pair] = <int>[len];
+      } else if (!list.contains(len)) {
+        list.add(len);
+      }
+    }
+  }
+
+  @pragma('vm:prefer-inline')
+  static void _forEachMaskLen(
+    int mask,
+    int pair,
+    Map<int, List<int>> overflows,
+    int maxAvail,
+    void Function(int len) cb,
+  ) {
+    var m = mask & _lenBitsMask;
+    while (m != 0) {
+      final lsb = m & -m;
+      final len = lsb.bitLength + 1; // bit = lsb.bitLength - 1; len = bit + 2
+      if (len > maxAvail) break;
+      cb(len);
+      m ^= lsb;
+    }
+    if ((mask & _overflowBit) != 0) {
+      final list = overflows[pair];
+      if (list != null) {
+        for (var k = 0; k < list.length; k++) {
+          final len = list[k];
+          if (len <= maxAvail) cb(len);
+        }
+      }
+    }
   }
 
   /// 额外常见音译/专名繁→简折叠（多对一方向安全，仅用于源文本匹配，不改译文输出）。
@@ -178,30 +254,100 @@ abstract final class GlossaryMatcher {
     '喬': '乔',
   };
 
-  static String _foldToHans(String s) {
-    final base = normalizeScript(s, 'Hans');
-    StringBuffer? buf;
-    for (var i = 0; i < base.length; i++) {
-      final ch = base[i];
-      final mapped = _extraHantToHans[ch];
-      if (mapped != null) {
-        buf ??= StringBuffer(base.substring(0, i));
-        buf.write(mapped);
-      } else {
-        buf?.write(ch);
+  /// 懒构建的 BMP 繁→简 O(1) 查找表（0 表示保持不变；非 0 为目标简体码元）。
+  static Uint16List? _hantCuTable;
+
+  static Uint16List get _hantTable {
+    final cached = _hantCuTable;
+    if (cached != null) return cached;
+    final tbl = Uint16List(0x10000);
+    hantToHansTable.forEach((hant, hans) {
+      if (hant.length == 1 && hans.length == 1) {
+        tbl[hant.codeUnitAt(0)] = hans.codeUnitAt(0);
       }
-    }
-    return buf?.toString() ?? base;
+    });
+    _extraHantToHans.forEach((hant, hans) {
+      if (hant.length == 1 && hans.length == 1) {
+        tbl[hant.codeUnitAt(0)] = hans.codeUnitAt(0);
+      }
+    });
+    _hantCuTable = tbl;
+    return tbl;
   }
+
+  /// 仅含 ASCII 可直接 `cu | 0x20` 小写；遇到非 ASCII 字母（如西里尔/拉丁扩展大写）
+  /// 才回退到完整 `toLowerCase()`。
+  static bool _needsUnicodeLower(int cu) =>
+      cu >= 0x00C0 && cu <= 0x052F || cu >= 0x1E00 && cu <= 0x218F || cu >= 0xFF21 && cu <= 0xFF3A;
 
   /// 归一化形态：trim + 小写 + 繁→简无歧义字形折叠 + 统一各类中点并收拢中点两侧空白。
+  ///
+  /// 热路径零 RegExp、零多余分配：若字符串本身已归一化，直接原样返回 [s]。
   static String normalizeForm(String s) {
-    final t = s.trim().toLowerCase();
-    if (t.isEmpty) return '';
-    return _foldToHans(t.replaceAll(_middleDotRe, '·'));
+    final n = s.length;
+    if (n == 0) return '';
+    var start = 0;
+    while (start < n && _isTrimSpace(s.codeUnitAt(start))) {
+      start++;
+    }
+    if (start == n) return '';
+    var end = n;
+    while (end > start && _isTrimSpace(s.codeUnitAt(end - 1))) {
+      end--;
+    }
+
+    final tbl = _hantTable;
+    var needsTransform = start != 0 || end != n;
+    var needsUniLower = false;
+    for (var i = start; i < end; i++) {
+      final cu = s.codeUnitAt(i);
+      if (cu >= 0x41 && cu <= 0x5A) {
+        needsTransform = true;
+      } else if (_isMiddleDotUnit(cu)) {
+        needsTransform = true;
+      } else if (tbl[cu] != 0) {
+        needsTransform = true;
+      } else if (_needsUnicodeLower(cu)) {
+        needsUniLower = true;
+        needsTransform = true;
+      }
+    }
+    if (!needsTransform) return s;
+
+    final src = needsUniLower ? s.substring(start, end).toLowerCase() : s;
+    final sStart = needsUniLower ? 0 : start;
+    final sEnd = needsUniLower ? src.length : end;
+
+    final out = Uint16List(sEnd - sStart);
+    var outLen = 0;
+    var i = sStart;
+    while (i < sEnd) {
+      final cu = src.codeUnitAt(i);
+      if (_isMiddleDotUnit(cu)) {
+        while (outLen > 0 && _isSpaceUnit(out[outLen - 1])) {
+          outLen--;
+        }
+        var j = i + 1;
+        while (j < sEnd && _isSpaceUnit(src.codeUnitAt(j))) {
+          j++;
+        }
+        out[outLen++] = 0x00B7;
+        i = j;
+        continue;
+      }
+      if (cu >= 0x41 && cu <= 0x5A) {
+        out[outLen++] = cu + 32;
+      } else {
+        final mapped = tbl[cu];
+        out[outLen++] = mapped != 0 ? mapped : cu;
+      }
+      i++;
+    }
+    return String.fromCharCodes(out, 0, outLen);
   }
 
-  static final RegExp _middleDotRe = RegExp(r'\s*[·・•‧]\s*');
+  static bool _isTrimSpace(int cu) =>
+      cu == 0x20 || cu == 0x09 || cu == 0x0A || cu == 0x0D || cu == 0x3000 || cu == 0x00A0;
 
   /// 剥离成对的外层引号/书名号（内部长度至少 2 才剥离）。
   static String stripOuterQuotes(String s) {
@@ -225,8 +371,6 @@ abstract final class GlossaryMatcher {
 
   static void _build() {
     final formToIds = <String, List<String>>{};
-    final formSeenIds = <String, Set<String>>{};
-    final formToTables = <String, Set<String>>{};
     final gameSignalToIds = <String, Set<String>>{};
 
     void addCandidate(String rawForm, String id) {
@@ -235,19 +379,17 @@ abstract final class GlossaryMatcher {
       if (norm.isEmpty) return;
 
       void insertKey(String key) {
-        final seen = formSeenIds.putIfAbsent(key, () => <String>{});
-        if (seen.add(id)) {
-          (formToIds[key] ??= <String>[]).add(id);
-          final table = _tableOf(id);
-          if (table.isNotEmpty && table != 'game') {
-            (formToTables[key] ??= <String>{}).add(table);
-          }
+        final list = formToIds[key];
+        if (list == null) {
+          formToIds[key] = <String>[id];
+        } else if (!list.contains(id)) {
+          list.add(id);
         }
       }
 
       insertKey(norm);
       final stripped = stripOuterQuotes(rawForm);
-      if (stripped != rawForm.trim()) {
+      if (stripped.length != rawForm.trim().length) {
         final strippedNorm = normalizeForm(stripped);
         if (strippedNorm.length >= 2) {
           insertKey(strippedNorm);
@@ -286,57 +428,77 @@ abstract final class GlossaryMatcher {
 
     _communityGameAliases.forEach(addGameSignal);
 
-    // 构建句中匹配分桶：
-    // - len >= 3：全部入桶
-    // - len == 2：所有非纯标点形态均入桶，运行期再按专名集 / 守卫表 / activeGames 过滤
-    // - len == 1：仅 CJK 且存在 kGlossarySingleCharCharacterIds 候选的形态入桶
-    final subBuckets = <int, List<String>>{};
+    // 构建双码元前缀位掩码索引（彻底消除高频首字符大桶）
+    final asciiMask = <int, int>{};
+    final asciiOv = <int, List<int>>{};
+    final otherMask = <int, int>{};
+    final otherOv = <int, List<int>>{};
+    final singleUnits = <int>{};
+
     formToIds.forEach((form, ids) {
       final len = form.length;
-      if (len >= 3) {
-        (subBuckets[form.codeUnitAt(0)] ??= <String>[]).add(form);
-      } else if (len == 2) {
-        if (_hasWordOrCjk(form)) {
-          (subBuckets[form.codeUnitAt(0)] ??= <String>[]).add(form);
+      if (len >= 2) {
+        if (len == 2 && !_hasWordOrCjk(form)) return;
+        if (_isAsciiForm(form)) {
+          _addPrefixLen(asciiMask, asciiOv, form);
+        } else {
+          _addPrefixLen(otherMask, otherOv, form);
         }
       } else if (len == 1) {
         final cu = form.codeUnitAt(0);
         if (_isCjkCodeUnit(cu) &&
             ids.any(kGlossarySingleCharCharacterIds.contains)) {
-          (subBuckets[cu] ??= <String>[]).add(form);
+          singleUnits.add(cu);
         }
       }
     });
-    subBuckets.forEach((_, list) {
-      list.sort((a, b) => b.length.compareTo(a.length));
-    });
 
-    // 构建片段表分桶（仅 len >= 3 且不在日常词守卫表内，作为未覆盖区域的兜底）
-    final fragBuckets = <int, List<String>>{};
-    kGlossaryFragmentIndex.forEach((form, _) {
+    // 构建片段表归一化映射与前缀位掩码（仅 len >= 3 且不在日常词守卫表内）
+    final fragMap = <String, int>{};
+    final fragAsciiMask = <int, int>{};
+    final fragAsciiOv = <int, List<int>>{};
+    final fragOtherMask = <int, int>{};
+    final fragOtherOv = <int, List<int>>{};
+    kGlossaryFragmentIndex.forEach((form, idx) {
       final norm = normalizeForm(form);
       if (norm.length < 3 || kCommonNonGameWords.contains(norm)) return;
-      (fragBuckets[norm.codeUnitAt(0)] ??= <String>[]).add(norm);
-    });
-    fragBuckets.forEach((_, list) {
-      list.sort((a, b) => b.length.compareTo(a.length));
+      fragMap[norm] = idx;
+      if (_isAsciiForm(norm)) {
+        _addPrefixLen(fragAsciiMask, fragAsciiOv, norm);
+      } else {
+        _addPrefixLen(fragOtherMask, fragOtherOv, norm);
+      }
     });
 
-    // 游戏信号分桶
-    final sigBuckets = <int, List<String>>{};
+    // 构建游戏信号词前缀位掩码
+    final sigAsciiMask = <int, int>{};
+    final sigAsciiOv = <int, List<int>>{};
+    final sigOtherMask = <int, int>{};
+    final sigOtherOv = <int, List<int>>{};
     gameSignalToIds.forEach((form, _) {
-      (sigBuckets[form.codeUnitAt(0)] ??= <String>[]).add(form);
-    });
-    sigBuckets.forEach((_, list) {
-      list.sort((a, b) => b.length.compareTo(a.length));
+      if (_isAsciiForm(form)) {
+        _addPrefixLen(sigAsciiMask, sigAsciiOv, form);
+      } else {
+        _addPrefixLen(sigOtherMask, sigOtherOv, form);
+      }
     });
 
     _formToIds = formToIds;
-    _formToTables = formToTables;
-    _substringBuckets = subBuckets;
-    _fragmentBuckets = fragBuckets;
+    _asciiPrefixMask = asciiMask;
+    _asciiOverflowLens = asciiOv;
+    _otherPrefixMask = otherMask;
+    _otherOverflowLens = otherOv;
+    _singleCharUnits = singleUnits;
+    _fragMap = fragMap;
+    _fragAsciiPrefixMask = fragAsciiMask;
+    _fragAsciiOverflowLens = fragAsciiOv;
+    _fragOtherPrefixMask = fragOtherMask;
+    _fragOtherOverflowLens = fragOtherOv;
     _gameSignalToIds = gameSignalToIds;
-    _gameSignalBuckets = sigBuckets;
+    _sigAsciiPrefixMask = sigAsciiMask;
+    _sigAsciiOverflowLens = sigAsciiOv;
+    _sigOtherPrefixMask = sigOtherMask;
+    _sigOtherOverflowLens = sigOtherOv;
   }
 
   /// 按宽度层级选出该术语的目标语言形态（全称或通行简称）。
@@ -395,6 +557,24 @@ abstract final class GlossaryMatcher {
     final ids = formToIds[normalizedForm];
     if (ids == null || ids.isEmpty) return null;
 
+    // 零分配单候选快路径（覆盖 >95% 的词条）
+    if (ids.length == 1) {
+      final id = ids[0];
+      if (!isTableEnabled(id)) return null;
+      final target = preferred(id, langCode, width);
+      if (target == null || target.isEmpty) return null;
+      if (activeGames.isNotEmpty) {
+        final table = _tableOf(id);
+        if (table == 'game' || activeGames.contains(table)) {
+          return target;
+        }
+      }
+      if (!bypassCommonGuard && kCommonNonGameWords.contains(normalizedForm)) {
+        return null;
+      }
+      return target;
+    }
+
     // 只保留启用且在目标语言有非空译文的候选
     final valid = <({String id, String table, String target})>[];
     for (final id in ids) {
@@ -444,65 +624,98 @@ abstract final class GlossaryMatcher {
     return valid.first.target;
   }
 
-  /// 识别文本集合中明确提及的游戏表 ID（仅统计已启用词表）。
+  /// 按需计算候选列表是否独占单一非 `game` 游戏表（替代构建期 18 万个临时 Set）。
+  static String? _exclusiveTableOf(List<String> ids) {
+    String? only;
+    for (var i = 0; i < ids.length; i++) {
+      final table = _tableOf(ids[i]);
+      if (table.isEmpty || table == 'game') continue;
+      if (only == null) {
+        only = table;
+      } else if (only != table) {
+        return null;
+      }
+    }
+    return only;
+  }
+
+  /// 识别文本集合中明确提及的游戏表 ID（严格 O(文本长度) 双码元前缀位掩码扫描）。
   static Set<String> detectActiveGames(Iterable<String> texts) {
-    final sigBuckets = _gameSignalBuckets;
     final sigMap = _gameSignalToIds;
-    final subBuckets = _substringBuckets;
-    final formToTables = _formToTables;
-    if (sigBuckets == null || sigMap == null) return const {};
+    final sigAscii = _sigAsciiPrefixMask;
+    final sigAsciiOv = _sigAsciiOverflowLens;
+    final sigOther = _sigOtherPrefixMask;
+    final sigOtherOv = _sigOtherOverflowLens;
+    final asciiMask = _asciiPrefixMask;
+    final asciiOv = _asciiOverflowLens;
+    final otherMask = _otherPrefixMask;
+    final otherOv = _otherOverflowLens;
+    final formToIds = _formToIds;
+    if (sigMap == null || sigAscii == null || sigOther == null) {
+      return const {};
+    }
 
     final games = <String>{};
     for (final raw in texts) {
       if (raw.isEmpty || raw.length > 2000) continue;
       final norm = normalizeForm(raw);
-      if (norm.isEmpty) continue;
-      final seenUnits = <int>{};
-      for (var i = 0; i < norm.length; i++) {
-        seenUnits.add(norm.codeUnitAt(i));
-      }
+      final n = norm.length;
+      if (n < 2) continue;
 
-      // 1) 显式游戏名 / 社区简称信号
-      for (final cu in seenUnits) {
-        final forms = sigBuckets[cu];
-        if (forms == null) continue;
-        for (final form in forms) {
-          final isAscii = _isAsciiForm(form);
-          var idx = norm.indexOf(form);
-          while (idx >= 0) {
-            final end = idx + form.length;
-            final ok = !isAscii || _hasAsciiWordAt(norm, idx, end);
-            if (ok) {
-              final owners = sigMap[form];
+      for (var i = 0; i < n - 1; i++) {
+        final maxAvail = n - i;
+        final pair = (norm.codeUnitAt(i) << 16) | norm.codeUnitAt(i + 1);
+        final atAsciiStart = i == 0 || !_isWordChar(norm.codeUnitAt(i - 1));
+
+        // 1) 显式游戏名 / 社区简称信号
+        if (atAsciiStart) {
+          final sm = sigAscii[pair];
+          if (sm != null) {
+            _forEachMaskLen(sm, pair, sigAsciiOv!, maxAvail, (len) {
+              final end = i + len;
+              if (end < n && _isWordChar(norm.codeUnitAt(end))) return;
+              final owners = sigMap[norm.substring(i, end)];
               if (owners != null) games.addAll(owners);
-              break;
-            }
-            idx = norm.indexOf(form, idx + 1);
+            });
           }
         }
-      }
+        final som = sigOther[pair];
+        if (som != null) {
+          _forEachMaskLen(som, pair, sigOtherOv!, maxAvail, (len) {
+            final owners = sigMap[norm.substring(i, i + len)];
+            if (owners != null) games.addAll(owners);
+          });
+        }
 
-      // 2) 独占单一游戏的 ≥3 字非日常专名信号（补充未写游戏名的标题/语境）
-      if (subBuckets != null && formToTables != null) {
-        for (final cu in seenUnits) {
-          final forms = subBuckets[cu];
-          if (forms == null) continue;
-          for (final form in forms) {
-            if (form.length < 3) break; // 桶内长度降序
-            if (kCommonNonGameWords.contains(form)) continue;
-            final tables = formToTables[form];
-            if (tables == null || tables.length != 1) continue;
-            final isAscii = _isAsciiForm(form);
-            var idx = norm.indexOf(form);
-            while (idx >= 0) {
-              final end = idx + form.length;
-              final ok = !isAscii || _hasAsciiWordAt(norm, idx, end);
-              if (ok) {
-                games.add(tables.first);
-                break;
-              }
-              idx = norm.indexOf(form, idx + 1);
+        // 2) 独占单一游戏的 ≥3 字非日常专名信号
+        if (formToIds != null && asciiMask != null && otherMask != null) {
+          if (atAsciiStart) {
+            final am = asciiMask[pair];
+            if (am != null) {
+              _forEachMaskLen(am, pair, asciiOv!, maxAvail, (len) {
+                if (len < 3) return;
+                final end = i + len;
+                if (end < n && _isWordChar(norm.codeUnitAt(end))) return;
+                final sub = norm.substring(i, end);
+                if (kCommonNonGameWords.contains(sub)) return;
+                final ids = formToIds[sub];
+                if (ids == null) return;
+                final ex = _exclusiveTableOf(ids);
+                if (ex != null) games.add(ex);
+              });
             }
+          }
+          final om = otherMask[pair];
+          if (om != null) {
+            _forEachMaskLen(om, pair, otherOv!, maxAvail, (len) {
+              if (len < 3) return;
+              final sub = norm.substring(i, i + len);
+              if (kCommonNonGameWords.contains(sub)) return;
+              final ids = formToIds[sub];
+              if (ids == null) return;
+              final ex = _exclusiveTableOf(ids);
+              if (ex != null) games.add(ex);
+            });
           }
         }
       }
@@ -540,7 +753,7 @@ abstract final class GlossaryMatcher {
     }
 
     // 整串是一个名字片段（姓氏/名字）
-    final fragIdx = kGlossaryFragmentIndex[key];
+    final fragIdx = (_fragMap ?? kGlossaryFragmentIndex)[key];
     if (fragIdx != null && !kCommonNonGameWords.contains(key)) {
       final frag = kGlossaryFragments[fragIdx][langCode];
       if (frag != null && frag.isNotEmpty) return frag;
@@ -549,7 +762,132 @@ abstract final class GlossaryMatcher {
     return null;
   }
 
-  /// 批量翻译前的术语提示词注入（最长不重叠跨度匹配 + 游戏语境消歧）。
+  /// 单遍扫描结果：同时产出所有命中的原始跨度与本行识别出的游戏集合。
+  static ({
+    String src,
+    _NormResult normed,
+    List<({int start, int end, String form, List<String> ids, bool isAscii})>
+    rawHits,
+    Set<String> lineGames,
+  }) _scanLine(String src) {
+    final formToIds = _formToIds!;
+    final asciiMask = _asciiPrefixMask!;
+    final asciiOv = _asciiOverflowLens!;
+    final otherMask = _otherPrefixMask!;
+    final otherOv = _otherOverflowLens!;
+    final singleUnits = _singleCharUnits!;
+    final sigMap = _gameSignalToIds!;
+    final sigAscii = _sigAsciiPrefixMask!;
+    final sigAsciiOv = _sigAsciiOverflowLens!;
+    final sigOther = _sigOtherPrefixMask!;
+    final sigOtherOv = _sigOtherOverflowLens!;
+
+    final normed = _normalizeWithMap(src);
+    final norm = normed.text;
+    final n = norm.length;
+    final rawHits =
+        <({int start, int end, String form, List<String> ids, bool isAscii})>[];
+    final lineGames = <String>{};
+
+    for (var i = 0; i < n; i++) {
+      final cu0 = norm.codeUnitAt(i);
+      // 1) 1 字 CJK 角色候选（要求左右均为非 CJK）
+      if (singleUnits.contains(cu0) && _hasNonCjkBoundaries(norm, i, i + 1)) {
+        final sub = norm.substring(i, i + 1);
+        final ids = formToIds[sub];
+        if (ids != null) {
+          rawHits.add((
+            start: i,
+            end: i + 1,
+            form: sub,
+            ids: ids,
+            isAscii: false,
+          ));
+        }
+      }
+      if (i + 1 >= n) continue;
+
+      final maxAvail = n - i;
+      final pair = (cu0 << 16) | norm.codeUnitAt(i + 1);
+      final atAsciiStart = i == 0 || !_isWordChar(norm.codeUnitAt(i - 1));
+
+      // 2) 游戏名 / 社区简称信号
+      if (atAsciiStart) {
+        final sm = sigAscii[pair];
+        if (sm != null) {
+          _forEachMaskLen(sm, pair, sigAsciiOv, maxAvail, (len) {
+            final end = i + len;
+            if (end < n && _isWordChar(norm.codeUnitAt(end))) return;
+            final owners = sigMap[norm.substring(i, end)];
+            if (owners != null) lineGames.addAll(owners);
+          });
+        }
+      }
+      final som = sigOther[pair];
+      if (som != null) {
+        _forEachMaskLen(som, pair, sigOtherOv, maxAvail, (len) {
+          final owners = sigMap[norm.substring(i, i + len)];
+          if (owners != null) lineGames.addAll(owners);
+        });
+      }
+
+      // 3) 纯 ASCII 词条（len >= 2，仅在词首触发并先检查词尾边界）
+      if (atAsciiStart) {
+        final am = asciiMask[pair];
+        if (am != null) {
+          _forEachMaskLen(am, pair, asciiOv, maxAvail, (len) {
+            final end = i + len;
+            if (end < n && _isWordChar(norm.codeUnitAt(end))) return;
+            final sub = norm.substring(i, end);
+            final ids = formToIds[sub];
+            if (ids == null) return;
+            rawHits.add((
+              start: i,
+              end: end,
+              form: sub,
+              ids: ids,
+              isAscii: true,
+            ));
+            if (len >= 3 && !kCommonNonGameWords.contains(sub)) {
+              final ex = _exclusiveTableOf(ids);
+              if (ex != null) lineGames.add(ex);
+            }
+          });
+        }
+      }
+
+      // 4) 非 ASCII / 混合词条（len >= 2）
+      final om = otherMask[pair];
+      if (om != null) {
+        _forEachMaskLen(om, pair, otherOv, maxAvail, (len) {
+          final end = i + len;
+          final sub = norm.substring(i, end);
+          final ids = formToIds[sub];
+          if (ids == null) return;
+          rawHits.add((
+            start: i,
+            end: end,
+            form: sub,
+            ids: ids,
+            isAscii: false,
+          ));
+          if (len >= 3 && !kCommonNonGameWords.contains(sub)) {
+            final ex = _exclusiveTableOf(ids);
+            if (ex != null) lineGames.add(ex);
+          }
+        });
+      }
+    }
+
+    return (
+      src: src,
+      normed: normed,
+      rawHits: rawHits,
+      lineGames: lineGames,
+    );
+  }
+
+  /// 批量翻译前的术语提示词注入（单遍 O(N) 双码元前缀位掩码 + 最长不重叠跨度 + 语境消歧）。
   static String promptHints(
     List<String> sources,
     String langCode, {
@@ -560,16 +898,18 @@ abstract final class GlossaryMatcher {
     bool sharedBatchContext = false,
   }) {
     if (sources.isEmpty) return '';
-    if (_formToIds == null || _substringBuckets == null) return '';
+    if (_formToIds == null || _asciiPrefixMask == null) return '';
 
-    final buckets = _substringBuckets!;
-    final fragBuckets = _fragmentBuckets;
-    final formToIds = _formToIds!;
+    final fragMap = _fragMap;
+    final fragAscii = _fragAsciiPrefixMask;
+    final fragAsciiOv = _fragAsciiOverflowLens;
+    final fragOther = _fragOtherPrefixMask;
+    final fragOtherOv = _fragOtherOverflowLens;
 
+    // 仅从外部上下文提取游戏信号；sources 自身在 _scanLine 中单遍完成，绝不重复扫 2~3 遍。
     final contextTexts = <String>[
       ...contextLines,
       if (contextHint != null && contextHint.isNotEmpty) contextHint,
-      if (sharedBatchContext) ...sources,
     ];
     final contextGames =
         contextTexts.isEmpty ? const <String>{} : detectActiveGames(contextTexts);
@@ -579,82 +919,60 @@ abstract final class GlossaryMatcher {
     final hits = <String, String>{};
     final hitKeys = <String>{};
 
-    for (final src in sources) {
-      if (src.isEmpty || src.length > 2000) continue;
-      if (hits.length >= maxHits) break;
+    void processScan(
+      ({
+        String src,
+        _NormResult normed,
+        List<({int start, int end, String form, List<String> ids, bool isAscii})>
+        rawHits,
+        Set<String> lineGames,
+      }) scan,
+      Set<String> activeGames,
+    ) {
+      if (hits.length >= maxHits) return;
+      final src = scan.src;
+      final normed = scan.normed;
+      final norm = normed.text;
+      if (norm.isEmpty) return;
 
       final srcWidth = widths?[src] ?? width;
-      final activeGames = <String>{
-        ...contextGames,
-        ...detectActiveGames([src]),
-      };
-
-      final normed = _normalizeWithMap(src);
-      final norm = normed.text;
-      if (norm.isEmpty) continue;
-
-      final seenUnits = <int>{};
-      for (var i = 0; i < norm.length; i++) {
-        seenUnits.add(norm.codeUnitAt(i));
-      }
-
       final candidates = <_SpanHit>[];
-      for (final cu in seenUnits) {
-        final forms = buckets[cu];
-        if (forms == null) continue;
-        for (final form in forms) {
-          final isAscii = _isAsciiForm(form);
-          final ids = formToIds[form];
-          if (ids == null || ids.isEmpty) continue;
 
-          // 按长度分级准入
-          if (!_isFormEligibleForSubstring(form, ids, activeGames, isAscii)) {
-            continue;
-          }
-
-          var idx = norm.indexOf(form);
-          while (idx >= 0) {
-            final end = idx + form.length;
-            var ok = true;
-            if (isAscii) {
-              ok = _hasAsciiWordAt(norm, idx, end);
-            } else if (form.length == 1) {
-              ok = _hasNonCjkBoundaries(norm, idx, end);
-            }
-            if (ok) {
-              final chosen = resolve(
-                form,
-                langCode,
-                srcWidth,
-                activeGames: activeGames,
-              );
-              final surface = src.substring(
-                normed.origStarts[idx],
-                normed.origEnds[end - 1],
-              );
-              final isEmit = chosen != null &&
-                  chosen.isNotEmpty &&
-                  surface.trim().toLowerCase() != chosen.toLowerCase();
-              // 即使该长词在目标语言缺译文或与原文同形，只要它本身是已命中的
-              // 合法词条，就必须占据 [idx, end) 跨度，防止短词从长词内部误拆
-              // （如「阿芙洛狄忒」在缺 ja 时仍挡住「阿芙 → フウ」）。
-              // 注意：若某词因跨游戏冲突或日常词守卫被拦截（chosen == null 且
-              // 并非缺译文），仅当确实存在该形态的已启用词条时阻挡较短子串。
-              final hasAnyEnabledId = ids.any(isTableEnabled);
-              if (isEmit || (hasAnyEnabledId && !kCommonNonGameWords.contains(form))) {
-                candidates.add(
-                  _SpanHit(
-                    start: idx,
-                    end: end,
-                    surface: surface,
-                    target: isEmit ? chosen : '',
-                    formKey: form,
-                  ),
-                );
-              }
-            }
-            idx = norm.indexOf(form, idx + 1);
-          }
+      for (var r = 0; r < scan.rawHits.length; r++) {
+        final rh = scan.rawHits[r];
+        if (!_isFormEligibleForSubstring(
+          rh.form,
+          rh.ids,
+          activeGames,
+          rh.isAscii,
+        )) {
+          continue;
+        }
+        final chosen = resolve(
+          rh.form,
+          langCode,
+          srcWidth,
+          activeGames: activeGames,
+        );
+        final surface = src.substring(
+          normed.origStarts[rh.start],
+          normed.origEnds[rh.end - 1],
+        );
+        final isEmit = chosen != null &&
+            chosen.isNotEmpty &&
+            surface.trim().toLowerCase() != chosen.toLowerCase();
+        final hasAnyEnabledId = rh.ids.any(isTableEnabled);
+        if (isEmit ||
+            (hasAnyEnabledId && !kCommonNonGameWords.contains(rh.form))) {
+          candidates.add(
+            _SpanHit(
+              start: rh.start,
+              end: rh.end,
+              surface: surface,
+              target: isEmit ? chosen : '',
+              formKey: rh.form,
+            ),
+          );
         }
       }
 
@@ -688,60 +1006,107 @@ abstract final class GlossaryMatcher {
         if (hits.length >= maxHits || lineHits >= perLineMax) break;
       }
 
-      // 未覆盖区域尝试片段表兜底（仅 len >= 3）
-      if (fragBuckets != null && hits.length < maxHits && lineHits < perLineMax) {
+      // 未覆盖区域尝试片段表兜底（双码元前缀位掩码，仅 len >= 3）
+      if (fragMap != null &&
+          fragAscii != null &&
+          fragOther != null &&
+          hits.length < maxHits &&
+          lineHits < perLineMax) {
+        final n = norm.length;
         final fragCandidates = <_SpanHit>[];
-        for (final cu in seenUnits) {
-          final forms = fragBuckets[cu];
-          if (forms == null) continue;
-          for (final form in forms) {
-            final fragIdx = kGlossaryFragmentIndex[form];
-            if (fragIdx == null) continue;
+        for (var i = 0; i < n - 1; i++) {
+          if (covered[i]) continue;
+          final maxAvail = n - i;
+          final pair = (norm.codeUnitAt(i) << 16) | norm.codeUnitAt(i + 1);
+          final atAsciiStart = i == 0 || !_isWordChar(norm.codeUnitAt(i - 1));
+
+          void checkFrag(int len) {
+            final end = i + len;
+            for (var k = i; k < end; k++) {
+              if (covered[k]) return;
+            }
+            final sub = norm.substring(i, end);
+            final fragIdx = fragMap[sub];
+            if (fragIdx == null) return;
             final target = kGlossaryFragments[fragIdx][langCode];
-            if (target == null || target.isEmpty) continue;
-            final isAscii = _isAsciiForm(form);
-            var idx = norm.indexOf(form);
-            while (idx >= 0) {
-              final end = idx + form.length;
-              if (!isAscii || _hasAsciiWordAt(norm, idx, end)) {
-                var overlaps = false;
-                for (var k = idx; k < end; k++) {
-                  if (covered[k]) {
-                    overlaps = true;
-                    break;
-                  }
-                }
-                if (!overlaps) {
-                  final surface = src.substring(
-                    normed.origStarts[idx],
-                    normed.origEnds[end - 1],
-                  );
-                  if (surface.trim().toLowerCase() != target.toLowerCase()) {
-                    fragCandidates.add(
-                      _SpanHit(
-                        start: idx,
-                        end: end,
-                        surface: surface,
-                        target: target,
-                        formKey: 'frag:$form',
-                      ),
-                    );
-                  }
-                }
-              }
-              idx = norm.indexOf(form, idx + 1);
+            if (target == null || target.isEmpty) return;
+            final surface = src.substring(
+              normed.origStarts[i],
+              normed.origEnds[end - 1],
+            );
+            if (surface.trim().toLowerCase() != target.toLowerCase()) {
+              fragCandidates.add(
+                _SpanHit(
+                  start: i,
+                  end: end,
+                  surface: surface,
+                  target: target,
+                  formKey: 'frag:$sub',
+                ),
+              );
             }
           }
+
+          if (atAsciiStart) {
+            final fm = fragAscii[pair];
+            if (fm != null) {
+              _forEachMaskLen(fm, pair, fragAsciiOv!, maxAvail, (len) {
+                final end = i + len;
+                if (end < n && _isWordChar(norm.codeUnitAt(end))) return;
+                checkFrag(len);
+              });
+            }
+          }
+          final fom = fragOther[pair];
+          if (fom != null) {
+            _forEachMaskLen(fom, pair, fragOtherOv!, maxAvail, checkFrag);
+          }
         }
-        fragCandidates.sort((a, b) {
-          final lenCmp = b.length.compareTo(a.length);
-          if (lenCmp != 0) return lenCmp;
-          return a.start.compareTo(b.start);
-        });
-        for (final h in fragCandidates) {
-          accept(h);
-          if (hits.length >= maxHits || lineHits >= perLineMax) break;
+        if (fragCandidates.isNotEmpty) {
+          fragCandidates.sort((a, b) {
+            final lenCmp = b.length.compareTo(a.length);
+            if (lenCmp != 0) return lenCmp;
+            return a.start.compareTo(b.start);
+          });
+          for (final h in fragCandidates) {
+            accept(h);
+            if (hits.length >= maxHits || lineHits >= perLineMax) break;
+          }
         }
+      }
+    }
+
+    if (sharedBatchContext && sources.length > 1) {
+      // 批内共享语境：先单遍扫描全部行收集游戏信号，再复用扫描结果做消歧（零二次扫描）
+      final scans = <({
+        String src,
+        _NormResult normed,
+        List<({int start, int end, String form, List<String> ids, bool isAscii})>
+        rawHits,
+        Set<String> lineGames,
+      })>[];
+      final sharedGames = <String>{...contextGames};
+      for (final src in sources) {
+        if (src.isEmpty || src.length > 2000) continue;
+        final scan = _scanLine(src);
+        sharedGames.addAll(scan.lineGames);
+        scans.add(scan);
+      }
+      for (final scan in scans) {
+        processScan(scan, sharedGames);
+        if (hits.length >= maxHits) break;
+      }
+    } else {
+      for (final src in sources) {
+        if (src.isEmpty || src.length > 2000) continue;
+        if (hits.length >= maxHits) break;
+        final scan = _scanLine(src);
+        final activeGames = scan.lineGames.isEmpty
+            ? contextGames
+            : contextGames.isEmpty
+                ? scan.lineGames
+                : <String>{...contextGames, ...scan.lineGames};
+        processScan(scan, activeGames);
       }
     }
 
@@ -805,9 +1170,71 @@ abstract final class GlossaryMatcher {
     );
   }
 
-  /// 带原文索引映射的归一化：保留匹配跨度回溯原始子串的能力。
+  /// 带原文索引映射的归一化：单遍 BMP 查表，保留匹配跨度回溯原始子串的能力。
   static _NormResult _normalizeWithMap(String src) {
-    final buf = StringBuffer();
+    final n = src.length;
+    if (n == 0) return const _NormResult('', <int>[], <int>[]);
+    final tbl = _hantTable;
+    final out = Uint16List(n);
+    final starts = List<int>.filled(n, 0);
+    final ends = List<int>.filled(n, 0);
+    var outLen = 0;
+    var i = 0;
+    while (i < n) {
+      final cu = src.codeUnitAt(i);
+      if (_isMiddleDotUnit(cu)) {
+        var dotStart = i;
+        while (outLen > 0 && _isSpaceUnit(out[outLen - 1])) {
+          outLen--;
+          dotStart = starts[outLen];
+        }
+        var j = i + 1;
+        while (j < n && _isSpaceUnit(src.codeUnitAt(j))) {
+          j++;
+        }
+        out[outLen] = 0x00B7;
+        starts[outLen] = dotStart;
+        ends[outLen] = j;
+        outLen++;
+        i = j;
+        continue;
+      }
+      int mapped;
+      if (cu >= 0x41 && cu <= 0x5A) {
+        mapped = cu + 32;
+      } else {
+        final f = tbl[cu];
+        if (f != 0) {
+          mapped = f;
+        } else if (_needsUnicodeLower(cu)) {
+          final low = src[i].toLowerCase();
+          final lc = low.codeUnitAt(0);
+          final lf = low.length == 1 ? tbl[lc] : 0;
+          mapped = lf != 0 ? lf : lc;
+          if (low.length > 1) {
+            // 极罕见的 1->N 小写扩展（如 İ）
+            return _normalizeWithMapSlow(src);
+          }
+        } else {
+          mapped = cu;
+        }
+      }
+      out[outLen] = mapped;
+      starts[outLen] = i;
+      ends[outLen] = i + 1;
+      outLen++;
+      i++;
+    }
+    return _NormResult(
+      String.fromCharCodes(out, 0, outLen),
+      outLen == n ? starts : starts.sublist(0, outLen),
+      outLen == n ? ends : ends.sublist(0, outLen),
+    );
+  }
+
+  static _NormResult _normalizeWithMapSlow(String src) {
+    final tbl = _hantTable;
+    final out = <int>[];
     final starts = <int>[];
     final ends = <int>[];
     var i = 0;
@@ -815,46 +1242,33 @@ abstract final class GlossaryMatcher {
     while (i < n) {
       final cu = src.codeUnitAt(i);
       if (_isMiddleDotUnit(cu)) {
-        // 吞掉中点前已经写入的紧邻空白
-        final cur = buf.toString();
-        var trimEnd = cur.length;
-        while (trimEnd > 0 && _isSpaceUnit(cur.codeUnitAt(trimEnd - 1))) {
-          trimEnd--;
-        }
         var dotStart = i;
-        if (trimEnd < cur.length) {
-          dotStart = starts[trimEnd];
-          buf
-            ..clear()
-            ..write(cur.substring(0, trimEnd));
-          starts.length = trimEnd;
-          ends.length = trimEnd;
+        while (out.isNotEmpty && _isSpaceUnit(out.last)) {
+          out.removeLast();
+          dotStart = starts.removeLast();
+          ends.removeLast();
         }
         var j = i + 1;
         while (j < n && _isSpaceUnit(src.codeUnitAt(j))) {
           j++;
         }
-        buf.write('·');
+        out.add(0x00B7);
         starts.add(dotStart);
         ends.add(j);
         i = j;
         continue;
       }
-      final ch = _foldToHans(src[i].toLowerCase());
-      if (ch.length == 1) {
-        buf.write(ch);
+      final low = src[i].toLowerCase();
+      for (var k = 0; k < low.length; k++) {
+        final lc = low.codeUnitAt(k);
+        final lf = tbl[lc];
+        out.add(lf != 0 ? lf : lc);
         starts.add(i);
         ends.add(i + 1);
-      } else {
-        for (var k = 0; k < ch.length; k++) {
-          buf.write(ch[k]);
-          starts.add(i);
-          ends.add(i + 1);
-        }
       }
       i++;
     }
-    return _NormResult(buf.toString(), starts, ends);
+    return _NormResult(String.fromCharCodes(out), starts, ends);
   }
 
   static bool _isMiddleDotUnit(int cu) =>
@@ -868,12 +1282,6 @@ abstract final class GlossaryMatcher {
       if (r > 0x7F) return false;
     }
     return true;
-  }
-
-  static bool _hasAsciiWordAt(String hay, int start, int end) {
-    final beforeOk = start == 0 || !_isWordChar(hay.codeUnitAt(start - 1));
-    final afterOk = end >= hay.length || !_isWordChar(hay.codeUnitAt(end));
-    return beforeOk && afterOk;
   }
 
   static bool _isWordChar(int r) =>

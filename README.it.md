@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.11.0
+## Cronologia delle modifiche: 2.6.x → 3.11.1
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -163,6 +163,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.9.x–3.10.21** — Sincronizzazione PiliNara, ricerca immediata semplificato/tradizionale, lingua di sistema, audio separato, editor layout a schermo intero, commenti a thread, cronologia locale senza accesso, mongolo tradizionale offline (`mn-Mong`) con font ridotto e trascinamento finestra senza bordi.
 - **3.10.22–3.10.35** — Sincronizzazione PiliNara 2.2.1 e PiliPlus (`PiliBabelData` portatile, doppio tocco a due dita per i danmaku, SponsorBlock `bsb.prts.cc`, filtro elenchi, controllo `skip`), sottotitoli senza blocchi, ID video singolo BV, copia del testo tradotto e revisione di `GlossaryMatcher` (disambiguazione contestuale, nomi propri brevi, pulizia Ruby/Wiki, ricerca inversa e titolo video nei danmaku).
 - **3.11.0** — Perfeziona il glossario (normalizzazione tradizionale→semplificato in ingresso, +64 filtri di parole comuni, contesto condiviso per singolo video su sottotitoli/danmaku e titolo video nei sottotitoli) e completa l’espansione ufficiale in 3 fasi (+8.818 campi, +5.685 voci complete in 5 lingue fino a 31.014 / 34.663 su 20 giochi; 34.684 termini integrati inclusi `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` e `imas`/`holo`/`niji`).
+- **3.11.1** — Velocizza `GlossaryMatcher` con indice a maschera di bit per prefisso di 2 unità, scansione a passaggio singolo di contesto e termini, tabella O(1) BMP tradizionale→semplificato e percorsi critici senza allocazioni (indice 7,6× più rapido a ~260 ms, ricerca esatta 35×, scansione feed/EN/sottotitoli/danmaku 102×–660×, commenti di 500 caratteri 763× più rapidi a 5,8 ms; parità totale e cache preservata).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 
