@@ -138,6 +138,7 @@ class AiSettingController extends GetxController {
     if (Get.isRegistered<UiTranslateService>()) {
       final service = UiTranslateService.to;
       if (value) {
+        Future<void>.microtask(UiTranslateService.ensureGlossaryReady);
         service.prewarm();
       } else {
         // 关闭时立即刷新：所有 Obx 重新求值 → uiTx 直接返回原文，

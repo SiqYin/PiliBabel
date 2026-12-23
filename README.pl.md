@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.10.34
+## Dziennik zmian: 2.6.x → 3.10.35
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.10.32** — Akcje kopiowania zwracają teraz wyświetlany (przetłumaczony) tekst: kopiowanie długim przytrzymaniem tytułu filmu i listy danmaku, kopiowanie dotknięciem nazw użytkowników oraz panel «kopiuj wszystko/kopiowanie swobodne» komentarzy oddają tłumaczenie pokazywane na ekranie zamiast oryginału; kopiowanie komentarzy czeka na nadejście tłumaczenia, a wpisy w trybie «pokaż oryginał» nadal kopiują oryginał.
 - **3.10.33** — Edytory list (zablokowani użytkownicy, zbanowane słowa kluczowe i podobne listy ustawień) zyskały filtr: dotknij przycisku wyszukiwania na pasku tytułu, aby lokalnie filtrować wpisy po słowie kluczowym lub UID, z pustym stanem «brak wyników»; pozycja przewijania resetuje się podczas pisania, a nieudana walidacja zapisu automatycznie opuszcza filtr, aby oznaczenia błędów były nadal widoczne.
 - **3.10.34** — Przenosi domyślny serwer SponsorBlock na `https://bsb.prts.cc` i sprawdzanie stanu na `/api/ready` (z automatyczną migracją ze starego `www.bsbsb.top`), zachowuje wysokość przypiętego nagłówka strony wideo w tle oraz łączy dolne przyciski poprzedni/następny odtwarzacza w `skip`.
+- **3.10.35** — Przebudowano dopasowywanie i czyszczenie glosariusza: dodano ujednoznacznianie wielu kandydatów według kontekstu gry i rezerwowy wybór przy braku tłumaczenia, bezpieczne wykrywanie 2-znakowych nazw własnych w zdaniach (np. `阿芙` → `フウ`) z najdłuższym nienakładającym się dopasowaniem i filtrem słów potocznych. Usunięto ponad 860 znaczników Ruby/Wiki, wymuszono granice słów dla wszystkich terminów ASCII, podniesiono limit skanowania do 2000 znaków, naprawiono przebudowę indeksu, dodano wyszukiwanie odwrotne, kontekst tytułu wideo dla danmaku i rejestrację `ananta`.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

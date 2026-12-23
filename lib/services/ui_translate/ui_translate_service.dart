@@ -9,6 +9,7 @@ import 'package:PiliPlus/services/ui_translate/translate_provider.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/game_glossary.dart';
+import 'package:PiliPlus/services/ui_translate/glossary_matcher.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_converter/mongolian_converter.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_ui_translations.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
@@ -20,11 +21,8 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/io.dart';
 
-/// 调用处能容纳的译文宽度层级，供术语表选择全称/简称。
-///
-/// 分层口径（窄 → 宽）：[tight] 列表标题/按钮/Tab；[normal] 卡片标题等默认
-/// 界面位置；[wide] 详情正文。越窄越倾向官方简称（ゼンゼロ、ブルアカ…）。
-enum UiTextWidth { tight, normal, wide }
+export 'package:PiliPlus/services/ui_translate/glossary_matcher.dart'
+    show UiTextWidth;
 
 /// AI 界面翻译服务（路线 B 的落地核心）。
 ///
@@ -343,6 +341,20 @@ class UiTranslateService extends GetxService {
       return reversed;
     }
 
+    // 术语表精确反查快路径：例如日语搜「フウ」→「阿芙」、搜「ゼンゼロ」→「绝区零」。
+    ensureGlossaryReady();
+    final glossaryZh = _glossaryTranslate(query, 'zh-CN', UiTextWidth.wide);
+    if (glossaryZh != null &&
+        glossaryZh.isNotEmpty &&
+        glossaryZh != query &&
+        isSourceLanguageChinese(glossaryZh)) {
+      _reverseCacheByLang
+          .putIfAbsent(currentLanguage.code, () => <String, String>{})[query] =
+          glossaryZh;
+      _schedulePersistQuery();
+      return glossaryZh;
+    }
+
     final pending = _queryInFlight[query];
     if (pending != null) return pending;
 
@@ -495,7 +507,9 @@ class UiTranslateService extends GetxService {
     // 10：用户再次强调「内部统一」——之前的第 8 条约束写得太含糊（只说"同一构词模式"
     // 没说清「要么全 A 要么全 B」），模型仍产出「動画をキャッシュ」+「キャッシュ音響」
     // 这种混搭。这次把规则写成可判定的形式，并把缓存/下载那组成组词条直接钉死。
-    const promptRevision = 10;
+    // 11：术语表匹配与数据全面升级（清理 Ruby/Wiki 标签、多候选语境消歧、2 字专名句中触发、
+    // 缺译文回退、日常词守卫），清一次旧缓存避免残留「アフ」「アフロディーテ」「{{Rubi|...}}」。
+    const promptRevision = 11;
     if (Pref.uiTranslatePromptRevision < promptRevision) {
       Pref.uiTranslateCache = {};
       Pref.uiTranslatePromptRevision = promptRevision;
@@ -827,24 +841,6 @@ class UiTranslateService extends GetxService {
     },
   };
 
-  /// 术语表运行时索引：任一语言的全称/简称 → 术语 id。懒构建一次。
-  static Map<String, String>? _glossaryFormIndex;
-
-  /// 词表是否启用（[recordId] 形如 `zzz|Phoenix`，取竖线前的 id）。
-  ///
-  /// **默认全部启用**：`Pref.glossaryDisabledTables` 里只记录用户**主动关掉**的，
-  /// 所以新装、以及以后新增的词表天然就是开着的，无需迁移。
-  static bool _glossaryTableEnabled(String recordId) {
-    final bar = recordId.indexOf('|');
-    if (bar <= 0) return true;
-    final table = recordId.substring(0, bar);
-    // 游戏名条目（game|zzz 等）没有对应的开关（术语集页面按 15 个词表展示），
-    // 永远视为启用。3.6.4 的「默认关闭」迁移曾把 `game` 写进禁用集合，
-    // 若不在这里兜住，老用户升级后游戏名简称（ゼンゼロ…）会被永久禁用。
-    if (table == 'game') return true;
-    return !Pref.glossaryDisabledTables.contains(table);
-  }
-
   /// 已启用的词表数量。
   ///
   /// 不能拿 `kGlossaryManifest.length - disabled.length` 直接相减：禁用集合里可能
@@ -859,22 +855,20 @@ class UiTranslateService extends GetxService {
     return n;
   }
 
-  static bool get glossaryReady => _glossaryFormIndex != null;
+  static bool get glossaryReady => GlossaryMatcher.isReady;
 
-  /// 预热术语表索引：把 5 万多条形态的构建从首帧挪到启动后台。
+  /// 预热术语表索引：把多候选索引的构建从首帧挪到启动后台。
   ///
-  /// **不要在这里解析 `to`。** `to` 会向 GetX 索取服务实例，而本方法是从
-  /// `onInit` 里调用的 —— 那一刻服务还在注册过程中，解析自身实例会抛错；
-  /// 异常顺着 `main()` 里同步的 `..put()` 冒出去，`runApp` 之前启动就断了，
-  /// 表现就是**一直纯黑屏、也不闪退**（3.6.4 的问题）。
-  ///
-  /// 因此这里只读 Pref（普通存储读取，安全），并把整个流程包在 try 里：
-  /// 预热只是性能优化，任何异常都不允许影响启动。
+  /// **不要在这里解析 `to`。** 只读 Pref 并包在 try 里，预热完成再节流刷新界面，
+  /// 让首帧已渲染的词条立刻按术语表覆盖。
   static void warmGlossary() {
     Future<void>.delayed(const Duration(milliseconds: 1500), () {
       try {
         if (!Pref.uiTranslateEnabled) return;
         _warmNow();
+        if (Get.isRegistered<UiTranslateService>()) {
+          to._bumpRevisionSoon();
+        }
       } catch (_) {
         // 预热失败不影响任何功能，直接放弃
       }
@@ -883,280 +877,69 @@ class UiTranslateService extends GetxService {
 
   /// 立即构建索引（构建结果是静态缓存的）。
   static void _warmNow() {
-    _glossaryIndex.length;
-    _glossaryFormsByFirstChar.length;
+    GlossaryMatcher.ensureBuilt();
   }
 
   @visibleForTesting
   static void warmGlossaryForTest() => _warmNow();
 
-  /// 字幕／弹幕等异步内容翻译在发请求前调用：确保术语表索引已就绪。
+  /// 异步翻译（界面 flush / 字幕 / 弹幕 / 搜索）在发请求前调用：确保术语表索引已就绪。
   ///
-  /// 与首帧渲染不同，这些路径不在同步 build 里，按需构建不会卡启动；
   /// 若索引是本次才构建的，递增修订号让已渲染的界面与弹幕重新按术语表取词。
   static bool ensureGlossaryReady() {
-    if (_glossaryFormIndex != null) return false;
-    _warmNow();
+    if (GlossaryMatcher.isReady) return false;
+    GlossaryMatcher.ensureBuilt();
     if (Get.isRegistered<UiTranslateService>()) {
       to._bumpRevisionSoon();
     }
     return true;
   }
 
-  /// 用户改了某一类术语集的开关后调用：作废已构建的索引，下次查询按新状态重建。
+  /// 用户改了某一类术语集的开关后调用：立即按新状态重建索引并刷新界面。
   static void rebuildGlossaryIndex() {
-    _glossaryFormIndex = null;
-    _glossaryFormsSorted = null;
-    _formsByFirstCharCache = null;
+    GlossaryMatcher.rebuild();
     if (Get.isRegistered<UiTranslateService>()) {
       to.revision.value++;
     }
   }
 
-  static Map<String, String> get _glossaryIndex {
-    final built = _glossaryFormIndex;
-    if (built != null) return built;
-    final index = <String, String>{};
-    void put(Map<String, Map<String, String>> table) {
-      table.forEach((id, names) {
-        // 按用户的开关过滤：关闭的词表不参与匹配。
-        if (!_glossaryTableEnabled(id)) return;
-        for (final form in names.values) {
-          final key = form.toLowerCase();
-          // 全称优先登记；同一形态冲突时先到先得（确定性）。
-          index.putIfAbsent(key, () => id);
-        }
-      });
-    }
+  /// 术语表整串查找：委托给 [GlossaryMatcher.translateExact]。
+  static String? _glossaryTranslate(
+    String src,
+    String langCode,
+    UiTextWidth width, {
+    Set<String> activeGames = const {},
+  }) => GlossaryMatcher.translateExact(
+    src,
+    langCode,
+    width,
+    activeGames: activeGames,
+  );
 
-    put(kGlossaryNames);
-    // 别名表：短名 / 其他写法 → 同一 id。
-    //
-    // 这是「标题里只写短名就翻不出来」的修复点。术语表里每条记录只存**一个**
-    // 标准名（如 `菲欧妮・蕾法爱菈`），但标题、评论里通常只写短名（`菲欧妮`）。
-    // 没有别名表时索引查不到「菲欧妮」，于是走模型音译，译名自然不对。
-    //
-    // 别名表把「菲欧妮」「フィオニー」「Phoenix」都指向同一条 id；
-    // 取译文时仍按 id 拿该语言的标准名，所以短名也能得到正确译名。
-    // 顺序上标准名先登记（put 在别名之前），同名冲突时标准名优先。
-    kGlossaryAliasToId.forEach((form, id) {
-      if (!_glossaryTableEnabled(id)) return;
-      index.putIfAbsent(form.toLowerCase(), () => id);
-    });
-    // 简称也建立索引：源文本里出现 ゼンゼロ/ZZZ 时同样能命中该术语。
-    put(kGlossaryShorts);
-    _glossaryFormIndex = index;
-    return index;
-  }
-
-  /// 术语表查找：[src] 与任一语言的全称/简称完全一致时返回目标语言译名。
-  ///
-  /// 全称/简称选择规则（简称机制的判断条件）：
-  /// 1. 目标语言存在**通行简称**（官方或社区口径）且确实比全称短；
-  /// 2. 且满足其一 ——
-  ///    - 词条是 `shortOnly`（有社区通行简称的词条，如 ゼンレスゾーンゼロ→ゼンゼロ、
-  ///      崩壊:スターレイル→スタレ）：除正文级宽度外一律用简称；
-  ///    - 调用处声明了窄宽度（[UiTextWidth.tight]，列表标题/按钮）；
-  ///    - 普通宽度下全称渲染宽度超过 12 个半角单位（约 6 个汉字）。
-  /// 没有简称或条件不满足 → 用全称。术语不与任何一条原文锁死：
-  /// 无论源文本以哪种语言写出该术语（含简称形式），都套用同一套规则。
-  ///
-  /// 社区口径说明（用户确认）：B 站游戏视频的评论区本身就是社区的一部分，
-  /// 社区俚语简称在翻译中名正言顺、应当推荐——所以带通行简称的词条默认简称。
-  static String? _glossaryTranslate(String src, String langCode, UiTextWidth width) {
-    final key = src.trim().toLowerCase();
-    if (key.isEmpty) return null;
-
-    // 索引未预热就放弃：宁可这一帧交给模型，也不要在首帧同步构建
-    // 五万条索引导致界面卡死甚至闪退（见 [warmGlossary]）。
-    if (_glossaryFormIndex == null) return null;
-
-    // 1) 整串精确命中（最常见：标题/菜单项本身就是一个术语）
-    final exact = _glossaryIndex[key];
-    if (exact != null) return _glossaryPreferred(exact, langCode, width);
-
-    // 2) 整串就是一个**名字片段**（姓氏或名字）：如「马斯克」。
-    //
-    // 绝不能让它命中整条记录——那会把「马斯克」译成全名「エラ・マスク」，
-    // 于是所有马斯克（含埃隆·马斯克）都变成艾拉·马斯克。
-    // 片段只断言了其中一段，所以取**译文的对应片段**：马斯克 → マスク。
-    // 这样无论上下文指的是谁，译法都是对的。
-    //
-    // 片段表在生成期就做了歧义处理：同一写法对应多个不同译法时整条丢弃，
-    // 与任何真实词条名重合时也丢弃（上面的精确命中已经优先）。
-    final fragIdx = kGlossaryFragmentIndex[key];
-    if (fragIdx != null) {
-      final frag = kGlossaryFragments[fragIdx][langCode];
-      if (frag != null && frag.isNotEmpty) return frag;
-    }
-
-    // 3) 术语嵌在句子里：**不再在这里替换**（3.6.5 修复）
-    //
-    // 之前这条分支会把句中命中的术语直接替换成目标语言的名字，然后把整段当成
-    // 译文返回。这会造成一个很严重的问题：整段简体中文里只要嵌了一个术语，
-    // 该术语变成日文、其余部分仍是中文；而这条混合文本又因为含有日文字符，
-    // 在后续判断里被当成「本来就是日文」，于是**整段中文彻底不再翻译**。
-    //
-    // 正确做法是交给模型整句翻译，并通过 [_glossaryPromptHints] 把命中的术语
-    // 作为「强制译法」注入提示词——模型会在译文中使用这些官方名字，
-    // 同时把句子其余部分也正常翻成目标语言。术语规则的落地靠提示词注入，
-    // 而不是在这里做局部替换。
-    //
-    // 这里只负责判断「有没有命中术语」，不再返回任何替换结果。
-    return null;
-  }
-
-  /// 长度降序的术语形态表（供 [_glossaryTranslate] 的子串扫描用），懒构建一次。
-  static List<String> get _glossarySortedForms {
-    final cached = _glossaryFormsSorted;
-    if (cached != null) return cached;
-    final forms = _glossaryIndex.keys.toList(growable: false)
-      ..sort((a, b) => b.length.compareTo(a.length));
-    _glossaryFormsSorted = forms;
-    return forms;
-  }
-
-  static List<String>? _glossaryFormsSorted;
-  /// 术语形态按**首字符**分桶，供子串扫描用。
-  ///
-  /// 直接遍历全部形态在运行期是 O(2 万) 次 indexOf，每个文本控件每帧一次，
-  /// 打开 AI 翻译后界面会明显卡（实测形态数 23282）。按首字符分桶后，
-  /// 只比较「文本里确实出现过的首字符」对应的桶，通常是几十条。
-  ///
-  /// 桶内仍按长度降序，保证「菲欧妮・蕾法爱菈」先于「菲欧妮」被替换。
-  /// **单字符与双字符形态不参与子串匹配**：单字术语几乎会命中任何中文句子，
-  /// 替换出来只会是错的。
-  static Map<String, List<String>> get _glossaryFormsByFirstChar {
-    final cached = _formsByFirstCharCache;
-    if (cached != null) return cached;
-    final map = <String, List<String>>{};
-    for (final form in _glossarySortedForms) {
-      if (form.length < _minSubstringFormLength) continue;
-      final fc = form[0];
-      (map[fc] ??= <String>[]).add(form);
-    }
-    _formsByFirstCharCache = map;
-    return map;
-  }
-
-  static Map<String, List<String>>? _formsByFirstCharCache;
-
-  /// 参与子串匹配的最短形态长度。单/双字符太容易误命中，排除。
-  static const int _minSubstringFormLength = 3;
-
-  /// 按宽度层级选出该术语的目标语言形态（全称或通行简称）。
-  static String? _glossaryPreferred(String id, String langCode, UiTextWidth width) {
-    final full = kGlossaryNames[id]?[langCode];
-    if (full == null || full.isEmpty) return null;
-    final short = kGlossaryShorts[id]?[langCode];
-    if (short == null || short.isEmpty || short == full) return full;
-    final shortOnly = kGlossaryShortOnly.contains(id);
-    final preferShort = switch (width) {
-      UiTextWidth.tight => true,
-      UiTextWidth.normal => shortOnly || _textWidth(full) > 12,
-      UiTextWidth.wide => false,
-    };
-    return preferShort && _textWidth(short) < _textWidth(full) ? short : full;
-  }
-
-  /// 渲染宽度估算：全角字符（CJK/全角标点）按 2、其余按 1 计。
-  static int _textWidth(String s) {
-    var w = 0;
-    for (final r in s.runes) {
-      w += (r >= 0x1100 &&
-              (r <= 0x115F || // Hangul Jamo
-                  r == 0x2329 ||
-                  r == 0x232A ||
-                  (r >= 0x2E80 && r <= 0xA4CF && r != 0x303F) || // CJK..Yi
-                  (r >= 0xAC00 && r <= 0xD7A3) || // Hangul Syllables
-                  (r >= 0xF900 && r <= 0xFAFF) || // CJK Compatibility Ideographs
-                  (r >= 0xFE30 && r <= 0xFE4F) || // CJK Compatibility Forms
-                  (r >= 0xFF00 && r <= 0xFF60) || // Fullwidth Forms
-                  (r >= 0xFFE0 && r <= 0xFFE6) ||
-                  (r >= 0x20000 && r <= 0x3FFFD)))
-          ? 2
-          : 1;
-    }
-    return w;
-  }
-
-  /// 批量翻译前的术语注入：扫一遍待翻列表，把命中的术语作为「强制译法」
-  /// 写进 system 提示词，让句子内的专有名词也走统一译名。
-  ///
-  /// 注入的是**社区通行口径**（与运行时 normal 宽度的选择一致）：带通行简称的
-  /// 词条注入简称（评论区即社区语境，社区俚语简称名正言顺），其余注入全称。
-  /// 每个术语给出「源形态 → 目标译名」，源形态是命中的那条原文里实际出现的写法
-  /// （可能是任一语言的名称或简称）。
-  /// 批量翻译前的术语注入：扫一遍待翻列表，把命中的术语作为「强制译法」
-  /// 写进 system 提示词，让句子内的专有名词也走统一译名。
-  ///
-  /// **性能**：必须按文本量计价，不能按术语表大小计价。
-  /// 旧实现是 `for src -> for entry in index`，也就是每条待翻文本都遍历
-  /// 五万四千条索引；一批 20 条就是约 100 万次 contains —— 这正是历史上
-  /// 「术语表一多、翻译就极慢甚至闪退」的来源。现在改成复用首字符分桶：
-  /// 只测试「这段文本里确实出现过的首字符」对应的桶，通常是几十条。
-  ///
-  /// 桶内保持长度降序，所以「菲欧妮・蕾法爱菈」仍会先于「菲欧妮」被选中，
-  /// 不会把全名拆成短名。
+  /// 批量翻译前的术语提示词注入：委托给 [GlossaryMatcher.promptHints]。
   static String _glossaryPromptHints(
     List<String> sources,
     String langCode, {
     UiTextWidth width = UiTextWidth.normal,
     Map<String, UiTextWidth>? widths,
-  }) {
-    if (sources.isEmpty) return '';
-    if (_glossaryFormIndex == null) return '';
-    final buckets = _glossaryFormsByFirstChar;
-    if (buckets.isEmpty) return '';
-
-    final hits = <String, String>{};
-    for (final src in sources) {
-      // 每源宽度：入队时声明的宽度优先（标题 tight→简称、UP 名 wide→全称）。
-      final srcWidth = widths?[src] ?? width;
-      // 长文本（简介/评论）不做逐形态扫描：既慢，也不是术语注入的适用场景
-      if (src.length > 200) continue;
-      if (hits.length >= _promptHintMaxHits) break;
-
-      final lower = src.toLowerCase();
-      final seenChars = <String>{};
-      for (final r in lower.runes) {
-        seenChars.add(String.fromCharCode(r));
-      }
-
-      for (final fc in seenChars) {
-        final forms = buckets[fc];
-        if (forms == null) continue;
-        for (final form in forms) {
-          if (hits.length >= _promptHintMaxHits) break;
-          // 纯 ASCII 的短形态（HSR/ZZZ/BA…）必须整词出现，
-          // 否则 "ba" 会命中任何含 "ba" 的英文单词（banner/bar…）。
-          final matched = _isAsciiForm(form) && form.length <= 4
-              ? _hasAsciiWord(src, form)
-              : lower.contains(form);
-          if (!matched) continue;
-          final id = _glossaryIndex[form];
-          if (id == null) continue;
-          final chosen = _glossaryPreferred(id, langCode, srcWidth);
-          if (chosen != null) hits.putIfAbsent(form, () => chosen);
-        }
-      }
-    }
-
-    if (hits.isEmpty) return '';
-    final buf = StringBuffer('**术语译法**：下列对照为官方/社区通行译名，'
-        '译文中出现的对应专有名词必须使用给出的译法（含其简称形式）：');
-    hits.forEach((form, chosen) {
-      buf.write('\n   - 「$form」→「$chosen」');
-    });
-    return buf.toString();
-  }
+    List<String> contextLines = const [],
+    String? contextHint,
+  }) => GlossaryMatcher.promptHints(
+    sources,
+    langCode,
+    width: width,
+    widths: widths,
+    contextLines: contextLines,
+    contextHint: contextHint,
+  );
 
   @visibleForTesting
   static String? glossaryTranslationForTest(
     String source,
     String languageCode, {
     UiTextWidth width = UiTextWidth.normal,
-  }) => _glossaryTranslate(source, languageCode, width);
+    Set<String> activeGames = const {},
+  }) => _glossaryTranslate(source, languageCode, width, activeGames: activeGames);
 
   @visibleForTesting
   static String glossaryPromptHintsForTest(
@@ -1164,45 +947,16 @@ class UiTranslateService extends GetxService {
     String languageCode, {
     UiTextWidth width = UiTextWidth.normal,
     Map<String, UiTextWidth>? widths,
-  }) => _glossaryPromptHints(sources, languageCode, width: width, widths: widths);
-
-  /// 单次提示词最多注入多少条术语，避免提示词无限膨胀拖慢模型。
-  static const int _promptHintMaxHits = 20;
-
-  /// 形态是否纯 ASCII（字母/数字），用于选择匹配策略。
-  static bool _isAsciiForm(String form) {
-    for (final r in form.codeUnits) {
-      if (r > 0x7F) return false;
-    }
-    return true;
-  }
-
-  /// 整词匹配（大小写不敏感；前后不能再是字母/数字）。
-  ///
-  /// 索引键统一小写，但原文里 HSR/ZZZ 这类简称通常是大写，所以这里对
-  /// 大小写不敏感；误报由「整词边界」挡住——banner 里的 ba 后面跟着字母，
-  /// 不会命中。
-  static bool _hasAsciiWord(String src, String word) {
-    final hay = src.toLowerCase();
-    final needle = word.toLowerCase();
-    var start = 0;
-    while (true) {
-      final idx = hay.indexOf(needle, start);
-      if (idx < 0) return false;
-      final beforeOk =
-          idx == 0 || !_isWordChar(hay.codeUnitAt(idx - 1));
-      final end = idx + needle.length;
-      final afterOk =
-          end >= hay.length || !_isWordChar(hay.codeUnitAt(end));
-      if (beforeOk && afterOk) return true;
-      start = idx + 1;
-    }
-  }
-
-  static bool _isWordChar(int r) =>
-      (r >= 0x30 && r <= 0x39) || // 0-9
-      (r >= 0x41 && r <= 0x5A) || // A-Z
-      (r >= 0x61 && r <= 0x7A); // a-z
+    List<String> contextLines = const [],
+    String? contextHint,
+  }) => _glossaryPromptHints(
+    sources,
+    languageCode,
+    width: width,
+    widths: widths,
+    contextLines: contextLines,
+    contextHint: contextHint,
+  );
 
   /// 与 [tx] 同源，但**等译文真正到齐再返回**。
   ///
@@ -1210,6 +964,7 @@ class UiTranslateService extends GetxService {
   /// 显示那一刻缓存里还没有译文，用户看到的就永远是原文（网络错误提示、图片翻译
   /// 报错都栽在这里）。翻译关闭、原文就是目标语言、没有可翻内容时原样返回。
   Future<String> txAsync(String src) async {
+    ensureGlossaryReady();
     final now = _tx(src);
     if (now != src) return now;
     if (!enabled || !_hasTranslatableText(src)) return src;
@@ -1260,6 +1015,7 @@ class UiTranslateService extends GetxService {
       _pendingUrgent.clear();
       return;
     }
+    ensureGlossaryReady();
     _busy = true;
     final seq = _flushSeq;
     // 这一轮请求用的是**发起时**的目标语言：译文只能写进这个语言的桶。
@@ -1555,6 +1311,7 @@ class UiTranslateService extends GetxService {
   Future<List<String>> _builtinTranslate(
     List<String> sources, {
     List<String> contextLines = const [],
+    String? contextHint,
     Duration? receiveTimeout,
     bool subtitleMode = false,
     SubtitleTranslationProxy? subtitleProxy,
@@ -1585,6 +1342,8 @@ class UiTranslateService extends GetxService {
         [src],
         currentLanguage.code,
         widths: {src: widths?[src] ?? UiTextWidth.normal},
+        contextLines: contextLines,
+        contextHint: contextHint,
       );
       final contextOnlyJson = jsonEncode(contextLines);
       await for (final chunk in AiChatService.streamChat(
@@ -2093,6 +1852,7 @@ class UiTranslateService extends GetxService {
   /// 翻译不可用、或返回条数对不上时原样返回，调用方不必自己兜底。
   Future<List<String>> translateTexts(List<String> sources) async {
     if (!translateContent || sources.isEmpty) return sources;
+    ensureGlossaryReady();
     try {
       final out = await _translateChunk(sources);
       if (out.length == sources.length) return out;
@@ -2105,6 +1865,7 @@ class UiTranslateService extends GetxService {
   Future<List<String>> translateSubtitleLines(
     List<String> sources, {
     List<String> contextLines = const [],
+    String? contextHint,
     SubtitleTranslationProxy? subtitleProxy,
     UiTextWidth hintWidth = UiTextWidth.normal,
   }) async {
@@ -2116,10 +1877,19 @@ class UiTranslateService extends GetxService {
     // （不送模型）；其余行在提示词里注入命中的术语（见 _glossaryPromptHints）。
     ensureGlossaryReady();
     final langCode = currentLanguage.code;
+    final activeGames = GlossaryMatcher.detectActiveGames([
+      ...contextLines,
+      if (contextHint != null && contextHint.isNotEmpty) contextHint,
+    ]);
     final resolved = List<String?>.filled(sources.length, null);
     final pending = <int>[];
     for (var i = 0; i < sources.length; i++) {
-      final exact = _glossaryTranslate(sources[i], langCode, hintWidth);
+      final exact = _glossaryTranslate(
+        sources[i],
+        langCode,
+        hintWidth,
+        activeGames: activeGames,
+      );
       if (exact != null && exact.trim().isNotEmpty) {
         resolved[i] = exact;
       } else {
@@ -2135,10 +1905,12 @@ class UiTranslateService extends GetxService {
               contextLines,
               subtitleProxy,
               widths,
+              contextHint,
             )
           : await _translateChunk(
               pendingSources,
               contextLines: contextLines,
+              contextHint: contextHint,
               receiveTimeout: const Duration(seconds: 60),
               subtitleMode: true,
               subtitleProxy: subtitleProxy,
@@ -2192,6 +1964,7 @@ class UiTranslateService extends GetxService {
 
   Future<void> pretranslateDanmaku(
     Iterable<String> contents, {
+    String? contextHint,
     void Function(int translated, int total)? onProgress,
     bool Function()? isCancelled,
   }) async {
@@ -2199,13 +1972,24 @@ class UiTranslateService extends GetxService {
     ensureGlossaryReady();
     final langCode = currentLanguage.code;
     final nativeScript = currentLanguage.nativeScript;
+    final activeGames = (contextHint != null && contextHint.isNotEmpty)
+        ? GlossaryMatcher.detectActiveGames([contextHint])
+        : const <String>{};
     final batch = <String>[];
     final seen = <String>{};
     for (final src in contents) {
       if (src.isEmpty || !seen.add(src)) continue;
       if (!_hasTranslatableText(src)) continue;
       // 整条弹幕就是术语表词条：渲染时 uiTx 会同步命中官方译名，不必送模型。
-      if (_glossaryTranslate(src, langCode, UiTextWidth.tight) != null) continue;
+      if (_glossaryTranslate(
+            src,
+            langCode,
+            UiTextWidth.tight,
+            activeGames: activeGames,
+          ) !=
+          null) {
+        continue;
+      }
       if (_cache.containsKey(src)) continue;
       if (_danmakuPreInFlight.contains(src)) continue;
       if (_pinnedTranslations[src]?[langCode] != null) continue;
@@ -2243,6 +2027,7 @@ class UiTranslateService extends GetxService {
         try {
           final translated = await translateSubtitleLines(
             chunk,
+            contextHint: contextHint,
             // 弹幕与评论区同属社区语境：提示词按简称选型（tight→简称）。
             hintWidth: UiTextWidth.tight,
           );
@@ -2279,6 +2064,7 @@ class UiTranslateService extends GetxService {
     List<String> contextLines, [
     SubtitleTranslationProxy? subtitleProxy,
     Map<String, UiTextWidth>? widths,
+    String? contextHint,
   ]) async {
     if (!enabled) throw StateError('Translation is disabled');
     final language = currentLanguage;
@@ -2293,6 +2079,8 @@ class UiTranslateService extends GetxService {
       sources,
       language.code,
       widths: widths,
+      contextLines: contextLines,
+      contextHint: contextHint,
     );
     final buffer = StringBuffer();
     try {
@@ -2358,6 +2146,7 @@ class UiTranslateService extends GetxService {
     return _builtinTranslate(
       sources,
       contextLines: contextLines,
+      contextHint: contextHint,
       receiveTimeout: const Duration(seconds: 60),
       subtitleMode: true,
       widths: widths,
@@ -2367,6 +2156,7 @@ class UiTranslateService extends GetxService {
   Future<List<String>> _translateChunk(
     List<String> sources, {
     List<String> contextLines = const [],
+    String? contextHint,
     Duration? receiveTimeout,
     bool subtitleMode = false,
     SubtitleTranslationProxy? subtitleProxy,
@@ -2383,6 +2173,7 @@ class UiTranslateService extends GetxService {
       return _builtinTranslate(
         sources,
         contextLines: contextLines,
+        contextHint: contextHint,
         receiveTimeout: receiveTimeout,
         subtitleMode: subtitleMode,
         subtitleProxy: subtitleProxy,
@@ -2407,6 +2198,8 @@ class UiTranslateService extends GetxService {
       sources,
       currentLanguage.code,
       widths: widths,
+      contextLines: contextLines,
+      contextHint: contextHint,
     );
     final system =
         '${scriptRule.isEmpty ? '' : '$scriptRule\n\n'}'
@@ -2502,6 +2295,12 @@ class UiTranslateService extends GetxService {
       numbered.writeln('${i + 1}. ${sources[i]}');
     }
 
+    ensureGlossaryReady();
+    final glossaryRule = _glossaryPromptHints(
+      sources,
+      'zh-CN',
+      width: UiTextWidth.wide,
+    );
     final system =
         '你是搜索词归一化引擎。用户会给出一个带编号的关键词列表，'
         '每个关键词的书写语言是『$lang』。'
@@ -2515,7 +2314,8 @@ class UiTranslateService extends GetxService {
         '用通行译名，不要音译成生僻写法；'
         '4) 如果原文已经是简体中文，原样返回；'
         '5) 只输出检索词本身，不要加引号、书名号之外的解释，'
-        '也不要加「搜索」「关键词」之类前缀。';
+        '也不要加「搜索」「关键词」之类前缀。'
+        '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}';
     final user = '待归一化列表：\n$numbered';
 
     final thinking = Pref.uiTranslateThinking;

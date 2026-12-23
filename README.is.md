@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.10.34
+## Breytingaskrá: 2.6.x → 3.10.35
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.10.32** — Afritunaraðgerðir skila nú þýddu textanum sem birtist: langþreytt afritun á myndbandsheiti og danmaku-listanum, afritun með því að ýta á notendanöfn og spjaldið «afrita allt/frjálst afritun» í athugasemdum gefa þýðinguna sem birtist á skjánum í stað frumtextans; afritun athugasemda bíður eftir þýðingunni og færslur í „sýna frumtext“ afrita enn frumtextann.
 - **3.10.33** — Listaritlar (blokkaðir notendur, bönnuð leitarorð og svipuð stillingalistar) hafa fengið síu: ýttu á leitartaknann í titilröndinni til að sía færslur staðbundið eftir leitarorði eða UID, með tómu ástandi „engar samsvarandi niðurstöður“; skrunstaða endurstillist við innslátt og misheppnuð staðfesting við vistun fer sjálfkrafa úr síunni svo villumerki sést.
 - **3.10.34** — Færir sjálfgefinn SponsorBlock-þjón yfir á `https://bsb.prts.cc` og stöðuprófun í `/api/ready` (sjálfvirk færsla frá gamla `www.bsbsb.top`), heldur hæð fasts hauss myndbandasíðu stöðugri þegar hún er falin og sameinar fyrri/næsti-hnappana neðst í spilaranum í `skip`.
+- **3.10.35** — Endurbætir orðalistasamsvörun og gagnahreinsun: bætir við samhengisbundinni aðgreiningu margra valkosta og varavalmöguleika þegar þýðing vantar, virkjar örugga leit að 2 stafa sérnöfnum í setningum (t.d. `阿芙` → `フウ`) með lengstu ósamtvinnuðu samsvörun og vörn gegn hversdagsorðum, hreinsar 860+ Ruby/Wiki-merki, beitir orðamörkum á öll ASCII-hugtök, hækkar skannamörk í 2000 stafi, lagar endurbyggingu atriðaskrár, bætir við öfugri leit, sendir myndbandatitil í danmaku-forþýðingu og skráir `ananta`.
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

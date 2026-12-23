@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.10.34
+## Senarai perubahan: 2.6.x → 3.10.35
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.10.32** — Tindakan salin kini memulangkan teks yang dipaparkan (diterjemah): salin dengan tekan lama pada tajuk video dan senarai danmaku, salin dengan ketukan pada nama pengguna, serta panel «salin semua/salin bebas» pada ulasan memberikan terjemahan yang dipaparkan pada skrin dan bukannya teks asal; salinan ulasan menanti terjemahan tiba, dan entri yang ditetapkan «papar asal» kekal menyalin teks asal.
 - **3.10.33** — Penyunting senarai (pengguna disekat, kata kunci dilarang dan senarai tetapan serupa) kini mempunyai penapis: ketik butang tapis pada bar tajuk untuk menapis entri secara setempat mengikut kata kunci atau UID, dengan keadaan kosong «tiada padanan»; kedudukan tatalan ditetapkan semula semasa menaip, dan kegagalan pengesahan semasa menyimpan keluar daripada penapis secara automatik supaya tanda ralat kekal kelihatan.
 - **3.10.34** — Memindahkan pelayan lalai SponsorBlock ke `https://bsb.prts.cc` dan semakan status ke `/api/ready` (migrasi automatik daripada `www.bsbsb.top` lama), mengekalkan ketinggian pengepala tersemat halaman video ketika disembunyikan, serta menggabungkan butang sebelum/seterusnya di bar bawah pemain ke dalam `skip`.
+- **3.10.35** — Merombak padanan dan kebersihan data glosari: menambah nyahkaburan berbilang calon mengikut konteks permainan dan sandaran terjemahan hilang, membolehkan padanan kata nama khas 2 aksara dalam ayat (cth. `阿芙` → `フウ`) dengan padanan terpanjang tanpa pertindihan dan pengawal kata harian, membersihkan 860+ tag Ruby/Wiki, menguatkuasakan sempadan perkataan pada semua istilah ASCII, menaikkan had imbasan kepada 2000 aksara, membaiki pembinaan semula indeks, menambah carian terbalik, menghantar konteks tajuk video ke praterjemahan danmaku serta mendaftarkan `ananta`.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

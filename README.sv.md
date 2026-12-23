@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.10.34
+## Ändringslogg: 2.6.x → 3.10.35
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.10.32** — Kopieringsåtgärder ger nu den visade (översatta) texten: långtryckskopiering av videotiteln och danmaku-listan, kopiering genom tryck på användarnamn samt panelen «kopiera alla/fri kopiering» i kommentarer lämnar ut översättningen som visas på skärmen i stället för originalet; kommentarskopiering väntar in översättningen, och poster i «visa original» kopierar fortfarande originalet.
 - **3.10.33** — Listredigerare (blockerade användare, förbjudna nyckelord och liknande inställningslistor) har fått ett filter: tryck på sökknappen i titelraden för att filtrera poster lokalt efter nyckelord eller UID, med tomt tillstånd «inga matchande resultat»; rullpositionen återställs medan du skriver, och en misslyckad sparvalidering lämnar automatiskt filtret så att felmarkeringar förblir synliga.
 - **3.10.34** — Flyttar standardservern för SponsorBlock till `https://bsb.prts.cc` och statuskontrollen till `/api/ready` (med automatisk migrering från gamla `www.bsbsb.top`), håller videosidans fästa rubrikhöjd stabil när vyn är dold och slår ihop föregående/nästa-knapparna i spelarens nederkant till `skip`.
+- **3.10.35** — Förnyar ordlistematchning och datastädning: lägger till kontextbaserad särskiljning mellan flera kandidater och reservval när översättning saknas, aktiverar säker matchning av 2-teckens egennamn i meningar (t.ex. `阿芙` → `フウ`) med längsta icke-överlappande träffar och skydd mot vardagsord, rensar 860+ Ruby/Wiki-taggar, tillämpar ordgränser för alla ASCII-termer, höjer skanningsgränsen till 2000 tecken, fixar ombyggnad av index, lägger till omvänd sökning, för vidare videotitelkontext till danmaku och registrerar `ananta`.
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

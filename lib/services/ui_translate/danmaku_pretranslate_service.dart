@@ -172,12 +172,13 @@ abstract final class DanmakuPretranslateService {
 
       // 分段总数 = 视频时长 / 6 分钟。时长来源与字幕批量同一套：
       // UGC 用 videoIntro（秒），番剧用 pgcInfo 对应剧集（毫秒/秒混用，归一化）。
-      final durationMs = await _resolveDurationMs(
+      final meta = await _resolveVideoMeta(
         bvid: identity.bvid,
         epId: identity.epId,
         seasonId: identity.seasonId,
         matchedCid: resolvedCid,
       );
+      final durationMs = meta.durationMs;
       if (durationMs <= 0) {
         _set(
           runningKey,
@@ -243,6 +244,7 @@ abstract final class DanmakuPretranslateService {
       );
       await UiTranslateService.to.pretranslateDanmaku(
         contents,
+        contextHint: meta.title,
         isCancelled: () => _cancelRequested.contains(runningKey),
         onProgress: (translated, total) {
           // 分段抓取占前 20%，翻译占后 80%。
@@ -362,9 +364,10 @@ abstract final class DanmakuPretranslateService {
     } catch (_) {}
   }
 
-  /// 视频时长（毫秒）。UGC 走 videoIntro（秒 → ×1000）；
+  /// 视频时长（毫秒）与标题（供术语表识别所属游戏做语境消歧）。
+  /// UGC 走 videoIntro（秒 → ×1000）；
   /// 番剧走 pgcInfo 对应剧集（pgc 下发毫秒、pugv 下发秒，按量级归一化）。
-  static Future<int> _resolveDurationMs({
+  static Future<({int durationMs, String? title})> _resolveVideoMeta({
     required String? bvid,
     required int? epId,
     required dynamic seasonId,
@@ -374,6 +377,7 @@ abstract final class DanmakuPretranslateService {
       if (epId != null || seasonId != null) {
         final info = await SearchHttp.pgcInfo(seasonId: seasonId, epId: epId);
         if (info case Success(:final response)) {
+          final title = (response.title ?? response.seasonTitle)?.trim();
           for (final episode in response.episodes ?? const []) {
             if (epId != null && episode.epId != epId && episode.id != epId) {
               continue;
@@ -381,26 +385,36 @@ abstract final class DanmakuPretranslateService {
             if (epId == null && episode.cid != matchedCid) {
               continue;
             }
-            final raw = episode.duration ?? 0;
+            final int raw = (episode.duration as num?)?.toInt() ?? 0;
             if (raw <= 0) continue;
             // ≤12 小时的数值按秒处理（pgc 毫秒值不可能小于 43,200,000）。
-            return raw <= 43200 ? raw * 1000 : raw;
+            final int durationMs = raw <= 43200 ? raw * 1000 : raw;
+            return (
+              durationMs: durationMs,
+              title: (title != null && title.isNotEmpty) ? title : null,
+            );
           }
         }
         // 番剧拿不到时长时不再走 UGC 分支，直接返回。
-        return 0;
+        return (durationMs: 0, title: null);
       }
       if (bvid != null && bvid.isNotEmpty) {
         final intro = await VideoHttp.videoIntro(bvid: bvid);
         if (intro case Success(:final response)) {
           final seconds = response.duration ?? 0;
-          if (seconds > 0) return seconds * 1000;
+          final title = response.title?.trim();
+          if (seconds > 0) {
+            return (
+              durationMs: seconds * 1000,
+              title: (title != null && title.isNotEmpty) ? title : null,
+            );
+          }
         }
       }
     } catch (_) {
       // 拿不到时长时由调用方给出「没有可预翻译的弹幕」兜底。
     }
-    return 0;
+    return (durationMs: 0, title: null);
   }
 
   static void _fail(String key, String message) {

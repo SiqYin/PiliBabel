@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.10.34
+## Tarihin canje-canje: 2.6.x → 3.10.35
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.10.32** — Ayyukan kwafi yanzu yana ba da rubutun da ake nunawa (an fassara): kwafi da danna kaɗaɗɗen lokaci a kan taken bidiyo da jerin danmaku, kwafi da taɓa sunayen masu amfani, da kuma panel «kwafi duka/kwafi mai 'yanci» na sharhi yana ba da fassarar da ake nunawa a kan allo maimakon na asali; kwafin sharhi yana jiran zuwan fassara, kuma shigarwa a cikin «nuna asali» suna ci gaba da kwafin na asali.
 - **3.10.33** — Masu gyara jeri (masu amfani da aka toshe, kalmomin da aka haramta da jerin saituna masu kama) sun sami tacewa: danna maɗan neman a kan take don tace shigarwa a gida ta kalmar shiga ko UID, da babu sakamako «babu sakamako masu dacewa»; matsayin kewaya yana sake saita yayin rubutu, kuma gazawar tabbatar da ajiya tana fita daga tacewa ta atomatik don alamun kurakurai su kasance ana gani.
 - **3.10.34** — An mayar da sabar SponsorBlock ta tsoho zuwa `https://bsb.prts.cc` da duba matsayi zuwa `/api/ready` (tare da ƙaura ta atomatik daga tsohon `www.bsbsb.top`), ana riƙe tsayin taken saman shafin bidiyo lokacin da aka ɓoye shi, kuma an haɗa maɓallan baya/gaba na ƙasa zuwa `skip`.
+- **3.10.35** — An sabunta daidaita ƙamus da tsaftace bayani: an ƙara warware ruɗanin zaɓuɓɓuka da yawa bisa yanayin wasa da madadin fassarar da ta ɓace, an kunna amintaccen gano sunayen keɓe masu haruffa 2 a cikin jimla (misali `阿芙` → `フウ`) tare da mafi tsayin daidaitawa mara haɗuwa da kariyar kalmomin yau da kullum. An share alamun Ruby/Wiki 860+, an saka iyakar kalma ga dukkan ASCII, an ɗaga iyakar bincike zuwa haruffa 2000, an gyara sake gina fihirisa, an ƙara binciken baya, yanayin taken bidiyo ga danmaku, da rajistar `ananta`.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

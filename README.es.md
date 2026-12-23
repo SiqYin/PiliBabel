@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.10.34
+## Historial de cambios: 2.6.x → 3.10.35
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.10.32** — Las acciones de copia ahora entregan el texto mostrado (traducido): la copia por pulsación larga del título del vídeo y de la lista de danmaku, la copia por toque de los nombres de usuario y el panel «copiar todo / copia libre» de los comentarios devuelven la traducción mostrada en pantalla en lugar del original; la copia de comentarios espera a que llegue la traducción, y los elementos en «mostrar original» siguen copiando el original.
 - **3.10.33** — Los editores de listas (usuarios bloqueados, palabras clave prohibidas y listas de ajustes similares) añaden un filtro: pulsa el botón de filtrar de la barra de título para filtrar entradas localmente por palabra clave o UID, con un estado vacío «sin coincidencias»; la posición de desplazamiento se restablece al escribir, y un fallo de validación al guardar sale del filtro automáticamente para que las marcas de error sigan visibles.
 - **3.10.34** — Migra el servidor predeterminado de SponsorBlock a `https://bsb.prts.cc` y la comprobación de estado a `/api/ready` (con migración automática desde `www.bsbsb.top`), mantiene fija la altura de la cabecera anclada de la página de vídeo mientras está oculta y unifica los botones anterior/siguiente del reproductor en `skip`.
+- **3.10.35** — Renueva la coincidencia y limpieza del glosario: desambiguación de varios candidatos por contexto del juego, respaldo ante traducciones faltantes, detección segura de nombres propios de 2 caracteres en frases (p. ej. `阿芙` → `フウ`), coincidencias más largas sin solapamiento, protección contra palabras comunes, limpieza de 860+ etiquetas Ruby/Wiki, límites de palabra en todos los términos ASCII, límite ampliado a 2000 caracteres, reconstrucción inmediata del índice, búsqueda inversa, contexto del título del vídeo para danmaku y registro de `ananta`.
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

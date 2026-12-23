@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.34
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.10.35
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.10.32** — Vitendo vya kunakili sasa vinatoa maandishi yanayoonyeshwa (yaliyotafsiriwa): kunakili kwa kubonyeza kwa muda mrefu kichwa cha video na orodha ya danmaku, kunakili kwa kugusa majina ya watumiaji, na paneli «nakili zote/nakili huru» ya maoni hutumia tafsiri inayoonyeshwa kwenye skrini badala ya ya asili; nakili ya maoni inasubiri tafsiri ifike, na ingizo zilizo kwenye «onyesha asili» bado nakili asili.
 - **3.10.33** — Wahariri wa orodha (watumiaji waliozuiwa, maneno kuu yaliyopigwa marufuku na orodha zinazofanana za mipangilio) wamepata kichungi: gusa kitufe cha utafutaji kwenye upau wa kichwa kuchuja ingizo ndani ya nchi kwa neno muhimu au UID, ikiwa na hali tupu «hakuna matokeo yanayolingana»; nafasi ya kusogeza inarejea wakati wa kuandika, na uthibitisho wa kuhifadhi usiofaulu hutoka kwenye kichungi kiotomatiki ili alama za makosa ziendelee kuonekana.
 - **3.10.34** — Inahamishia seva chaguo-msingi ya SponsorBlock hadi `https://bsb.prts.cc` na ukaguzi wa hali hadi `/api/ready` (kwa uhamisho wa kiotomatiki kutoka `www.bsbsb.top` ya zamani), inashikilia urefu wa kichwa kilichobandikwa cha ukurasa wa video ukiwa umefichwa, na inaunganisha vitufe vya awali/inayofuata chini ya kichezaji kuwa `skip`.
+- **3.10.35** — Inaboresha kabisa ulinganishaji na usafi wa data wa faharasa: inaongeza utatuzi wa utata kwa chaguo nyingi kulingana na muktadha wa mchezo na mbadala kwa tafsiri zinazokosekana, inawasha utambuzi salama wa majina maalum ya herufi 2 ndani ya sentensi (k.m. `阿芙` → `フウ`) na kinga ya maneno ya kawaida. Imefuta lebo 860+ za Ruby/Wiki, imeweka mipaka ya maneno kwa istilahi zote za ASCII, imeongeza kikomo cha uchunguzi hadi herufi 2000, imerekebisha ujenzi mpya wa faharasa, imeongeza utafutaji wa kinyume, muktadha wa kichwa cha video kwa danmaku na usajili wa `ananta`.
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

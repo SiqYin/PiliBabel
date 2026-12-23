@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.10.34
+## Changelog: 2.6.x → 3.10.35
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -180,6 +180,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.10.32** — Copy actions now hand you the displayed (translated) text: long-press copy on the video title and the danmaku list, tap-to-copy on profile names, and the reply "copy all / free copy" panel all take the translation shown on screen instead of the original; the reply copy waits for the translation to arrive, and entries switched to "show original" still copy the original.
 - **3.10.33** — List editors (blocked users, banned keywords and similar settings lists) gained a filter: tap the search button in the title bar to filter entries locally by keyword or UID, with a "no matching results" empty state; the scroll position resets as you type, and a failed save validation automatically exits the filter so the error marks stay visible.
 - **3.10.34** — Updates the SponsorBlock default server to `https://bsb.prts.cc` and the `/api/ready` status check (automatically migrating users still stored on the retired `www.bsbsb.top`), keeps the video page pinned-header height stable while the route is hidden, and merges the player bottom previous/next controls into `skip`.
+- **3.10.35** — Overhauls glossary matching and data hygiene: adds multi-candidate game-context disambiguation and missing-translation fallback, enables safe 2-char proper-noun matching in sentences (e.g. `阿芙` → `フウ`) with longest non-overlapping spans and an everyday-word guard, strips 860+ Ruby/Wiki markup tags, enforces word boundaries on all ASCII terms, raises scan limit to 2000 chars, fixes index rebuild/cold-start lifecycle, adds search reverse-lookup, propagates video title context to danmaku pre-translation, and registers `ananta` in the manifest and settings UI.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

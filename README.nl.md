@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.10.34
+## Wijzigingslog: 2.6.x → 3.10.35
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.10.32** — Kopieeracties geven nu de weergegeven (vertaalde) tekst: kopiëren met lange indruk op de videotitel en de danmakulijst, kopiëren door op gebruikersnamen te tikken en het paneel «alles kopiëren/vrij kopiëren» van reacties geven de op het scherm getoonde vertaling in plaats van het origineel; het kopiëren van reacties wacht op de vertaling, en items in «origineel tonen» kopiëren nog steeds het origineel.
 - **3.10.33** — Lijsteditors (geblokkeerde gebruikers, verboden trefwoorden en vergelijkbare instellingslijsten) hebben een filter gekregen: tik op de zoekknop in de titelbalk om items lokaal te filteren op trefwoord of UID, met een lege status «geen overeenkomsten»; de scrollpositie wordt tijdens het typen gereset en een mislukte opslagvalidatie verlaat automatisch het filter zodat foutmarkeringen zichtbaar blijven.
 - **3.10.34** — Verplaatst de standaard SponsorBlock-server naar `https://bsb.prts.cc` en de statuscontrole naar `/api/ready` (met automatische migratie vanaf het oude `www.bsbsb.top`), bevriest de hoogte van de vastgezette kop op de videopagina wanneer verborgen en voegt de knoppen vorige/volgende onderaan samen in `skip`.
+- **3.10.35** — Vernieuwt de woordenlijst-koppeling en gegevensopschoning: voegt disambiguatie van meerdere kandidaten op spelcontext en terugval bij ontbrekende vertalingen toe, schakelt veilige herkenning van 2-tekens eigennamen in zinnen in (bijv. `阿芙` → `フウ`) met langste niet-overlappende treffers en bescherming voor alledaagse woorden, verwijdert 860+ Ruby/Wiki-tags, past woordgrenzen toe op alle ASCII-termen, verhoogt de scanlimiet naar 2000 tekens, herstelt indexopbouw, voegt omgekeerd zoeken toe, geeft videotitelcontext door aan danmaku en registreert `ananta`.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

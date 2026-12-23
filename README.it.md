@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.10.34
+## Cronologia delle modifiche: 2.6.x → 3.10.35
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.10.32** — Le azioni di copia restituiscono ora il testo mostrato (tradotto): la copia con pressione prolungata su titolo del video ed elenco danmaku, la copia con tocco sui nomi utente e il pannello «copia tutto/copia libera» dei commenti forniscono la traduzione mostrata a schermo invece dell'originale; la copia dei commenti attende l'arrivo della traduzione e le voci con «mostra originale» continuano a copiare l'originale.
 - **3.10.33** — Gli editor di elenchi (utenti bloccati, parole chiave vietate ed elenchi di impostazioni simili) hanno ottenuto un filtro: tocca il pulsante di ricerca nella barra del titolo per filtrare le voci localmente per parola chiave o UID, con stato vuoto «nessun risultato»; la posizione di scorrimento si azzera durante la digitazione e una validazione del salvataggio fallita esce automaticamente dal filtro per mantenere visibili le evidenziazioni degli errori.
 - **3.10.34** — Sposta il server predefinito di SponsorBlock su `https://bsb.prts.cc` e il controllo di stato su `/api/ready` (con migrazione automatica dal vecchio `www.bsbsb.top`), mantiene stabile l'altezza dell'intestazione fissata della pagina video quando nascosta e unisce i pulsanti precedente/successivo in basso nel player in `skip`.
+- **3.10.35** — Rinnova la corrispondenza e la pulizia del glossario: disambiguazione multicandidato in base al contesto di gioco, fallback per traduzioni mancanti, riconoscimento sicuro dei nomi propri di 2 caratteri nelle frasi (es. `阿芙` → `フウ`) con intervalli più lunghi non sovrapposti e filtro per parole comuni, rimozione di oltre 860 tag Ruby/Wiki, confini di parola per tutti i termini ASCII, limite di scansione a 2000 caratteri, ricostruzione immediata dell'indice, ricerca inversa, contesto del titolo video per i danmaku e registrazione di `ananta`.
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.10.34
+## Journal des modifications : 2.6.x → 3.10.35
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.10.32** — Les actions de copie correspondent désormais à ce qui est affiché : le copier par appui long sur le titre de la vidéo et la liste des danmaku, le copier par appui sur les noms d'utilisateurs et le panneau « tout copier / copie libre » des commentaires renvoient le texte traduit affiché à l'écran au lieu de l'original ; la copie des commentaires attend l'arrivée de la traduction, et les éléments en « afficher l'original » copient toujours l'original.
 - **3.10.33** — Les éditeurs de listes (utilisateurs bloqués, mots-clés bannis et autres listes de réglages similaires) gagnent un filtre : appuyez sur le bouton de filtrage de la barre de titre pour filtrer localement les entrées par mot-clé ou UID, avec un état vide « aucun résultat » ; la position de défilement se réinitialise à la saisie, et un échec de validation à l'enregistrement quitte automatiquement le filtre pour que les marques d'erreur restent visibles.
 - **3.10.34** — Fait migrer le serveur SponsorBlock par défaut vers `https://bsb.prts.cc` et la vérification d'état vers `/api/ready` (avec migration automatique depuis `www.bsbsb.top`), fige la hauteur de l'en-tête épinglé de la page vidéo lorsqu'elle est masquée et fusionne les contrôles précédent/suivant en bas du lecteur en `skip`.
+- **3.10.35** — Refonte de la correspondance et du nettoyage du glossaire : désambiguïsation multi-candidats selon le contexte du jeu, repli si une traduction manque, détection sûre des noms propres de 2 caractères en phrase (ex. `阿芙` → `フウ`), correspondance la plus longue sans chevauchement, garde-fou pour les mots courants, nettoyage de 860+ balises Ruby/Wiki, limites de mots sur tous les termes ASCII, limite portée à 2000 caractères, reconstruction immédiate de l'index, recherche inversée, contexte du titre vidéo pour les danmakus et ajout d'`ananta`.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.10.34
+## Talaan ng pagbabago: 2.6.x → 3.10.35
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -176,6 +176,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.10.32** — Ang mga aksyon ng pagkopya ngayon ay nagbibigay ng ipinapakitang (isinalin) na teksto: ang pagkopya sa mahabang pagpindot sa pamagat ng video at listahan ng danmaku, ang pagkopya sa pag-tap ng mga pangalan ng user, at ang panel na «kopyahin lahat/malayang pagkopya» ng mga komento ay nagbibigay ng salin na nakikita sa screen sa halip na orihinal; ang pagkopya ng komento ay naghihintay sa pagdating ng salin, at ang mga entry na naka-«ipakita ang orihinal» ay kumokopya pa rin ng orihinal.
 - **3.10.33** — Ang mga list editor (naka-block na mga user, pinagbawal na mga keyword, at katulad na listahan ng setting) may bagong filter: pindutin ang search button sa title bar para i-filter ang mga entry nang lokal ayon sa keyword o UID, may «walang tumugmang resulta» na empty state; nagre-reset ang scroll position habang nagta-type, at ang bigong save validation ay awtomatikong lalabas sa filter para manatiling nakikita ang mga error mark.
 - **3.10.34** — Inilipat ang default na server ng SponsorBlock sa `https://bsb.prts.cc` at ang pagsusuri ng status sa `/api/ready` (awtomatikong lumilipat mula sa lumang `www.bsbsb.top`), pinanatili ang taas ng naka-pin na header ng pahina ng video habang nakatago, at pinagsama ang nakaraan/susunod na kontrol sa ibaba ng player sa `skip`.
+- **3.10.35** — Pinahusay nang buo ang pagtutugma at kalinisan ng datos ng glosaryo: nagdagdag ng disambiguation ng maraming kandidato batay sa konteksto ng laro at fallback sa kulang na salin, ligtas na pagtutugma ng 2-character na pangngalang pantangi sa pangungusap (hal. `阿芙` → `フウ`) na may pinakamahabang walang-patong na saklaw at bantay sa karaniwang salita, nilinis ang 860+ na Ruby/Wiki tag, nagpatupad ng hangganan ng salita sa lahat ng terminong ASCII, itinaas ang limitasyon sa pag-scan sa 2000 karakter, inayos ang muling pagbuo ng index, nagdagdag ng baliktad na paghahanap, ipinasa ang konteksto ng pamagat ng video sa danmaku, at inirehistro ang `ananta`.
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

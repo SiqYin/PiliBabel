@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.10.34
+## Nhật ký thay đổi: 2.6.x → 3.10.35
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.10.32** — Hành động sao chép giờ trả về văn bản đang hiển thị (đã dịch): sao chép bằng nhấn giữ trên tiêu đề video và danh sách đạn mạc, sao chép bằng chạm vào tên người dùng, và bảng «sao chép tất cả/sao chép tự do» của bình luận sẽ đưa bản dịch hiển thị trên màn hình thay vì bản gốc; bản sao của bình luận chờ bản dịch về, còn các mục đang bật «hiển thị bản gốc» vẫn sao chép bản gốc.
 - **3.10.33** — Các trình soạn danh sách (người dùng bị chặn, từ khóa cấm và các danh sách cài đặt tương tự) có thêm bộ lọc: nhấn nút lọc trên thanh tiêu đề để lọc mục cục bộ theo từ khóa hoặc UID, có trạng thái trống «không có kết quả khớp»; vị trí cuộn được đặt lại khi gõ, và xác thực khi lưu thất bại sẽ tự động thoát bộ lọc để các dấu lỗi hiển thị rõ.
 - **3.10.34** — Chuyển máy chủ mặc định của SponsorBlock sang `https://bsb.prts.cc` và kiểm tra trạng thái sang `/api/ready` (tự động chuyển từ `www.bsbsb.top` cũ), giữ ổn định chiều cao thanh tiêu đề ghim của trang video khi bị ẩn và gộp hai nút trước/sau ở thanh dưới trình phát thành `skip`.
+- **3.10.35** — Làm mới toàn diện cơ chế khớp và làm sạch bảng thuật ngữ: khử mơ hồ nhiều ứng viên theo ngữ cảnh game, tự động dự phòng khi thiếu bản dịch, nhận diện an toàn danh từ riêng 2 ký tự trong câu (ví dụ `阿芙` → `フウ`) với khớp dài nhất không chồng lấp và bộ lọc từ thông dụng, dọn hơn 860 thẻ Ruby/Wiki, áp dụng ranh giới từ cho mọi thuật ngữ ASCII, nâng giới hạn quét lên 2000 ký tự, sửa lỗi dựng lại chỉ mục, tra cứu ngược khi tìm kiếm, truyền ngữ cảnh tiêu đề video cho danmaku và đăng ký `ananta`.
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

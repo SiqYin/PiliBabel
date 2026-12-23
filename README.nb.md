@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.10.34
+## Endringslogg: 2.6.x → 3.10.35
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.10.32** — Kopieringshandlinger gir nå den viste (oversatte) teksten: langtrykk-kopiering av videotittelen og danmaku-listen, kopiering ved trykk på brukernavn og panelet «kopier alle/fri kopiering» i kommentarer utleverer oversettelsen som vises på skjermen i stedet for originalen; kommentarkopiering venter på oversettelsen, og oppføringer i «vis original» kopierer fortsatt originalen.
 - **3.10.33** — Listeeditorer (blokkerte brukere, forbudte nøkkelord og lignende innstillingslister) har fått et filter: trykk på søkeknappen i tittellinjen for å filtrere oppføringer lokalt etter nøkkelord eller UID, med tom tilstand «ingen treffende resultater»; rulleposisjonen nullstilles mens du skriver, og en mislykket lagringsvalidering forlater automatisk filteret slik at feilmarkeringer forblir synlige.
 - **3.10.34** — Flytter standardserveren for SponsorBlock til `https://bsb.prts.cc` og statussjekken til `/api/ready` (med automatisk migrering fra gamle `www.bsbsb.top`), holder videosidens festede topphøyde stabil når siden er skjult og slår sammen forrige/neste-knappene nederst i spilleren til `skip`.
+- **3.10.35** — Fornyer ordlistematching og datarensing: legger til spillkontekst-avklaring for flere kandidater og reservevalg ved manglende oversettelse, aktiverer sikker matching av 2-tegns egennavn i setninger (f.eks. `阿芙` → `フウ`) med lengste ikke-overlappende treff og vern mot hverdagsord, fjerner 860+ Ruby/Wiki-tagger, håndhever ordgrenser for alle ASCII-termer, øker skannegrensen til 2000 tegn, fikser gjenoppbygging av indeks, legger til omvendt søk, sender videotittelkontekst til danmaku og registrerer `ananta`.
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

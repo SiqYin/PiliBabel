@@ -45,6 +45,7 @@ abstract final class SubtitleTranslateService {
   static Future<List<String>> translateChunk(
     List<String> lines, {
     List<String> contextLines = const [],
+    String? contextHint,
     SubtitleTranslationProxy? proxy,
   }) async {
     if (!needed) throw StateError('Subtitle translation is disabled');
@@ -62,6 +63,7 @@ abstract final class SubtitleTranslateService {
         for (final i in indices) lines[i],
       ],
       contextLines: contextLines,
+      contextHint: contextHint,
       subtitleProxy: proxy,
     );
     if (!needed ||
