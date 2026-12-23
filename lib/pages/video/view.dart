@@ -169,6 +169,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       videoDetailController.plPlayerController.pipNoDanmaku;
 
   bool isShowing = true;
+  double? _lastPinnedHeight;
 
   bool get isFullScreen =>
       videoDetailController.plPlayerController.isFullScreen.value;
@@ -1198,6 +1199,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             controller: videoDetailController.scrollCtr,
             scrollBehavior: const NoOverscrollIndicator(),
             pinnedHeaderSliverHeightBuilder: () {
+              if (!isShowing && _lastPinnedHeight != null) {
+                return _lastPinnedHeight!;
+              }
               double pinnedHeight = this.isFullScreen || !isPortrait
                   ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
                   : videoDetailController.isExpanding ||
@@ -1221,7 +1225,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                   videoDetailController.refreshPage();
                 });
               }
-              return pinnedHeight;
+              return _lastPinnedHeight = pinnedHeight;
             },
             headerSliverBuilder: (context, innerBoxIsScrolled) {
               final height = isFullScreen || !isPortrait

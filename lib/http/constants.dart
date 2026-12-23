@@ -85,8 +85,6 @@ abstract final class HttpString {
   static const String spaceBaseUrl = 'https://space.bilibili.com';
   static const String accountBaseUrl = 'https://account.bilibili.com';
   static const String mallBaseUrl = 'https://mall.bilibili.com';
-
-  static const String sponsorBlockBaseUrl = 'https://www.bsbsb.top';
 }
 
 /// 超时与连接参数（A3.1 / A3.2）：分层设置，长传输单独放宽。

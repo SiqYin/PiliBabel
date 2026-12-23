@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.10.33
+## Cronologia delle modifiche: 2.6.x → 3.10.34
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.10.31** — La traduzione di sottotitoli e danmaku ora usa il glossario dei giochi: una riga di sottotitolo o un danmaku che corrisponde esattamente a una voce del glossario usa direttamente la traduzione ufficiale (senza chiamata al modello), e i termini presenti nelle frasi vengono iniettati nel prompt di traduzione come terminologia obbligatoria.
 - **3.10.32** — Le azioni di copia restituiscono ora il testo mostrato (tradotto): la copia con pressione prolungata su titolo del video ed elenco danmaku, la copia con tocco sui nomi utente e il pannello «copia tutto/copia libera» dei commenti forniscono la traduzione mostrata a schermo invece dell'originale; la copia dei commenti attende l'arrivo della traduzione e le voci con «mostra originale» continuano a copiare l'originale.
 - **3.10.33** — Gli editor di elenchi (utenti bloccati, parole chiave vietate ed elenchi di impostazioni simili) hanno ottenuto un filtro: tocca il pulsante di ricerca nella barra del titolo per filtrare le voci localmente per parola chiave o UID, con stato vuoto «nessun risultato»; la posizione di scorrimento si azzera durante la digitazione e una validazione del salvataggio fallita esce automaticamente dal filtro per mantenere visibili le evidenziazioni degli errori.
+- **3.10.34** — Sposta il server predefinito di SponsorBlock su `https://bsb.prts.cc` e il controllo di stato su `/api/ready` (con migrazione automatica dal vecchio `www.bsbsb.top`), mantiene stabile l'altezza dell'intestazione fissata della pagina video quando nascosta e unisce i pulsanti precedente/successivo in basso nel player in `skip`.
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

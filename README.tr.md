@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.10.33
+## Değişiklik günlüğü: 2.6.x → 3.10.34
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -175,6 +175,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.10.31** — Altyazı ve danmaku çevirisi artık oyun sözlüğünü kullanıyor: sözlük girdisiyle tam olarak eşleşen bir altyazı satırı veya danmaku doğrudan resmi çeviriyi alır (model çağrısı yapılmaz); cümle içindeki terimler zorunlu terminoloji olarak çeviri istemine eklenir.
 - **3.10.32** — Kopyalama eylemleri artık görüntülenen (çevrilmiş) metni veriyor: video başlığı ve danmaku listesinde uzun basarak kopyalama, kullanıcı adlarına dokunarak kopyalama ve yorumların «tümünü kopyala/serbest kopyalama» paneli, özgün metin yerine ekranda gösterilen çeviriyi verir; yorum kopyalaması çevirinin gelmesini bekler ve «özgünü göster» konumundaki girdiler yine özgünü kopyalar.
 - **3.10.33** — Liste düzenleyicileri (engellenen kullanıcılar, yasaklı anahtar kelimeler ve benzer ayar listeleri) filtre kazandı: başlık çubuğundaki arama düğmesine dokunarak girdileri anahtar kelime veya UID'ye göre yerel olarak filtreleyin, «eşleşen sonuç yok» boş durumuyla; yazarken kaydırma konumu sıfırlanır ve kaydetme doğrulaması başarısız olursa hata işaretlerinin görünmesi için filtre otomatik olarak kapatılır.
+- **3.10.34** — Varsayılan SponsorBlock sunucusu `https://bsb.prts.cc` adresine ve durum denetimi `/api/ready` uç noktasına taşındı (eski `www.bsbsb.top` otomatik geçirilir), video sayfası gizliyken sabit başlık yüksekliği korunur ve oynatıcı altındaki önceki/sonraki düğmeleri `skip` altında birleştirildi.
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

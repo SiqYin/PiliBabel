@@ -1998,3 +1998,12 @@ The settings search indexed only the entries inside the seven category pages, so
 - When an `intent://` link has no matching app on the device (e.g. Google Maps not installed), `PageUtils.launchURL` now rewrites `intent://host/path` to `https://host/path` and opens it in the browser; only if that also fails it shows a friendly message ("Unable to open external app; the matching app may not be installed") instead of dumping the raw `PlatformException(ACTIVITY_NOT_FOUND, …)`.
 - Plain https launches that fail now also show a friendly message instead of "Could not launch …".
 - **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 211/211, `verify_readmes.py` reports 45/45 READMEs at 3.10.21, and the Traditional-Chinese tail check passes.
+
+### PiliBabel v3.10.33
+
+**List editors gained a filter.**
+
+- **What's new**: The list editors used by settings lists such as blocked users and banned keywords now support filtering: tap the search button in the title bar and the entries are filtered locally by keyword or UID as you type, with a "no matching results" empty state. The scroll position resets while typing so matches stay in view.
+- **Interaction polish**: A failed save validation (or an uncommitted add) automatically exits the filter state so the error marks are visible; the empty-list case hides the filter button; tooltips are unified to "filter" wording.
+- **Source**: Ported from PiliNara commits `4ff3ebf19` + `7d5563896` (2026-12-19), adapted to PiliBabel's localized strings.
+- **Verification**: `flutter analyze` reports 0 errors, the full `flutter test` suite passes 290/290, `verify_readmes.py` passes 45/45 at 3.10.33, and the Traditional-Chinese tail check passes.

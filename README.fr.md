@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.10.33
+## Journal des modifications : 2.6.x → 3.10.34
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.10.31** — La traduction des sous-titres et des danmaku utilise désormais le glossaire des jeux : une ligne de sous-titre ou un danmaku correspondant exactement à une entrée du glossaire reprend directement la traduction officielle (sans appel au modèle), et les termes présents dans une phrase sont injectés dans le prompt de traduction comme terminologie obligatoire.
 - **3.10.32** — Les actions de copie correspondent désormais à ce qui est affiché : le copier par appui long sur le titre de la vidéo et la liste des danmaku, le copier par appui sur les noms d'utilisateurs et le panneau « tout copier / copie libre » des commentaires renvoient le texte traduit affiché à l'écran au lieu de l'original ; la copie des commentaires attend l'arrivée de la traduction, et les éléments en « afficher l'original » copient toujours l'original.
 - **3.10.33** — Les éditeurs de listes (utilisateurs bloqués, mots-clés bannis et autres listes de réglages similaires) gagnent un filtre : appuyez sur le bouton de filtrage de la barre de titre pour filtrer localement les entrées par mot-clé ou UID, avec un état vide « aucun résultat » ; la position de défilement se réinitialise à la saisie, et un échec de validation à l'enregistrement quitte automatiquement le filtre pour que les marques d'erreur restent visibles.
+- **3.10.34** — Fait migrer le serveur SponsorBlock par défaut vers `https://bsb.prts.cc` et la vérification d'état vers `/api/ready` (avec migration automatique depuis `www.bsbsb.top`), fige la hauteur de l'en-tête épinglé de la page vidéo lorsqu'elle est masquée et fusionne les contrôles précédent/suivant en bas du lecteur en `skip`.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

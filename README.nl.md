@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.10.33
+## Wijzigingslog: 2.6.x → 3.10.34
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.10.31** — Ondertitel- en danmakuvertaling gebruiken nu het spellenwoordenboek: een ondertitelregel of danmaku die exact overeenkomt met een woordenboekitem krijgt direct de officiële vertaling (zonder modelaanroep), en termen binnen zinnen worden als verplichte terminologie in de vertaalprompt geïnjecteerd.
 - **3.10.32** — Kopieeracties geven nu de weergegeven (vertaalde) tekst: kopiëren met lange indruk op de videotitel en de danmakulijst, kopiëren door op gebruikersnamen te tikken en het paneel «alles kopiëren/vrij kopiëren» van reacties geven de op het scherm getoonde vertaling in plaats van het origineel; het kopiëren van reacties wacht op de vertaling, en items in «origineel tonen» kopiëren nog steeds het origineel.
 - **3.10.33** — Lijsteditors (geblokkeerde gebruikers, verboden trefwoorden en vergelijkbare instellingslijsten) hebben een filter gekregen: tik op de zoekknop in de titelbalk om items lokaal te filteren op trefwoord of UID, met een lege status «geen overeenkomsten»; de scrollpositie wordt tijdens het typen gereset en een mislukte opslagvalidatie verlaat automatisch het filter zodat foutmarkeringen zichtbaar blijven.
+- **3.10.34** — Verplaatst de standaard SponsorBlock-server naar `https://bsb.prts.cc` en de statuscontrole naar `/api/ready` (met automatische migratie vanaf het oude `www.bsbsb.top`), bevriest de hoogte van de vastgezette kop op de videopagina wanneer verborgen en voegt de knoppen vorige/volgende onderaan samen in `skip`.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

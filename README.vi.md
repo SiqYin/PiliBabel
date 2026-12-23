@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.10.33
+## Nhật ký thay đổi: 2.6.x → 3.10.34
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.10.31** — Dịch phụ đề và dịch đạn mạc giờ đã dùng từ điển game: dòng phụ đề hoặc đạn mạc trùng khớp hoàn toàn với một mục trong từ điển sẽ dùng thẳng bản dịch chính thức (không gọi mô hình), còn các thuật ngữ nằm trong câu được chèn vào prompt dịch như thuật ngữ bắt buộc.
 - **3.10.32** — Hành động sao chép giờ trả về văn bản đang hiển thị (đã dịch): sao chép bằng nhấn giữ trên tiêu đề video và danh sách đạn mạc, sao chép bằng chạm vào tên người dùng, và bảng «sao chép tất cả/sao chép tự do» của bình luận sẽ đưa bản dịch hiển thị trên màn hình thay vì bản gốc; bản sao của bình luận chờ bản dịch về, còn các mục đang bật «hiển thị bản gốc» vẫn sao chép bản gốc.
 - **3.10.33** — Các trình soạn danh sách (người dùng bị chặn, từ khóa cấm và các danh sách cài đặt tương tự) có thêm bộ lọc: nhấn nút lọc trên thanh tiêu đề để lọc mục cục bộ theo từ khóa hoặc UID, có trạng thái trống «không có kết quả khớp»; vị trí cuộn được đặt lại khi gõ, và xác thực khi lưu thất bại sẽ tự động thoát bộ lọc để các dấu lỗi hiển thị rõ.
+- **3.10.34** — Chuyển máy chủ mặc định của SponsorBlock sang `https://bsb.prts.cc` và kiểm tra trạng thái sang `/api/ready` (tự động chuyển từ `www.bsbsb.top` cũ), giữ ổn định chiều cao thanh tiêu đề ghim của trang video khi bị ẩn và gộp hai nút trước/sau ở thanh dưới trình phát thành `skip`.
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.10.33
+## Senarai perubahan: 2.6.x → 3.10.34
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.10.31** — Terjemahan sari kata dan danmaku kini menggunakan glosari permainan: baris sari kata atau danmaku yang sepadan tepat dengan entri glosari terus menggunakan terjemahan rasmi (tanpa panggilan model), dan istilah dalam ayat disuntik ke dalam prompt terjemahan sebagai istilah wajib.
 - **3.10.32** — Tindakan salin kini memulangkan teks yang dipaparkan (diterjemah): salin dengan tekan lama pada tajuk video dan senarai danmaku, salin dengan ketukan pada nama pengguna, serta panel «salin semua/salin bebas» pada ulasan memberikan terjemahan yang dipaparkan pada skrin dan bukannya teks asal; salinan ulasan menanti terjemahan tiba, dan entri yang ditetapkan «papar asal» kekal menyalin teks asal.
 - **3.10.33** — Penyunting senarai (pengguna disekat, kata kunci dilarang dan senarai tetapan serupa) kini mempunyai penapis: ketik butang tapis pada bar tajuk untuk menapis entri secara setempat mengikut kata kunci atau UID, dengan keadaan kosong «tiada padanan»; kedudukan tatalan ditetapkan semula semasa menaip, dan kegagalan pengesahan semasa menyimpan keluar daripada penapis secara automatik supaya tanda ralat kekal kelihatan.
+- **3.10.34** — Memindahkan pelayan lalai SponsorBlock ke `https://bsb.prts.cc` dan semakan status ke `/api/ready` (migrasi automatik daripada `www.bsbsb.top` lama), mengekalkan ketinggian pengepala tersemat halaman video ketika disembunyikan, serta menggabungkan butang sebelum/seterusnya di bar bawah pemain ke dalam `skip`.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

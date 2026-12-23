@@ -155,7 +155,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.10.33
+## Änderungsverlauf: 2.6.x → 3.10.34
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.10.31** — Untertitel- und Danmaku-Übersetzung nutzen jetzt das Spiel-Glossar: Eine Untertitelzeile oder ein Danmaku, die exakt einem Glossareintrag entsprechen, übernimmt direkt die offizielle Übersetzung (ohne Modellaufruf); Begriffe innerhalb von Sätzen werden als verbindliche Terminologie in den Übersetzungs-Prompt injiziert.
 - **3.10.32** — Kopieraktionen geben jetzt den angezeigten (übersetzten) Text zurück: Langdruck-Kopieren bei Videotitel und Danmaku-Liste, Tipp-Kopieren bei Nutzernamen sowie „Alles kopieren / freies Kopieren“ bei Kommentaren liefern die auf dem Bildschirm angezeigte Übersetzung statt des Originals; das Kommentar-Kopieren wartet auf die Übersetzung, und auf „Original anzeigen“ gestellte Einträge kopieren weiterhin das Original.
 - **3.10.33** — Listen-Editoren (blockierte Nutzer, gesperrte Stichwörter und ähnliche Einstellungslisten) erhalten einen Filter: Über die Filterschaltfläche in der Titelleiste lassen sich Einträge lokal nach Stichwort oder UID filtern, mit leerem Zustand „keine Treffer“; die Scrollposition wird beim Tippen zurückgesetzt, und eine fehlgeschlagene Speicherprüfung verlässt den Filter automatisch, damit Fehlermarkierungen sichtbar bleiben.
+- **3.10.34** — Stellt den SponsorBlock-Standardserver auf `https://bsb.prts.cc` und die Statusprüfung auf `/api/ready` um (gespeichertes `www.bsbsb.top` wird automatisch migriert), friert die Höhe des fixierten Video-Headers im Hintergrund ein und fasst die unteren Zurück-/Weiter-Buttons im Player zu `skip` zusammen.
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

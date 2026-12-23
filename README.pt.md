@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.10.33
+## Histórico de alterações: 2.6.x → 3.10.34
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.10.31** — A tradução de legendas e danmaku agora usa o glossário de jogos: uma linha de legenda ou um danmaku que corresponda exatamente a uma entrada do glossário usa diretamente a tradução oficial (sem chamada ao modelo), e os termos presentes em frases são injetados no prompt de tradução como terminologia obrigatória.
 - **3.10.32** — As ações de cópia agora devolvem o texto exibido (traduzido): a cópia por toque longo no título do vídeo e na lista de danmaku, a cópia por toque nos nomes de usuário e o painel «copiar tudo / cópia livre» dos comentários passam a entregar a tradução mostrada na tela em vez do original; a cópia de comentários aguarda a chegada da tradução, e os itens em «mostrar original» continuam copiando o original.
 - **3.10.33** — Os editores de listas (usuários bloqueados, palavras-chave banidas e listas de configurações semelhantes) ganharam um filtro: toque no botão de filtrar da barra de título para filtrar entradas localmente por palavra-chave ou UID, com estado vazio «nenhuma correspondência»; a posição de rolagem é reiniciada ao digitar, e uma validação de salvamento com falha sai do filtro automaticamente para que as marcações de erro fiquem visíveis.
+- **3.10.34** — Migra o servidor padrão do SponsorBlock para `https://bsb.prts.cc` e a verificação de status para `/api/ready` (com migração automática do antigo `www.bsbsb.top`), mantém a altura do cabeçalho fixo da página de vídeo enquanto oculta e unifica os controles anterior/próximo da barra inferior em `skip`.
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

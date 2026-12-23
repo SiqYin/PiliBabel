@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.10.33
+## Dziennik zmian: 2.6.x → 3.10.34
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.10.31** — Tłumaczenie napisów i danmaku korzysta teraz ze słownika gier: linia napisów lub danmaku dokładnie zgodna z wpisem słownika używa bezpośrednio oficjalnego tłumaczenia (bez wywołania modelu), a terminy występujące w zdaniach są wstrzykiwane do promptu tłumaczenia jako obowiązkowa terminologia.
 - **3.10.32** — Akcje kopiowania zwracają teraz wyświetlany (przetłumaczony) tekst: kopiowanie długim przytrzymaniem tytułu filmu i listy danmaku, kopiowanie dotknięciem nazw użytkowników oraz panel «kopiuj wszystko/kopiowanie swobodne» komentarzy oddają tłumaczenie pokazywane na ekranie zamiast oryginału; kopiowanie komentarzy czeka na nadejście tłumaczenia, a wpisy w trybie «pokaż oryginał» nadal kopiują oryginał.
 - **3.10.33** — Edytory list (zablokowani użytkownicy, zbanowane słowa kluczowe i podobne listy ustawień) zyskały filtr: dotknij przycisku wyszukiwania na pasku tytułu, aby lokalnie filtrować wpisy po słowie kluczowym lub UID, z pustym stanem «brak wyników»; pozycja przewijania resetuje się podczas pisania, a nieudana walidacja zapisu automatycznie opuszcza filtr, aby oznaczenia błędów były nadal widoczne.
+- **3.10.34** — Przenosi domyślny serwer SponsorBlock na `https://bsb.prts.cc` i sprawdzanie stanu na `/api/ready` (z automatyczną migracją ze starego `www.bsbsb.top`), zachowuje wysokość przypiętego nagłówka strony wideo w tle oraz łączy dolne przyciski poprzedni/następny odtwarzacza w `skip`.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.10.33
+## Talaan ng pagbabago: 2.6.x → 3.10.34
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -175,6 +175,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.10.31** — Gumagamit na ngayon ng glossary ng laro ang pagsasalin ng subtitle at danmaku: ang linyang subtitle o danmaku na eksaktong tumutugma sa isang entry sa glossary ay direktang gumagamit ng opisyal na salin (walang tawag sa modelo), at ang mga terminong nasa loob ng pangungusap ay ini-inject sa prompt ng pagsasalin bilang sapilitang terminolohiya.
 - **3.10.32** — Ang mga aksyon ng pagkopya ngayon ay nagbibigay ng ipinapakitang (isinalin) na teksto: ang pagkopya sa mahabang pagpindot sa pamagat ng video at listahan ng danmaku, ang pagkopya sa pag-tap ng mga pangalan ng user, at ang panel na «kopyahin lahat/malayang pagkopya» ng mga komento ay nagbibigay ng salin na nakikita sa screen sa halip na orihinal; ang pagkopya ng komento ay naghihintay sa pagdating ng salin, at ang mga entry na naka-«ipakita ang orihinal» ay kumokopya pa rin ng orihinal.
 - **3.10.33** — Ang mga list editor (naka-block na mga user, pinagbawal na mga keyword, at katulad na listahan ng setting) may bagong filter: pindutin ang search button sa title bar para i-filter ang mga entry nang lokal ayon sa keyword o UID, may «walang tumugmang resulta» na empty state; nagre-reset ang scroll position habang nagta-type, at ang bigong save validation ay awtomatikong lalabas sa filter para manatiling nakikita ang mga error mark.
+- **3.10.34** — Inilipat ang default na server ng SponsorBlock sa `https://bsb.prts.cc` at ang pagsusuri ng status sa `/api/ready` (awtomatikong lumilipat mula sa lumang `www.bsbsb.top`), pinanatili ang taas ng naka-pin na header ng pahina ng video habang nakatago, at pinagsama ang nakaraan/susunod na kontrol sa ibaba ng player sa `skip`.
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

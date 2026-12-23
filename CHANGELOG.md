@@ -1,3 +1,12 @@
+## 3.10.34（2026-12-23）
+
+**同步 PiliPlus 空降助手新伺服器遷移、影片頁固定頭高度保護與底欄按鈕合併。**
+
+- **空降助手（SponsorBlock）伺服器遷移（PiliPlus `e80cf062c`）**：舊預設伺服器 `https://www.bsbsb.top` 的 API 已全數 404；預設伺服器遷移至 `https://bsb.prts.cc`（新增 `SponsorBlockApi.server`／`bsbUrl`），健康檢查改為 `/api/ready`；請求層改以 `extra: const {'account': NoAccount()}` 隔離認證並移除 `AccountManager.blockServer`、`HttpString.sponsorBlockBaseUrl`；`Pref.blockServer` 對已持久化於舊版 `www.bsbsb.top`（含尾斜線與空字串）的設定自動回退遷移至新預設服（自訂第三方伺服器原樣保留）；重置伺服器改為刪除鍵並立即重新整理狀態與用戶資訊；`lib/http/init.dart` 補上 `kDebugMode || Pref.badCertificateCallback`；新增 `test/http/sponsor_block_server_test.dart`（4 例）。
+- **影片頁固定頭高度保護（等價適配 PiliPlus `ff758a449`）**：於 `lib/pages/video/view.dart` 快取 `_lastPinnedHeight`，頁面離開前景（`!isShowing`）時維持原高度，避免返回瞬間由 `minVideoHeight` 退化至 `kToolbarHeight` 造成跳動。
+- **播放器底欄控制項精簡（安全摘取 PiliPlus `72422c23d`）**：將 `BottomControlType.pre`／`next` 合併為 `skip`（保留 `manual: true` 與 `uiTx` 文案包裝，僅用於左側固定欄，不影響全屏自訂佈局持久化）；依賴升級、`material_ui` 與 `M3ELoadingIndicator` 變更因與本庫 `patch.ps1` 補丁及 `cdn_node_dialog.dart` 衝突未跟進；`b361d3e80` 因本庫無可變 `_isPortrait` 字段確定不適用。
+- **驗證**：`flutter analyze --no-pub` 0 error（改動與新增 11 檔 0 issues）；全量 `flutter test` **294/294** 通過；README 45/45（3.10.34）、跨語種審計、蒙文字符檢查與尾句繁體校驗全過。
+
 ## 3.10.33（2026-12-23）
 
 列表編輯器（屏蔽用戶、屏蔽關鍵詞等同類設定清單）新增篩選：點標題欄的篩選按鈕即可按關鍵詞或 UID 本地過濾條目（`Card` 按控制器 `ObjectKey` 復用，輸入態不丟），無匹配時顯示「沒有匹配的結果」；輸入時滾動位置自動復位（`ScrollController.jumpTo(0)` 替代整表重建），保存校驗失敗或存在未提交添加項時自動退出篩選態讓錯誤標註可見，空列表隱藏篩選按鈕，文案統一為「篩選」。自 PiliNara `4ff3ebf19` ＋ `7d5563896`（2026-12-19）移植，文案接入 `uiTx`。同輪上游評估：PiliPlus `ff758a449`（pinned header）與 `b361d3e80`（直播頭部橫豎屏）不適用（本庫無對應結構）；`e80cf062c`（SB 伺服器）與 `72422c23d`（依賴升級捆綁包，含 pre/next→skip 合併與 m3e 簡化）另批；評估詳見歸檔 `UPSTREAM-SYNC-2026-12-23.md`。驗證 `analyze` 0 error、全量 `flutter test` 290/290、README 45/45（3.10.33）。

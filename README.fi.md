@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.10.33
+## Muutoshistoria: 2.6.x → 3.10.34
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.10.31** — Tekstitys- ja danmaku-käännös käyttää nyt pelisanastoa: sanastomerkintää täsmälleen vastaava tekstitysrivi tai danmaku käyttää suoraan virallista käännöstä (ilman mallikutsua), ja lauseissa esiintyvät termit lisätään käännöspromptiin pakollisena terminologiana.
 - **3.10.32** — Kopiointitoiminnot palauttavat nyt näytetyn (käännety)n tekstin: videotitteleen ja danmaku-luettelon paina pitkään -kopiointi, käyttäjänimien napautuskopiointi sekä kommenttien «kopioi kaikki/vapaa kopiointi» -paneeli antavat näytöllä näkyvän käännöksen alkutekstin sijaan; kommenttien kopiointi odottaa käännöksen saapumista, ja «näytä alkuteksti» -tilassa olevat merkinnät kopioivat yhä alkutekstin.
 - **3.10.33** — Listaeditorit (estetyt käyttäjät, kielletyt avainsanat ja vastaavat asetuslistat) saivat suodattimen: napauta otsikkopalkin hakupainiketta suodattaaksesi kohteita paikallisesti avainsanan tai UID:n mukaan tyhjällä tilalla «ei osumia»; vierityspositio nollataan kirjoittaessa ja epäonnistunut tallennuksen vahvistus poistuu suodattimesta automaattisesti, jotta virhemerkillöt pysyvät näkyvissä.
+- **3.10.34** — Siirtää SponsorBlockin oletuspalvelimen osoitteeseen `https://bsb.prts.cc` ja tilantarkistuksen `/api/ready`-polkuun (vanha `www.bsbsb.top` siirretään automaattisesti), säilyttää videosivun kiinnitetyn ylätunnisteen korkeuden piilotettuna ja yhdistää soittimen alaosan edellinen/seuraava-painikkeet `skip`-kohteeksi.
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

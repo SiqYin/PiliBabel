@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.10.33
+## Changelog: 2.6.x → 3.10.34
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -179,6 +179,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.10.31** — Subtitle translation and danmaku translation now use the game glossary: a subtitle line or danmaku that exactly matches a glossary entry uses the official translation directly (no model call), and terms found inside sentences are injected into the translation prompt as required terminology.
 - **3.10.32** — Copy actions now hand you the displayed (translated) text: long-press copy on the video title and the danmaku list, tap-to-copy on profile names, and the reply "copy all / free copy" panel all take the translation shown on screen instead of the original; the reply copy waits for the translation to arrive, and entries switched to "show original" still copy the original.
 - **3.10.33** — List editors (blocked users, banned keywords and similar settings lists) gained a filter: tap the search button in the title bar to filter entries locally by keyword or UID, with a "no matching results" empty state; the scroll position resets as you type, and a failed save validation automatically exits the filter so the error marks stay visible.
+- **3.10.34** — Updates the SponsorBlock default server to `https://bsb.prts.cc` and the `/api/ready` status check (automatically migrating users still stored on the retired `www.bsbsb.top`), keeps the video page pinned-header height stable while the route is hidden, and merges the player bottom previous/next controls into `skip`.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.10.33
+## Catatan perubahan: 2.6.x → 3.10.34
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.10.31** — Terjemahan subtitle dan danmaku kini memakai glosarium game: baris subtitle atau danmaku yang persis cocok dengan entri glosarium langsung memakai terjemahan resmi (tanpa memanggil model), dan istilah di dalam kalimat disuntikkan ke prompt terjemahan sebagai terminologi wajib.
 - **3.10.32** — Aksi salin kini mengembalikan teks yang ditampilkan (hasil terjemahan): salin dengan tekan lama pada judul video dan daftar danmaku, salin dengan ketukan pada nama pengguna, serta panel «salin semua/salin bebas» pada komentar memberikan terjemahan yang tampil di layar alih-alih teks asli; salinan komentar menunggu terjemahan tiba, dan entri yang diatur «tampilkan asli» tetap menyalin teks asli.
 - **3.10.33** — Editor daftar (pengguna diblokir, kata kunci terlarang, dan daftar pengaturan serupa) kini memiliki filter: ketuk tombol filter di bilah judul untuk menyaring entri secara lokal berdasarkan kata kunci atau UID, dengan keadaan kosong «tidak ada hasil yang cocok»; posisi gulir diatur ulang saat mengetik, dan kegagalan validasi saat menyimpan otomatis keluar dari filter agar tanda kesalahan tetap terlihat.
+- **3.10.34** — Memindahkan server bawaan SponsorBlock ke `https://bsb.prts.cc` dan pemeriksaan status ke `/api/ready` (migrasi otomatis dari `www.bsbsb.top` lama), menahan tinggi header tersemat halaman video saat disembunyikan, serta menggabungkan tombol sebelumnya/berikutnya di bilah bawah pemutar menjadi `skip`.
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

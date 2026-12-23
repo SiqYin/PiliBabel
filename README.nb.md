@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.10.33
+## Endringslogg: 2.6.x → 3.10.34
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -175,6 +175,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.10.31** — Undertekst- og danmaku-oversettelse bruker nå spillordboken: en undertekstlinje eller danmaku som samsvarer nøyaktig med en ordbokoppføring bruker direkte den offisielle oversettelsen (uten modellkall), og termer i setninger injiseres i oversettelsesprompten som obligatorisk terminologi.
 - **3.10.32** — Kopieringshandlinger gir nå den viste (oversatte) teksten: langtrykk-kopiering av videotittelen og danmaku-listen, kopiering ved trykk på brukernavn og panelet «kopier alle/fri kopiering» i kommentarer utleverer oversettelsen som vises på skjermen i stedet for originalen; kommentarkopiering venter på oversettelsen, og oppføringer i «vis original» kopierer fortsatt originalen.
 - **3.10.33** — Listeeditorer (blokkerte brukere, forbudte nøkkelord og lignende innstillingslister) har fått et filter: trykk på søkeknappen i tittellinjen for å filtrere oppføringer lokalt etter nøkkelord eller UID, med tom tilstand «ingen treffende resultater»; rulleposisjonen nullstilles mens du skriver, og en mislykket lagringsvalidering forlater automatisk filteret slik at feilmarkeringer forblir synlige.
+- **3.10.34** — Flytter standardserveren for SponsorBlock til `https://bsb.prts.cc` og statussjekken til `/api/ready` (med automatisk migrering fra gamle `www.bsbsb.top`), holder videosidens festede topphøyde stabil når siden er skjult og slår sammen forrige/neste-knappene nederst i spilleren til `skip`.
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

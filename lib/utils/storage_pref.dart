@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop;
 import 'package:PiliPlus/common/widgets/pair.dart';
-import 'package:PiliPlus/http/constants.dart';
+import 'package:PiliPlus/http/sponsor_block_api.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
 import 'package:PiliPlus/models/common/danmaku/danmaku_font_sync_mode.dart';
 import 'package:PiliPlus/models/common/dm_chart_source.dart';
@@ -689,10 +689,19 @@ abstract final class Pref {
     defaultValue: false,
   );
 
-  static String get blockServer => _setting.get(
-    SettingBoxKey.blockServer,
-    defaultValue: HttpString.sponsorBlockBaseUrl,
-  );
+  static String get blockServer {
+    final raw = _setting.get(
+      SettingBoxKey.blockServer,
+      defaultValue: SponsorBlockApi.server,
+    );
+    if (raw is! String ||
+        raw.isEmpty ||
+        raw == 'https://www.bsbsb.top' ||
+        raw == 'https://www.bsbsb.top/') {
+      return SponsorBlockApi.server;
+    }
+    return raw;
+  }
 
   static bool get blockTrack =>
       _setting.get(SettingBoxKey.blockTrack, defaultValue: !kDebugMode);
