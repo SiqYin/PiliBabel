@@ -1,3 +1,4 @@
+import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/game_glossary.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 
@@ -90,6 +91,15 @@ abstract final class GlossaryMatcher {
     // 单字日常词
     '火', '水', '冰', '风', '雷', '草', '岩', '光', '暗', '空',
     '糖', '星', '门', '冬',
+    // 高频日常 2 字词（补防 kGlossaryProperShortIds 误劫持，命中对应游戏语境仍自动解锁）
+    '皇帝', '魔王', '四月', '灰烬', '暴雨', '初雪', '泡泡', '布丁',
+    '香草', '红豆', '白金', '极光', '微风', '号角', '风筝', '河流',
+    '废墟', '骰子', '短剑', '宝箱', '石头', '砂糖', '少女', '富人',
+    '木偶', '探长', '司令', '毒蛇', '豺狼', '可可', '薄荷', '枫糖',
+    '白雪', '红云', '豆苗', '霜叶', '慕斯', '石英', '洋灰', '蜜蜡',
+    '桑葚', '石棉', '风笛', '铃兰', '泥岩', '幻影', '断崖', '地灵',
+    '斑点', '奇迹', '银剑', '大剑', '丑角', '散兵', '红莲', '海月',
+    '极境', '惊蛰', '折光', '稀音', '刺玫', '火哨', '行箸', '蓝毒',
     // 常见英文通用词 / 高歧义英文词
     'skill', 'dodge', 'support', 'attack', 'cancel', 'fire', 'water',
     'ice', 'wind', 'sun', 'prince', 'queen', 'detective', 'sugar',
@@ -144,11 +154,51 @@ abstract final class GlossaryMatcher {
     _build();
   }
 
-  /// 归一化形态：trim + 小写 + 统一各类中点并收拢中点两侧空白。
+  /// 额外常见音译/专名繁→简折叠（多对一方向安全，仅用于源文本匹配，不改译文输出）。
+  static const Map<String, String> _extraHantToHans = <String, String>{
+    '爾': '尔',
+    '瑪': '玛',
+    '薩': '萨',
+    '萊': '莱',
+    '倫': '伦',
+    '婭': '娅',
+    '賽': '赛',
+    '蘇': '苏',
+    '傑': '杰',
+    '奧': '奥',
+    '溫': '温',
+    '衛': '卫',
+    '凱': '凯',
+    '麥': '麦',
+    '貝': '贝',
+    '費': '费',
+    '庫': '库',
+    '盧': '卢',
+    '魯': '鲁',
+    '喬': '乔',
+  };
+
+  static String _foldToHans(String s) {
+    final base = normalizeScript(s, 'Hans');
+    StringBuffer? buf;
+    for (var i = 0; i < base.length; i++) {
+      final ch = base[i];
+      final mapped = _extraHantToHans[ch];
+      if (mapped != null) {
+        buf ??= StringBuffer(base.substring(0, i));
+        buf.write(mapped);
+      } else {
+        buf?.write(ch);
+      }
+    }
+    return buf?.toString() ?? base;
+  }
+
+  /// 归一化形态：trim + 小写 + 繁→简无歧义字形折叠 + 统一各类中点并收拢中点两侧空白。
   static String normalizeForm(String s) {
     final t = s.trim().toLowerCase();
     if (t.isEmpty) return '';
-    return t.replaceAll(_middleDotRe, '·');
+    return _foldToHans(t.replaceAll(_middleDotRe, '·'));
   }
 
   static final RegExp _middleDotRe = RegExp(r'\s*[·・•‧]\s*');
@@ -507,6 +557,7 @@ abstract final class GlossaryMatcher {
     Map<String, UiTextWidth>? widths,
     List<String> contextLines = const [],
     String? contextHint,
+    bool sharedBatchContext = false,
   }) {
     if (sources.isEmpty) return '';
     if (_formToIds == null || _substringBuckets == null) return '';
@@ -518,6 +569,7 @@ abstract final class GlossaryMatcher {
     final contextTexts = <String>[
       ...contextLines,
       if (contextHint != null && contextHint.isNotEmpty) contextHint,
+      if (sharedBatchContext) ...sources,
     ];
     final contextGames =
         contextTexts.isEmpty ? const <String>{} : detectActiveGames(contextTexts);
@@ -788,7 +840,7 @@ abstract final class GlossaryMatcher {
         i = j;
         continue;
       }
-      final ch = src[i].toLowerCase();
+      final ch = _foldToHans(src[i].toLowerCase());
       if (ch.length == 1) {
         buf.write(ch);
         starts.add(i);

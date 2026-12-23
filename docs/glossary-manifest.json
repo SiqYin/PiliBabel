@@ -1,127 +1,203 @@
 {
  "schema": 1,
- "generated_at": "2026-11-04T13:35:46",
+ "generated_at": "2026-12-13T14:08:31",
  "games": {
   "ak": {
-   "version": "2026-11-02",
-   "rows": 5619,
-   "updated_at": "2026-11-04",
-   "hash": "13d66d92e219ed01",
+   "version": "80.2.0",
+   "rows": 5771,
+   "updated_at": "2026-12-23",
+   "hash": "5a3c9652139aa21d",
    "deps": {
-    "ArknightsGamedata": "2026-11-02T19:43:18Z"
+    "ArknightsGameData": "2026-12-11T01:32:04Z",
+    "commit": "16e16b9a499d887da24b0d0a3d660d199fa73d66"
+   }
+  },
+  "ananta": {
+   "version": "2026-12-17",
+   "rows": 29,
+   "updated_at": "2026-12-23",
+   "hash": "627d5843cc14a41e",
+   "deps": {
+    "official": "ananta-163",
+    "wiki": "fandom-ol"
+   }
+  },
+  "azurpromilia": {
+   "version": "2026-12-03",
+   "rows": 263,
+   "updated_at": "2026-12-23",
+   "hash": "0a24ea7e63eac07b",
+   "deps": {
+    "official": "manjuu-cn/jimi-tw/juumy-en/yostar-jp/nexon-kr",
+    "wiki": "biligame-ap/promiliadex/wikiru-jp/fandom-ap"
    }
   },
   "ba": {
-   "version": "2026-11-03",
-   "rows": 149,
-   "updated_at": "2026-11-04",
-   "hash": "68510bef9522ee72",
+   "version": "2026-12-09",
+   "rows": 152,
+   "updated_at": "2026-12-23",
+   "hash": "e855ef8e21a07927",
    "deps": {
-    "bluearchive": "2026-11-03T00:06:18Z"
+    "bluearchive": "2026-12-09T05:33:17Z",
+    "last_page": "Schedule"
    }
   },
   "bd": {
-   "version": "unknown",
+   "version": "2026-12-09",
    "rows": 165,
-   "updated_at": "2026-11-04",
-   "hash": "71dec75ba756540a",
-   "deps": {}
+   "updated_at": "2026-12-23",
+   "hash": "f0c3256c59493e48",
+   "deps": {
+    "bandori": "2026-12-09T03:46:01Z",
+    "last_page": "User:Wikia Video Library"
+   }
   },
   "genshin": {
-   "version": "2026-10-31",
-   "rows": 11505,
-   "updated_at": "2026-11-04",
-   "hash": "48cef97f37adcb85",
+   "version": "2026-10-26",
+   "rows": 11644,
+   "updated_at": "2026-12-23",
+   "hash": "efabfa0297320aaa",
    "deps": {
-    "genshin-langdata": "2026-10-31T02:08:28Z"
+    "genshin-langdata": "2026-10-26T12:45:18Z",
+    "commit": "d8d6202df"
    }
   },
   "hi3": {
-   "version": "2026-11-03",
-   "rows": 401,
-   "updated_at": "2026-11-04",
-   "hash": "1c7fd2d0ed912797",
+   "version": "2026-12-08",
+   "rows": 404,
+   "updated_at": "2026-12-23",
+   "hash": "f352e7a68ece1509",
    "deps": {
-    "honkaiimpact3": "2026-11-03T02:06:14Z"
+    "honkaiimpact3": "2026-12-08T18:20:32Z",
+    "last_page": "Exchange Rewards"
    }
   },
   "holo": {
    "version": "unknown",
    "rows": 83,
-   "updated_at": "2026-11-04",
-   "hash": "a5723087ec1d40eb",
-   "deps": {}
+   "updated_at": "2026-12-23",
+   "hash": "44a0ee5214aa2226",
+   "deps": {
+    "note": "official site only; no version feed"
+   }
+  },
+  "honkainexusanima": {
+   "version": "2026-12-08",
+   "rows": 141,
+   "updated_at": "2026-12-23",
+   "hash": "731d2f13eb04cb7b",
+   "deps": {
+    "honkai-nexus-anima": "2026-12-08T20:26:25Z",
+    "last_page": "File:Icon MP.png"
+   }
   },
   "hsr": {
-   "version": "2026-09-29",
-   "rows": 6301,
-   "updated_at": "2026-11-04",
-   "hash": "6301ccc4fddccf37",
+   "version": "2026-12-13",
+   "rows": 7479,
+   "updated_at": "2026-12-23",
+   "hash": "eb5bd8fc5e4aa409",
    "deps": {
-    "StarRailRes": "2026-09-29T14:21:44Z"
+    "StarRailRes": "2026-12-13",
+    "commit": "refreshed"
    }
   },
   "imas": {
    "version": "unknown",
    "rows": 282,
-   "updated_at": "2026-11-04",
-   "hash": "18c599e02f20882c",
-   "deps": {}
+   "updated_at": "2026-12-23",
+   "hash": "227762ef64197423",
+   "deps": {
+    "note": "official site only; no version feed"
+   }
   },
   "niji": {
    "version": "unknown",
-   "rows": 239,
-   "updated_at": "2026-11-04",
-   "hash": "4fe552d8397a0fb8",
-   "deps": {}
+   "rows": 241,
+   "updated_at": "2026-12-23",
+   "hash": "df6a656fee0244a5",
+   "deps": {
+    "note": "official site only; no version feed"
+   }
   },
   "nikke": {
-   "version": "2026-11-02",
-   "rows": 211,
-   "updated_at": "2026-11-04",
-   "hash": "dc6480e58a71c4a7",
+   "version": "2026-12-09",
+   "rows": 214,
+   "updated_at": "2026-12-23",
+   "hash": "f839ff9adc7fa0af",
    "deps": {
-    "nikke-goddess-of-victory-international": "2026-11-02T20:18:11Z"
+    "nikke-goddess-of-victory-international": "2026-12-09T05:37:37Z",
+    "last_page": "Sky on the Rock"
+   }
+  },
+  "petitplanet": {
+   "version": "2026-12-07",
+   "rows": 443,
+   "updated_at": "2026-12-23",
+   "hash": "57b975e8ba9ee225",
+   "deps": {
+    "petitplanet": "2026-12-07T04:38:21Z",
+    "last_page": "Manna"
    }
   },
   "r1999": {
-   "version": "unknown",
-   "rows": 100,
-   "updated_at": "2026-11-04",
-   "hash": "4f25e645c0849657",
-   "deps": {}
+   "version": "2026-12-09",
+   "rows": 101,
+   "updated_at": "2026-12-23",
+   "hash": "e3f012fe2f0270d9",
+   "deps": {
+    "reverse1999": "2026-12-09T03:06:59Z",
+    "last_page": "Module:Stages"
+   }
+  },
+  "silverpalace": {
+   "version": "1.0",
+   "rows": 227,
+   "updated_at": "2026-12-23",
+   "hash": "7ed21d14e93caa1b",
+   "deps": {
+    "silverpalace-site": "2026-12-13",
+    "silverpalace-news": "2026-12-13",
+    "fandom": "2026-12-13",
+    "bwiki-byzc": "2026-12-13"
+   }
   },
   "uma": {
-   "version": "unknown",
-   "rows": 321,
-   "updated_at": "2026-11-04",
-   "hash": "2b12c7e2f1a5c055",
-   "deps": {}
+   "version": "2026-12-13",
+   "rows": 364,
+   "updated_at": "2026-12-13",
+   "hash": "08afde9b463729a4",
+   "deps": {
+    "umamusume.fandom.com": "2026-12-13"
+   }
   },
   "wuwa": {
-   "version": "2026-11-03",
-   "rows": 1443,
-   "updated_at": "2026-11-04",
-   "hash": "c93ff8e0f84cda33",
+   "version": "2026-12-09",
+   "rows": 1454,
+   "updated_at": "2026-12-23",
+   "hash": "6d71daf4b0824497",
    "deps": {
-    "wutheringwaves": "2026-11-03T00:18:28Z"
+    "wutheringwaves": "2026-12-09T06:24:21Z",
+    "last_page": "File:Beneath Promeus's Embrace-2"
    }
   },
   "yh": {
-   "version": "unknown",
-   "rows": 25,
-   "updated_at": "2026-11-04",
-   "hash": "ed4032645e7afdc2",
-   "deps": {}
+   "version": "2026-12-08",
+   "rows": 37,
+   "updated_at": "2026-12-23",
+   "hash": "f66d399ca97a09e4",
+   "deps": {
+    "neverness-to-everness": "2026-12-08T23:08:42Z",
+    "last_page": "A Legendary(?) Band's First Page/Dialogue"
+   }
   },
   "zzz": {
-   "version": "3.2",
-   "rows": 4963,
-   "updated_at": "2026-11-04",
-   "hash": "1679730ef128b9c2",
+   "version": "3.3",
+   "rows": 5169,
+   "updated_at": "2026-12-23",
+   "hash": "943d170c2b8dfe0f",
    "deps": {
-    "zzz-tr-db": "2026-10-25-7a7408865aa3",
-    "count": 2318
+    "zzz-tr-db": "2026-11-30-918b5429de2c",
+    "entries": 2460
    }
   }
  }

@@ -924,6 +924,7 @@ class UiTranslateService extends GetxService {
     Map<String, UiTextWidth>? widths,
     List<String> contextLines = const [],
     String? contextHint,
+    bool sharedBatchContext = false,
   }) => GlossaryMatcher.promptHints(
     sources,
     langCode,
@@ -931,6 +932,7 @@ class UiTranslateService extends GetxService {
     widths: widths,
     contextLines: contextLines,
     contextHint: contextHint,
+    sharedBatchContext: sharedBatchContext,
   );
 
   @visibleForTesting
@@ -949,6 +951,7 @@ class UiTranslateService extends GetxService {
     Map<String, UiTextWidth>? widths,
     List<String> contextLines = const [],
     String? contextHint,
+    bool sharedBatchContext = false,
   }) => _glossaryPromptHints(
     sources,
     languageCode,
@@ -956,6 +959,7 @@ class UiTranslateService extends GetxService {
     widths: widths,
     contextLines: contextLines,
     contextHint: contextHint,
+    sharedBatchContext: sharedBatchContext,
   );
 
   /// 与 [tx] 同源，但**等译文真正到齐再返回**。
@@ -1344,6 +1348,7 @@ class UiTranslateService extends GetxService {
         widths: {src: widths?[src] ?? UiTextWidth.normal},
         contextLines: contextLines,
         contextHint: contextHint,
+        sharedBatchContext: subtitleMode,
       );
       final contextOnlyJson = jsonEncode(contextLines);
       await for (final chunk in AiChatService.streamChat(
@@ -2081,6 +2086,7 @@ class UiTranslateService extends GetxService {
       widths: widths,
       contextLines: contextLines,
       contextHint: contextHint,
+      sharedBatchContext: true,
     );
     final buffer = StringBuffer();
     try {
@@ -2200,6 +2206,7 @@ class UiTranslateService extends GetxService {
       widths: widths,
       contextLines: contextLines,
       contextHint: contextHint,
+      sharedBatchContext: subtitleMode,
     );
     final system =
         '${scriptRule.isEmpty ? '' : '$scriptRule\n\n'}'

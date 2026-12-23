@@ -3152,6 +3152,7 @@ class VideoDetailController extends GetxController
             }
             final translated = await SubtitleTranslateService.translateChunk(
               lines,
+              contextHint: _currentVideoTitle(),
             );
             if (Pref.uiTranslateLang != target) {
               throw StateError('Subtitle language changed');
@@ -3168,6 +3169,7 @@ class VideoDetailController extends GetxController
                   return await SubtitleTranslateService.translateChunk(
                     lines,
                     contextLines: context,
+                    contextHint: _currentVideoTitle(),
                     proxy: proxy,
                   );
                 } on AiApiException catch (error) {

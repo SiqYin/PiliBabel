@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:PiliPlus/services/ui_translate/game_glossary.dart';
@@ -300,6 +301,87 @@ void main() {
       final service = UiTranslateService();
       expect(await service.translateQuery('フウ'), '阿芙');
       expect(await service.translateQuery('ゼンゼロ'), '绝区零');
+    });
+  });
+
+  group('Phase B：日常 2 字词补防、繁体回退、批内共享语境与清单对齐', () {
+    test('无游戏语境时不劫持 皇帝/四月/砂糖；有语境时正常解锁', () {
+      expect(
+        UiTranslateService.glossaryPromptHintsForTest(
+          const ['秦始皇是第一位皇帝'],
+          'ja',
+        ),
+        isNot(contains('「皇帝」→')),
+      );
+      expect(
+        UiTranslateService.glossaryPromptHintsForTest(
+          const ['四月新番推荐'],
+          'ja',
+        ),
+        isNot(contains('「四月」→')),
+      );
+      expect(
+        UiTranslateService.glossaryPromptHintsForTest(
+          const ['做蛋糕放点砂糖'],
+          'ja',
+        ),
+        isNot(contains('「砂糖」→')),
+      );
+
+      expect(
+        UiTranslateService.glossaryPromptHintsForTest(
+          const ['赛马娘 皇帝攻略'],
+          'ja',
+        ),
+        contains('「皇帝」→「シンボリルドルフ」'),
+      );
+      expect(
+        UiTranslateService.glossaryPromptHintsForTest(
+          const ['原神 砂糖配队'],
+          'ja',
+        ),
+        contains('「砂糖」→「スクロース」'),
+      );
+      expect(
+        UiTranslateService.glossaryPromptHintsForTest(
+          const ['明日方舟 四月精二'],
+          'ja',
+        ),
+        contains('「四月」→「エイプリル」'),
+      );
+    });
+
+    test('繁体中文源文本匹配仅含 zh-CN 的词条（伊索爾德 → イゾルデ）', () {
+      expect(
+        UiTranslateService.glossaryTranslationForTest('伊索爾德', 'ja'),
+        'イゾルデ',
+      );
+      expect(
+        UiTranslateService.glossaryPromptHintsForTest(
+          const ['伊索爾德技能演示'],
+          'ja',
+        ),
+        contains('「伊索爾德」→「イゾルデ」'),
+      );
+    });
+
+    test('sharedBatchContext: true 在同一批字幕/弹幕内传播游戏语境', () {
+      final hints = UiTranslateService.glossaryPromptHintsForTest(
+        const ['欢迎来到白银之城', '超导反应很强'],
+        'ja',
+        sharedBatchContext: true,
+      );
+      expect(hints, contains('「超导」→「電界共振」'));
+    });
+
+    test('docs/glossary-manifest.json 与 kGlossaryManifest 20 款作品完全一致', () {
+      final file = File('docs/glossary-manifest.json');
+      expect(file.existsSync(), isTrue);
+      final data = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final games = (data['games'] as Map<String, dynamic>).keys.toSet();
+      expect(games, equals(kGlossaryManifest.keys.toSet()));
+      expect(games.length, 20);
+      expect(games.contains('ananta'), isTrue);
     });
   });
 }

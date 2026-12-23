@@ -1,3 +1,12 @@
+## 3.11.0（2026-12-23）
+
+**術語表匹配補強（Phase B）、三輪權威多語術語庫擴充（Tier 1＋2＋3）與全 45 語 README 更新記錄大幅精簡。**
+
+- **術語表匹配補強（Phase B）**：`kCommonNonGameWords` 擴充 **+64** 個日常 2 字詞防誤觸（如 `皇帝`、`魔王`、`四月`、`砂糖`、`灰燼`、`暴雨`、`初雪`、`風笛`、`鈴蘭`、`泥岩` 等）；來源側新增繁轉簡正規化（`normalizeScript(..., 'Hans')`＋`_extraHantToHans`），讓繁體標題／評論／字幕同樣可精準命中術語；`lib/pages/video/controller.dart` 將 `_currentVideoTitle()` 透傳為 `SubtitleTranslateService.translateChunk` 的 `contextHint`；新增 `sharedBatchContext` 讓單支影片的字幕／彈幕批次共享遊戲語境而不跨片串味；`glossary_matcher_test.dart` 補 4 例（共 21 例）；同步 `docs/glossary-manifest.json` 至 20 款遊戲。
+- **三輪權威多語術語庫擴充（Tier 1＋2＋3）**：嚴格增量、零臆造、零回退，20 張詞表累計淨增 **+8,818 字段**（`zh +689`、`tw +1,617`、`en +339`、`ja +1,363`、`ko +4,810`），五語全齊由 `25,329`（73.1%）躍升至 **`31,014 / 34,663`（89.5%，+5,685）**；`game_glossary.dart` 內嵌詞條升至 **`34,684`**（`8,078,448` B，`aliases=24,788`）。重點涵蓋：`genshin`（`ko +3,366`、`tw +427`、`ja +15`，五語 +3,747，含 `{{tt|...}}` 解包）、`wuwa`（`ja +1,000`、`ko +998`、`zh +590`、`tw +580`，五語 +997）、`hi3`（`en/ja/ko` 各 +254～258）、`ak`（同步 2026-12-17 `ArknightsGamedata`，`tw +118`、`en/ja/ko +65`）、`ba`（**152/152 = 100%**，含 `Tendou Kei → 天童Kei`）、`bd`（**165/165 = 100%**，`Kasumi Toyama → 戸山香澄`）、`zzz`（`ko +71`，五語 99.7%）、`imas`/`holo`/`niji`（Wikipedia 繁中與日維跨語連結：`tw +419`、`zh/ko +30`）、`ananta`（由官方全球站五語 JS 包擴至 29 條／23 條五語全齊並擴充 `character`/`location`/`organization` 白名單全量嵌入）、`silverpalace`/`nikke`/`r1999` 補漏與 9 處殘留 wiki 標記清理。
+- **45 語 README 精簡與更新**：更新全 45 語 README 至 `3.11.0`，將 `2.6.x → 3.10.35` 舊版 18 條明細大幅合併為 3 段里程碑摘要＋`3.11.0`；同步更新詞表規模說明（19 表／20,300+ → **20 表／34,600+**，補上 `Ananta`）。
+- **驗證**：`flutter analyze --no-pub` 0 error（既有 14 warnings／147 infos）；全量 `flutter test --no-pub` **315/315** 通過；詞表衛生審計 `RUBY_=0`、`DOUBLE_BRACE=0`、`HTML_TAGS=0`、`ALIAS_CASE_DUPS=0`；README 45/45 與跨語種／蒙文／繁體校驗全過。
+
 ## 3.10.35（2026-12-23）
 
 **術語表匹配引擎重構、跨遊戲語境消歧、2 字專名句中觸發與資料髒標記清理。**
