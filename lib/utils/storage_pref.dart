@@ -2049,6 +2049,15 @@ abstract final class Pref {
   static set uiTranslateProvider(TranslateProvider value) =>
       _setting.put(SettingBoxKey.uiTranslateProvider, value.name);
 
+  /// 内置官方翻译模型档位。默认 [BuiltinTranslateModel.auto]（极速优先 + 智能降级）。
+  static BuiltinTranslateModel get uiTranslateBuiltinModel =>
+      BuiltinTranslateModel.fromName(
+        _setting.get(SettingBoxKey.uiTranslateBuiltinModel),
+      );
+
+  static set uiTranslateBuiltinModel(BuiltinTranslateModel value) =>
+      _setting.put(SettingBoxKey.uiTranslateBuiltinModel, value.name);
+
   static String get uiTranslateLang =>
       _setting.get(SettingBoxKey.uiTranslateLang, defaultValue: 'zh-CN');
 

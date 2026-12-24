@@ -3,17 +3,21 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
+import 'package:PiliPlus/services/ui_translate/translate_provider.dart'
+    show HasHttpStatusCode;
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:socks5_proxy/socks_client.dart';
 
 /// AI 接口请求异常，toString 输出带实际请求地址的用户可读文案
-class AiApiException implements Exception {
+class AiApiException implements Exception, HasHttpStatusCode {
   final String url;
+  @override
   final int? statusCode;
   final String detail;
 
@@ -39,6 +43,43 @@ class AiPromptTemplate {
 }
 
 class AiChatService {
+  static Dio? _sharedStreamDio;
+  // 应用生命周期内的全局网络变化监听，用于在切网时重建连接池。
+  // ignore: cancel_subscriptions
+  static StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+
+  /// 直连流式请求共享 Keep-Alive 客户端，避免逐条翻译重复 TCP+TLS 握手。
+  /// 每条请求的超时通过局部 [Options] 传入，绝不改写共享 `client.options`。
+  static Dio _getSharedStreamClient() {
+    final existing = _sharedStreamDio;
+    if (existing != null) return existing;
+    final dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 15)))
+      ..httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () => HttpClient()
+          ..connectionTimeout = const Duration(seconds: 15)
+          ..idleTimeout = const Duration(seconds: 30)
+          ..maxConnectionsPerHost = 12,
+      );
+    _sharedStreamDio = dio;
+    if (_connectivitySub == null) {
+      try {
+        _connectivitySub = Connectivity().onConnectivityChanged.listen((_) {
+          resetStreamClient();
+        });
+      } catch (_) {
+        // 无平台通道（如纯单元测试环境）下跳过网络变化监听。
+      }
+    }
+    return dio;
+  }
+
+  /// 关闭并重建直连流式连接池（网络切换或发生连接级错误时调用）。
+  static void resetStreamClient() {
+    final old = _sharedStreamDio;
+    _sharedStreamDio = null;
+    if (old != null) old.close(force: true);
+  }
+
   static Dio _subtitleProxyClient(SubtitleTranslationProxy proxy) {
     final httpClient = HttpClient()..idleTimeout = const Duration(seconds: 15);
     if (proxy.type == SubtitleTranslationProxyType.http) {
@@ -279,19 +320,23 @@ class AiChatService {
     if (useModel.isEmpty) throw Exception('请先选择模型');
 
     final url = '$baseUrl/chat/completions';
+    final requestTimeout = receiveTimeout ?? const Duration(minutes: 10);
     final opts = _options(
-      receiveTimeout: receiveTimeout ?? const Duration(minutes: 10),
+      receiveTimeout: requestTimeout,
       apiKey: apiKey,
     )..responseType = ResponseType.stream;
-    final Response<ResponseBody> response;
-    final client = subtitleProxy == null
-        ? Dio()
+    final useShared = subtitleProxy == null;
+    final client = useShared
+        ? _getSharedStreamClient()
         : _subtitleProxyClient(subtitleProxy);
-    final requestTimeout = receiveTimeout ?? const Duration(minutes: 10);
-    client.options
-      ..connectTimeout = requestTimeout
-      ..sendTimeout = requestTimeout
-      ..receiveTimeout = requestTimeout;
+    if (!useShared) {
+      client.options
+        ..connectTimeout = requestTimeout
+        ..sendTimeout = requestTimeout
+        ..receiveTimeout = requestTimeout;
+    }
+
+    Response<ResponseBody> response;
     try {
       response = await client.post<ResponseBody>(
         url,
@@ -305,67 +350,77 @@ class AiChatService {
         cancelToken: cancelToken,
       );
     } on DioException catch (e) {
-      client.close(force: true);
+      if (useShared) {
+        if (e.type == DioExceptionType.connectionError ||
+            e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.sendTimeout) {
+          resetStreamClient();
+        }
+      } else {
+        client.close(force: true);
+      }
       throw await _requestError(url, e);
     }
 
     try {
-      try {
-        final stream = response.data!.stream;
+      final stream = response.data!.stream;
 
-        // 记录是否出现过 SSE data 行：200 但响应不是 SSE（如填错地址时服务器
-        // 返回 HTML 页面或完整 JSON）会静默产出空回复，需在流结束后报错
-        var sawData = false;
-        final nonSse = StringBuffer();
-        await for (final line
-            in stream
-                .cast<List<int>>()
-                .transform(utf8.decoder)
-                .transform(const LineSplitter())) {
-          final trimmed = line.trim();
-          if (trimmed.isEmpty) continue;
-          if (!trimmed.startsWith('data:')) {
-            if (!sawData && nonSse.length < 300) nonSse.writeln(trimmed);
-            continue;
-          }
-          sawData = true;
-          final data = trimmed.replaceFirst('data:', '').trim();
-          if (data == '[DONE]') return;
-          if (data.isEmpty) continue;
-          try {
-            final json = jsonDecode(data) as Map<String, dynamic>;
-            final choices = json['choices'] as List?;
-            if (choices != null && choices.isNotEmpty) {
-              final delta = choices[0]['delta'] as Map<String, dynamic>?;
-              final content = delta?['content'] as String?;
-              if (content != null) {
-                yield content;
-              }
+      // 记录是否出现过 SSE data 行：200 但响应不是 SSE（如填错地址时服务器
+      // 返回 HTML 页面或完整 JSON）会静默产出空回复，需在流结束后报错
+      var sawData = false;
+      final nonSse = StringBuffer();
+      await for (final line
+          in stream
+              .cast<List<int>>()
+              .transform(utf8.decoder)
+              .transform(const LineSplitter())) {
+        final trimmed = line.trim();
+        if (trimmed.isEmpty) continue;
+        if (!trimmed.startsWith('data:')) {
+          if (!sawData && nonSse.length < 300) nonSse.writeln(trimmed);
+          continue;
+        }
+        sawData = true;
+        final data = trimmed.replaceFirst('data:', '').trim();
+        if (data == '[DONE]') return;
+        if (data.isEmpty) continue;
+        try {
+          final json = jsonDecode(data) as Map<String, dynamic>;
+          final choices = json['choices'] as List?;
+          if (choices != null && choices.isNotEmpty) {
+            final delta = choices[0]['delta'] as Map<String, dynamic>?;
+            final content = delta?['content'] as String?;
+            if (content != null) {
+              yield content;
             }
-          } catch (e) {
-            if (kDebugMode) debugPrint('SSE parse error: $e');
           }
+        } catch (e) {
+          if (kDebugMode) debugPrint('SSE parse error: $e');
         }
-        if (!sawData) {
-          final contentType = response.headers.value(Headers.contentTypeHeader);
-          throw _logged(
-            AiApiException(
-              url: url,
-              statusCode: response.statusCode,
-              detail:
-                  '未返回流式响应，请检查接口地址与版本路径'
-                  '${contentType == null ? '' : '（content-type: $contentType）'}'
-                  '${nonSse.isEmpty ? '' : '：${_snippet(nonSse.toString())}'}',
-            ),
-          );
-        }
-      } on DioException catch (e) {
-        throw await _requestError(url, e);
-      } finally {
-        client.close(force: true);
       }
+      if (!sawData) {
+        final contentType = response.headers.value(Headers.contentTypeHeader);
+        throw _logged(
+          AiApiException(
+            url: url,
+            statusCode: response.statusCode,
+            detail:
+                '未返回流式响应，请检查接口地址与版本路径'
+                '${contentType == null ? '' : '（content-type: $contentType）'}'
+                '${nonSse.isEmpty ? '' : '：${_snippet(nonSse.toString())}'}',
+          ),
+        );
+      }
+    } on DioException catch (e) {
+      if (useShared &&
+          (e.type == DioExceptionType.connectionError ||
+              e.type == DioExceptionType.connectionTimeout ||
+              e.type == DioExceptionType.sendTimeout)) {
+        resetStreamClient();
+      }
+      throw await _requestError(url, e);
     } finally {
-      client.close(force: true);
+      if (!useShared) client.close(force: true);
     }
   }
 

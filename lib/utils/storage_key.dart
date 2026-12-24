@@ -251,6 +251,7 @@ abstract final class SettingBoxKey {
       subtitleTranslationProxies = 'subtitleTranslationProxies',
       subtitleTranslationProxyType = 'subtitleTranslationProxyType',
       uiTranslateProvider = 'uiTranslateProvider',
+      uiTranslateBuiltinModel = 'uiTranslateBuiltinModel',
       uiTranslateLang = 'uiTranslateLang',
       uiTranslateLangFollowSystem = 'uiTranslateLangFollowSystem',
       uiTranslateAutoSubtitle = 'uiTranslateAutoSubtitle',

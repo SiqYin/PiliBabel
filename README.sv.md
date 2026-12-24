@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.11.1
+## Ändringslogg: 2.6.x → 3.11.2
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.10.22–3.10.35** — PiliNara 2.2.1- och PiliPlus-synk (portabel `PiliBabelData`, dubbeltryck med två fingrar för danmaku, SponsorBlock `bsb.prts.cc`, listfilter, `skip`-knapp), stabil undertext-reserv, ensamt BV-video-ID, översatt kopiering och `GlossaryMatcher`-ombyggnad (kontextavgränsning, korta egennamn, Ruby/Wiki-städning, omvänd sökning och titelkontext för danmaku).
 - **3.11.0** — Förfinar ordlistematchning (traditionell→förenklad källnormalisering, +64 skydd för vardagsord, delad videokontext för undertexter/danmaku och videotitelkontext för undertexter) och slutför 3-stegs officiell utökning (+8 818 fält, +5 685 fullständiga 5-språksposter till 31 014 / 34 663 i 20 spel; 34 684 inbäddade termer inkl. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` och `imas`/`holo`/`niji`).
 - **3.11.1** — Snabbar upp `GlossaryMatcher` med ett 2-kodenheters prefixlängds-bitmaskindex, enpasskanning för kontext och termer, O(1) BMP traditionell→förenklad tabell och allokeringsfria snabbvägar (indexbyggnad 7,6× snabbare ~260 ms, exakt sökning 35×, flöde/EN/undertext/danmaku 102×–660×, 500-teckens kommentarer 763× snabbare 5,8 ms; 100 % samma träffar och cachen bevaras).
+- **3.11.2** — Åtgärdar långsamma och misslyckade inbyggda översättningar: modellväljare (`Auto / 2B / 9B / 35B`) med automatisk fallback (`Index-Translate-2B` som standard, bakgrundskoll av `35B/9B`, återgång vid 504), separat precache-kö med små fönster, riktig `CancelToken`-watchdog (`25s/75s`), backoff-omförsök (`2s→300s`), Keep-Alive-pool och 4-vägs undertextfallback (20 objekt varm `1.07s` / snitt `0.49s`, 20 rader `3.50s`, cachen bevaras).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

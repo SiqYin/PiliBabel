@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.11.1
+## Endringslogg: 2.6.x → 3.11.2
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.10.22–3.10.35** — PiliNara 2.2.1- og PiliPlus-synk (portabel `PiliBabelData`, dobbelttrykk med to fingre for danmaku, SponsorBlock `bsb.prts.cc`, listefilter, `skip`-knapp), ikke-blokkerende undertekstreserveløsning, én BV-video-ID, oversatt kopiering og `GlossaryMatcher`-oppdatering (kontekstdisambiguering, 2-tegns egennavn, Ruby/Wiki-opprydding, omvendt søk og tittelkontekst for danmaku).
 - **3.11.0** — Forbedrer ordlistetreff (tradisjonell→forenklet kildenormalisering, +64 hverdagsordfiltre, delt videokontekst for undertekster/danmaku og videotittel i undertekster) og fullfører 3-trinns offisiell utvidelse (+8 818 felter, +5 685 komplette 5-språksposter til 31 014 / 34 663 i 20 spill; 34 684 innebygde termer inkl. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` og `imas`/`holo`/`niji`).
 - **3.11.1** — Gjør `GlossaryMatcher` raskere med en 2-kodeenheters prefikslengde-bitmaskeindeks, enkeltpasskanning av kontekst og termer, O(1) BMP tradisjonell→forenklet tabell og allokeringsfrie varmebaner (indeksbygging 7,6× raskere ~260 ms, eksakt oppslag 35×, strøm/EN/undertekst/danmaku 102×–660×, 500-tegns kommentarer 763× raskere 5,8 ms; 100 % like treff og mellomlageret beholdes).
+- **3.11.2** — Retter trege og feilende innebygde oversettelser: modellvelger (`Auto / 2B / 9B / 35B`) med automatisk reserve (`Index-Translate-2B` som standard, asynkron `35B/9B`-sjekk, tilbakegang ved 504), egen precache-kø med små vinduer, ekte `CancelToken`-watchdog (`25s/75s`), backoff-forsøk (`2s→300s`), Keep-Alive-tilkoblingspool og 4-spors undertekstreserve (20 elementer varm `1.07s` / snitt `0.49s`, 20 linjer `3.50s`, buffer beholdes).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.11.1
+## Historial de cambios: 2.6.x → 3.11.2
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.10.22–3.10.35** — Sincronización de PiliNara 2.2.1 y PiliPlus (`PiliBabelData` portátil, doble toque con dos dedos para danmaku, SponsorBlock `bsb.prts.cc`, filtro de listas, botón `skip`), subtítulos sin pausas eternas, ID único BV, copia del texto traducido y renovación de `GlossaryMatcher` (desambiguación por contexto, nombres propios de 2 caracteres, limpieza Ruby/Wiki, búsqueda inversa y título de vídeo en danmaku).
 - **3.11.0** — Refina el emparejamiento del glosario (normalización tradicional→simplificado en origen, +64 filtros de palabras cotidianas, contexto compartido por vídeo en subtítulos/danmaku y título de vídeo para subtítulos) y completa la ampliación oficial en 3 fases (+8.818 campos, +5.685 entradas completas en 5 idiomas hasta 31.014 / 34.663 en 20 juegos; 34.684 términos integrados, incluidos `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` e `imas`/`holo`/`niji`).
 - **3.11.1** — Optimiza `GlossaryMatcher` con un índice de máscara de bits por prefijo de 2 unidades, escaneo en una sola pasada de contexto y términos, tabla O(1) BMP tradicional→simplificado y rutas rápidas sin asignaciones (índice 7,6× más rápido en ~260 ms, búsqueda exacta 35×, escaneo de feed/EN/subtítulos/danmaku 102×–660×, comentarios de 500 caracteres 763× más rápidos en 5,8 ms; paridad total y caché conservada).
+- **3.11.2** — Corrige la lentitud y fallos de la traducción integrada: selector de modelo (`Auto / 2B / 9B / 35B`) con disyuntor automático (`Index-Translate-2B` por defecto, sondeo `35B/9B` en segundo plano y reserva ante 504), cola de precarga separada por ventanas, cancelación real `CancelToken` (`25s/75s`), reintentos con espera (`2s→300s`), grupo Keep-Alive y respaldo de subtítulos en 4 hilos (20 ítems en caliente `1.07s` / `0.49s` prom., 20 líneas `3.50s`, caché conservada).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

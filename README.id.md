@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.11.1
+## Catatan perubahan: 2.6.x → 3.11.2
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.10.22–3.10.35** — Sinkronisasi PiliNara 2.2.1 & PiliPlus (`PiliBabelData` portabel, ketuk ganda dua jari untuk danmaku, SponsorBlock `bsb.prts.cc`, filter daftar, tombol `skip`), cadangan takarir tanpa macet, ID video BV tunggal, salin teks terjemahan, dan perombakan `GlossaryMatcher` (disambiguasi konteks, nama diri 2 karakter, pembersihan Ruby/Wiki, pencarian balik, dan konteks judul untuk danmaku).
 - **3.11.0** — Menyempurnakan pencocokan glosarium (normalisasi sumber tradisional→sederhana, +64 penjaga kata sehari-hari, konteks bersama satu video untuk takarir/danmaku, serta konteks judul video pada takarir) dan menuntaskan perluasan glosarium resmi 3 tahap (+8.818 bidang, +5.685 entri 5 bahasa lengkap menjadi 31.014 / 34.663 di 20 game; 34.684 istilah tertanam termasuk `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz`, dan `imas`/`holo`/`niji`).
 - **3.11.1** — Mempercepat `GlossaryMatcher` dengan indeks bitmask panjang awalan 2 unit kode, pemindaian konteks/istilah satu kali jalan, tabel O(1) BMP tradisional→sederhana, dan jalur panas tanpa alokasi (pembuatan indeks 7,6× lebih cepat ~260 ms, pencarian tepat 35×, pemindaian umpan/EN/takarir/danmaku 102×–660×, komentar 500 karakter 763× lebih cepat 5,8 ms; hasil identik 100% dan cache tetap aman).
+- **3.11.2** — Memperbaiki terjemahan bawaan yang lambat dan gagal: pemilih model (`Auto / 2B / 9B / 35B`) dengan fallback otomatis (default `Index-Translate-2B`, cek `35B/9B` di latar, kembali saat 504), antrean precache prioritas rendah berjendela, pembatalan nyata `CancelToken` (`25s/75s`), coba ulang backoff (`2s→300s`), pool Keep-Alive, dan fallback takarir 4 jalur (20 item hangat `1.07s` / rata-rata `0.49s`, 20 baris `3.50s`, cache tetap).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.11.1
+## Changelog: 2.6.x → 3.11.2
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -168,6 +168,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.10.22–3.10.35** — PiliNara 2.2.1 & PiliPlus sync (portable `PiliBabelData`, two-finger double-tap danmaku, SponsorBlock `bsb.prts.cc`, list-editor filter, skip control), non-stalling subtitle fallback, BV-only video IDs, translated copy actions, and `GlossaryMatcher` overhaul (multi-candidate disambiguation, 2-char proper nouns, Ruby/Wiki cleanup, search reverse-lookup, danmaku title context).
 - **3.11.0** — Refines glossary matching (Traditional→Simplified source normalization, +64 everyday-word guards, shared single-video subtitle/danmaku context, video title context for subtitles) and completes a 3-tier authoritative multilingual glossary expansion (+8,818 fields, +5,685 full 5-language entries to 31,014 / 34,663 across 20 games; 34,684 embedded terms including `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz`, and `imas`/`holo`/`niji`).
 - **3.11.1** — Overhauls `GlossaryMatcher` performance with a 2-code-unit prefix-length bitmask index, single-pass context/term scanning, O(1) BMP Traditional→Simplified lookup, and zero-allocation hot paths (index build 7.6× faster at ~260 ms, exact lookup 35× faster, UI/EN/subtitle/danmaku scanning 102×–660× faster, and 500-char comments 763× faster at 5.8 ms while keeping 100% matching parity and warm cache).
+- **3.11.2** — Fixes slow and failing built-in translations with a model tier selector (`Auto / 2B / 9B / 35B`) and session circuit breaker (defaults to fast `Index-Translate-2B`, probes `35B/9B` asynchronously, auto-falls back on transient 504/timeout), isolated low-priority precache queue with windowed flushing, real `CancelToken` watchdog (`25s/75s`), cooldown backoff retries (`2s→300s`), shared Keep-Alive connection pool, and `4`-way concurrent subtitle fallback (20-item flush `1.07s` / `0.49s` avg warm, 20-line subtitle batch `3.50s`, cache kept).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

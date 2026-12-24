@@ -1,3 +1,25 @@
+## 3.11.2（2026-12-24）
+
+**修復內置翻譯極慢與大量譯不出問題：新增內置模型檔位切換與會話級自動熔斷降級、低優先級預熱佇列分離＋小窗口分片、`CancelToken` 真取消看門狗、冷卻退避重試、直連 Keep-Alive 連線池與字幕批次併發回退；保留既有快取。**
+
+- **實測根因**：`2026-12-24` 實測 B 站官方免費閘道 `Index-Translate-35B-A3B` 出現嚴重過載，33 次請求全部逾時（其中 32 次卡在約 `30.3s` 觸發 `HTTP 504 Gateway Time-out`，成功率 `0%`）；同閘道 `Index-Translate-9B` 併發亦達 `80%` 逾時；而 `Index-Translate-2B` 單條 `0.8s`、10 併發 `100%` 成功且嚴格遵守術語表強制譯名、20 行字幕 JSON 契約與多模態識圖。
+- **內置模型檔位選擇與自動熔斷降級**（`BuiltinTranslateModel`／`BuiltinModelCircuitBreaker`）：
+  - 新增 `自動（極速優先 / 智能降級）`（預設）、`2B`、`9B`、`35B` 四檔位，並於「設定 → AI 翻譯」提供「內置模型檔位」即時顯示目前活躍模型（切換不清空快取）；
+  - 自動檔冷啟動即用 `Index-Translate-2B`，啟動 2 秒後於背景以 `8s` 上限非阻塞探測 `35B / 9B`，健康才提升；高檔連續 2 次瞬時 5xx／逾時／連線異常即熔斷 `10` 分鐘自動降級回 `2B`，並當場以 `2B` 重試 1 次；
+  - `pingBuiltin()` 補齊 `2B` 兜底探活（避免 `35B` 過載時誤報全站停擺）；`describeImage` 同步接入瞬時降級；手動鎖定檔位不漂移。
+- **獨立低優先級預熱佇列與小窗口分片**（`nextFlushTier`／`takeQueueWindow`）：新增 `_pendingPrecache`，`precache()`／`prewarm()` 的 322 條預熱文案僅在 `urgent` 與 `visible` 佇列皆空時消化，可見文案命中預熱項時立即提升優先級；內置引擎每輪窗口上限 `visible/urgent ≤ 20`、`precache ≤ 10`（自備 API `160 / 80`）。
+- **真取消 `CancelToken` 看門狗與歸還佇列**：每輪 `_flush()` 建立獨立 `CancelToken` 並透傳至 `AiChatService.streamChat`；內置單條接收逾時收緊至 `25s`（自備維持 `60s`），整輪看門狗調整為 `75s`；逾時／切語言／清快取／銷毀服務時立即中止在飛 HTTP 流，並將未完成分塊連同寬度聲明歸還原佇列，杜絕殭屍 worker 併發踩踏。
+- **冷卻退避重試替代 `_failedOnce` 永久放棄**（`TranslationRetryTracker`）：按 `2s → 30s → 90s → 300s`（上限 5 分鐘，最多保留 2,000 條）冷卻退避並由單次計時器精準喚醒補譯，以 `queued` 旗標避免零延遲空轉；`_builtinTranslateOne` 遇空輸出或剝離元資訊後為空時改為顯式拋錯隔離重試。
+- **直連 Keep-Alive 連線池**（`AiChatService.streamChat`）：復用共享 `Dio` 實例（`idleTimeout: 30s`、`maxConnectionsPerHost: 12`），每筆請求逾時僅透過局部 `Options` 傳遞不改寫共享設定；切網或連線級錯誤自動重建連線池；代理請求仍維持獨立建連與釋放；`AiApiException` 實作 `HasHttpStatusCode` 零循環傳遞狀態碼。
+- **字幕／彈幕批次失敗優化**：`_translateBuiltinSubtitleBatch()` 單次逾時收緊至 `35s`，觸發熔斷降級時優先以新模型重試 1 次 JSON 批次；僅於格式或長度仍不符時才退回逐條模式，補齊透傳 `subtitleProxy` 與 `cancelToken`，改採 `4` 路有界併發並於連續 3 次瞬時故障後快速中止。
+- **實測驗證（Dart Keep-Alive，同閘道 `Index-Translate-2B`）**：
+  - 20 條併發（`c=10`）冷波：`20/20` 成功，總耗時 **`1.74s`**，均值 **`0.80s`**（P50 `0.98s`，最大 `1.06s`）
+  - 20 條併發（`c=10`）熱波（復用 TLS 連線）：`20/20` 成功，總耗時 **`1.07s`**，均值 **`0.49s`**（最大 `0.63s`，較冷波再降 39%）
+  - 20 行字幕 JSON 批次＋術語表強制提示：**`3.50s`**（TTFT `0.34s`，`20/20` 合法 JSON，術語全數命中）
+  - `auto` 檔對 `35B-A3B` 探活 `8s` 上限：`8.13s` 乾淨逾時並維持 `2B`
+  - `promptRevision` 維持 `11`，升級不清空既有翻譯快取。
+- **驗證**：`flutter analyze --no-pub` 0 error（改動與新增 11 檔 0 issues）；全量 `flutter test --no-pub` **331/331** 通過（新增 13 例單元測試，涵蓋熔斷器、三級佇列、窗口切片與退避追蹤）；README 45/45（3.11.2，6 bands）與跨語種／繁體／蒙文校驗全過。
+
 ## 3.11.1（2026-12-23）
 
 **`GlossaryMatcher` 效能重構：雙碼元前綴長度位掩碼索引＋單遍掃描＋O(1) 繁轉簡查找表＋零分配熱路徑；建索引快 7.6×、各類掃描快 102×～763×，匹配結果 100% 一致並保留既有快取。**

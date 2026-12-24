@@ -1,18 +1,18 @@
-### PiliBabel v3.11.1
+### PiliBabel v3.11.2
 
-**GlossaryMatcher performance overhaul: 7.6× faster index build and 102×–763× faster runtime scanning with 100% matching parity.**
+**Fixes slow and failing built-in translations with automatic model fallback, isolated precache queueing, real cancellation, backoff retries, Keep-Alive connection pooling, and concurrent subtitle fallback.**
 
-- **2-code-unit prefix-length bitmask index**: Replaces the coarse 1-char bucket `indexOf` scans (which grew to 5,265 forms per bucket on `s`, `「`, `a`, `t`, `c`) with a strict O(N) 2-code-unit prefix + 64-bit length bitmask index across pure ASCII (word-start triggered with end-boundary check before substring allocation), non-ASCII/mixed, single-char CJK, fragment fallback, and game-signal tables.
-- **Single-pass scanning**: Merges `detectActiveGames()` and `promptHints()` into one `_scanLine()` pass per text, eliminating 2×–3× redundant bucket scans on titles, long comments, subtitles, and danmaku batches (including `sharedBatchContext: true`).
-- **O(1) BMP normalization & zero-allocation hot paths**: Exposes `hantToHansTable` from `app_language.dart` to build a 128 KB `Uint16List(0x10000)` lookup table; rewrites `normalizeForm()` (zero-RegExp, returns the original string when already normalized) and `_normalizeWithMap()`; adds a zero-allocation single-candidate fast path in `resolve()`; drops ~360,000 temporary `Set` allocations during `_build()`.
+- **Root cause verified live**: Bilibili's public `Index-Translate-35B-A3B` endpoint suffered severe overload (`0/33` succeeded, 32 requests hit `HTTP 504 Gateway Time-out` at ~`30.3s`), and `Index-Translate-9B` timed out on `80%` of concurrent calls, while `Index-Translate-2B` on the same gateway succeeded `100%` (~`0.8s` single, `0.49s` warm Keep-Alive) with full glossary compliance, 20-line JSON subtitle batching, and multimodal cover-image support.
+- **Built-in model tier selector & circuit breaker**: Adds `Auto (Fastest / Smart Fallback)` (default), `2B`, `9B`, and `35B` under *Settings → AI Translation → Built-in model tier* (showing the live active model without clearing cache). `Auto` starts immediately on `Index-Translate-2B`, probes `35B`/`9B` asynchronously with an `8s` timeout cap, promotes only when healthy, and trips a `10`-minute cooldown back to `2B` after `2` consecutive transient failures (retrying the current request immediately on `2B`). `pingBuiltin()` now checks `2B` as a fallback so `outage_guard` avoids false outage alerts, and `describeImage` joins the same transient fallback.
+- **Isolated low-priority precache queue & windowed flushing**: Moves `precache()`/`prewarm()` (~322 strings) to `_pendingPrecache`, drained only when both `urgent` and `visible` queues are empty (promoting any string back to `visible` immediately if rendered). Caps each flush window (`≤ 20` visible/urgent, `≤ 10` precache on built-in; `160 / 80` on custom APIs).
+- **Real `CancelToken` watchdog & queue restoration**: Passes a per-flush `CancelToken` into `AiChatService.streamChat` and cancels in-flight streams on watchdog timeout (`75s`), language change, cache clear, or service close. Tightens built-in receive timeout to `25s` (custom stays `60s`) and restores unfinished chunks with their width hints to their original queue instead of dropping them or leaving zombie workers.
+- **Cooldown backoff retries & explicit empty-output errors**: Replaces `_failedOnce` (permanent drop after 2 failures) with `TranslationRetryTracker` (`2s → 30s → 90s → 300s`, capped at 2,000 entries, single wake-up timer, no zero-delay spin). Empty outputs after stripping meta-notes now throw `FormatException` for isolated retry instead of silently returning untranslated source text.
+- **Keep-Alive connection pooling**: `AiChatService.streamChat` reuses a shared direct `Dio` client (`idleTimeout: 30s`, `maxConnectionsPerHost: 12`) with per-request timeouts passed via local `Options`, rebuilding automatically on connectivity changes or connection-level errors while keeping proxy clients isolated. `AiApiException` implements `HasHttpStatusCode` for cycle-free status inspection.
+- **Subtitle / danmaku batch fallback hardening**: Tightens built-in JSON batch timeout to `35s`, retries the JSON batch once on the newly active model if circuit-breaker demotion fires, and falls back to per-line translation with `4`-way bounded concurrency, fast abort after `3` consecutive transient errors, and proper `subtitleProxy` + `cancelToken` forwarding.
 - **Cache preserved**: `promptRevision` stays at `11`, so upgrading users keep their existing translation cache.
-- **Measured Dart VM benchmarks (same real 34,684-term glossary)**:
-  - Index build `_build()` (3-run avg): `1,985.8 ms` → **`259.8 ms`** (**7.6× faster**, warm `168.6 ms`)
-  - Exact lookup × 5,000: `64.40 ms` → **`1.84 ms`** (**35.0× faster**)
-  - 16 UI feed titles (1-by-1 / batch): `128.44 / 128.26 ms` → **`0.55 / 0.38 ms`** (**233× / 338× faster**)
-  - 16 mixed English/game titles (1-by-1): `1,391.95 ms` → **`2.11 ms`** (**660× faster**)
-  - 10 long 500-char mixed comments: `4,401.28 ms` → **`5.77 ms`** (**763× faster**)
-  - 20 subtitle lines (batch / 1-by-1): `36.18 / 51.03 ms` → **`0.17 / 0.50 ms`** (**213× / 102× faster**)
-  - 200 danmaku pre-translation (10 chunks): `375.23 ms` → **`0.75 ms`** (**500× faster**)
-  - Matching parity verified identical (`HINTS_UI16`: `11/16`, `1,072` chars; `HINTS_SUB20`: `16` lines, `325` chars).
-- **Verification**: `flutter analyze --no-pub` reports 0 errors (0 issues in modified files); full `flutter test --no-pub` passes **318/318** (+3 regression tests); all 45 README consistency and script-hygiene checks pass.
+- **Measured live Dart Keep-Alive results (`Index-Translate-2B`)**:
+  - 20-item flush (`c=10`, cold wave): **`20/20`** in **`1.74s`** (avg **`0.80s`**, p50 `0.98s`, max `1.06s`)
+  - 20-item flush (`c=10`, warm reused TLS): **`20/20`** in **`1.07s`** (avg **`0.49s`**, max `0.63s`)
+  - 20-line subtitle JSON batch + forced glossary hints: **`20/20`** valid JSON in **`3.50s`** (TTFT `0.34s`, all glossary terms matched)
+  - `Auto` probe cap on overloaded `35B-A3B`: cleanly timed out at `8.13s` and remained on `2B`
+- **Verification**: `flutter analyze --no-pub` reports 0 errors (0 issues in all 11 modified/new files); full `flutter test --no-pub` passes **331/331** (+13 new tests); all 45 README consistency and script-hygiene checks pass.

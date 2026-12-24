@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.11.1
+## Nhật ký thay đổi: 2.6.x → 3.11.2
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -164,6 +164,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.10.22–3.10.35** — Đồng bộ PiliNara 2.2.1 & PiliPlus (`PiliBabelData` di động, chạm đúp hai ngón bật/tắt danmaku, SponsorBlock `bsb.prts.cc`, lọc danh sách, nút `skip`), dự phòng phụ đề không đứng hình, mã video BV duy nhất, sao chép bản dịch hiển thị và làm lại `GlossaryMatcher` (khử nhập nhằng ngữ cảnh, danh từ riêng 2 chữ, làm sạch Ruby/Wiki, tra ngược tìm kiếm và ngữ cảnh tiêu đề cho danmaku).
 - **3.11.0** — Tinh chỉnh khớp thuật ngữ (chuẩn hóa nguồn phồn→giản, +64 từ thông dụng chống khớp nhầm, dùng chung ngữ cảnh phụ đề/danmaku trong một video, truyền tiêu đề video cho phụ đề) và hoàn tất 3 đợt mở rộng từ điển chính thức đa ngôn ngữ (+8.818 trường, +5.685 mục đủ 5 ngôn ngữ lên 31.014 / 34.663 trên 20 tựa game; 34.684 mục nhúng gồm `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` và `imas`/`holo`/`niji`).
 - **3.11.1** — Tăng tốc `GlossaryMatcher` bằng chỉ mục mặt nạ bit tiền tố 2 đơn vị mã, quét một lượt ngữ cảnh/thuật ngữ, bảng O(1) BMP phồn→giản và đường dẫn nóng không cấp phát (xây chỉ mục nhanh hơn 7,6× còn ~260 ms, tra chính xác 35×, quét bảng tin/EN/phụ đề/danmaku 102×–660×, bình luận 500 ký tự nhanh hơn 763× còn 5,8 ms; kết quả khớp 100% và giữ nguyên bộ nhớ đệm).
+- **3.11.2** — Khắc phục dịch tích hợp chậm và lỗi: chọn cấp mô hình (`Auto / 2B / 9B / 35B`) kèm tự động chuyển dự phòng (mặc định `Index-Translate-2B`, thăm dò `35B/9B` nền, tự quay về khi 504), tách hàng đợi tải trước ưu tiên thấp theo cửa sổ nhỏ, hủy thật `CancelToken` (`25s/75s`), thử lại lùi thời gian (`2s→300s`), nhóm kết nối Keep-Alive và dự phòng phụ đề 4 luồng (20 mục nóng `1.07s` / TB `0.49s`, 20 dòng `3.50s`, giữ cache).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

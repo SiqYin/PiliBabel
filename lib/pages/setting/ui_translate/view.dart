@@ -455,6 +455,30 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                 onTap: () => _showTranslateProviderPicker(context, controller),
               );
             }),
+            // 内置官方模型档位：仅在内置引擎下展示。
+            Obx(() {
+              if (controller.uiTranslateProvider.value !=
+                  TranslateProvider.builtin) {
+                return const SizedBox.shrink();
+              }
+              final pref = controller.uiTranslateBuiltinModel.value;
+              final active = Get.isRegistered<UiTranslateService>()
+                  ? UiTranslateService.to.activeBuiltinModel.value
+                  : (pref.fixedModelId ?? BuiltinTranslate.defaultFallbackModel);
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.tune_outlined),
+                title: Text(uiTx('内置模型档位')),
+                subtitle: Text(
+                  pref == BuiltinTranslateModel.auto
+                      ? '${uiTx(pref.desc)} · ${uiTx('当前')}：$active'
+                      : uiTx(pref.desc),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    _showBuiltinModelPicker(context, controller),
+              );
+            }),
             Obx(() {
               final lang = appLanguageByCode(controller.uiTranslateLang.value);
               return Column(
@@ -923,6 +947,28 @@ Future<void> _showTranslateProviderPicker(
   picked = true;
   if (res != null) {
     controller.saveUiTranslateProvider(res);
+  }
+}
+
+/// 内置官方模型档位选择器（自动 / 2B / 9B / 35B）。
+Future<void> _showBuiltinModelPicker(
+  BuildContext context,
+  AiSettingController controller,
+) async {
+  final res = await showDialog<BuiltinTranslateModel>(
+    context: context,
+    builder: (context) => Obx(
+      () => SelectDialog<BuiltinTranslateModel>(
+        title: uiTx('内置模型档位'),
+        value: controller.uiTranslateBuiltinModel.value,
+        values: BuiltinTranslateModel.values
+            .map((e) => (e, uiTx(e.desc)))
+            .toList(),
+      ),
+    ),
+  );
+  if (res != null) {
+    controller.saveUiTranslateBuiltinModel(res);
   }
 }
 

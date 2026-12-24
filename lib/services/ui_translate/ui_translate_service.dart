@@ -205,16 +205,33 @@ class UiTranslateService extends GetxService {
   /// （见 [_flush] 顶部的取队列逻辑）。
   final Set<String> _pendingUrgent = <String>{};
 
+  /// **低优先级**预热队列（`precache` / `prewarm`）。
+  ///
+  /// 只有在 [_pendingUrgent] 与 [_pending] 都为空时才会被消化，
+  /// 避免后台 300+ 条菜单预热挤占首屏可见标题和评论。
+  final Set<String> _pendingPrecache = <String>{};
+
   /// 翻译缓存的写入进度（用于 UI 读取以触发 Obx 重建）。
   final RxInt revision = 0.obs;
   /// 目标语言代数：每次切语言 +1。整块 UI 想彻底换语言时用它当 key。
   final RxInt languageEpoch = 0.obs;
 
-  /// 已经失败过一次、**不再重试**的字符串（3.8.9）。
-  ///
-  /// 翻译失败时整批会被回填进 [_pending] 重试一次；进这里表示「已经重试过」，
-  /// 再失败就不再排队，避免坏请求把队列反复顶满。
-  final Set<String> _failedOnce = <String>{};
+  /// 当前实际生效的内置模型 ID（供设置页响应式展示）。
+  final RxString activeBuiltinModel =
+      BuiltinTranslate.defaultFallbackModel.obs;
+
+  /// 内置模型会话级熔断器与高档探活控制器。
+  final BuiltinModelCircuitBreaker _builtinBreaker =
+      BuiltinModelCircuitBreaker();
+
+  /// 失败后的冷却退避重试追踪器（2s → 30s → 90s → 300s，替代旧 `_failedOnce` 永久放弃）。
+  final TranslationRetryTracker _retryTracker = TranslationRetryTracker();
+
+  /// 唤醒冷却到期词条的单次定时器（无轮询）。
+  Timer? _retryWakeTimer;
+
+  /// 当前正在执行的 flush 的取消令牌；看门狗超时/切语言/清缓存时主动中止在飞流。
+  CancelToken? _activeFlushCancelToken;
 
   /// 正在翻译中标记，避免并发重复请求。
   bool _busy = false;
@@ -224,15 +241,23 @@ class UiTranslateService extends GetxService {
   /// 的 finally 不再释放新的忙标记、也不再干扰新语言的调度。
   int _flushSeq = 0;
 
-  /// 界面翻译单条请求的接收超时。`AiChatService.streamChat` 默认 10 分钟，
-  /// 一旦某条请求卡住，[_busy] 会长期为 true，后续所有语言的 flush 都被
-  /// `if (_busy) return;` 直接短路 —— 表现为「切语言后翻译彻底停摆，只能重启」。
-  /// 收紧到 60 秒，避免单条无限挂起。
-  static const Duration _flushReceiveTimeout = Duration(seconds: 60);
+  /// 界面翻译单条请求的接收超时。
+  /// 内置网关自身约 30.3s 触发 504，收紧到 25s 快速止损；自备 API 保持 60s。
+  static const Duration _builtinReceiveTimeout = Duration(seconds: 25);
+  static const Duration _customReceiveTimeout = Duration(seconds: 60);
 
-  /// 一轮 flush 的整体看门狗：即使个别请求的底层超时没触发，也会在此时限后
-  /// 释放忙标记并允许后续调度，避免翻译管道永久卡死。
-  static const Duration _flushWatchdog = Duration(seconds: 150);
+  Duration get _activeReceiveTimeout =>
+      usingBuiltinTranslate ? _builtinReceiveTimeout : _customReceiveTimeout;
+
+  /// 一轮 flush 的整体看门狗：配合小窗口分片与 `CancelToken` 真取消，
+  /// 到点立刻中止在飞请求并将未完成条目归还队列，杜绝僵尸并发踩踏。
+  static const Duration _flushWatchdog = Duration(seconds: 75);
+
+  /// 每轮 flush 的窗口上限：防止单轮持锁过久阻塞新滑出的可见文案。
+  static const int _builtinVisibleWindow = 20;
+  static const int _builtinPrecacheWindow = 10;
+  static const int _customVisibleWindow = _batchSize * _maxConcurrent;
+  static const int _customPrecacheWindow = _batchSize * (_maxConcurrent ~/ 2);
 
   Timer? _debounce;
   Timer? _persistTimer;
@@ -467,7 +492,7 @@ class UiTranslateService extends GetxService {
     '等待中',
   ];
 
-  /// 预热常用文案：开启翻译后调用，使这些串尽早进入缓存。
+  /// 预热常用文案：开启翻译后调用，走低优先级预热队列避免抢占首屏。
   void prewarm() {
     if (!enabled) return;
     // 原文语言（简体中文）下 `_tx` 根本不会请求我们的 API（见 _tx），没有可预热的东西
@@ -475,7 +500,9 @@ class UiTranslateService extends GetxService {
     var queued = false;
     for (final s in _commonPrewarm) {
       if (_cache.containsKey(s)) continue;
-      if (_pending.add(s)) queued = true;
+      if (_pending.contains(s) || _pendingUrgent.contains(s)) continue;
+      if (!_retryTracker.canAttempt(s)) continue;
+      if (_pendingPrecache.add(s)) queued = true;
     }
     if (queued) _scheduleFlush();
   }
@@ -519,6 +546,16 @@ class UiTranslateService extends GetxService {
     // 预热术语表索引：5 万多条形态的构建挪到启动后台，避免首帧卡死。
     // 只在已启用翻译时才需要；默认所有词表关闭，构建出来也是空表。
     warmGlossary();
+    _syncActiveBuiltinModel();
+    if (enabled &&
+        usingBuiltinTranslate &&
+        Pref.uiTranslateBuiltinModel == BuiltinTranslateModel.auto) {
+      Future<void>.delayed(const Duration(seconds: 2), () {
+        if (!enabled || !usingBuiltinTranslate) return;
+        if (Pref.uiTranslateBuiltinModel != BuiltinTranslateModel.auto) return;
+        unawaited(_maybeProbePreferredBuiltinModel());
+      });
+    }
   }
 
   @override
@@ -527,6 +564,9 @@ class UiTranslateService extends GetxService {
     _persistTimer?.cancel();
     _persistQueryTimer?.cancel();
     _revisionTimer?.cancel();
+    _retryWakeTimer?.cancel();
+    _activeFlushCancelToken?.cancel('service closed');
+    _activeFlushCancelToken = null;
     _persist();
     _persistQuery();
     super.onClose();
@@ -629,9 +669,14 @@ class UiTranslateService extends GetxService {
       if (langCode == 'vi' && vietnameseUiTranslation(src) != null) continue;
       if (langCode == 'mn-Mong' && mongolianUiTranslation(src) != null) continue;
       if (looksLikeNativeScript(src, nativeScript)) continue;
-      service._pending.add(src);
+      if (service._pending.contains(src) ||
+          service._pendingUrgent.contains(src)) {
+        continue;
+      }
+      if (!service._retryTracker.canAttempt(src)) continue;
+      service._pendingPrecache.add(src);
     }
-    if (service._pending.isNotEmpty) service._scheduleFlush();
+    if (service._pendingPrecache.isNotEmpty) service._scheduleFlush();
   }
   /// [precache] 的延迟版：等首屏渲染完再排队。
   ///
@@ -710,6 +755,10 @@ class UiTranslateService extends GetxService {
     if (glossary != null) return glossary;
     final hit = _cache[src];
     if (hit != null) return hit;
+    // 冷却期内不重复入队（防止 Obx 重建风暴）；到期后由 _retryWakeTimer 自动唤醒补翻。
+    if (!_retryTracker.canAttempt(src)) return src;
+    // 若该串正躺在低优先级预热队列里，立即提升到可见队列优先翻译。
+    _pendingPrecache.remove(src);
     // 尚未翻译：先显示原文，排进待翻队列。
     if (_pending.add(src)) _scheduleFlush();
     // 记录入队宽度：flush 时按它选简称/全称（见 _pendingWidth）。
@@ -748,9 +797,10 @@ class UiTranslateService extends GetxService {
     }
     final hit = _cache[src];
     if (hit != null) return hit;
-    // 未翻译：先显示原文，但排进优先队列；同时把它从普通队列里摘掉，
-    // 避免同一串文字被两个队列各翻一次。
+    // 未翻译：先显示原文，但排进优先队列；同时把它从普通/预热队列里摘掉，
+    // 避免同一串文字被多个队列各翻一次。
     _pending.remove(src);
+    _pendingPrecache.remove(src);
     _pendingWidth.remove(src);
     // 优先队列按 wide 选型（与上方内联查询一致）。
     _pendingWidth[src] = UiTextWidth.wide;
@@ -992,6 +1042,7 @@ class UiTranslateService extends GetxService {
     if (!enabled) {
       _pending.clear();
       _pendingUrgent.clear();
+      _pendingPrecache.clear();
       return;
     }
     // 优先队列不攒批、不防抖：用户正对着更新弹窗等译文，越早发越好。
@@ -1000,7 +1051,7 @@ class UiTranslateService extends GetxService {
       _flush();
       return;
     }
-    // 攒满一批立即开翻，避免大批量（如切换语言）时干等防抖窗口
+    // 可见队列攒满一批立即开翻，避免大批量（如切换语言）时干等防抖窗口。
     if (_pending.length >= _effectiveBatchSize) {
       _debounce?.cancel();
       _flush();
@@ -1011,12 +1062,45 @@ class UiTranslateService extends GetxService {
     _debounce = Timer(_debounceWindow, _flush);
   }
 
+  /// 为处于退避冷却中的词条安排单一唤醒定时器（无轮询）。
+  void _scheduleRetryWakeup() {
+    final delay = _retryTracker.delayUntilNextRetry();
+    if (delay == null) return;
+    _retryWakeTimer?.cancel();
+    _retryWakeTimer = Timer(delay, () {
+      if (!enabled || isSourceLanguage) return;
+      final ready = _retryTracker.takeReadyForRetry();
+      var queued = false;
+      for (final s in ready) {
+        if (_cache.containsKey(s)) {
+          _retryTracker.markSucceeded(s);
+          continue;
+        }
+        if (_pendingUrgent.contains(s) || _pendingPrecache.contains(s)) {
+          continue;
+        }
+        if (_pending.add(s)) queued = true;
+      }
+      if (queued) _scheduleFlush();
+      // 若仍有冷却未到的条目，继续排下一次精准唤醒。
+      if (_retryTracker.delayUntilNextRetry() != null) {
+        _scheduleRetryWakeup();
+      }
+    });
+  }
+
   Future<void> _flush() async {
-    if (_busy || (_pending.isEmpty && _pendingUrgent.isEmpty)) return;
+    if (_busy ||
+        (_pending.isEmpty &&
+            _pendingUrgent.isEmpty &&
+            _pendingPrecache.isEmpty)) {
+      return;
+    }
     // 关闭时（含已排队未触发的防抖）绝不再发请求，保护用户 API 额度
     if (!enabled) {
       _pending.clear();
       _pendingUrgent.clear();
+      _pendingPrecache.clear();
       return;
     }
     ensureGlossaryReady();
@@ -1026,32 +1110,50 @@ class UiTranslateService extends GetxService {
     // 否则用户在请求返回前切换了语言，老语言译文会以新语言的名义落进缓存，
     // 表现为「切到 B 后个别文本还留在 A」。
     final reqLang = currentLanguage.code;
+    final cancelToken = CancelToken();
+    _activeFlushCancelToken = cancelToken;
+    var aborted = false;
+    final completedChunks = <int>{};
+    TranslationQueueTier? pickedTier;
+    var chunks = const <List<String>>[];
+    var batchWidths = const <String, UiTextWidth>{};
     try {
-      // **队列选择**：优先队列（更新弹窗这类「用户正盯着看」的）先翻，
-      // 但两队列都非空时**交替**取——排他取空曾让预热把下拉刷新的新标题
-      // 饿死 15~40s（PROGRESS-3.6.4-3.6.7 §六）。策略见
-      // [nextFlushFromUrgent]（纯函数，带回归测试）。
-      final fromUrgent = nextFlushFromUrgent(
+      // **队列分级 + 小窗口切片**：
+      // urgent 与 visible 交替防饿死；precache 仅在二者皆空时按更小窗口消化。
+      pickedTier = nextFlushTier(
         urgentNotEmpty: _pendingUrgent.isNotEmpty,
-        pendingNotEmpty: _pending.isNotEmpty,
+        visibleNotEmpty: _pending.isNotEmpty,
+        precacheNotEmpty: _pendingPrecache.isNotEmpty,
         lastFlushTookUrgent: _lastFlushTookUrgent,
       );
-      _lastFlushTookUrgent = fromUrgent;
-      final Set<String> source;
-      if (fromUrgent) {
-        source = _pendingUrgent;
-      } else {
-        source = _pending;
+      if (pickedTier == null) return;
+      if (pickedTier != TranslationQueueTier.precache) {
+        _lastFlushTookUrgent = pickedTier == TranslationQueueTier.urgent;
       }
-      final batch = source.toList(growable: false);
-      source.clear();
+      final Set<String> source = switch (pickedTier) {
+        TranslationQueueTier.urgent => _pendingUrgent,
+        TranslationQueueTier.visible => _pending,
+        TranslationQueueTier.precache => _pendingPrecache,
+      };
+      final int windowLimit = switch (pickedTier) {
+        TranslationQueueTier.precache =>
+          usingBuiltinTranslate
+              ? _builtinPrecacheWindow
+              : _customPrecacheWindow,
+        _ =>
+          usingBuiltinTranslate ? _builtinVisibleWindow : _customVisibleWindow,
+      };
+      final batch = takeQueueWindow(source, windowLimit);
 
       // 带走这一批的宽度声明（普通队列按 _tx 入队时的宽度；优先队列全是 wide）
-      final batchWidths = <String, UiTextWidth>{
+      batchWidths = <String, UiTextWidth>{
         for (final s in batch) s: _pendingWidth[s] ?? UiTextWidth.normal,
       };
       for (final s in batch) {
-        _pendingWidth.remove(s);
+        // 若同名字符串仍留在其他队列里，保留宽度声明；这里通常只有一份。
+        if (!_pending.contains(s) && !_pendingUrgent.contains(s)) {
+          _pendingWidth.remove(s);
+        }
       }
 
       final uncached = batch
@@ -1059,28 +1161,25 @@ class UiTranslateService extends GetxService {
           .toSet()
           .toList(growable: false);
       if (uncached.isEmpty) {
-        // 这一批全是缓存命中：立即把机会让给剩下的队列
-        if (seq == _flushSeq) {
-          _busy = false;
-          if (_pending.isNotEmpty || _pendingUrgent.isNotEmpty) _scheduleFlush();
-        }
         return;
       }
 
       // 切成小批
-      final chunks = <List<String>>[];
+      final builtChunks = <List<String>>[];
       for (var i = 0; i < uncached.length; i += _effectiveBatchSize) {
         final end = i + _effectiveBatchSize < uncached.length
             ? i + _effectiveBatchSize
             : uncached.length;
-        chunks.add(uncached.sublist(i, end));
+        builtChunks.add(uncached.sublist(i, end));
       }
+      chunks = builtChunks;
 
       // worker 池：每块一返回就写缓存 + 递增 revision（渐进刷新），
       // 不再等整批全部完成，首屏因此更早出现译文。
       var next = 0;
       Future<void> worker() async {
         while (true) {
+          if (aborted || cancelToken.isCancelled || seq != _flushSeq) return;
           final my = next;
           if (my >= chunks.length) return;
           next++;
@@ -1092,23 +1191,35 @@ class UiTranslateService extends GetxService {
               widths: {
                 for (final s in chunk) s: batchWidths[s] ?? UiTextWidth.normal,
               },
-              receiveTimeout: _flushReceiveTimeout,
+              receiveTimeout: _activeReceiveTimeout,
+              cancelToken: cancelToken,
             );
           } catch (e, st) {
-            translated = const <String>[];
-            logger.w('翻译批次失败', error: e, stackTrace: st);
-            // 3.8.9：失败的这批**回填队列重试一次**。原来失败即丢弃，
-            // 这些文案会一直停在原文，直到界面重建才重新入队。
-            for (final s in chunk) {
-              if (_failedOnce.add(s)) _pending.add(s);
+            if (aborted || cancelToken.isCancelled || seq != _flushSeq) {
+              // 主动取消/看门狗中止：交由外层归还队列，不计入失败退避。
+              return;
             }
+            translated = const <String>[];
+            completedChunks.add(my);
+            logger.w('翻译批次失败', error: e, stackTrace: st);
+            for (final s in chunk) {
+              _retryTracker.recordFailure(s);
+            }
+            _scheduleRetryWakeup();
+            continue;
           }
+          if (aborted || cancelToken.isCancelled || seq != _flushSeq) return;
+          completedChunks.add(my);
           var changed = false;
           for (var j = 0; j < chunk.length && j < translated.length; j++) {
             final value = translated[j].trim();
             if (value.isNotEmpty && value != chunk[j]) {
               _putCache(reqLang, chunk[j], value);
+              _retryTracker.markSucceeded(chunk[j]);
               changed = true;
+            } else if (value.isEmpty && _hasTranslatableText(chunk[j])) {
+              _retryTracker.recordFailure(chunk[j]);
+              _scheduleRetryWakeup();
             }
           }
           // 3.8.9：模型少返回几条时，那几条会永远停在原文且没有任何提示。
@@ -1119,6 +1230,10 @@ class UiTranslateService extends GetxService {
               '译文条数与请求条数不一致',
               error: 'asked=${chunk.length} got=${translated.length}',
             );
+            for (var j = translated.length; j < chunk.length; j++) {
+              _retryTracker.recordFailure(chunk[j]);
+            }
+            _scheduleRetryWakeup();
           }
           if (changed) {
             // 语言已经换掉时不再刷新界面：这批译文属于老语言，落进它自己的桶
@@ -1136,21 +1251,50 @@ class UiTranslateService extends GetxService {
           (_) => worker(),
         ),
       ).timeout(_flushWatchdog);
+    } on TimeoutException catch (e, st) {
+      aborted = true;
+      cancelToken.cancel('flush watchdog timeout');
+      lastError.value = e.toString();
+      logger.e('界面翻译看门狗超时，已中止本轮并归还剩余项', error: e, stackTrace: st);
+      if (seq == _flushSeq && pickedTier != null) {
+        final Set<String> restoreTarget = switch (pickedTier) {
+          TranslationQueueTier.urgent => _pendingUrgent,
+          TranslationQueueTier.visible => _pending,
+          TranslationQueueTier.precache => _pendingPrecache,
+        };
+        for (var i = 0; i < chunks.length; i++) {
+          if (completedChunks.contains(i)) continue;
+          for (final s in chunks[i]) {
+            if (_cache.containsKey(s)) continue;
+            if (_pendingUrgent.contains(s) || _pending.contains(s)) continue;
+            restoreTarget.add(s);
+            final w = batchWidths[s];
+            if (w != null && pickedTier != TranslationQueueTier.precache) {
+              _pendingWidth[s] = w;
+            }
+          }
+        }
+      }
     } catch (e, st) {
       lastError.value = e.toString();
       logger.e('界面翻译失败', error: e, stackTrace: st);
       // 不自动重试，避免 API 未配置/持续失败时无限自旋；
       // 这些字符串仍显示原文，待下次界面重建时经 tx 自动重新排队。
     } finally {
+      if (identical(_activeFlushCancelToken, cancelToken)) {
+        _activeFlushCancelToken = null;
+      }
       // 只有「当前这一轮」才允许释放忙标记并继续调度：切换目标语言时
       // resetForNewLanguage 会自增 _flushSeq 并已把 _busy 复位，旧的一轮
       // 回来后不能把新语言的忙标记误置 false，也不能抢着调度。
       if (seq == _flushSeq) {
         _busy = false;
         _persist();
-        // 两个队列都要接着跑：优先队列非空时 _flush 会先取它，所以这里
-        // 只要有一个非空就再排一次即可。
-        if (_pending.isNotEmpty || _pendingUrgent.isNotEmpty) _scheduleFlush();
+        if (_pending.isNotEmpty ||
+            _pendingUrgent.isNotEmpty ||
+            _pendingPrecache.isNotEmpty) {
+          _scheduleFlush();
+        }
       }
     }
   }
@@ -1198,8 +1342,58 @@ class UiTranslateService extends GetxService {
   static String get translateApiKey => usingBuiltinTranslate
       ? BuiltinTranslate.apiKey
       : Pref.uiTranslateApiKey;
-  static String get translateModel =>
-      usingBuiltinTranslate ? BuiltinTranslate.model : Pref.uiTranslateModel;
+  static String get translateModel {
+    if (!usingBuiltinTranslate) return Pref.uiTranslateModel;
+    if (Get.isRegistered<UiTranslateService>()) {
+      return to._resolveBuiltinModel();
+    }
+    return Pref.uiTranslateBuiltinModel.fixedModelId ??
+        BuiltinTranslate.defaultFallbackModel;
+  }
+
+  /// 纯读取当前应使用的内置模型（不在 build 期间写 Rx，避免重建异常）。
+  String _resolveBuiltinModel() =>
+      _builtinBreaker.resolveModel(Pref.uiTranslateBuiltinModel);
+
+  void _syncActiveBuiltinModel() {
+    final resolved = _resolveBuiltinModel();
+    if (activeBuiltinModel.value != resolved) {
+      activeBuiltinModel.value = resolved;
+    }
+  }
+
+  void _recordBuiltinSuccess(String modelId) {
+    _builtinBreaker.recordSuccess(modelId);
+    _syncActiveBuiltinModel();
+  }
+
+  ({bool demoted, String activeModel}) _recordBuiltinFailure(String modelId) {
+    final res = _builtinBreaker.recordFailure(modelId);
+    _syncActiveBuiltinModel();
+    return res;
+  }
+
+  /// 设置页切换内置模型档位时调用：复位熔断状态，自动档触发一次非阻塞探活。
+  void onBuiltinModelPreferenceChanged() {
+    _builtinBreaker.reset();
+    _syncActiveBuiltinModel();
+    if (enabled &&
+        usingBuiltinTranslate &&
+        Pref.uiTranslateBuiltinModel == BuiltinTranslateModel.auto) {
+      unawaited(_maybeProbePreferredBuiltinModel(force: true));
+    }
+  }
+
+  Future<void> _maybeProbePreferredBuiltinModel({bool force = false}) async {
+    if (!enabled || !usingBuiltinTranslate) return;
+    if (Pref.uiTranslateBuiltinModel != BuiltinTranslateModel.auto) return;
+    await _builtinBreaker.probePreferredModel(
+      _pingBuiltinModel,
+      timeout: BuiltinModelCircuitBreaker.defaultProbeTimeout,
+      force: force,
+    );
+    _syncActiveBuiltinModel();
+  }
 
   /// 内置引擎**逐条**请求；自备引擎按 [_batchSize] 批量。
   ///
@@ -1280,18 +1474,66 @@ class UiTranslateService extends GetxService {
 
   /// 探测内置官方模型（Index-Translate）是否可用。
   ///
-  /// 走一次最小的真实翻译请求：拿到任意一段非空输出就算通，任何异常、超时、
-  /// 空输出都算不通。它判断的是「官方接口本身挂没挂」，所以**不读用户当前的
-  /// 引擎设置**，永远打官方地址 —— 用户已经切到自备 API 时也要能测出官方恢复了。
+  /// 走一次最小的真实翻译请求：拿到任意一段非空输出就算通。
+  /// 先探测当前活跃模型（10s）；若失败且不是兜底 `2B`，再探测 `2B`（10s）——
+  /// 只要 `2B` 可用即视为官方服务在线并同步熔断高档模型，避免 `35B` 过载时
+  /// 误报「全站不可用」。
   static Future<bool> pingBuiltin() async {
+    final primary = Get.isRegistered<UiTranslateService>()
+        ? to._resolveBuiltinModel()
+        : (Pref.uiTranslateBuiltinModel.fixedModelId ??
+              BuiltinTranslate.defaultFallbackModel);
+    final okPrimary = await _pingBuiltinModel(
+      primary,
+      const Duration(seconds: 10),
+    );
+    if (okPrimary) {
+      if (Get.isRegistered<UiTranslateService>()) {
+        to._recordBuiltinSuccess(primary);
+      }
+      return true;
+    }
+    if (primary == BuiltinTranslate.defaultFallbackModel) {
+      return false;
+    }
+    final okFallback = await _pingBuiltinModel(
+      BuiltinTranslate.defaultFallbackModel,
+      const Duration(seconds: 10),
+    );
+    if (okFallback && Get.isRegistered<UiTranslateService>()) {
+      final service = to;
+      for (var i = 0; i < BuiltinModelCircuitBreaker.defaultFailureThreshold; i++) {
+        service._recordBuiltinFailure(primary);
+      }
+      service._recordBuiltinSuccess(BuiltinTranslate.defaultFallbackModel);
+    }
+    return okFallback;
+  }
+
+  static Future<bool> _pingBuiltinModel(
+    String modelId,
+    Duration timeout,
+  ) async {
+    final cancelToken = CancelToken();
     try {
-      return await _pingBuiltinOnce().timeout(const Duration(seconds: 15));
+      return await _pingBuiltinOnce(modelId, timeout, cancelToken).timeout(
+        timeout,
+        onTimeout: () {
+          cancelToken.cancel('ping timeout');
+          return false;
+        },
+      );
     } catch (_) {
+      cancelToken.cancel('ping failed');
       return false;
     }
   }
 
-  static Future<bool> _pingBuiltinOnce() async {
+  static Future<bool> _pingBuiltinOnce(
+    String modelId,
+    Duration timeout,
+    CancelToken cancelToken,
+  ) async {
     final buf = StringBuffer();
     await for (final chunk in AiChatService.streamChat(
       messages: const [
@@ -1301,15 +1543,135 @@ class UiTranslateService extends GetxService {
         },
         {'role': 'user', 'content': '你好'},
       ],
-      model: BuiltinTranslate.model,
+      model: modelId,
       apiUrl: BuiltinTranslate.apiUrl,
       apiKey: BuiltinTranslate.apiKey,
       extraBody: const <String, dynamic>{'enable_thinking': false},
+      receiveTimeout: timeout,
+      cancelToken: cancelToken,
     )) {
       buf.write(chunk);
-      if (buf.toString().trim().isNotEmpty) return true;
+      if (buf.toString().trim().isNotEmpty) {
+        cancelToken.cancel('ping got first chunk');
+        return true;
+      }
     }
     return buf.toString().trim().isNotEmpty;
+  }
+
+  Future<String> _builtinTranslateOne(
+    String src, {
+    required bool bridgeMongolian,
+    required String lang,
+    required String rule,
+    required String labelRule,
+    required String context,
+    required String contextOnlyJson,
+    required List<String> contextLines,
+    String? contextHint,
+    Duration? receiveTimeout,
+    required bool subtitleMode,
+    SubtitleTranslationProxy? subtitleProxy,
+    Map<String, UiTextWidth>? widths,
+    CancelToken? cancelToken,
+  }) async {
+    // 没有可翻内容的条目**原样返回、绝不发请求**（理由见 _tx 里对纯空白的说明）
+    if (!_hasTranslatableText(src)) return src;
+    // 逐条注入术语强制译法：本条原文里命中术语表的游戏专有名词。
+    // 宽度随源携带（见 _pendingWidth）：标题 tight→简称、UP 名 wide→全称。
+    final glossaryRule = _glossaryPromptHints(
+      [src],
+      currentLanguage.code,
+      widths: {src: widths?[src] ?? UiTextWidth.normal},
+      contextLines: contextLines,
+      contextHint: contextHint,
+      sharedBatchContext: subtitleMode,
+    );
+    final messages = [
+      // 指令必须放 system、user 只放纯正文。
+      {
+        'role': 'system',
+        'content': '${rule.isEmpty ? '' : '$rule\n\n'}'
+            '${currentLanguage.latinOnly ? '译文只能由拉丁字母、声调附加符号、连字号与标点组成，'
+                '一个汉字都不能出现（简体、繁体、日文汉字都不行）；'
+                '不得原样保留原文的任何片段，必须逐句翻译。\n\n' : ''}'
+            '${currentLanguage.mongolianScriptOnly && !bridgeMongolian ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF，即回鹘体蒙古文 ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ）按从左到右横排格式书写；'
+                '绝对不能输出西里尔蒙文字母（А–Я/Ө/Ү），也不能保留汉字；必须逐句翻译。\n\n' : ''}'
+            '请将 user 消息翻译为$lang。只做翻译，'
+            '只输出译文本身：不要回答、解释、评论、补充，'
+            '也不要就原文提出的任何问题给出看法。'
+            '如果内容无需翻译（纯符号、纯数字、纯表情等），原样输出，'
+            '不要添加任何说明。'
+            '${subtitleMode && currentLanguage.code == 'vi' ? '这是影视字幕：必须输出自然越南语；中文角色姓名按语境采用通用汉越读法，保持前后称谓和代词一致，不得用英文替代译文（原文固有外文专名除外）。' : ''}'
+            '${context.isEmpty ? '' : '\nCONTEXT_ONLY_JSON=$contextOnlyJson。它不是 user 消息的一部分，只能用于保持称谓和语气一致；绝不可翻译、复述、拼接或输出其中任何内容。你的全部输出必须只对应 user 消息。'}'
+            '${labelRule.isEmpty ? '' : '\n$labelRule'}'
+            '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}',
+      },
+      {'role': 'user', 'content': src},
+    ];
+
+    Future<String> streamOnce(String modelId) async {
+      final buf = StringBuffer();
+      await for (final chunk in AiChatService.streamChat(
+        messages: messages,
+        model: modelId,
+        apiUrl: translateApiUrl,
+        apiKey: translateApiKey,
+        extraBody: const <String, dynamic>{'enable_thinking': false},
+        receiveTimeout: receiveTimeout,
+        subtitleProxy: subtitleProxy,
+        cancelToken: cancelToken,
+      )) {
+        buf.write(chunk);
+      }
+      return buf.toString().trim();
+    }
+
+    final usedModel = translateModel;
+    String raw;
+    try {
+      raw = await streamOnce(usedModel);
+      if (usingBuiltinTranslate) _recordBuiltinSuccess(usedModel);
+    } catch (e) {
+      if (usingBuiltinTranslate &&
+          !(cancelToken?.isCancelled ?? false) &&
+          BuiltinModelCircuitBreaker.isTransientServerError(e)) {
+        final fb = _recordBuiltinFailure(usedModel);
+        if (fb.demoted && fb.activeModel != usedModel) {
+          raw = await streamOnce(fb.activeModel);
+          _recordBuiltinSuccess(fb.activeModel);
+        } else {
+          rethrow;
+        }
+      } else {
+        rethrow;
+      }
+    }
+
+    // 安全网：模型会在译文中间插入自己的说明句（见 _stripMetaNotes）。
+    var out = _stripMetaNotes(raw).trim();
+    if (currentLanguage.latinOnly && out.isNotEmpty && containsHan(out)) {
+      final stricter = await _retranslateLatinOnly(
+        src,
+        receiveTimeout: receiveTimeout,
+        subtitleProxy: subtitleProxy,
+        cancelToken: cancelToken,
+      );
+      if (stricter != null &&
+          stricter.isNotEmpty &&
+          !containsHan(stricter)) {
+        out = stricter;
+      }
+    }
+    if (out.isEmpty && _hasTranslatableText(src)) {
+      // 不再静默返回原文：交由上层隔离重试（UI 走退避队列，字幕走分块重试）。
+      throw FormatException(
+        subtitleMode
+            ? 'Subtitle translation returned nothing'
+            : 'Empty translation output',
+      );
+    }
+    return out.isEmpty ? src : out;
   }
 
   Future<List<String>> _builtinTranslate(
@@ -1320,6 +1682,8 @@ class UiTranslateService extends GetxService {
     bool subtitleMode = false,
     SubtitleTranslationProxy? subtitleProxy,
     Map<String, UiTextWidth>? widths,
+    CancelToken? cancelToken,
+    int concurrency = 1,
   }) async {
     final bridgeMongolian =
         usingBuiltinTranslate && currentLanguage.code == 'mn-Mong';
@@ -1330,102 +1694,101 @@ class UiTranslateService extends GetxService {
     final rule = currentLanguage.scriptRule;
     final labelRule = _japaneseLabelRule;
     final context = contextLines.join('\n').trim();
-    final results = <String>[];
-    for (final src in sources) {
-      // 字幕模式在中途被关闭时立刻中止，而不是把剩余行继续发出去。
-      if (!enabled) throw StateError('Translation is disabled');
-      // 没有可翻内容的条目**原样返回、绝不发请求**（理由见 _tx 里对纯空白的说明）
-      if (!_hasTranslatableText(src)) {
-        results.add(src);
-        continue;
-      }
-      final buf = StringBuffer();
-      // 逐条注入术语强制译法：本条原文里命中术语表的游戏专有名词。
-      // 宽度随源携带（见 _pendingWidth）：标题 tight→简称、UP 名 wide→全称。
-      final glossaryRule = _glossaryPromptHints(
-        [src],
-        currentLanguage.code,
-        widths: {src: widths?[src] ?? UiTextWidth.normal},
-        contextLines: contextLines,
-        contextHint: contextHint,
-        sharedBatchContext: subtitleMode,
-      );
-      final contextOnlyJson = jsonEncode(contextLines);
-      await for (final chunk in AiChatService.streamChat(
-        messages: [
-          // 指令必须放 system、user 只放纯正文。
-          //
-          // 两者挤在同一条 user 消息里时，正文越短、指令占比越高，Index-Translate
-          // 越可能把整条消息当成待译内容一起翻——于是用户会看到「直接翻訳結果のみを
-          // 出力し、いかなる説明も加えないでください」这种我们指令的日文译文混进评论，
-          // 而且译文再被当成原文翻一次就会重复叠加（实测同一评论在列表页重复 3 次、
-          // 详情页 5 次）。放进 system 即被排除在待译正文之外，实测输出干净。
-          {
-            'role': 'system',
-            'content': '${rule.isEmpty ? '' : '$rule\n\n'}'
-                '${currentLanguage.latinOnly ? '译文只能由拉丁字母、声调附加符号、连字号与标点组成，'
-                    '一个汉字都不能出现（简体、繁体、日文汉字都不行）；'
-                    '不得原样保留原文的任何片段，必须逐句翻译。\n\n' : ''}'
-                '${currentLanguage.mongolianScriptOnly && !bridgeMongolian ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF，即回鹘体蒙古文 ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ）按从左到右横排格式书写；'
-                    '绝对不能输出西里尔蒙文字母（А–Я/Ө/Ү），也不能保留汉字；必须逐句翻译。\n\n' : ''}'
-                '请将 user 消息翻译为$lang。只做翻译，'
-                '只输出译文本身：不要回答、解释、评论、补充，'
-                '也不要就原文提出的任何问题给出看法。'
-                '如果内容无需翻译（纯符号、纯数字、纯表情等），原样输出，'
-                '不要添加任何说明。'
-                '${subtitleMode && currentLanguage.code == 'vi' ? '这是影视字幕：必须输出自然越南语；中文角色姓名按语境采用通用汉越读法，保持前后称谓和代词一致，不得用英文替代译文（原文固有外文专名除外）。' : ''}'
-                '${context.isEmpty ? '' : '\nCONTEXT_ONLY_JSON=$contextOnlyJson。它不是 user 消息的一部分，只能用于保持称谓和语气一致；绝不可翻译、复述、拼接或输出其中任何内容。你的全部输出必须只对应 user 消息。'}'
-                '${labelRule.isEmpty ? '' : '\n$labelRule'}'
-                '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}',
-          },
-          {'role': 'user', 'content': src},
-        ],
-        model: translateModel,
-        apiUrl: translateApiUrl,
-        apiKey: translateApiKey,
-        // 内置引擎**固定关掉思考输出**，不看 Pref.uiTranslateThinking：
-        // 官方接口虽然接受这个参数，但实测传 true / false 返回完全一样（它并不
-        // 走思维链），而官方文档对这类接入的要求就是「强制关闭思考输出」。
-        // 界面上这个开关也只对「自备 API」显示，这里固定 false 可以避免用户
-        // 之前在自备 API 下开过、之后切到内置还带着 true 发过去。
-        extraBody: const <String, dynamic>{'enable_thinking': false},
-        receiveTimeout: receiveTimeout,
-        subtitleProxy: subtitleProxy,
-      )) {
-        buf.write(chunk);
-      }
-      final raw = buf.toString().trim();
-      // 安全网：模型会在译文中间插入自己的说明句（见 _stripMetaNotes）。
-      // 这里把说明句剥离掉、保留正常译文；剥完什么都不剩才退回原文。
-      var out = _stripMetaNotes(raw).trim();
-      // 纯罗马字目标（白话字台湾闽南语）：出现任何汉字都算没翻好。
-      // 实测模型会把简体/繁体原文整条或半条照抄进译文（用户报的「有的仍掺杂
-      // 繁体甚至简体、有的干脆不翻」），提示词之外必须再复核一次并重发。
-      if (currentLanguage.latinOnly && out.isNotEmpty && containsHan(out)) {
-        final stricter = await _retranslateLatinOnly(
-          src,
-          receiveTimeout: receiveTimeout,
-          subtitleProxy: subtitleProxy,
+    final contextOnlyJson = jsonEncode(contextLines);
+    final effectiveConcurrency =
+        sources.length <= 1 || concurrency <= 1
+            ? 1
+            : (concurrency < sources.length ? concurrency : sources.length);
+
+    List<String> results;
+    if (effectiveConcurrency == 1) {
+      results = <String>[];
+      for (final src in sources) {
+        if (!enabled) throw StateError('Translation is disabled');
+        if (cancelToken?.isCancelled ?? false) {
+          throw DioException.requestCancelled(
+            requestOptions: RequestOptions(),
+            reason: 'cancelled',
+          );
+        }
+        results.add(
+          await _builtinTranslateOne(
+            src,
+            bridgeMongolian: bridgeMongolian,
+            lang: lang,
+            rule: rule,
+            labelRule: labelRule,
+            context: context,
+            contextOnlyJson: contextOnlyJson,
+            contextLines: contextLines,
+            contextHint: contextHint,
+            receiveTimeout: receiveTimeout,
+            subtitleMode: subtitleMode,
+            subtitleProxy: subtitleProxy,
+            widths: widths,
+            cancelToken: cancelToken,
+          ),
         );
-        if (stricter != null &&
-            stricter.isNotEmpty &&
-            !containsHan(stricter)) {
-          out = stricter;
+      }
+    } else {
+      final slots = List<String?>.filled(sources.length, null);
+      var next = 0;
+      var consecutiveTransient = 0;
+      var stop = false;
+      Object? firstError;
+      Future<void> worker() async {
+        while (!stop) {
+          if (!enabled) throw StateError('Translation is disabled');
+          if (cancelToken?.isCancelled ?? false) {
+            throw DioException.requestCancelled(
+              requestOptions: RequestOptions(),
+              reason: 'cancelled',
+            );
+          }
+          final i = next;
+          if (i >= sources.length) return;
+          next++;
+          try {
+            slots[i] = await _builtinTranslateOne(
+              sources[i],
+              bridgeMongolian: bridgeMongolian,
+              lang: lang,
+              rule: rule,
+              labelRule: labelRule,
+              context: context,
+              contextOnlyJson: contextOnlyJson,
+              contextLines: contextLines,
+              contextHint: contextHint,
+              receiveTimeout: receiveTimeout,
+              subtitleMode: subtitleMode,
+              subtitleProxy: subtitleProxy,
+              widths: widths,
+              cancelToken: cancelToken,
+            );
+            consecutiveTransient = 0;
+          } catch (e) {
+            firstError ??= e;
+            if (BuiltinModelCircuitBreaker.isTransientServerError(e)) {
+              consecutiveTransient++;
+              if (consecutiveTransient >= 3) {
+                stop = true;
+                return;
+              }
+            } else {
+              stop = true;
+              return;
+            }
+          }
         }
       }
-      if (out.isEmpty && _hasTranslatableText(src)) {
-        if (subtitleMode) {
-          // 字幕绝不能把「空译文」当成原文持久化：那会让整块永远失败，
-          // 而且重试也翻不过去。以前静默返回原文，上层只看到含糊的
-          // 「译文与原文相同」，3.7.2 起改成明确抛错。
-          throw const FormatException('Subtitle translation returned nothing');
-        }
-        // 界面文案相反：一条翻译失败不该让整批 UI 文案全部重试，
-        // 原文兜底才是正确行为（_flush 会对整批做失败隔离）。
-        results.add(src);
-        continue;
+
+      await Future.wait(
+        List.generate(effectiveConcurrency, (_) => worker()),
+      );
+      if (firstError != null || slots.any((e) => e == null)) {
+        throw firstError ?? const FormatException('Incomplete translation');
       }
-      results.add(out.isEmpty ? src : out);
+      results = slots.cast<String>();
     }
     return _finalizeMongolianOutputs(
       _normalizeScripts(results, currentLanguage.script),
@@ -1441,6 +1804,7 @@ class UiTranslateService extends GetxService {
     String src, {
     Duration? receiveTimeout,
     SubtitleTranslationProxy? subtitleProxy,
+    CancelToken? cancelToken,
   }) async {
     if (!enabled) return null;
     final buf = StringBuffer();
@@ -1463,6 +1827,7 @@ class UiTranslateService extends GetxService {
         extraBody: const <String, dynamic>{'enable_thinking': false},
         receiveTimeout: receiveTimeout,
         subtitleProxy: subtitleProxy,
+        cancelToken: cancelToken,
       )) {
         buf.write(chunk);
       }
@@ -1534,7 +1899,7 @@ class UiTranslateService extends GetxService {
             cancelToken: cancelToken,
           ),
         )
-        .whenComplete(() => completer.complete());
+        .whenComplete(completer.complete);
   }
 
   /// [isLongImage] 为真时走长图分支：只出译文、不列原文，超时也放宽。
@@ -1616,8 +1981,8 @@ class UiTranslateService extends GetxService {
     }
     final dataUri = 'data:${_imageMime(bytes)};base64,${base64Encode(bytes)}';
 
-    Map<String, dynamic> body(String image) => {
-      'model': translateModel,
+    Map<String, dynamic> body(String image, String modelId) => {
+      'model': modelId,
       'messages': [
         {
           'role': 'user',
@@ -1690,6 +2055,7 @@ class UiTranslateService extends GetxService {
     // 非瞬时错误（4xx 等）原样抛出。以前一次 504 就把整段异常原文弹给用户。
     Response<Map<String, dynamic>>? res;
     var useDataUri = true;
+    var imageModel = translateModel;
     for (var attempt = 0; attempt < 3; attempt++) {
       if (attempt > 0) {
         await Future<void>.delayed(Duration(seconds: attempt == 1 ? 2 : 5));
@@ -1698,15 +2064,26 @@ class UiTranslateService extends GetxService {
         res = await _uiTxClient().post<Map<String, dynamic>>(
           uri,
           options: opts,
-          data: body(useDataUri ? dataUri : imageUrl),
+          data: body(useDataUri ? dataUri : imageUrl, imageModel),
+          cancelToken: cancelToken,
         );
+        if (usingBuiltinTranslate) _recordBuiltinSuccess(imageModel);
         break;
       } on DioException catch (e) {
         final code = e.response?.statusCode ?? 0;
         final transient =
             code >= 500 ||
             e.type == DioExceptionType.connectionError ||
-            e.type == DioExceptionType.connectionTimeout;
+            e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.receiveTimeout;
+        if (usingBuiltinTranslate &&
+            e.type != DioExceptionType.cancel &&
+            BuiltinModelCircuitBreaker.isTransientServerError(e)) {
+          final fb = _recordBuiltinFailure(imageModel);
+          if (fb.demoted && fb.activeModel != imageModel) {
+            imageModel = fb.activeModel;
+          }
+        }
         if (code >= 500) _dropUiTxClient();
         if (code >= 500 && attempt == 0) useDataUri = false;
         if (!transient || attempt == 2) rethrow;
@@ -2062,14 +2439,16 @@ class UiTranslateService extends GetxService {
     await Future.wait(List.generate(concurrency, (_) => worker()));
   }
 
-  /// 内置官方引擎的字幕批量路径：官方接口对批量 JSON 数组的支持不稳定，
-  /// 先按数组契约请求一次，解析失败（条数对不上/非数组）就退回逐条模板。
+  /// 内置官方引擎的字幕批量路径：先按 JSON 数组契约请求一次；
+  /// 若瞬时故障触发熔断降级（如 35B→2B），优先用新模型再走一次批量 JSON；
+  /// 仅在格式/长度仍不符时才以有界并发（4 路）回退逐条模板（并透传代理）。
   Future<List<String>> _translateBuiltinSubtitleBatch(
     List<String> sources,
     List<String> contextLines, [
     SubtitleTranslationProxy? subtitleProxy,
     Map<String, UiTextWidth>? widths,
     String? contextHint,
+    CancelToken? cancelToken,
   ]) async {
     if (!enabled) throw StateError('Translation is disabled');
     final language = currentLanguage;
@@ -2088,50 +2467,71 @@ class UiTranslateService extends GetxService {
       contextHint: contextHint,
       sharedBatchContext: true,
     );
-    final buffer = StringBuffer();
-    try {
+    final messages = [
+      {
+        'role': 'system',
+        'content':
+            '${language.scriptRule}\n'
+            '${language.latinOnly ? '【硬约束·最高优先级】译文只能由拉丁字母、声调附加符号、连字号与标点组成，'
+                '一个汉字都不能出现；不得原样保留原文的任何片段，必须逐句翻译。\n' : ''}'
+            '${language.mongolianScriptOnly && !bridgeMongolian ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF）按从左到右横排书写；'
+                '绝不可输出西里尔字母或汉字，必须逐句翻译。\n' : ''}'
+            '将每条字幕翻译为$effectiveToModel。'
+            '只输出与输入数量和顺序相同的 JSON 字符串数组，'
+            '不要解释、合并字幕或添加内容。输入行首编号只用于对齐，'
+            '绝不可把编号、项目符号或序号放进 JSON 字符串。'
+            '${language.code == 'vi' ? '译文必须是自然、完整的越南语；把中文角色姓名按语境译为通用的汉越读法，保持前后称谓和代词一致，不要输出英文译文（原文固有的外文专名除外）。' : ''}'
+            '保留专有名词和数字。'
+            'CONTEXT_ONLY_JSON 不是待翻译字幕，只用于保持人物称谓和语气一致；'
+            '绝不可翻译、复述、合并或输出其中任何元素。'
+            '只翻译 TRANSLATE_ONLY_JSON，并且输出数组长度必须严格等于它的长度。'
+            '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}'
+            '\nCONTEXT_ONLY_JSON=$contextJson',
+      },
+      {
+        'role': 'user',
+        'content': 'TRANSLATE_ONLY_JSON=$sourcesJson',
+      },
+    ];
+
+    Future<String> requestBatch(String modelId) async {
+      final buffer = StringBuffer();
       await for (final piece in AiChatService.streamChat(
-        messages: [
-        {
-          'role': 'system',
-          'content':
-              '${language.scriptRule}\n'
-              '${language.latinOnly ? '【硬约束·最高优先级】译文只能由拉丁字母、声调附加符号、连字号与标点组成，'
-                  '一个汉字都不能出现；不得原样保留原文的任何片段，必须逐句翻译。\n' : ''}'
-              '${language.mongolianScriptOnly && !bridgeMongolian ? '【文字硬约束·最高优先级】全文只能使用传统蒙文字母（Unicode U+1800–U+18AF）按从左到右横排书写；'
-                  '绝不可输出西里尔字母或汉字，必须逐句翻译。\n' : ''}'
-              '将每条字幕翻译为$effectiveToModel。'
-              '只输出与输入数量和顺序相同的 JSON 字符串数组，'
-              '不要解释、合并字幕或添加内容。输入行首编号只用于对齐，'
-              '绝不可把编号、项目符号或序号放进 JSON 字符串。'
-              '${language.code == 'vi' ? '译文必须是自然、完整的越南语；把中文角色姓名按语境译为通用的汉越读法，保持前后称谓和代词一致，不要输出英文译文（原文固有的外文专名除外）。' : ''}'
-              '保留专有名词和数字。'
-              'CONTEXT_ONLY_JSON 不是待翻译字幕，只用于保持人物称谓和语气一致；'
-              '绝不可翻译、复述、合并或输出其中任何元素。'
-              '只翻译 TRANSLATE_ONLY_JSON，并且输出数组长度必须严格等于它的长度。'
-              '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}'
-              '\nCONTEXT_ONLY_JSON=$contextJson',
-        },
-        {
-          'role': 'user',
-          'content': 'TRANSLATE_ONLY_JSON=$sourcesJson',
-        },
-      ],
-        model: translateModel,
+        messages: messages,
+        model: modelId,
         apiUrl: translateApiUrl,
         apiKey: translateApiKey,
         extraBody: const <String, dynamic>{'enable_thinking': false},
-        receiveTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 35),
         subtitleProxy: subtitleProxy,
+        cancelToken: cancelToken,
       )) {
         buffer.write(piece);
       }
-    } catch (_) {
-      // 批量（JSON 数组）只是省请求数的快路径：接口 4xx/5xx、代理抖动、
-      // 流中断都不该让整块字幕判死。这里吞掉，交给下面的逐条模板重来一次。
-      if (!enabled) throw StateError('Translation is disabled');
+      return buffer.toString();
     }
-    final raw = buffer.toString();
+
+    var raw = '';
+    final usedModel = translateModel;
+    try {
+      raw = await requestBatch(usedModel);
+      if (usingBuiltinTranslate) _recordBuiltinSuccess(usedModel);
+    } catch (e) {
+      if (!enabled) throw StateError('Translation is disabled');
+      if (usingBuiltinTranslate &&
+          !(cancelToken?.isCancelled ?? false) &&
+          BuiltinModelCircuitBreaker.isTransientServerError(e)) {
+        final fb = _recordBuiltinFailure(usedModel);
+        if (fb.demoted && fb.activeModel != usedModel) {
+          try {
+            raw = await requestBatch(fb.activeModel);
+            _recordBuiltinSuccess(fb.activeModel);
+          } catch (_) {
+            if (!enabled) throw StateError('Translation is disabled');
+          }
+        }
+      }
+    }
     final start = raw.indexOf('[');
     final end = raw.lastIndexOf(']');
     if (start >= 0 && end > start) {
@@ -2140,22 +2540,25 @@ class UiTranslateService extends GetxService {
         if (parsed is List &&
             parsed.length == sources.length &&
             parsed.every((line) => line is String && line.trim().isNotEmpty)) {
-          return _finalizeMongolianOutputs(
+          return await _finalizeMongolianOutputs(
             _normalizeScripts(parsed.cast<String>(), language.script),
             language.mongolianScriptOnly,
           );
         }
       } catch (_) {}
     }
-    // 有些单文本接口不守数组契约：退回逐条模板。
+    // 有些单文本接口不守数组契约：以有界并发退回逐条模板（并透传代理与取消令牌）。
     if (!enabled) throw StateError('Translation is disabled');
     return _builtinTranslate(
       sources,
       contextLines: contextLines,
       contextHint: contextHint,
-      receiveTimeout: const Duration(seconds: 60),
+      receiveTimeout: const Duration(seconds: 35),
       subtitleMode: true,
+      subtitleProxy: subtitleProxy,
       widths: widths,
+      cancelToken: cancelToken,
+      concurrency: 4,
     );
   }
 
@@ -2167,11 +2570,13 @@ class UiTranslateService extends GetxService {
     bool subtitleMode = false,
     SubtitleTranslationProxy? subtitleProxy,
     Map<String, UiTextWidth>? widths,
+    CancelToken? cancelToken,
   }) async {
     // 最后一道防线（token 保护）：真正发请求前再确认一次开关，
     // 任何入队/换语言/关闭时序问题都不可能导致关闭状态下产生 API 调用。
     if (!enabled) {
       _pending.clear();
+      _pendingPrecache.clear();
       return const [];
     }
     // 内置官方模型走逐条模板，不走下面那套「编号列表 + JSON 数组」的批量格式。
@@ -2184,6 +2589,7 @@ class UiTranslateService extends GetxService {
         subtitleMode: subtitleMode,
         subtitleProxy: subtitleProxy,
         widths: widths,
+        cancelToken: cancelToken,
       );
     }
     final lang = targetLang;
@@ -2275,6 +2681,7 @@ class UiTranslateService extends GetxService {
       extraBody: extraBody,
       receiveTimeout: receiveTimeout,
       subtitleProxy: subtitleProxy,
+      cancelToken: cancelToken,
     )) {
       buf.write(chunk);
     }
@@ -2537,8 +2944,13 @@ class UiTranslateService extends GetxService {
     _reverseIndex.clear();
     _reverseCacheByLang.clear();
     _queryInFlight.clear();
-    _failedOnce.clear();
+    _retryTracker.clear();
+    _retryWakeTimer?.cancel();
     _pending.clear();
+    _pendingUrgent.clear();
+    _pendingPrecache.clear();
+    _activeFlushCancelToken?.cancel('cache cleared');
+    _activeFlushCancelToken = null;
     lastError.value = null;
     Pref.uiTranslateCache = {};
     Pref.uiTranslateQueryCache = {};
@@ -2557,9 +2969,13 @@ class UiTranslateService extends GetxService {
     // 3.8.9：反向缓存改成**按语言分桶**后，切语言不必再整表清掉它了——
     // 每个语言的映射各自有效，切回来还能直接复用。只清在飞的那部分。
     _queryInFlight.clear();
-    _failedOnce.clear();
+    _retryTracker.clear();
+    _retryWakeTimer?.cancel();
     _pending.clear();
     _pendingUrgent.clear();
+    _pendingPrecache.clear();
+    _activeFlushCancelToken?.cancel('language changed');
+    _activeFlushCancelToken = null;
     // 切语言时取消防抖与刷新定时器，避免旧语言残留的排队/刷新继续干扰。
     _debounce?.cancel();
     _debounce = null;

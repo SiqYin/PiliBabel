@@ -20,6 +20,7 @@ class AiSettingController extends GetxController {
   // --- AI 界面翻译（使用独立 API）---
   final uiTranslateEnabled = false.obs;
   final uiTranslateProvider = TranslateProvider.builtin.obs;
+  final uiTranslateBuiltinModel = BuiltinTranslateModel.auto.obs;
   final uiTranslateLang = 'zh-CN'.obs;
   final translateApiUrl = ''.obs;
   final translateApiKey = ''.obs;
@@ -48,6 +49,7 @@ class AiSettingController extends GetxController {
     templates.value = AiChatService.getTemplates();
     uiTranslateEnabled.value = Pref.uiTranslateEnabled;
     uiTranslateProvider.value = Pref.uiTranslateProvider;
+    uiTranslateBuiltinModel.value = Pref.uiTranslateBuiltinModel;
     uiTranslateLang.value = Pref.uiTranslateLang;
 
     translateApiUrl.value = Pref.uiTranslateApiUrl;
@@ -206,7 +208,18 @@ class AiSettingController extends GetxController {
       // 用户得自己再开一次。
       UiTranslateService.to.danmakuTranslate.value =
           UiTranslateService.usingBuiltinTranslate;
+      UiTranslateService.to.onBuiltinModelPreferenceChanged();
       UiTranslateService.to.prewarm();
+    }
+  }
+
+  /// 切换内置官方模型档位（不清空译文缓存）。
+  void saveUiTranslateBuiltinModel(BuiltinTranslateModel value) {
+    if (uiTranslateBuiltinModel.value == value) return;
+    uiTranslateBuiltinModel.value = value;
+    Pref.uiTranslateBuiltinModel = value;
+    if (Get.isRegistered<UiTranslateService>()) {
+      UiTranslateService.to.onBuiltinModelPreferenceChanged();
     }
   }
 
