@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.11.2
+## Muutoshistoria: 2.6.x → 3.11.3
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.11.0** — Hioo sanastovastavuutta (perinteinen→yksinkertaistettu lähdenormalisointi, +64 arkisanasuojaa, jaettu videokonteksti tekstityksille/danmakulle ja videon otsikko tekstityksille) ja päättää 3-vaiheisen virallisen laajennuksen (+8 818 kenttää, +5 685 täyttä 5 kielen tietuetta tasolle 31 014 / 34 663 kahdessakymmenessä pelissä; 34 684 upotettua termiä ml. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` ja `imas`/`holo`/`niji`).
 - **3.11.1** — Nopeuttaa `GlossaryMatcher`-hakua 2 koodiyksikön etuliitepituus-bittimaski-indeksillä, yhden läpikäynnin konteksti-/termiskannauksella, O(1) BMP perinteinen→yksinkertaistettu -taulukolla ja allokaatiovapailla kuumilla poluilla (indeksin rakennus 7,6× nopeampi ~260 ms, tarkka haku 35×, syöte/EN/tekstitys/danmaku 102×–660×, 500 merkin kommentit 763× nopeampia 5,8 ms; täsmälleen samat tulokset ja välimuisti säilyy).
 - **3.11.2** — Korjaa hitaat ja epäonnistuvat sisäiset käännökset: mallivalitsin (`Auto / 2B / 9B / 35B`) ja automaattinen varajärjestelmä (oletuksena `Index-Translate-2B`, `35B/9B`-taustatarkistus, paluu 504-virheessä), erillinen precache-jono pienillä ikkunoilla, oikea `CancelToken`-vahti (`25s/75s`), viivästetyt uudelleenyritykset (`2s→300s`), Keep-Alive-yhteysvaranto ja 4-säikeinen tekstityksen varapolku (20 kohdetta lämpimänä `1.07s` / ka. `0.49s`, 20 riviä `3.50s`, välimuisti säilyy).
+- **3.11.3** — Korjaa uniajastimen kolme `0 min` -riviä (paikkamerkkitarkistus, välimuistin itsekorjaus, kiinteät mallit) ja leikatut alaosan painikkeet (`Wrap`); parantaa soittimen oikean alakulman **Ääniraita**-painiketta (kuvake + teksti, korostus, valintamerkit, sijainnin säilytys) ja korvaa *Asetukset → Tekoälykäännös* -kytkimen 2 vaihtoehdolla (*Sovelluksen kieli* / *Alkuperäinen ääni*, välimuisti säilyy).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

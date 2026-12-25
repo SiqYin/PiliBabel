@@ -838,42 +838,99 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         () {
           final list = videoDetailController.languages.value;
           if (list != null && list.isNotEmpty) {
+            final currLang = videoDetailController.currLang.value ?? '';
+            final isDubbed = currLang.isNotEmpty;
+            final cs = Theme.of(context).colorScheme;
+            final activeColor = isDubbed
+                ? (cs.isLight ? cs.inversePrimary : cs.primary)
+                : Colors.white;
             return StaticPopupMenuButton<String>(
-              tooltip: uiTx('翻译'),
+              tooltip: uiTx('切换音轨'),
               requestFocus: false,
-              initialValue: videoDetailController.currLang.value,
+              initialValue: currLang,
               onSelected: videoDetailController.setLanguage,
               color: Colors.black.withValues(alpha: 0.8),
               menuPadding: EdgeInsets.zero,
               menuItemOuterPadding: EdgeInsets.zero,
               menuItemStateLayerColor: Colors.white,
-              itemBuilder: (context) => [
-                PopupMenuItem<String>(
-                  height: 35,
-                  value: '',
-                  child: Text(
-                    uiTx("关闭翻译"),
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                  ),
-                ),
-                ...list.map(
-                  (e) => PopupMenuItem<String>(
+              itemBuilder: (context) {
+                Widget buildItem(String label, bool selected) {
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      SizedBox(
+                        width: 16,
+                        child: selected
+                            ? Icon(
+                                Icons.check,
+                                size: 16,
+                                color: cs.isLight
+                                    ? cs.inversePrimary
+                                    : cs.primary,
+                              )
+                            : null,
+                      ),
+                      Flexible(
+                        child: Text(
+                          uiTx(label),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return [
+                  PopupMenuItem<String>(
                     height: 35,
-                    value: e.lang,
-                    child: Text(
-                      uiTx(e.title!),
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    value: '',
+                    child: Obx(() {
+                      final selectedLang =
+                          videoDetailController.currLang.value ?? '';
+                      return buildItem('原声音轨', selectedLang.isEmpty);
+                    }),
+                  ),
+                  ...list.map(
+                    (e) => PopupMenuItem<String>(
+                      height: 35,
+                      value: e.lang,
+                      child: Obx(() {
+                        final selectedLang =
+                            videoDetailController.currLang.value ?? '';
+                        return buildItem(
+                          e.title ?? e.lang ?? '',
+                          selectedLang == e.lang,
+                        );
+                      }),
                     ),
                   ),
-                ),
-              ],
+                ];
+              },
               child: SizedBox(
-                width: widgetWidth,
                 height: 30,
-                child: const Icon(
-                  Icons.translate,
-                  size: 18,
-                  color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 3,
+                    children: [
+                      Icon(
+                        isDubbed
+                            ? Icons.record_voice_over_rounded
+                            : Icons.record_voice_over_outlined,
+                        size: 16,
+                        color: activeColor,
+                      ),
+                      Text(
+                        uiTx('音轨'),
+                        style: TextStyle(color: activeColor, fontSize: 13),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.11.2
+## Histórico de alterações: 2.6.x → 3.11.3
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.11.0** — Aprimora a correspondência do glossário (normalização tradicional→simplificado na origem, +64 bloqueios de palavras comuns, contexto compartilhado por vídeo em legendas/danmaku e título do vídeo nas legendas) e conclui a expansão oficial em 3 níveis (+8.818 campos, +5.685 entradas completas em 5 idiomas para 31.014 / 34.663 em 20 jogos; 34.684 termos integrados incluindo `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` e `imas`/`holo`/`niji`).
 - **3.11.1** — Otimiza o `GlossaryMatcher` com índice de máscara de bits por prefixo de 2 unidades, varredura em passagem única de contexto e termos, tabela O(1) BMP tradicional→simplificado e caminhos rápidos sem alocações (índice 7,6× mais rápido em ~260 ms, busca exata 35×, varredura de feed/EN/legendas/danmaku 102×–660×, comentários de 500 caracteres 763× mais rápidos em 5,8 ms; paridade total e cache preservado).
 - **3.11.2** — Corrige lentidão e falhas na tradução integrada: seletor de modelo (`Auto / 2B / 9B / 35B`) com disjuntor automático (`Index-Translate-2B` padrão, sondagem `35B/9B` em segundo plano e recuo em 504), fila de pré-cache separada em janelas, cancelamento real `CancelToken` (`25s/75s`), novas tentativas com espera (`2s→300s`), pool Keep-Alive e fallback de legendas em 4 vias (20 itens quentes `1.07s` / `0.49s` méd., 20 linhas `3.50s`, cache mantido).
+- **3.11.3** — Corrige três entradas `0 min` no temporizador (validação de marcadores, autorreparo do cache e modelos fixos) e botões inferiores cortados (`Wrap`); aprimora o botão **Faixa de áudio** no canto inferior direito do player (ícone + rótulo, destaque, marcas e preservação da posição) e troca o alternador em *Configurações → Tradução IA* por 2 opções (*Seguir idioma* / *Áudio original*, cache mantido).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

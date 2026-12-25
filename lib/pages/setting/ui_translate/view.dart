@@ -352,28 +352,65 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                 },
               );
             }),
-            // 官方 AI 原声翻译声轨（B 站自己生成的外语配音）要不要跟着界面语言走。
-            // 只影响「有官方声轨」的稿件；没有的照原声播放，我们不做本地合成兜底。
+            // 官方 AI 原声翻译声轨（B 站自己生成的外语配音）默认行为：
+            // 跟随应用语言（默认）或始终播放原声音轨。
             // 必须包在 Obx 里：uiTx 只负责把原文排进翻译队列，
             // 译文回来后靠这个 Obx 监听 revision 重建才会换掉。
-            // 之前这块直接放在页面体里，所以永远停在中文。
-            Obx(
-              () => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(uiTx('声轨跟随界面语言')),
-                subtitle: Text(
-                  uiTx(
-                    '稿件带官方 AI 原声翻译声轨、且其中有与界面语言一致的一轨时，'
-                    '打开即自动选中；没有就保持原声。需已登录（未登录时官方接口不换流）',
-                  ),
+            Obx(() {
+              final followUiLang = Pref.audioTrackFollowUiLang;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.record_voice_over_outlined),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            uiTx('打开视频时的默认音轨'),
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<bool>(
+                        segments: [
+                          ButtonSegment(
+                            value: true,
+                            label: Text(uiTx('跟随应用语言')),
+                          ),
+                          ButtonSegment(
+                            value: false,
+                            label: Text(uiTx('原声音轨')),
+                          ),
+                        ],
+                        selected: {followUiLang},
+                        onSelectionChanged: (value) {
+                          Pref.audioTrackFollowUiLang = value.first;
+                          setState(() {});
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      uiTx(
+                        followUiLang
+                            ? '已跟随应用语言：稿件带官方多语声轨时自动匹配应用语言；没有则保持原声。需已登录（未登录时官方接口不换流）'
+                            : '已设为默认原声：打开视频默认播放原声音轨，需要时可在播放器右下角「音轨」按钮手动切换',
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
+                    ),
+                  ],
                 ),
-                value: Pref.audioTrackFollowUiLang,
-                onChanged: (value) {
-                  Pref.audioTrackFollowUiLang = value;
-                  setState(() {});
-                },
-              ),
-            ),
+              );
+            }),
             // 3.8.8：点开视频自动预翻译字幕 / 弹幕，两个开关（默认都开）。
             // 用户用其它语言时，自动那部分该不该替用户跑，现在交给用户决定；
             // 关掉只影响「自动」，手动点封面上的翻译按钮照常可用。

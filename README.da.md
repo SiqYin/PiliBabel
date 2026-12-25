@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.11.2
+## Ændringslog: 2.6.x → 3.11.3
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.11.0** — Forfiner ordbogsmatching (traditionel→forenklet kildenormalisering, +64 hverdagsord-filtre, delt videokontekst for undertekster/danmaku og videotitelkontekst til undertekster) og afslutter 3-trins officiel udvidelse (+8.818 felter, +5.685 komplette 5-sprogs poster til 31.014 / 34.663 på tværs af 20 spil; 34.684 indlejrede termer inkl. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100 %, `bd` 100 %, `zzz` og `imas`/`holo`/`niji`).
 - **3.11.1** — Optimerer `GlossaryMatcher` med et 2-kodeenheders præfikslængde-bitmaskeindeks, enkeltgennemløbsscanning af kontekst og termer, O(1) BMP traditionel→forenklet tabel og allokeringsfri hot-paths (indeksopbygning 7,6× hurtigere ~260 ms, nøjagtigt opslag 35×, feed/EN/undertekst/danmaku 102×–660×, 500-tegns kommentarer 763× hurtigere 5,8 ms; fuld paritet og bevaret cache).
 - **3.11.2** — Retter langsomme og fejlede indbyggede oversættelser: modelvælger (`Auto / 2B / 9B / 35B`) med automatisk fallback (standard `Index-Translate-2B`, asynkron `35B/9B`-kontrol, skifter tilbage ved 504), adskilt precache-kø med små vinduer, ægte `CancelToken`-watchdog (`25s/75s`), backoff-genforsøg (`2s→300s`), Keep-Alive-forbindelsespool og 4-spors undertekst-fallback (20 emner varm `1.07s` / gns. `0.49s`, 20 linjer `3.50s`, cache bevaret).
+- **3.11.3** — Retter tre `0 min`-poster i dvaletimeren (pladsholderkontrol, cache-selvreparation, faste skabeloner) og afskårne knapper nederst (`Wrap`); forbedrer **Lydspor**-knappen nederst til højre (ikon + etiket, fremhævning, flueben, bevarer position) og ændrer indstillingen under *Indstillinger → AI-oversættelse* til 2 valg (*Følg appsprog* / *Originallyd*, cache bevaret).
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

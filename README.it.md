@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.11.2
+## Cronologia delle modifiche: 2.6.x → 3.11.3
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.11.0** — Perfeziona il glossario (normalizzazione tradizionale→semplificato in ingresso, +64 filtri di parole comuni, contesto condiviso per singolo video su sottotitoli/danmaku e titolo video nei sottotitoli) e completa l’espansione ufficiale in 3 fasi (+8.818 campi, +5.685 voci complete in 5 lingue fino a 31.014 / 34.663 su 20 giochi; 34.684 termini integrati inclusi `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` e `imas`/`holo`/`niji`).
 - **3.11.1** — Velocizza `GlossaryMatcher` con indice a maschera di bit per prefisso di 2 unità, scansione a passaggio singolo di contesto e termini, tabella O(1) BMP tradizionale→semplificato e percorsi critici senza allocazioni (indice 7,6× più rapido a ~260 ms, ricerca esatta 35×, scansione feed/EN/sottotitoli/danmaku 102×–660×, commenti di 500 caratteri 763× più rapidi a 5,8 ms; parità totale e cache preservata).
 - **3.11.2** — Risolve rallentamenti e errori della traduzione integrata: selettore modello (`Auto / 2B / 9B / 35B`) con fallback automatico (`Index-Translate-2B` predefinito, controllo `35B/9B` in background, ripiego su 504), coda precache separata a finestre, annullamento reale `CancelToken` (`25s/75s`), tentativi con backoff (`2s→300s`), pool Keep-Alive e fallback sottotitoli a 4 vie (20 voci a caldo `1.07s` / `0.49s` med., 20 righe `3.50s`, cache mantenuta).
+- **3.11.3** — Corregge tre voci `0 min` nel timer di spegnimento (verifica segnaposto, autoriparazione cache, modelli fissi) e i pulsanti inferiori tagliati (`Wrap`); migliora il pulsante **Traccia audio** in basso a destra nel lettore (icona + etichetta, evidenziazione, spunte, posizione mantenuta) e sostituisce l'interruttore in *Impostazioni → Traduzione IA* con 2 scelte (*Segui lingua* / *Audio originale*, cache mantenuta).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

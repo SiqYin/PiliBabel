@@ -14,8 +14,7 @@ import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:collection/collection.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:get/get_rx/src/rx_types/rx_types.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _kSqueeze = 1.25;
@@ -73,7 +72,9 @@ class ShutdownTimerService {
       SmartDialog.showToast(uiTx('取消定时关闭'));
       return;
     }
-    SmartDialog.showToast(uiTx('设置 ${_format(durationInMinutes)} 后定时关闭'));
+    SmartDialog.showToast(
+      uiTxP('设置 {0} 后定时关闭', [_format(durationInMinutes)]),
+    );
     _deadline = DateTime.now().add(Duration(minutes: durationInMinutes));
     _shutdownTimer = Timer(
       Duration(minutes: durationInMinutes),
@@ -329,11 +330,13 @@ class ShutdownTimerService {
                 ],
                 const SizedBox(height: 5),
                 Padding(
-                  padding: const .only(left: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: Builder(
                     builder: (context) {
-                      return Row(
-                        spacing: 12,
+                      return Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(uiTx('倒计时结束:'), style: titleStyle),
                           ..._ShutdownType.values.map(
@@ -342,7 +345,7 @@ class ShutdownTimerService {
                                 _shutdownType = e;
                                 (context as Element).markNeedsBuild();
                               },
-                              text: ' ${e.label} ',
+                              text: e._label,
                               selectStatus: _shutdownType == e,
                             ),
                           ),
@@ -398,6 +401,12 @@ class _ShutdownPanelState extends State<ShutdownPanel> with ShutdownMixin {
   @override
   Widget build(BuildContext context) {
     final countdown = Obx(() => widget.buildCountdownText(countdownText.value));
+    if (Get.isRegistered<UiTranslateService>()) {
+      return Obx(() {
+        UiTranslateService.to.revision.value;
+        return widget.builder(context, countdown, _startTimer, setState);
+      });
+    }
     return widget.builder(context, countdown, _startTimer, setState);
   }
 }
@@ -419,7 +428,7 @@ mixin ShutdownMixin<T extends StatefulWidget> on State<T> {
 
   bool _updateCountdownText([_]) {
     if (shutdownTimerService.isWaiting) {
-      _updateCountdownTextEnd('当前播放结束后关闭');
+      _updateCountdownTextEnd(uiTx('当前播放结束后关闭'));
       return false;
     }
     final deadline = shutdownTimerService.deadline;

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.11.2
+## Dziennik zmian: 2.6.x → 3.11.3
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.11.0** — Ulepsza dopasowywanie słownika (normalizacja źródeł tradycyjny→uproszczony, +64 blokady zwykłych słów, wspólny kontekst wideo dla napisów/danmaku i tytuł wideo w napisach) oraz kończy 3-etapowe oficjalne rozszerzenie słownika (+8 818 pól, +5 685 pełnych wpisów w 5 językach do 31 014 / 34 663 w 20 grach; 34 684 wbudowane hasła, w tym `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` i `imas`/`holo`/`niji`).
 - **3.11.1** — Przyspiesza `GlossaryMatcher` dzięki indeksowi masek bitowych prefiksów 2-jednostkowych, jednoprzebiegowemu skanowaniu kontekstu i terminów, tablicy O(1) BMP tradycyjny→uproszczony i ścieżkom bez alokacji (budowa indeksu 7,6× szybsza ~260 ms, wyszukiwanie dokładne 35×, skanowanie listy/EN/napisów/danmaku 102×–660×, komentarze 500 znaków 763× szybsze 5,8 ms; pełna zgodność i zachowana pamięć podręczna).
 - **3.11.2** — Naprawia wolne i nieudane wbudowane tłumaczenia: wybór modelu (`Auto / 2B / 9B / 35B`) z automatycznym przełączaniem (domyślnie `Index-Translate-2B`, sonda `35B/9B` w tle, powrót przy 504), oddzielna kolejka precache z małymi oknami, prawdziwe anulowanie `CancelToken` (`25s/75s`), ponowienia z opóźnieniem (`2s→300s`), pula połączeń Keep-Alive i 4-wątkowy fallback napisów (20 pozycji `1.07s` / śr. `0.49s`, 20 linii `3.50s`, cache zachowany).
+- **3.11.3** — Naprawia trzy pozycje `0 min` w wyłączniku czasowym (walidacja znaczników, autokorekta pamięci podręcznej, stałe szablony) i ucięte dolne przyciski (`Wrap`); ulepsza przycisk **Ścieżka dźwiękowa** w prawym dolnym rogu odtwarzacza (ikona + etykieta, podświetlenie, zaznaczenie, zachowanie pozycji) i wprowadza wybór 2 opcji w *Ustawienia → Tłumaczenie AI* (*Język aplikacji* / *Oryginalny dźwięk*, cache zachowany).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

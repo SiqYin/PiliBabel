@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.11.2
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.11.3
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.11.0** — Huboresha ulinganishaji wa kamusi (kurekebisha maandishi ya jadi→rahisi kwenye chanzo, +64 kinga za maneno ya kawaida, muktadha wa pamoja wa video moja kwa manukuu/danmaku na kichwa cha video kwenye manukuu) na kukamilisha upanuzi rasmi wa hatua 3 (+8,818 sehemu, +5,685 maingizo kamili ya lugha 5 hadi 31,014 / 34,663 katika michezo 20; istilahi 34,684 zikiwemo `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` na `imas`/`holo`/`niji`).
 - **3.11.1** — Huongeza kasi ya `GlossaryMatcher` kwa fahirisi ya bitmask ya kiambishi cha vitengo 2, uchanganuzi wa mkupuo mmoja wa muktadha na istilahi, jedwali la O(1) BMP jadi→rahisi na njia za haraka bila ugawaji mpya (ujenzi wa fahirisi 7.6× haraka ~260 ms, utafutaji halisi 35×, orodha/EN/manukuu/danmaku 102×–660×, maoni ya herufi 500 763× haraka 5.8 ms; matokeo sawa 100% na kache inahifadhiwa).
 - **3.11.2** — Hurekebisha tafsiri ya ndani iliyo polepole na inayoshindwa: kiteuzi cha modeli (`Auto / 2B / 9B / 35B`) chenye mbadala wa kiotomatiki (chaguo-msingi `Index-Translate-2B`, hukagua `35B/9B` chinichini, hurudi ikitokea 504), foleni tofauti ya precache kwa madirisha madogo, kughairi halisi kwa `CancelToken` (`25s/75s`), majaribio tena kwa backoff (`2s→300s`), dimbwi la Keep-Alive na mbadala wa manukuu wa njia 4 (vipengee 20 `1.07s` / wastani `0.49s`, mistari 20 `3.50s`, kache huhifadhiwa).
+- **3.11.3** — Hurekebisha kipima muda kuonyesha `0 dak` mara tatu (uhakiki wa vishika nafasi, ukarabati wa kache, violezo thabiti) na vitufe vya chini vilivyokatwa (`Wrap`); inaboresha kitufe cha **Njia ya Sauti** chini kulia mwa kichezaji (ikoni + lebo, mwangaza, alama za uteuzi, kuhifadhi nafasi) na kuweka chaguo 2 katika *Mipangilio → Tafsiri ya AI* (*Lugha ya Programu* / *Sauti Asili*, kache huhifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

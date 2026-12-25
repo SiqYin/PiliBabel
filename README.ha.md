@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.11.2
+## Tarihin canje-canje: 2.6.x → 3.11.3
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.11.0** — An inganta daidaitawar ƙamus (daidaita rubutun gargajiya→mai sauƙi a tushe, +64 garkuwar kalmomin yau da kullum, mahallin bidiyo ɗaya na gamayya ga rubutu/danmaku da take a rubutun fassara) kuma an kammala faɗaɗa ƙamus na hukuma mai mataki 3 (+8,818 filaye, +5,685 cikakkun shigarwar harsuna 5 zuwa 31,014 / 34,663 a wasanni 20; kalmomi 34,684 har da `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` da `imas`/`holo`/`niji`).
 - **3.11.1** — An ƙara saurin `GlossaryMatcher` ta hanyar fihirisar bitmask ta prefix mai raka'o'i 2, bincike zagaye ɗaya na mahalli da kalmomi, teburin O(1) BMP gargajiya→mai sauƙi da hanyoyin sauri marasa ƙarin ƙwaƙwalwa (gina fihirisa 7.6× da sauri ~260 ms, bincike daidai 35×, jeri/EN/rubutu/danmaku 102×–660×, sharhin haruffa 500 763× da sauri 5.8 ms; sakamako 100% iri ɗaya kuma an kiyaye cache).
 - **3.11.2** — An gyara jinkiri da kuskuren fassara ta ciki: zaɓin samfuri (`Auto / 2B / 9B / 35B`) da juyawa ta atomatik (na asali `Index-Translate-2B`, gwajin `35B/9B` a bango, komawa kan 504), keɓaɓɓen layin precache mai ƙaramin taga, soke gaskiya da `CancelToken` (`25s/75s`), sake gwadawa da jinkiri (`2s→300s`), tafkin haɗin Keep-Alive da madadin fassarar rubutu 4-hanya (abubuwa 20 `1.07s` / matsakaici `0.49s`, layi 20 `3.50s`, an kiyaye cache).
+- **3.11.3** — An gyara mai ƙidayar barci mai nuna `0 min` sau uku (tabbatar da placeholder, gyaran cache ta atomatik, samfura masu tsayi) da maɓallan ƙasa da suka yanke (`Wrap`); an inganta maɓallin **Hanyar Sauti** a ƙasan dama na player (gumaki + lakabi, haskakawa, alamar zaɓi, kiyaye matsayi) tare da zaɓuɓɓuka 2 a *Saituna → Fassarar AI* (*Harshen App* / *Sautin Asali*, cache yana nan).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

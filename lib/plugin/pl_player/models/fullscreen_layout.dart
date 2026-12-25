@@ -15,7 +15,7 @@ enum PlayerLayoutControl {
   superResolution('超分辨率', PlayerLayoutRegion.bottom),
   episode('选集', PlayerLayoutRegion.bottom),
   fit('画面比例', PlayerLayoutRegion.bottom),
-  aiTranslate('翻译', PlayerLayoutRegion.bottom),
+  aiTranslate('音轨', PlayerLayoutRegion.bottom),
   subtitle('字幕', PlayerLayoutRegion.bottom),
   speed('倍速', PlayerLayoutRegion.bottom),
   qa('画质', PlayerLayoutRegion.bottom),

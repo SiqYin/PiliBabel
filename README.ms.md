@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.11.2
+## Senarai perubahan: 2.6.x → 3.11.3
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.11.0** — Menambah baik padanan glosari (penormalan sumber tradisional→ringkas, +64 penapis perkataan harian, konteks bersama satu video untuk sari kata/danmaku dan konteks tajuk video untuk sari kata) serta melengkapkan peluasan glosari rasmi 3 peringkat (+8,818 medan, +5,685 entri 5 bahasa penuh kepada 31,014 / 34,663 merentas 20 permainan; 34,684 istilah terbenam termasuk `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` dan `imas`/`holo`/`niji`).
 - **3.11.1** — Mempercepat `GlossaryMatcher` dengan indeks bitmask panjang awalan 2 unit kod, imbasan konteks/istilah sekali lalu, jadual O(1) BMP tradisional→ringkas dan laluan panas tanpa peruntukan (pembinaan indeks 7,6× lebih pantas ~260 ms, carian tepat 35×, imbasan suapan/EN/sari kata/danmaku 102×–660×, ulasan 500 aksara 763× lebih pantas 5,8 ms; padanan 100% sama dan cache dikekalkan).
 - **3.11.2** — Membaiki terjemahan terbina dalam yang perlahan dan gagal: pemilih model (`Auto / 2B / 9B / 35B`) dengan sandaran automatik (lalai `Index-Translate-2B`, semakan `35B/9B` di latar, undur bila 504), barisan precache keutamaan rendah bertingkap, pembatalan sebenar `CancelToken` (`25s/75s`), cuba semula backoff (`2s→300s`), kolam Keep-Alive dan sandaran sari kata 4 laluan (20 item panas `1.07s` / purata `0.49s`, 20 baris `3.50s`, cache dikekalkan).
+- **3.11.3** — Membaiki pemasa tidur yang memaparkan tiga `0 min` (pengesahan pemegang tempat, pemulihan cache, templat tetap) dan butang bawah terpotong (`Wrap`); menambah baik butang **Trek Audio** di kanan bawah pemain (ikon + label, serlahan, tanda semak, kekalkan posisi) dan menukar suis di *Tetapan → Terjemahan AI* kepada 2 pilihan (*Ikut Bahasa Aplikasi* / *Audio Asal*, cache dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

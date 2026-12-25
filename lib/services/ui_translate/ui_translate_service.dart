@@ -889,6 +889,14 @@ class UiTranslateService extends GetxService {
       'ko': '로컬 파일이 삭제되었습니다',
       'en': 'Local file deleted',
     },
+    '{0}分钟': {'ja': '{0}分', 'ko': '{0}분', 'en': '{0} min'},
+    '{0}小时': {'ja': '{0}時間', 'ko': '{0}시간', 'en': '{0} hr'},
+    '{0}小时{1}分钟': {
+      'ja': '{0}時間{1}分',
+      'ko': '{0}시간 {1}분',
+      'en': '{0} hr {1} min',
+    },
+    '60分钟': {'ja': '60分', 'ko': '60분', 'en': '60 min'},
   };
 
   /// 已启用的词表数量。
@@ -1605,6 +1613,7 @@ class UiTranslateService extends GetxService {
             '${subtitleMode && currentLanguage.code == 'vi' ? '这是影视字幕：必须输出自然越南语；中文角色姓名按语境采用通用汉越读法，保持前后称谓和代词一致，不得用英文替代译文（原文固有外文专名除外）。' : ''}'
             '${context.isEmpty ? '' : '\nCONTEXT_ONLY_JSON=$contextOnlyJson。它不是 user 消息的一部分，只能用于保持称谓和语气一致；绝不可翻译、复述、拼接或输出其中任何内容。你的全部输出必须只对应 user 消息。'}'
             '${labelRule.isEmpty ? '' : '\n$labelRule'}'
+            '${_placeholderRe.hasMatch(src) ? '\n原文中的 {0}、{1} 等花括号占位符必须原样保留，绝不可删去花括号或改动数字。' : ''}'
             '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}',
       },
       {'role': 'user', 'content': src},
@@ -1670,6 +1679,9 @@ class UiTranslateService extends GetxService {
             ? 'Subtitle translation returned nothing'
             : 'Empty translation output',
       );
+    }
+    if (hasMissingPlaceholders(src, out)) {
+      throw const FormatException('Translation dropped placeholder');
     }
     return out.isEmpty ? src : out;
   }
@@ -2843,11 +2855,22 @@ class UiTranslateService extends GetxService {
   /// - 译文与原文相同（等于没翻译）；
   /// - 目标是 tâi-gí（`nan-TW-latn`，白话字书写）却仍含汉字。
   static final RegExp _hanRe = RegExp(r'[\u3400-\u9FFF\uF900-\uFAFF]');
+  static final RegExp _placeholderRe = RegExp(r'\{\d+\}');
+
+  static bool hasMissingPlaceholders(String src, String dst) {
+    final matches = _placeholderRe.allMatches(src);
+    for (final m in matches) {
+      final token = m.group(0)!;
+      if (!dst.contains(token)) return true;
+    }
+    return false;
+  }
 
   static bool isStaleTranslation(String src, String dst, String lang) {
     final d = dst.trim();
     if (d.isEmpty) return true;
     if (d == src.trim()) return true;
+    if (hasMissingPlaceholders(src, d)) return true;
     if (lang == 'nan-TW-latn' && _hanRe.hasMatch(d)) return true;
     if (lang == 'mn-Mong' &&
         _hasTranslatableText(src) &&
@@ -3049,6 +3072,9 @@ Future<String> uiTxPAsync(String template, List<Object?> args) =>
 
 String uiTxP(String template, List<Object?> args) {
   var out = UiTranslateService.tx(template);
+  if (UiTranslateService.hasMissingPlaceholders(template, out)) {
+    out = template;
+  }
   for (var i = 0; i < args.length; i++) {
     final token = '{$i}';
     if (out.contains(token)) {

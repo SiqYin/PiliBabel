@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.11.2
+## Breytingaskrá: 2.6.x → 3.11.3
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -165,6 +165,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.11.0** — Betrumbætir orðalistasamsvörun (hefðbundið→einfaldað inntaksstaðlað, +64 dagleg orðavörn, sameiginlegt myndbandssamhengi fyrir texta/danmaku og titill í textum) og lýkur 3-þrepa opinberri stækkun (+8.818 reitir, +5.685 fullgildar 5-tungumála færslur í 31.014 / 34.663 í 20 leikjum; 34.684 innbyggð hugtök þ.m.t. `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` 100%, `bd` 100%, `zzz` og `imas`/`holo`/`niji`).
 - **3.11.1** — Hraðar `GlossaryMatcher` með 2-kóðaeininga forskeytislengdar bitagrímuvísi, einferðar skönnun fyrir samhengi og hugtök, O(1) BMP hefðbundið→einfaldað töflu og úthlutunarlausum hraðleiðum (vísismíði 7,6× hraðari ~260 ms, nákvæm leit 35×, straumur/EN/texti/danmaku 102×–660×, 500 stafa athugasemdir 763× hraðari 5,8 ms; 100% sömu niðurstöður og skyndiminni haldið).
 - **3.11.2** — Lagfærir hægar og misheppnaðar innbyggðar þýðingar: líkanaval (`Auto / 2B / 9B / 35B`) með sjálfvirkri varaleið (`Index-Translate-2B` sjálfgefið, bakgrunnsprófun `35B/9B`, fall til baka við 504), aðskilin forhleðsluröð með litlum gluggum, raunveruleg `CancelToken`-stöðvun (`25s/75s`), endurtilraunir með bið (`2s→300s`), Keep-Alive tengisafn og 4-þráða textavaraleið (20 atriði heit `1.07s` / meðal `0.49s`, 20 línur `3.50s`, skyndiminni haldið).
+- **3.11.3** — Lagfærir þrjár `0 mín`-færslur í svefntíma (staðgengilaprófun, sjálfviðgerð skyndiminni, föst sniðmát) og klippta hnappa neðst (`Wrap`); bætir **Hljóðrás**-hnappinn neðst til hægri (tákn + merki, áhersla, haka, heldur staðsetningu) og setur 2 valkosti undir *Stillingar → Gervigreindarþýðing* (*Fylgja tungumáli apps* / *Upprunalegt hljóð*, skyndiminni haldið).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

@@ -1,3 +1,23 @@
+## 3.11.3（2026-12-25）
+
+**修復定時關閉彈窗連續顯示三個 `0分` 與底部按鈕截斷問題；強化播放器右下角「音軌」切換入口並於「設定 → AI 翻譯」提供預設音軌二選一（保留既有快取）。**
+
+- **定時關閉佔位符自癒與防呆**：
+  - 新增 `UiTranslateService.hasMissingPlaceholders()` 並接入 `isStaleTranslation()`，啟動載入時自動清理遺失 `{0}` 等佔位符的舊快取（如 `{0}分钟 → 0分`），**維持 `promptRevision = 11` 不變**，不影響其餘既有譯文快取。
+  - `_builtinTranslateOne()` 對含佔位符的原文追加硬約束提示，若譯文仍遺失佔位符則顯式拋出 `FormatException` 阻斷寫入快取。
+  - 於 `_pinnedTranslations` 補齊 `{0}分钟`、`{0}小时`、`{0}小时{1}分钟`、`60分钟`（`ja`／`ko`／`en`）；`uiTxP()` 遇佔位符遺失時自動回退原文模板，杜絕再輸出 `0分`。
+- **定時關閉版面與互動修復**（`shutdown_timer_service.dart`）：
+  - 底部「倒計時結束:」與動作按鈕由不可換行的 `Row` 改為帶左右邊距的 `Wrap`，長日文標籤（如 `動画を一時停止`、`アプリを終了`）在窄屏下自動換行且完整可點。
+  - `ActionRowLineItem` 的 `text` 改傳 `e._label`，消除雙重 `uiTx` 與多餘空格導致的快取失配。
+  - `ShutdownPanel` 於 `UiTranslateService` 已註冊時監聽 `revision` 即時刷新譯文；修正 toast 模板 `uiTxP('设置 {0} 后定时关闭', ...)` 並補包 `uiTx('当前播放结束后关闭')`。
+- **播放器右下角「音軌」切換按鈕強化**：
+  - 保留 `BottomControlType.aiTranslate` 與 `PlayerLayoutControl.aiTranslate` 枚舉名以相容既有全螢幕佈局配置；將圖示由易混淆的 `Icons.translate` 改為 `Icons.record_voice_over_rounded`／`_outlined` 並加上「音軌」文字標籤，非原聲音軌時高亮顯示，tooltip 改為「切換音軌」，選單項透過 `Obx` 即時反映目前選中狀態並顯示勾選。
+  - 同步更新佈局編輯器標籤與 `PlayerControlFace` 預覽為「音軌」。
+  - `VideoDetailController.setLanguage()` 歸一化 `currLang.value ?? ''`（避免原聲狀態下重複重載），切換前將目前進度寫入 `playedTime` 實現無縫接續播放，並顯示「已切換音軌 · …」提示。
+- **設定頁預設音軌二選一**（`lib/pages/setting/ui_translate/view.dart`）：
+  - 將「設定 → AI 翻譯」原本的開關替換為 `SegmentedButton<bool>` 二選一（**跟隨應用語言**［預設］／**原聲音軌**，沿用 `Pref.audioTrackFollowUiLang`），附上雙態說明並清理重複註釋；同步擴充 `PrewarmStrings`。
+- **驗證**：`flutter analyze --no-pub` 改動 8 個 `lib/` 檔與新增測試均 **0 issues**；全量 `flutter test --no-pub` **338/338** 通過（新增 `shutdown_and_audio_track_test.dart` 7 例回歸測試，含 `320px` 窄屏元件測試）；README 45/45（`3.11.3`，7 bands）與跨語種／繁體／蒙文校驗全過。
+
 ## 3.11.2（2026-12-24）
 
 **修復內置翻譯極慢與大量譯不出問題：新增內置模型檔位切換與會話級自動熔斷降級、低優先級預熱佇列分離＋小窗口分片、`CancelToken` 真取消看門狗、冷卻退避重試、直連 Keep-Alive 連線池與字幕批次併發回退；保留既有快取。**

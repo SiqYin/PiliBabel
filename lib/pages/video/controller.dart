@@ -1509,13 +1509,25 @@ class VideoDetailController extends GetxController
   static final Map<String, String> _langPickCache = {};
 
   void setLanguage(String language) {
-    if (currLang.value == language) return;
+    final current = currLang.value ?? '';
+    if (current == language) return;
     if (!isLoginVideo) {
       SmartDialog.showToast(uiTx('账号未登录'));
       return;
     }
     _trackUserPickedCid = cid.value;
+    final pos = plPlayerController.videoPlayerController?.state.position;
+    if (pos != null && pos > Duration.zero) {
+      playedTime = pos;
+    }
     currLang.value = language;
+    final matched = language.isEmpty
+        ? null
+        : languages.value?.firstWhereOrNull((e) => e.lang == language);
+    final label = language.isEmpty
+        ? uiTx('原声音轨')
+        : uiTx(matched?.title ?? language);
+    SmartDialog.showToast('${uiTx('已切换音轨')} · $label');
     queryVideoUrl(fromReset: true);
   }
 

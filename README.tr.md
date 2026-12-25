@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.11.2
+## Değişiklik günlüğü: 2.6.x → 3.11.3
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -165,6 +165,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.11.0** — Sözlük eşleşmesini geliştirir (geleneksel→basitleştirilmiş kaynak normalleştirmesi, +64 günlük kelime koruması, tek video için ortak altyazı/danmaku bağlamı, altyazılara video başlığı aktarımı) ve 3 aşamalı resmi çok dilli sözlük genişletmesini tamamlar (+8.818 alan, +5.685 tam 5 dilli kayıtla 20 oyunda 31.014 / 34.663; `ananta`, `genshin`, `wuwa`, `hi3`, `ak`, `ba` %100, `bd` %100, `zzz` ve `imas`/`holo`/`niji` dahil 34.684 gömülü terim).
 - **3.11.1** — `GlossaryMatcher` performansını 2 kod birimli önek-uzunluk bit maskesi dizini, tek geçişli bağlam/terim taraması, O(1) BMP geleneksel→basitleştirilmiş tablosu ve ayırmasız sıcak yollarla yeniler (dizin oluşturma 7,6× hızlı ~260 ms, tam eşleşme 35×, akış/EN/altyazı/danmaku taraması 102×–660×, 500 karakterlik yorumlar 763× hızlı 5,8 ms; %100 aynı sonuç ve önbellek korunur).
 - **3.11.2** — Yavaş ve başarısız yerleşik çeviriler düzeltildi: model seçici (`Auto / 2B / 9B / 35B`) ve otomatik yedekleme (varsayılan `Index-Translate-2B`, arka planda `35B/9B` yoklaması, 504 durumunda geri dönüş), pencereli ayrı düşük öncelikli önbellek kuyruğu, gerçek `CancelToken` zamanlayıcısı (`25s/75s`), kademeli yeniden deneme (`2s→300s`), Keep-Alive bağlantı havuzu ve 4 yollu altyazı yedeği (20 öğe sıcak `1.07s` / ort. `0.49s`, 20 satır `3.50s`, önbellek korunur).
+- **3.11.3** — Uyku zamanlayıcısındaki üç `0 dk` satırı (yer tutucu doğrulama, önbellek onarımı, sabit şablonlar) ve kesilen alt düğmeler (`Wrap`) düzeltildi; oynatıcının sağ altındaki **Ses İzi** düğmesi geliştirildi (simge + etiket, vurgu, onay işareti, konumu koruma) ve *Ayarlar → Yapay Zeka Çevirisi* altına 2 seçenekli varsayılan eklendi (*Uygulama Dili* / *Orijinal Ses*, önbellek korunur).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

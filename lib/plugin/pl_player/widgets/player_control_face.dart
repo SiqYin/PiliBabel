@@ -89,7 +89,27 @@ class PlayerControlFace extends StatelessWidget {
     .superResolution => _text(uiTx(superResolution), bottom: true),
     .episode => _bottom(Icons.list),
     .fit => _text(uiTx(fit), bottom: true),
-    .aiTranslate => _bottom(Icons.translate, 18),
+    .aiTranslate => SizedBox(
+      height: 30,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 3,
+          children: [
+            const Icon(
+              Icons.record_voice_over_outlined,
+              size: 16,
+              color: Colors.white,
+            ),
+            Text(
+              uiTx('音轨'),
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    ),
     .subtitle => _bottom(Icons.closed_caption_off_outlined),
     .speed => _text(uiTx(speed), bottom: true),
     .qa => _text(uiTx(quality), bottom: true),
