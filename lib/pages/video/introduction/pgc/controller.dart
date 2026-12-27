@@ -75,9 +75,6 @@ class PgcIntroController extends CommonIntroController {
   late final bool isPgc;
   late final PgcInfoModel pgcItem;
 
-  // 是否正在进入应用内小窗
-  bool isEnteringPip = false;
-
   @override
   (Object, int) get getFavRidType => (epId!, 24);
 
@@ -116,7 +113,6 @@ class PgcIntroController extends CommonIntroController {
         '[PgcIntroController] onClose() called, isEnteringPip: $isEnteringPip',
       );
     }
-    if (isEnteringPip) return;
     super.onClose();
   }
 

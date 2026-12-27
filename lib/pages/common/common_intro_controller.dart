@@ -65,6 +65,17 @@ abstract class CommonIntroController extends GetxController
 
   // 同时观看
   final bool isShowOnlineTotal = Pref.enableOnlineTotal;
+  // 是否正在进入应用内小窗
+  bool isEnteringPip = false;
+  bool _resourcesDisposed = false;
+  int _pendingStaleRouteDeletes = 0;
+
+  /// Pop 收起动画未结束即被新页面复用时，标记即将到达的旧路由延迟删除，
+  /// 防止旧路由 dispose 误关闭已复用的活跃 controller。
+  void expectStaleRouteDelete() {
+    _pendingStaleRouteDeletes++;
+  }
+
   late final RxString total = '1'.obs;
   Timer? timer;
 
@@ -88,9 +99,14 @@ abstract class CommonIntroController extends GetxController
   }
 
   void startTimer() {
+    if (isClosed) return;
     if (isShowOnlineTotal) {
       queryOnlineTotal();
       timer ??= Timer.periodic(const Duration(seconds: 10), (Timer timer) {
+        if (isClosed) {
+          cancelTimer();
+          return;
+        }
         queryOnlineTotal();
       });
     }
@@ -103,7 +119,7 @@ abstract class CommonIntroController extends GetxController
 
   // 查看同时在看人数
   Future<void> queryOnlineTotal() async {
-    if (!isShowOnlineTotal) {
+    if (isClosed || !isShowOnlineTotal) {
       return;
     }
     final result = await VideoHttp.onlineTotal(
@@ -111,14 +127,44 @@ abstract class CommonIntroController extends GetxController
       bvid: bvid,
       cid: cid.value,
     );
-    if (result case Success(:final response)) {
-      total.value = response;
+    if (!isClosed) {
+      if (result case Success(:final response)) {
+        total.value = response;
+      }
     }
+  }
+
+  /// 子类覆写以释放自身持有的资源（如 ValueNotifier / ScrollController）；
+  /// 由 [onClose] 与 [disposeAfterPip] 经幂等门控统一调用。
+  @protected
+  void disposeIntroResources() {}
+
+  /// 退休小窗保活的旧简介 controller：路由 pop 时 onClose 因 isEnteringPip
+  /// 跳过了清理，小窗关闭或被抢占后在此补执行资源释放（含在线人数轮询定时器）。
+  void disposeAfterPip() {
+    isEnteringPip = false;
+    _pendingStaleRouteDeletes = 0;
+    cancelTimer();
+    if (_resourcesDisposed) return;
+    _resourcesDisposed = true;
+    disposeIntroResources();
+    super.onClose();
   }
 
   @override
   void onClose() {
+    if (_pendingStaleRouteDeletes > 0) {
+      _pendingStaleRouteDeletes--;
+      $reopenLifeCycle();
+      return;
+    }
+    if (isEnteringPip) {
+      return;
+    }
     cancelTimer();
+    if (_resourcesDisposed) return;
+    _resourcesDisposed = true;
+    disposeIntroResources();
     super.onClose();
   }
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.11.3
+## Ändringslogg: 2.6.x → 3.11.4
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.11.1** — Snabbar upp `GlossaryMatcher` med ett 2-kodenheters prefixlängds-bitmaskindex, enpasskanning för kontext och termer, O(1) BMP traditionell→förenklad tabell och allokeringsfria snabbvägar (indexbyggnad 7,6× snabbare ~260 ms, exakt sökning 35×, flöde/EN/undertext/danmaku 102×–660×, 500-teckens kommentarer 763× snabbare 5,8 ms; 100 % samma träffar och cachen bevaras).
 - **3.11.2** — Åtgärdar långsamma och misslyckade inbyggda översättningar: modellväljare (`Auto / 2B / 9B / 35B`) med automatisk fallback (`Index-Translate-2B` som standard, bakgrundskoll av `35B/9B`, återgång vid 504), separat precache-kö med små fönster, riktig `CancelToken`-watchdog (`25s/75s`), backoff-omförsök (`2s→300s`), Keep-Alive-pool och 4-vägs undertextfallback (20 objekt varm `1.07s` / snitt `0.49s`, 20 rader `3.50s`, cachen bevaras).
 - **3.11.3** — Åtgärdar tre `0 min`-rader i sovtimern (platshållarkontroll, cache-självläkning, fasta mallar) och avklippta knappar längst ned (`Wrap`); förbättrar **Ljudspår**-knappen nere till höger i spelaren (ikon + etikett, markering, bockar, behåller position) och ersätter reglaget i *Inställningar → AI-översättning* med 2 val (*Följ appspråk* / *Originalljud*, cachen bevaras).
+- **3.11.4** — PiliNara/PiliPlus-synk: snabbare danmaku-sammanslagning (inverterat index, kolumnbaserad IPC, delad Worker, offline-avkodning), rensning av PiP-livscykel & referensräkning, AI-assistent multi-P-kontext & tidshopp, automatisk tokenförnyelse & Geetest4, SponsorBlock AIGC/nodlista/ms-hopp, sökbar väljare, begränsning av populärt, live TCP-skydd/långtryck-gilla/kopiera, CDN-/volym- & skrivbordsfixar (cachen bevaras).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

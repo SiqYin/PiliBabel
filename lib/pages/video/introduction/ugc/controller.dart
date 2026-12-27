@@ -26,6 +26,7 @@ import 'package:PiliPlus/models_new/video/video_detail/section.dart';
 import 'package:PiliPlus/models_new/video/video_detail/staff.dart';
 import 'package:PiliPlus/models_new/video/video_detail/stat_detail.dart';
 import 'package:PiliPlus/models_new/video/video_detail/ugc_season.dart';
+import 'package:PiliPlus/pages/ai_chat/controller.dart';
 import 'package:PiliPlus/pages/common/common_intro_controller.dart';
 import 'package:PiliPlus/pages/dynamics_repost/view.dart';
 import 'package:PiliPlus/pages/video/related/controller.dart';
@@ -85,9 +86,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
   late final Rx<RelationData> followStatus = Rx(RelationData());
   late final RxMap staffRelations = {}.obs;
 
-  // 是否正在进入应用内小窗
-  bool isEnteringPip = false;
-
   // 是否点踩
   final RxBool hasDislike = false.obs;
 
@@ -119,13 +117,12 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
   Future<void> queryVideoIntro() async {
     queryVideoTags();
     final res = await VideoHttp.videoIntro(bvid: bvid);
+    if (isClosed) return;
     if (res case Success(:final response)) {
       if (response.redirectUrl != null &&
           videoDetailCtr.epId == null &&
           videoDetailCtr.seasonId == null) {
-        if (!isClosed) {
-          PageUtils.viewPgcFromUri(response.redirectUrl!, off: true);
-        }
+        PageUtils.viewPgcFromUri(response.redirectUrl!, off: true);
         return;
       }
       videoPlayerServiceHandler?.onVideoDetailChange(
@@ -466,14 +463,17 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
 
   // 查询关注状态
   Future<void> queryFollowStatus() async {
+    if (isClosed) return;
     final videoDetail = this.videoDetail.value;
     if (videoDetail.owner == null || videoDetail.staff?.isNotEmpty == true) {
       return;
     }
     final res = await UserHttp.userRelation(videoDetail.owner!.mid!);
-    if (res case Success(:final response)) {
-      if (response.special == 1) response.attribute = -10;
-      followStatus.value = response;
+    if (!isClosed) {
+      if (res case Success(:final response)) {
+        if (response.special == 1) response.attribute = -10;
+        followStatus.value = response;
+      }
     }
   }
 
@@ -525,6 +525,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     BaseEpisodeItem episode, {
     bool isStein = false,
     bool manual = false,
+    Duration? seekTo,
   }) async {
     try {
       final String bvid = episode.bvid ?? this.bvid;
@@ -573,12 +574,18 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
         ..onReset(isStein: isStein)
         ..bvid = bvid
         ..aid = aid
-        ..cid.value = cid
-        ..queryVideoUrl();
+        ..cid.value = cid;
+      if (seekTo != null) {
+        videoDetailCtr.defaultST = seekTo;
+      }
+      videoDetailCtr.queryVideoUrl();
 
       if (this.bvid != bvid) {
         reload = true;
         aiConclusionResult = null;
+        if (Get.isRegistered<AiChatController>(tag: heroTag)) {
+          Get.find<AiChatController>(tag: heroTag).clearMessages();
+        }
 
         if (cover != null && cover.isNotEmpty) {
           videoDetailCtr.cover.value = cover;
@@ -638,7 +645,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       );
     }
     _disarmNetRestoreRetry();
-    if (isEnteringPip) return;
     super.onClose();
   }
 

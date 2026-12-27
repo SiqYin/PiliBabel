@@ -3,6 +3,7 @@
 abstract final class SettingBoxKey {
   static const String fullscreenLayout = 'fullscreenLayout';
   static const String videoPaneRatio = 'videoPaneRatio';
+  static const String videoPaneShowDragHandle = 'videoPaneShowDragHandle';
   static const String foldDepth = 'foldDepth';
 
   static const String btmProgressBehavior = 'btmProgressBehavior',
@@ -423,7 +424,9 @@ abstract final class LocalCacheKey {
       detectedCdnRegionTime = 'detectedCdnRegionTime',
       cdnSpeedScores = 'cdnSpeedScores',
       fpLocal = 'fpLocal',
-      fpRemote = 'fpRemote';
+      fpRemote = 'fpRemote',
+      sponsorBlockServerList = 'sponsorBlockServerList',
+      sponsorBlockServerListTime = 'sponsorBlockServerListTime';
 }
 
 abstract final class VideoBoxKey {

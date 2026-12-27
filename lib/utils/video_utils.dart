@@ -37,6 +37,7 @@ abstract final class VideoUtils {
     '.bilivideo.cn',
     '.acgvideo.com',
     '.akamaized.net',
+    '.edge.mountaintoys.cn',
   ];
 
   // host 首段为 API/上报类前缀的域名不参与自定义节点替换
@@ -266,6 +267,55 @@ abstract final class VideoUtils {
     return pool.first;
   }
 
+  /// 播放器打开链接失败时的提示文案与展示时长
+  static (String message, Duration displayTime) openFailureHint() {
+    final customHost = customCDNUrl;
+    if (customHost != null) {
+      return (
+        uiTxP(
+          '视频链接打开失败，重试中\n当前自定义CDN节点：{0}，持续失败可尝试更换或清除',
+          [customHost],
+        ),
+        const Duration(milliseconds: 3000),
+      );
+    }
+    if (cdnService != CDNService.baseUrl) {
+      return (
+        uiTxP(
+          '视频链接打开失败，重试中\n当前CDN：{0}，持续失败可尝试切换',
+          [uiTx(cdnService.desc)],
+        ),
+        const Duration(milliseconds: 3000),
+      );
+    }
+    return (uiTx('视频链接打开失败，重试中'), const Duration(milliseconds: 2500));
+  }
+
+  /// 替换 CDN host 时统一规范为 HTTPS 默认端口，清除 MCDN/PCDN 携带的非标端口与 http 协议
+  static String _replaceCdnHost(Uri uri, String host) =>
+      uri.replace(scheme: 'https', host: host, port: 443).toString();
+
+  /// 仅允许标准 /upgcxcode/ 根路径且 uparams 声明参数完整的链接换到 UPOS；
+  /// /v1/resource/upgcxcode/... 等 MCDN 边缘专用路径或缺失签名参数（如 trid）
+  /// 换到 UPOS 必触发 403。
+  static bool _canReplaceAsUpos(Uri uri) {
+    if (!uri.path.startsWith('/upgcxcode/')) {
+      return false;
+    }
+    final uparams = uri.queryParameters['uparams'];
+    if (uparams != null && uparams.isNotEmpty) {
+      for (final rawKey in uparams.split(',')) {
+        final key = rawKey.trim();
+        if (key.isEmpty) continue;
+        final value = uri.queryParameters[key];
+        if (value == null || value.isEmpty) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   /// [customHost] 显式指定自定义节点（节点测速用）；未传时按 [applyCustomCDN]
   /// 决定是否采用全局自定义节点。全局自定义生效时完全旁路枚举语义。
   /// [nativeOrder] 为真时**不改写主机**，只在 B 站已下发的候选里挑：
@@ -307,12 +357,13 @@ abstract final class VideoUtils {
     }
     defaultCDNService ??= cdnService;
     customHost ??= applyCustomCDN ? customCDNUrl : null;
-    if (isAudio && disableAudioCDN) {
+    final skipAudioCdn = isAudio && disableAudioCDN;
+    if (skipAudioCdn) {
       customHost = null;
     }
 
     if (customHost == null &&
-        !(isAudio && disableAudioCDN) &&
+        !skipAudioCdn &&
         CdnRegionResolver.effective.preferOverseas) {
       // 海外可用性优先：B 站的候选列表里通常自带 Akamai/海外镜像直链
       // （其签名有效，可直接使用）。此前"视频链接打开失败→重试"多因主线路
@@ -332,7 +383,17 @@ abstract final class VideoUtils {
       return _firstUsable(urls, excludeHosts: excludeHosts);
     }
 
+    if (customHost == null &&
+        defaultCDNService == CDNService.akamai &&
+        !skipAudioCdn) {
+      final overseas = _firstOverseasUrl(urls, excludeHosts: excludeHosts);
+      if (overseas != null) {
+        return overseas;
+      }
+    }
+
     String? mcdnTf;
+    String? mcdnMirror;
     String? mcdnUpgcxcode;
 
     String last = '';
@@ -342,33 +403,38 @@ abstract final class VideoUtils {
         final uri = Uri.parse(url);
         if (uri.queryParameters['os'] == 'mcdn') {
           // upos-sz-mirrorcoso1.bilivideo.com os=mcdn
-          mcdnUpgcxcode = url;
+          if (_canReplaceAsUpos(uri)) {
+            mcdnMirror ??= url;
+          }
+          continue;
         } else {
           if (customHost != null) {
-            return uri.replace(host: customHost).toString();
+            return _replaceCdnHost(uri, customHost);
           }
-          if (defaultCDNService == CDNService.backupUrl ||
-              (isAudio && disableAudioCDN)) {
+          if (defaultCDNService == CDNService.backupUrl || skipAudioCdn) {
             // 下载（preferAkamai）：国内镜像海外慢/易限速，改写 Akamai 全球边缘；
             // 播放默认沿用 B 站按 IP 就近返回的镜像（部分直链签名与 Akamai
             // 主机不匹配会 403 → 卡"加载中"，故播放不强改，见下方回退说明）。
             if (preferAkamai) {
-              return uri.replace(host: CDNService.akamai.host!).toString();
+              return _replaceCdnHost(uri, CDNService.akamai.host!);
             }
             return url;
           }
-          return uri.replace(host: defaultCDNService.host).toString();
+          return _replaceCdnHost(uri, defaultCDNService.host!);
         }
       }
 
       if (_mCdnTfRegex.hasMatch(url)) {
-        mcdnTf = url;
+        mcdnTf ??= url;
         continue;
       }
 
-      // upos-\w*-302.* & bcache & mcdn host but upgcxcode path
+      // upos-\w*-302.* & bcache & mcdn host with standard /upgcxcode/ path
       if (url.contains('/upgcxcode/')) {
-        mcdnUpgcxcode = url;
+        final uri = Uri.tryParse(url);
+        if (uri != null && _canReplaceAsUpos(uri)) {
+          mcdnUpgcxcode ??= url;
+        }
         continue;
       }
 
@@ -379,9 +445,7 @@ abstract final class VideoUtils {
             uri.queryParameters['xy_usource'] ??
             customHost ??
             defaultCDNService.host;
-        return uri
-            .replace(scheme: 'https', host: hostname, port: 443)
-            .toString();
+        return _replaceCdnHost(uri, hostname!);
       }
 
       if (kDebugMode) {
@@ -389,31 +453,24 @@ abstract final class VideoUtils {
       }
     }
 
-    if (mcdnUpgcxcode != null) {
-      final uri = Uri.parse(mcdnUpgcxcode);
+    final fallbackUpgcxcode = mcdnMirror ?? mcdnUpgcxcode;
+    if (fallbackUpgcxcode != null) {
+      if (skipAudioCdn) {
+        return fallbackUpgcxcode;
+      }
+      final uri = Uri.parse(fallbackUpgcxcode);
       if (customHost != null && _isReplaceableMediaHost(uri.host)) {
-        return uri.replace(host: customHost).toString();
+        return _replaceCdnHost(uri, customHost);
       }
       final host = defaultCDNService.host;
       if (host == null) {
-        // 未显式指定线路（base/backupUrl）：列表里若只剩 mcdn/PCDN(P2P) 源，
-        // 说明 B 站按国内视角给了 P2P 线路。海外用 P2P 会因节点在国内而卡帧，
-        // 这里对齐 B 站海外的通行做法——改写到 Akamai 全局边缘、绕开国内 PCDN，
-        // 让全球用户拿到可播地址（此前会回退硬编码成国内 ali）。
-        // 回退说明：部分直链签名与 Akamai 主机不匹配会 403 → 播放卡"加载中"，
-        // 故恢复沿用 B 站就近地址。
-        //
-        // 1.4.0 已实现"播放失败自动回退备用线路"（`_switchToNextLine` 换线前会先
-        // 用相同指纹探测目标地址，只切到真的能拿到 200/206 的那条），所以这里**也
-        // 不再需要**改写成 Akamai 来试运气 —— 交给回退机制挑一条能用的即可。
-        // 海外 PCDN 的「主动绕开」保持不变：P2P 节点在国内，对海外只会更慢。
         if (preferAkamai) {
           // 下载走 Akamai 海外（国内 P2P 节点对海外无效且慢）
-          return uri.replace(host: CDNService.akamai.host!).toString();
+          return _replaceCdnHost(uri, CDNService.akamai.host!);
         }
-        return mcdnUpgcxcode;
+        return _replaceCdnHost(uri, CDNService.ali.host!);
       }
-      return uri.replace(host: host).toString();
+      return _replaceCdnHost(uri, host);
     }
     return mcdnTf == null
         ? last

@@ -22,5 +22,5 @@ mixin _LiveDataMixin on GetxController {
 
   String? videoUrl;
   bool? isPlaying;
-  late bool isFullScreen = false;
+  bool get isFullScreen => plPlayerController.isFullScreen.rawValue;
 }

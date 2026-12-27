@@ -7,11 +7,11 @@ import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/sponsor_block_api.dart';
 import 'package:PiliPlus/models/common/sponsor_block/post_segment_model.dart';
-import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
 import 'package:PiliPlus/models_new/sponsor_block/segment_item.dart';
 import 'package:PiliPlus/models_new/sponsor_block/user_info.dart';
 import 'package:PiliPlus/utils/accounts/account.dart' show NoAccount;
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:PiliPlus/utils/utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
@@ -19,9 +19,11 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 abstract final class SponsorBlock {
   static String get _blockServer => Pref.blockServer;
 
-  static final _options = Options(
+  static Options get _options => Options(
     followRedirects: true,
-    extra: const {'account': NoAccount()},
+    // 显式指定 NoAccount，避免自定义/镜像空降服务器时附带 B 站 Cookie；
+    // 每次返回新 extra Map，防止 RetryInterceptor 写入 _rt 时共享或修改常量 Map。
+    extra: {'account': const NoAccount()},
     // https://github.com/hanydd/BilibiliSponsorBlock/wiki/API#1-%E5%85%AC%E7%94%A8%E5%8F%82%E6%95%B0
     headers: kDebugMode
         ? null
@@ -96,7 +98,7 @@ abstract final class SponsorBlock {
   static Future<LoadingState<void>> voteOnSponsorTime({
     required String uuid,
     int? type,
-    SegmentType? category,
+    String? category,
   }) async {
     assert((type == null) != (category == null));
     final res = await _post(
@@ -104,7 +106,7 @@ abstract final class SponsorBlock {
       queryParameters: {
         'UUID': uuid,
         'type': ?type,
-        'category': ?category?.name,
+        'category': ?category,
         'userID': Pref.blockUserID,
       },
     );
@@ -120,11 +122,22 @@ abstract final class SponsorBlock {
   }
 
   static Future<LoadingState<void>> ready() async {
-    final res = await _get(SponsorBlockApi.ready);
-    if (res.statusCode == 200) {
+    final readyRes = await _get(SponsorBlockApi.ready);
+    final readyCode = readyRes.statusCode;
+    if (readyCode != null && readyCode >= 200 && readyCode < 300) {
       return const Success(null);
     }
-    return _getErrMsg(res);
+    if (readyCode == 404) {
+      final res = await _get(SponsorBlockApi.uptimeStatus);
+      if (res.statusCode == 200 &&
+          (res.data is num ||
+              (res.data is String &&
+                  Utils.isStringNumeric((res.data as String).trim())))) {
+        return const Success(null);
+      }
+      return _getErrMsg(res);
+    }
+    return _getErrMsg(readyRes);
   }
 
   static Future<LoadingState<UserInfo>> userInfo(
@@ -164,7 +177,7 @@ abstract final class SponsorBlock {
             .map(
               (item) => {
                 'segment': [item.segment.first, item.segment.second],
-                'category': item.category.name,
+                'category': item.wireCategory,
                 'actionType': item.actionType.name,
               },
             )

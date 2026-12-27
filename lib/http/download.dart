@@ -142,7 +142,7 @@ abstract final class DownloadHttp {
             referer: referer,
             userAgent: userAgent,
           ),
-          clipInfoList: response.clipInfoList,
+          clipInfoList: ep != null ? response.clipInfoList : null,
           volume: entry.volume,
           videoUrls: withOverseasCandidate(
             [videoUrl, ...videoDash.playUrls.where((u) => u != videoUrl)],
@@ -212,7 +212,7 @@ abstract final class DownloadHttp {
             referer: referer,
             userAgent: userAgent,
           ),
-          clipInfoList: response.clipInfoList,
+          clipInfoList: ep != null ? response.clipInfoList : null,
           volume: entry.volume,
         );
       }

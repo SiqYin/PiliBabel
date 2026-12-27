@@ -1,11 +1,18 @@
+// ignore_for_file: non_constant_identifier_names
+
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/http/init.dart';
+import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/http/refresh.dart';
 import 'package:PiliPlus/models/common/account_type.dart';
+import 'package:PiliPlus/services/logger.dart' show logger;
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/grpc_headers.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
+import 'package:PiliPlus/utils/login_utils.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart' show Options;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:hive_ce/hive.dart';
 
 sealed class Account {
@@ -37,6 +44,9 @@ sealed class Account {
 
   String? get refresh => throw UnimplementedError();
 
+  int? get _expiresIn => null;
+  int? get expiresIn => _expiresIn;
+
   const Account();
 }
 
@@ -47,15 +57,20 @@ class LoginAccount extends Account {
   @override
   @HiveField(0)
   final DefaultCookieJar cookieJar;
+  String? _accessKey;
   @override
   @HiveField(1)
-  final String? accessKey;
+  String? get accessKey => _accessKey;
+  String? _refresh;
   @override
   @HiveField(2)
-  final String? refresh;
+  String? get refresh => _refresh;
   @override
   @HiveField(3)
   final Set<AccountType> type;
+  @override
+  @HiveField(5)
+  int? _expiresIn;
 
   @override
   bool activated = false;
@@ -94,11 +109,12 @@ class LoginAccount extends Account {
   }
 
   @override
-  Map<String, dynamic>? toJson() => {
+  Map<String, dynamic> toJson() => {
     'cookies': cookieJar.toJson(),
     'accessKey': accessKey,
     'refresh': refresh,
     'type': type.map((i) => i.index).toList(),
+    'expires_in': ?expiresIn,
   };
 
   late final String _midStr = cookieJar
@@ -108,21 +124,119 @@ class LoginAccount extends Account {
 
   late final Box<LoginAccount> _box = Accounts.account;
 
-  LoginAccount(
-    this.cookieJar,
-    this.accessKey,
-    this.refresh, [
+  LoginAccount({
+    required this.cookieJar,
+    String? accessKey,
+    String? refresh,
     Set<AccountType>? type,
-  ]) : type = type ?? {} {
-    cookieJar.setBuvid3();
-  }
+    int? expiresIn,
+    // ignore: prefer_initializing_formals
+  }) : _accessKey = accessKey,
+       // ignore: prefer_initializing_formals
+       _refresh = refresh,
+       // ignore: prefer_initializing_formals
+       _expiresIn = expiresIn,
+       type = type ?? {};
 
   factory LoginAccount.fromJson(Map json) => LoginAccount(
-    BiliCookieJar.fromJson(json['cookies']),
-    json['accessKey'],
-    json['refresh'],
-    (json['type'] as Iterable?)?.map((i) => AccountType.values[i]).toSet(),
+    cookieJar: BiliCookieJar.fromJson(json['cookies']),
+    accessKey: json['accessKey'],
+    refresh: json['refresh'],
+    type: (json['type'] as Iterable?)
+        ?.map((i) => AccountType.values[i])
+        .toSet(),
+    expiresIn: json['expires_in'],
   );
+
+  static int get _nowInSeconds => DateTime.now().millisecondsSinceEpoch ~/ 1000;
+
+  Future<void> refreshTokenIfNeeded([_]) async {
+    try {
+      var expiresIn = _expiresIn;
+      if (kDebugMode) {
+        logger.i('$mid expiresIn: $expiresIn');
+      }
+      if (expiresIn == null) {
+        final oauthInfo = await RefreshHttp.oauthInfo(this);
+        if (oauthInfo case Success(:final response)) {
+          _expiresIn = expiresIn =
+              _nowInSeconds + (response['expires_in'] as int);
+          await onChange();
+        }
+      }
+      if (expiresIn == null) return;
+
+      final expiresInDays =
+          (expiresIn - _nowInSeconds) / Duration.secondsPerDay;
+      if (kDebugMode) {
+        logger.i('$mid expiresInDays: $expiresInDays');
+      }
+      if (expiresInDays < 5) {
+        final refreshToken = await RefreshHttp.refreshToken(this);
+
+        if (refreshToken case Success(:final response)) {
+          if (response['status'] != 0) return;
+
+          final cookie_info = response['cookie_info'] as Map;
+          final cookies = cookie_info['cookies'] as List;
+          final SESSDATA =
+              cookies.firstWhere((e) => e['name'] == 'SESSDATA')['value']
+                  as String;
+
+          final confirm = await RefreshHttp.confirmRefresh(
+            this,
+            session: SESSDATA,
+          );
+          if (confirm.isSuccess) {
+            final nowInSeconds = _nowInSeconds;
+
+            final token_info = response['token_info'] as Map;
+            final accessKey = token_info['access_token'] as String;
+            final refresh = token_info['refresh_token'] as String;
+            final expires_in = token_info['expires_in'] as int;
+
+            _accessKey = accessKey;
+            _refresh = refresh;
+            _expiresIn = nowInSeconds + expires_in;
+
+            final domainCookies = (cookieJar.domainCookies['bilibili.com'] ??= {
+              '/': {},
+            })['/']!;
+
+            void onSaveCookie({required String key, required String value}) {
+              domainCookies[key] = SerializableCookie(
+                Cookie(key, value)..setBiliDomain(),
+              );
+            }
+
+            onSaveCookie(key: 'SESSDATA', value: SESSDATA);
+            for (final cookie in cookies) {
+              final value = cookie['value'];
+              switch (cookie['name']) {
+                case 'bili_jct':
+                  onSaveCookie(key: 'bili_jct', value: value);
+                case 'DedeUserID':
+                  onSaveCookie(key: 'DedeUserID', value: value);
+                case 'DedeUserID__ckMd5':
+                  onSaveCookie(key: 'DedeUserID__ckMd5', value: value);
+                case 'sid':
+                  onSaveCookie(key: 'sid', value: value);
+              }
+            }
+            onSaveCookie(key: 'b_nut', value: nowInSeconds.toString());
+
+            await onChange();
+
+            if (type.contains(AccountType.main)) {
+              await LoginUtils.setWebCookie(this);
+            }
+          }
+        }
+      }
+    } catch (_) {
+      if (kDebugMode) rethrow;
+    }
+  }
 
   @override
   int get hashCode => mid.hashCode;

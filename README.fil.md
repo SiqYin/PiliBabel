@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.11.3
+## Talaan ng pagbabago: 2.6.x → 3.11.4
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -166,6 +166,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.11.1** — Pinabilis ang `GlossaryMatcher` gamit ang 2-code-unit prefix-length bitmask index, iisang-daanang scan ng konteksto at termino, O(1) BMP traditional→simplified lookup, at zero-allocation na hot path (index build 7.6× mas mabilis sa ~260 ms, exact lookup 35×, feed/EN/subtitle/danmaku scan 102×–660×, 500-char komento 763× mas mabilis sa 5.8 ms; 100% pareho ang resulta at pinananatili ang cache).
 - **3.11.2** — Inayos ang mabagal at palyang built-in na salin: pumipili ng modelo (`Auto / 2B / 9B / 35B`) na may awtomatikong fallback (default `Index-Translate-2B`, sinusuri ang `35B/9B` sa background, bumabalik kapag 504), hiwalay na precache queue na may maliit na window, totoong `CancelToken` watchdog (`25s/75s`), backoff retry (`2s→300s`), Keep-Alive pool, at 4-daang fallback ng subtitle (20 item warm `1.07s` / avg `0.49s`, 20 linya `3.50s`, pinanatili ang cache).
 - **3.11.3** — Inayos ang sleep timer na nagpapakita ng tatlong `0 min` (placeholder validation, cache self-healing, at nakapirming template) at napuputol na button sa ibaba (`Wrap`); pinahusay ang **Audio Track** button sa ibabang-kanan ng player (icon + label, highlight, checkmarks, panatilihin ang posisyon) at ginawang 2 opsyon sa *Settings → AI Translation* (*Sundin ang Wika ng App* / *Orihinal na Audio*, pinanatili ang cache).
+- **3.11.4** — Pag-sync ng PiliNara/PiliPlus: pinabilis na pag-merge ng danmaku (inverted index, columnar IPC, shared Worker, offline decode), paglilinis ng PiP lifecycle at refcount, AI multi-P context at cross-P timestamp jump, auto token refresh at Geetest4, SponsorBlock AIGC/node list/ms skip, searchable picker, hot-page throttling, live-room TCP guard/long-press like/copy, mga ayos sa CDN/volume boost at desktop (pinanatili ang cache).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

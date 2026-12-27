@@ -34,10 +34,9 @@ class _CreateFavPageState extends State<CreateFavPage> {
   late final TextEditingController _titleController;
   late final TextEditingController _introController;
   String? _cover;
-  bool _isPublic = true;
+  bool _isPublic = false;
   late final _imagePicker = ImagePicker();
   String? _errMsg;
-  int? _attr;
 
   @override
   void initState() {
@@ -58,7 +57,6 @@ class _CreateFavPageState extends State<CreateFavPage> {
         _introController.text = response.intro ?? '';
         _isPublic = BiliUtils.isPublicFav(response.attr);
         _cover = response.cover;
-        _attr = response.attr;
       } else {
         _errMsg = res.toString();
       }
@@ -187,9 +185,8 @@ class _CreateFavPageState extends State<CreateFavPage> {
       child: Column(
         spacing: 12,
         children: [
-          if (_attr == null || !BiliUtils.isDefaultFav(_attr!))
-            Builder(
-              builder: (context) {
+          Builder(
+            builder: (context) {
                 return ListTile(
                   visualDensity: .standard,
                   tileColor: theme.colorScheme.onInverseSurface,
@@ -291,14 +288,8 @@ CoverTranslateButton(cover: _cover),
                 Expanded(
                   child: TextField(
                     autofocus: true,
-                    readOnly: _attr != null && BiliUtils.isDefaultFav(_attr!),
                     controller: _titleController,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: _attr != null && BiliUtils.isDefaultFav(_attr!)
-                          ? theme.colorScheme.outline
-                          : null,
-                    ),
+                    style: const TextStyle(fontSize: 14),
                     inputFormatters: [
                       LengthLimitingTextInputFormatter(20),
                     ],
@@ -320,11 +311,10 @@ CoverTranslateButton(cover: _cover),
               ],
             ),
           ),
-          if (_attr == null || !BiliUtils.isDefaultFav(_attr!))
-            ListTile(
-              tileColor: theme.colorScheme.onInverseSurface,
-              title: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ListTile(
+            tileColor: theme.colorScheme.onInverseSurface,
+            title: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
                     width: 55,

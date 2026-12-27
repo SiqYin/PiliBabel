@@ -336,6 +336,12 @@ class LiveRoomChatPanel extends StatelessWidget {
           child: Text(uiTx(item.name), style: const TextStyle(fontSize: 13)),
         ),
         const CustomPopupMenuDivider(height: 1),
+        if (item.text.isNotEmpty)
+          CustomPopupMenuItem(
+            height: 38,
+            onTap: () => Utils.copyText(item.text),
+            child: Text(uiTx('复制弹幕文本'), style: const TextStyle(fontSize: 13)),
+          ),
         CustomPopupMenuItem(
           height: 38,
           onTap: () => Utils.copyText(Utils.jsonEncoder.convert(item.toJson())),

@@ -50,6 +50,18 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:protobuf/protobuf.dart';
 import 'package:PiliPlus/utils/feed_idx.dart';
 
+class HotVideoListData {
+  const HotVideoListData({
+    required this.list,
+    required this.noMore,
+    required this.rawCount,
+  });
+
+  final List<HotVideoItemModel> list;
+  final bool noMore;
+  final int rawCount;
+}
+
 /// view层根据 status 判断渲染逻辑
 abstract final class VideoHttp {
   static List<RegExp> zoneRegExp = Pref.compileBanWord(Pref.banWordForZone);
@@ -216,7 +228,7 @@ abstract final class VideoHttp {
   }
 
   // 最热视频
-  static Future<LoadingState<List<HotVideoItemModel>>> hotVideoList({
+  static Future<LoadingState<HotVideoListData>> hotVideoList({
     required int pn,
     required int ps,
   }) async {
@@ -225,30 +237,45 @@ abstract final class VideoHttp {
       queryParameters: {'pn': pn, 'ps': ps},
     );
     if (res.data['code'] == 0) {
+      final data = res.data['data'];
+      final rawList = data is Map ? data['list'] as List? : null;
+      final noMore =
+          (data is Map && data['no_more'] == true) ||
+          rawList == null ||
+          rawList.isEmpty;
       List<HotVideoItemModel> list = <HotVideoItemModel>[];
-      final applyFullFilter = RecommendFilter.applyFilterToHotVideos;
-      for (final i in res.data['data']['list']) {
-        final mid = safeToInt(i['owner']?['mid']);
-        final isWhitelisted = RecommendFilter.isWhitelisted(mid);
-        // 分区关键词过滤（始终生效，上游原始行为）
-        if (enableFilter &&
-            !isWhitelisted &&
-            i['tname'] != null &&
-            zoneRegExp.hasMatch(i['tname'])) {
-          continue;
-        }
-        if (applyFullFilter) {
-          // 开关开启：全局黑名单 + 完整过滤（时长、播放量、点赞率、标题关键词、推荐屏蔽用户）
-          if (!isWhitelisted && GlobalData().blackMids.contains(i['owner']['mid'])) {
+      if (rawList != null) {
+        final applyFullFilter = RecommendFilter.applyFilterToHotVideos;
+        for (final i in rawList) {
+          final mid = safeToInt(i['owner']?['mid']);
+          final isWhitelisted = RecommendFilter.isWhitelisted(mid);
+          // 分区关键词过滤（始终生效，上游原始行为）
+          if (enableFilter &&
+              !isWhitelisted &&
+              i['tname'] != null &&
+              zoneRegExp.hasMatch(i['tname'])) {
             continue;
           }
-          final item = HotVideoItemModel.fromJson(i);
-          if (!RecommendFilter.filterAll(item)) list.add(item);
-        } else {
-          list.add(HotVideoItemModel.fromJson(i));
+          if (applyFullFilter) {
+            // 开关开启：全局黑名单 + 完整过滤（时长、播放量、点赞率、标题关键词、推荐屏蔽用户）
+            if (!isWhitelisted &&
+                GlobalData().blackMids.contains(i['owner']['mid'])) {
+              continue;
+            }
+            final item = HotVideoItemModel.fromJson(i);
+            if (!RecommendFilter.filterAll(item)) list.add(item);
+          } else {
+            list.add(HotVideoItemModel.fromJson(i));
+          }
         }
       }
-      return Success(list);
+      return Success(
+        HotVideoListData(
+          list: list,
+          noMore: noMore,
+          rawCount: rawList?.length ?? 0,
+        ),
+      );
     } else {
       return Error(res.data['message']);
     }
@@ -1073,6 +1100,7 @@ abstract final class VideoHttp {
     required int cid,
     dynamic seasonId,
     dynamic epId,
+    CancelToken? cancelToken,
   }) async {
     // 番剧（pgc）卡片可能只有 ep_id 或只有 season_id，没有 aid/bvid；
     // 后台任务会尽量把 ep_id 反查出来，但拿不到时仍应带上 season_id 试一次，
@@ -1097,6 +1125,7 @@ abstract final class VideoHttp {
           'referer': 'https://www.bilibili.com/',
         },
       ),
+      cancelToken: cancelToken,
     );
     if (res.data['code'] == 0) {
       return Success(PlayInfoData.fromJson(res.data['data']));
@@ -1158,16 +1187,25 @@ abstract final class VideoHttp {
   );
 
   /// Fetch raw subtitle body JSON list from URL.
-  static Future<List?> fetchSubtitleBody(String subtitleUrl) async {
-    final res = await Request().get(_absoluteSubtitleUrl(subtitleUrl));
+  static Future<List?> fetchSubtitleBody(
+    String subtitleUrl, {
+    CancelToken? cancelToken,
+  }) async {
+    final res = await Request().get(
+      _absoluteSubtitleUrl(subtitleUrl),
+      cancelToken: cancelToken,
+    );
     return res.data?['body'] as List?;
   }
 
   /// 同一条字幕轨的主/v2 地址依次尝试，返回第一个有内容的 body。
-  static Future<List?> fetchSubtitleBodyFor(Subtitle sub) async {
+  static Future<List?> fetchSubtitleBodyFor(
+    Subtitle sub, {
+    CancelToken? cancelToken,
+  }) async {
     for (final url in sub.subtitleUrlCandidates) {
       try {
-        final body = await fetchSubtitleBody(url);
+        final body = await fetchSubtitleBody(url, cancelToken: cancelToken);
         if (body != null && body.isNotEmpty) return body;
       } catch (_) {
         // 单个地址失败不该让整条字幕轨判死。

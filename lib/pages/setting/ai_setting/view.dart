@@ -1,4 +1,5 @@
 import 'package:PiliPlus/pages/setting/ai_setting/controller.dart';
+import 'package:PiliPlus/pages/setting/widgets/searchable_picker.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,28 +97,74 @@ class AiSettingPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   Obx(() {
                     if (controller.modelList.isNotEmpty) {
-                      return DropdownButtonFormField<String>(
-                        // ignore: deprecated_member_use
-                        value: controller.modelList
-                                .contains(controller.model.value)
-                            ? controller.model.value
-                            : null,
-                        items: controller.modelList
-                            .map(
-                              (e) => DropdownMenuItem(
-                                value: e,
-                                child: Text(e),
+                      final selectedModel = controller.model.value;
+                      const radius = BorderRadius.vertical(
+                        top: Radius.circular(4),
+                      );
+                      return Material(
+                        color: colorScheme.surfaceContainerHighest,
+                        borderRadius: radius,
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () async {
+                            final selected = await showSearchablePicker<String>(
+                              context: context,
+                              title: uiTx('选择模型'),
+                              items: [
+                                for (final item in controller.modelList)
+                                  SearchablePickerItem(
+                                    value: item,
+                                    label: item,
+                                  ),
+                              ],
+                              selectedValue:
+                                  selectedModel.isEmpty ? null : selectedModel,
+                              searchHint: uiTx('搜索模型（支持空格分词）'),
+                              emptyText: uiTx('未找到匹配的模型'),
+                              customValueParser: (query) => query,
+                              customValueLabelBuilder: (query) =>
+                                  uiTxP('使用自定义模型：{0}', [query]),
+                            );
+                            if (selected != null) {
+                              controller.saveModel(selected);
+                            }
+                          },
+                          child: SizedBox(
+                            height: 56,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.smart_toy,
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Text(
+                                      selectedModel.isEmpty
+                                          ? uiTx('请选择模型')
+                                          : selectedModel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          theme.textTheme.bodyLarge?.copyWith(
+                                        color: selectedModel.isEmpty
+                                            ? colorScheme.onSurfaceVariant
+                                            : colorScheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_drop_down,
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ],
                               ),
-                            )
-                            .toList(),
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                          prefixIcon: Icon(Icons.smart_toy),
+                            ),
+                          ),
                         ),
-                        onChanged: (value) {
-                          if (value != null) controller.saveModel(value);
-                        },
                       );
                     }
                     return TextField(

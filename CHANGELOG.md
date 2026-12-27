@@ -1,3 +1,27 @@
+## 3.11.4（2026-12-27）
+
+**同步上游 PiliNara 與 PiliPlus 改進：彈幕合併效能重構、應用內畫中畫生命週期清理、AI 影片助手多分 P 上下文與跨 P 時間戳跳轉、自動重新整理權杖、Geetest4 風控驗證、SponsorBlock AIGC 分類與節點切換，以及播放／直播間／桌面端多項修復（保留既有快取）。**
+
+- **彈幕合併效能重構**：
+  - 引入倒排索引候選檢索、列式 IPC 序列化、共享常駐背景 Worker、`cutoffProgress` 兩階段輸出與離線背景 protobuf 解碼；完整保留 `UiTranslateService` 與 `pretranslateLoadedDanmaku()`。
+- **應用內畫中畫（PiP）生命週期與引用計數清理**：
+  - 退出時清理計時器與控制器、平衡 `fromPop` 與 `_transferredPlayerRefToPip` 引用計數、加入非自動播放搶佔暫停保護、對稱化直播 PiP 引用計數並解耦 PiP 視窗縮放。
+- **AI 影片助手升級**：
+  - 支援自動附加多分 P 上下文、跨分 P 時間戳解析與直達跳轉（`timestamp_parser.dart`）、長文字橫幅 4 秒自動摺疊（`AnimatedSize`）及 MD3E 範本選單。
+- **登入與帳號穩定性**：
+  - 新增自動重新整理權杖流程（`lib/http/refresh.dart` 與 6 欄位 `account_adapter.dart`），並整合 Geetest4 風控驗證對話框（保留 Linux 桌面端 webview 支援）。
+- **SponsorBlock 增強**：
+  - 改為毫秒級直接跳過、片段合併與片尾處理；新增 AIGC 全片分類群組與子分類，以及可選伺服器節點清單（`assets/sponsor_block_servers.json`，預設 `bsb.prts.cc` 並保留 `/api/ready` → `status/uptime` 回退）。
+- **播放、直播間與介面改進**：
+  - AI 模型與字型設定接入可搜尋虛擬化選擇器（保留內置霞鶩文楷與雙欄儲存底欄）；熱門頁面加入分頁預算與請求節流。
+  - 直播間強化：16 位元組 TCP 標頭防護、長按連續按讚（`like_button.dart`）、純文字複製留言／SC、全螢幕 SC getter、`startTrace`／`stopTrace` 與 `blackMids` 動態過濾。
+  - 播放與音訊修復：CDN 換源強化（連接埠、HTTP／MCDN、`uparams`、`openFailureHint`）、音量增益 `alimiter` 目標與回退、重開保留 `>100%` 音量解鎖、背景純音訊恢復與 PiP 退出狀態、音訊 `playNext()` 自動進分 P，以及 Android 媒體通知切換圖示（`ic_player_skip_next.xml`／`ic_player_skip_previous.xml`）。
+  - 介面與內容修復：影片分欄調整比例與手機把手開關、合集下載多分 P 確認、相關影片大字體排版、首頁 `hideTopBar` 即時漸層、PNG 剪貼簿轉碼、預設收藏夾編輯、設定匯出／匯入清空順序、專欄連結／CSS 變數色與 `fontLevel`、投票裝飾、影片 UP 主面板、`member_comic` 分頁與 `clipInfoList` 下載支援。
+- **桌面端與建置修復**：
+  - `audio_service_win` 升級至 `0.1.0`（`ref: upstream`）、macOS 重新開啟僅聚焦 `MainFlutterWindow`、Linux `minimumSize: null` 與 `-lgcc_s`、播放器 `_moreBtn` 緊湊尺寸，以及移除 `linux_x64.yml` 未使用的 `elfutils`。
+- **快取保留**：`promptRevision` 維持 `11`，升級不清空既有翻譯快取。
+- **驗證**：`flutter analyze --no-pub` 改動與新增檔案 **0 issues**；全量 `flutter test --no-pub` **445/445** 通過（新增 13 組測試檔共 107 例測試）；README 45/45（`3.11.4`，8 bands）與跨語種／繁體／蒙文校驗全過。
+
 ## 3.11.3（2026-12-25）
 
 **修復定時關閉彈窗連續顯示三個 `0分` 與底部按鈕截斷問題；強化播放器右下角「音軌」切換入口並於「設定 → AI 翻譯」提供預設音軌二選一（保留既有快取）。**

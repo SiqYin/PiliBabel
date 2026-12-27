@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.11.3
+## Catatan perubahan: 2.6.x → 3.11.4
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.11.1** — Mempercepat `GlossaryMatcher` dengan indeks bitmask panjang awalan 2 unit kode, pemindaian konteks/istilah satu kali jalan, tabel O(1) BMP tradisional→sederhana, dan jalur panas tanpa alokasi (pembuatan indeks 7,6× lebih cepat ~260 ms, pencarian tepat 35×, pemindaian umpan/EN/takarir/danmaku 102×–660×, komentar 500 karakter 763× lebih cepat 5,8 ms; hasil identik 100% dan cache tetap aman).
 - **3.11.2** — Memperbaiki terjemahan bawaan yang lambat dan gagal: pemilih model (`Auto / 2B / 9B / 35B`) dengan fallback otomatis (default `Index-Translate-2B`, cek `35B/9B` di latar, kembali saat 504), antrean precache prioritas rendah berjendela, pembatalan nyata `CancelToken` (`25s/75s`), coba ulang backoff (`2s→300s`), pool Keep-Alive, dan fallback takarir 4 jalur (20 item hangat `1.07s` / rata-rata `0.49s`, 20 baris `3.50s`, cache tetap).
 - **3.11.3** — Memperbaiki timer tidur yang menampilkan tiga `0 mnt` (validasi placeholder, pemulihan cache, templat tetap) dan tombol bawah terpotong (`Wrap`); meningkatkan tombol **Trek Audio** di kanan bawah pemutar (ikon + label, sorotan, centang, simpan posisi) serta mengganti sakelar di *Setelan → Terjemahan AI* menjadi 2 pilihan (*Ikuti Bahasa Aplikasi* / *Audio Asli*, cache tetap).
+- **3.11.4** — Sinkronisasi PiliNara/PiliPlus: perombakan kinerja gabung danmaku (indeks terbalik, IPC kolumnar, Worker bersama, dekode luring), pembersihan siklus hidup & refcount PiP, konteks multi-P & lompat waktu AI, segarkan token otomatis & Geetest4, SponsorBlock AIGC/daftar node/lewati ms, pemilih dengan pencarian, batas halaman populer, penjaga TCP/suka tahan/salin siaran langsung, perbaikan CDN/penguat volume & desktop (cache tetap).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

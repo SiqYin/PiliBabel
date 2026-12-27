@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.11.3
+## Muutoshistoria: 2.6.x → 3.11.4
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.11.1** — Nopeuttaa `GlossaryMatcher`-hakua 2 koodiyksikön etuliitepituus-bittimaski-indeksillä, yhden läpikäynnin konteksti-/termiskannauksella, O(1) BMP perinteinen→yksinkertaistettu -taulukolla ja allokaatiovapailla kuumilla poluilla (indeksin rakennus 7,6× nopeampi ~260 ms, tarkka haku 35×, syöte/EN/tekstitys/danmaku 102×–660×, 500 merkin kommentit 763× nopeampia 5,8 ms; täsmälleen samat tulokset ja välimuisti säilyy).
 - **3.11.2** — Korjaa hitaat ja epäonnistuvat sisäiset käännökset: mallivalitsin (`Auto / 2B / 9B / 35B`) ja automaattinen varajärjestelmä (oletuksena `Index-Translate-2B`, `35B/9B`-taustatarkistus, paluu 504-virheessä), erillinen precache-jono pienillä ikkunoilla, oikea `CancelToken`-vahti (`25s/75s`), viivästetyt uudelleenyritykset (`2s→300s`), Keep-Alive-yhteysvaranto ja 4-säikeinen tekstityksen varapolku (20 kohdetta lämpimänä `1.07s` / ka. `0.49s`, 20 riviä `3.50s`, välimuisti säilyy).
 - **3.11.3** — Korjaa uniajastimen kolme `0 min` -riviä (paikkamerkkitarkistus, välimuistin itsekorjaus, kiinteät mallit) ja leikatut alaosan painikkeet (`Wrap`); parantaa soittimen oikean alakulman **Ääniraita**-painiketta (kuvake + teksti, korostus, valintamerkit, sijainnin säilytys) ja korvaa *Asetukset → Tekoälykäännös* -kytkimen 2 vaihtoehdolla (*Sovelluksen kieli* / *Alkuperäinen ääni*, välimuisti säilyy).
+- **3.11.4** — PiliNara/PiliPlus-synkronointi: danmaku-yhdistämisen nopeutus (käänteinen indeksi, sarakepohjainen IPC, jaettu Worker, offline-purku), sovelluksen sisäisen PiP:n elinkaaren ja viitelaskennan siivous, AI-avustajan moni-P-konteksti ja aikaleimahypyt, automaattinen tunnisteen uusinta ja Geetest4, SponsorBlock AIGC/solmulista/ms-ohitus, haettava valitsin, suositun rajoitus, live-TCP-suoja/pitkä painallus/kopio, CDN-/äänenvoimakkuus- ja työpöytäkorjaukset (välimuisti säilyy).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

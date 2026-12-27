@@ -236,7 +236,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     if (status != null) {
       return status.isPlaying;
     }
-    return playbackState.value.playing ?? false;
+    return playbackState.value.playing;
   }
 
   void setMediaItem(MediaItem newMediaItem) {
@@ -299,7 +299,10 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     final hasEpisodes = _hasEpisodes();
 
     final controls = <MediaControl>[
-      if (!isLive && hasEpisodes) MediaControl.skipToPrevious,
+      if (!isLive && hasEpisodes)
+        MediaControl.skipToPrevious.copyWith(
+          androidIcon: 'drawable/ic_player_skip_previous',
+        ),
       MediaControl.rewind.copyWith(
         androidIcon: 'drawable/ic_player_rewind_10s',
       ),
@@ -314,7 +317,10 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
       MediaControl.fastForward.copyWith(
         androidIcon: 'drawable/ic_player_fast_forward_10s',
       ),
-      if (!isLive && hasEpisodes) MediaControl.skipToNext,
+      if (!isLive && hasEpisodes)
+        MediaControl.skipToNext.copyWith(
+          androidIcon: 'drawable/ic_player_skip_next',
+        ),
     ];
 
     int playPauseIndex = controls.indexWhere(

@@ -125,15 +125,15 @@ class VideoCardH extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: .start,
                 children: [
-                  // 封面高度必须固定，不能跟着格子高度走。
-                  //
-                  // 这里是横向卡片：封面用 AspectRatio，而 Row 给子项的宽度是无限的，
-                  // AspectRatio 会**按可用高度**反推宽度。格子高度一旦因为「标题展开
-                  // 四行」而加高（110 → 148），封面就会跟着放大、把右侧文字挤成细条。
-                  // 所以把封面钉死成原来的高度（旧格子 110 - 上下 padding 各 5 = 100），
-                  // 多出来的高度只留给右侧内容区的标题。
+                  // 封面高度：
+                  // - 开启「标题完全显示」(Pref.videoTitleFull)时，标题可能展开 4 行，
+                  //   维持固定高度（Style.cardHCoverHeight），避免封面跟着放大挤干文字区。
+                  // - 默认 2 行模式下，RelatedVideoPanel(adaptive: true) 按实测字体高度
+                  //   计算格子高度；封面同步跟随高度以保持大字号下封面与元数据底边对齐。
                   SizedBox(
-                    height: Style.cardHCoverHeight,
+                    height: adaptive && !Pref.videoTitleFull
+                        ? null
+                        : Style.cardHCoverHeight,
                     child: AspectRatio(
                       aspectRatio: Style.aspectRatio,
                       child: LayoutBuilder(

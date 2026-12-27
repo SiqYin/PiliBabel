@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.11.3
+## Endringslogg: 2.6.x → 3.11.4
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.11.1** — Gjør `GlossaryMatcher` raskere med en 2-kodeenheters prefikslengde-bitmaskeindeks, enkeltpasskanning av kontekst og termer, O(1) BMP tradisjonell→forenklet tabell og allokeringsfrie varmebaner (indeksbygging 7,6× raskere ~260 ms, eksakt oppslag 35×, strøm/EN/undertekst/danmaku 102×–660×, 500-tegns kommentarer 763× raskere 5,8 ms; 100 % like treff og mellomlageret beholdes).
 - **3.11.2** — Retter trege og feilende innebygde oversettelser: modellvelger (`Auto / 2B / 9B / 35B`) med automatisk reserve (`Index-Translate-2B` som standard, asynkron `35B/9B`-sjekk, tilbakegang ved 504), egen precache-kø med små vinduer, ekte `CancelToken`-watchdog (`25s/75s`), backoff-forsøk (`2s→300s`), Keep-Alive-tilkoblingspool og 4-spors undertekstreserve (20 elementer varm `1.07s` / snitt `0.49s`, 20 linjer `3.50s`, buffer beholdes).
 - **3.11.3** — Retter tre `0 min`-linjer i søvntimeren (plassholderkontroll, hurtigbufferreparasjon, faste maler) og avklipte knapper nederst (`Wrap`); forbedrer **Lydspor**-knappen nede til høyre i spilleren (ikon + etikett, utheving, haker, beholder posisjon) og erstatter bryteren i *Innstillinger → AI-oversettelse* med 2 valg (*Følg appspråk* / *Originallyd*, buffer beholdes).
+- **3.11.4** — PiliNara/PiliPlus-synk: raskere danmaku-sammenslåing (invertert indeks, kolonnebasert IPC, delt Worker, frakoblet dekoding), opprydding i PiP-livssyklus & referansetelling, AI-assistent multi-P-kontekst & tidshopp, automatisk tokenfornyelse & Geetest4, SponsorBlock AIGC/nodeliste/ms-hopp, søkbar velger, begrensning av populært, live TCP-vern/langtrykk-lik/kopi, CDN-/volum- & skrivebordsfikser (buffer beholdes).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

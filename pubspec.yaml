@@ -17,7 +17,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 # update when release
-version: 3.11.3+1
+version: 3.11.4+1
 environment:
   sdk: ">=3.13.0"
   flutter: 3.47.2
@@ -51,7 +51,7 @@ dependencies:
   audio_service_win:
     git:
       url: https://github.com/Starfallan/audio_service_win.git
-      ref: main
+      ref: upstream
   audio_service_mpris:
     git:
       url: https://github.com/Tobiichi-Origuchi/audio-service-mpris.git
@@ -303,6 +303,7 @@ flutter:
     - assets/danmaku_merge/pinyin_dict.txt
     - assets/danmaku_merge/NOTICE.pakku
     - assets/cdn_nodes.json
+    - assets/sponsor_block_servers.json
     # 霞鹜文楷为 SIL OFL 1.1 授权，随字体一并分发许可文本
     - assets/fonts/LXGWWenKai-OFL.txt
     # Noto Sans Mongolian 为 SIL OFL 1.1 授权，随字体一并分发许可文本

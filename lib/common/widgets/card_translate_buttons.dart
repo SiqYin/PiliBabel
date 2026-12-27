@@ -6,7 +6,6 @@ import 'package:PiliPlus/common/widgets/video_subtitle_translate_button.dart';
 import 'package:PiliPlus/services/ui_translate/danmaku_pretranslate_service.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_background_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,72 +91,76 @@ class _CardTranslateButtonsState extends State<CardTranslateButtons> {
     return Positioned.fill(
       child: ValueListenableBuilder<bool>(
         valueListenable: _coverLoading,
-        builder: (context, _, __) => Obx(() {
-          final coverBig = _coverLoading.value;
-          final subBig = showSubtitle && _subtitleRunning;
-          final coverW = coverBig ? _blockBig : _blockSmall;
-          final subW = subBig ? _blockBig : _blockSmall;
-          // 识图贴角是锚点（横向起点固定 7）；字幕/弹幕依次向阅读方向延伸。
-          // 左侧按钮变大时把右侧的推出去，缩回时拉回来（bottom 一律贴角）。
-          final subStart = _coverStart + coverW + _gap;
-          final dmStart = showSubtitle ? subStart + subW + _gap : subStart;
+        builder: (context, _, _) {
+          Widget buildStack() {
+            final coverBig = _coverLoading.value;
+            final subBig = showSubtitle && _subtitleRunning;
+            final coverW = coverBig ? _blockBig : _blockSmall;
+            final subW = subBig ? _blockBig : _blockSmall;
+            // 识图贴角是锚点（横向起点固定 7）；字幕/弹幕依次向阅读方向延伸。
+            // 左侧按钮变大时把右侧的推出去，缩回时拉回来（bottom 一律贴角）。
+            final subStart = _coverStart + coverW + _gap;
+            final dmStart = showSubtitle ? subStart + subW + _gap : subStart;
 
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // —— 最右：弹幕 ——
-              if (showDanmaku)
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // —— 最右：弹幕 ——
+                if (showDanmaku)
+                  AnimatedPositioned(
+                    key: const ValueKey('danmaku'),
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInOut,
+                    left: rtl ? null : dmStart,
+                    right: rtl ? dmStart : null,
+                    bottom: _coverBottom,
+                    child: VideoDanmakuTranslateButton(
+                      videoKey: widget.videoKey,
+                      bvid: widget.bvid,
+                      aid: widget.aid,
+                      cid: widget.cid,
+                      epId: widget.epId,
+                      seasonId: widget.seasonId,
+                    ),
+                  ),
+                // —— 中：字幕 ——
+                if (showSubtitle)
+                  AnimatedPositioned(
+                    key: const ValueKey('subtitle'),
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInOut,
+                    left: rtl ? null : subStart,
+                    right: rtl ? subStart : null,
+                    bottom: _coverBottom,
+                    child: VideoSubtitleTranslateButton(
+                      videoKey: widget.videoKey,
+                      bvid: widget.bvid,
+                      aid: widget.aid,
+                      cid: widget.cid,
+                      epId: widget.epId,
+                      seasonId: widget.seasonId,
+                    ),
+                  ),
+                // —— 最左：识图（贴角锚点，位置固定；它变大时把右边两个推出去） ——
                 AnimatedPositioned(
-                  key: const ValueKey('danmaku'),
+                  key: const ValueKey('cover'),
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeInOut,
-                  left: rtl ? null : dmStart,
-                  right: rtl ? dmStart : null,
+                  left: rtl ? null : _coverStart,
+                  right: rtl ? _coverStart : null,
                   bottom: _coverBottom,
-                  child: VideoDanmakuTranslateButton(
-                    videoKey: widget.videoKey,
-                    bvid: widget.bvid,
-                    aid: widget.aid,
-                    cid: widget.cid,
-                    epId: widget.epId,
-                    seasonId: widget.seasonId,
+                  child: CoverTranslateButton(
+                    cover: widget.cover,
+                    loadingNotifier: _coverLoading,
+                    embedded: true,
                   ),
                 ),
-              // —— 中：字幕 ——
-              if (showSubtitle)
-                AnimatedPositioned(
-                  key: const ValueKey('subtitle'),
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  left: rtl ? null : subStart,
-                  right: rtl ? subStart : null,
-                  bottom: _coverBottom,
-                  child: VideoSubtitleTranslateButton(
-                    videoKey: widget.videoKey,
-                    bvid: widget.bvid,
-                    aid: widget.aid,
-                    cid: widget.cid,
-                    epId: widget.epId,
-                    seasonId: widget.seasonId,
-                  ),
-                ),
-              // —— 最左：识图（贴角锚点，位置固定；它变大时把右边两个推出去） ——
-              AnimatedPositioned(
-                key: const ValueKey('cover'),
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
-                left: rtl ? null : _coverStart,
-                right: rtl ? _coverStart : null,
-                bottom: _coverBottom,
-                child: CoverTranslateButton(
-                  cover: widget.cover,
-                  loadingNotifier: _coverLoading,
-                  embedded: true,
-                ),
-              ),
-            ],
-          );
-        }),
+              ],
+            );
+          }
+
+          return showSubtitle ? Obx(buildStack) : buildStack();
+        },
       ),
     );
   }

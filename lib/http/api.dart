@@ -624,6 +624,14 @@ abstract final class Api {
   static const String safeCenterSmsVerify =
       '${HttpString.passBaseUrl}/x/safecenter/login/tel/verify';
 
+  /// 风控验证手机（scene=secLogin 新形态，不含 request_id/source）
+  static const String safeCenterSecVerify =
+      '${HttpString.passBaseUrl}/x/safecenter/sec/verify';
+
+  /// 风控验证成功后，用 code 换登录 cookie（响应头 Set-Cookie）
+  static const String webExchangeCookie =
+      '${HttpString.passBaseUrl}/x/passport-login/web/exchange_cookie';
+
   static const String oauth2AccessToken =
       '${HttpString.passBaseUrl}/x/passport-login/oauth2/access_token';
 
@@ -1058,6 +1066,15 @@ abstract final class Api {
 
   static const String _fansMedal =
       '${HttpString.liveBaseUrl}/xlive/app-ucenter/v1/fansMedal';
+
+  static const String oauthInfo =
+      '${HttpString.passBaseUrl}/x/passport-login/oauth2/info';
+
+  static const String refreshToken =
+      '${HttpString.passBaseUrl}/x/passport-login/oauth2/refresh_token';
+
+  static const String confirmRefresh =
+      '${HttpString.passBaseUrl}/x/passport-login/confirm/refresh';
 
   static const String fansMedalPanel = '$_fansMedal/panel';
 

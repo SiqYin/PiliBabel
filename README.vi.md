@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.11.3
+## Nhật ký thay đổi: 2.6.x → 3.11.4
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.11.1** — Tăng tốc `GlossaryMatcher` bằng chỉ mục mặt nạ bit tiền tố 2 đơn vị mã, quét một lượt ngữ cảnh/thuật ngữ, bảng O(1) BMP phồn→giản và đường dẫn nóng không cấp phát (xây chỉ mục nhanh hơn 7,6× còn ~260 ms, tra chính xác 35×, quét bảng tin/EN/phụ đề/danmaku 102×–660×, bình luận 500 ký tự nhanh hơn 763× còn 5,8 ms; kết quả khớp 100% và giữ nguyên bộ nhớ đệm).
 - **3.11.2** — Khắc phục dịch tích hợp chậm và lỗi: chọn cấp mô hình (`Auto / 2B / 9B / 35B`) kèm tự động chuyển dự phòng (mặc định `Index-Translate-2B`, thăm dò `35B/9B` nền, tự quay về khi 504), tách hàng đợi tải trước ưu tiên thấp theo cửa sổ nhỏ, hủy thật `CancelToken` (`25s/75s`), thử lại lùi thời gian (`2s→300s`), nhóm kết nối Keep-Alive và dự phòng phụ đề 4 luồng (20 mục nóng `1.07s` / TB `0.49s`, 20 dòng `3.50s`, giữ cache).
 - **3.11.3** — Sửa lỗi hẹn giờ tắt hiện ba dòng `0 phút` (kiểm tra ký hiệu giữ chỗ, tự làm sạch cache, mẫu cố định) và cắt nút phía dưới (`Wrap`); nâng cấp nút **Âm thanh** ở góc phải dưới trình phát (biểu tượng + nhãn, nổi bật, dấu chọn, giữ vị trí phát) và chuyển cài đặt *AI dịch* thành 2 lựa chọn (*Theo ngôn ngữ ứng dụng* / *Âm thanh gốc*, giữ cache).
+- **3.11.4** — Đồng bộ PiliNara/PiliPlus: tối ưu gộp danmaku (chỉ mục đảo ngược, IPC theo cột, Worker dùng chung, giải mã ngoại tuyến), dọn vòng đời & đếm tham chiếu PiP, ngữ cảnh đa-P & nhảy mốc thời gian AI, tự làm mới token & Geetest4, SponsorBlock AIGC/danh sách nút/bỏ qua ms, bộ chọn có tìm kiếm, giới hạn trang thịnh hành, bảo vệ TCP/thích liên tục/sao chép trực tiếp, sửa lỗi CDN/tăng âm lượng & desktop (giữ cache).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

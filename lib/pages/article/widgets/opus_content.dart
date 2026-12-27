@@ -139,8 +139,24 @@ class OpusContent extends StatelessWidget {
           ),
         );
       default:
+        if (item.link case final link?) {
+          final linkUrl = link.link;
+          return TextSpan(
+            text: link.showText,
+            style: _getStyle(
+              link.style,
+              colorScheme.primary,
+              link.effectiveFontSize,
+            ),
+            recognizer: linkUrl != null && linkUrl.isNotEmpty
+                ? (NoDeadlineTapGestureRecognizer()
+                    ..onTap = () => PiliScheme.routePushFromUrl(linkUrl))
+                : null,
+          );
+        }
         return _getSpan(
           item.word,
+          brightness: colorScheme.brightness,
           surfaceLuminance: surfaceLuminance,
           defaultColor: isQuote ? colorScheme.onSurfaceVariant : null,
         );
@@ -162,10 +178,11 @@ class OpusContent extends StatelessWidget {
   static TextSpan _getSpan(
     Word? word, {
     Color? defaultColor,
+    required Brightness brightness,
     required ValueGetter<double> surfaceLuminance,
   }) {
     Color? color;
-    if (word?.color case final c?) {
+    if (word?.adaptiveColor(brightness) case final c?) {
       final tmpColor = Color(c);
       double max = tmpColor.computeLuminance();
       double min = surfaceLuminance();
@@ -323,6 +340,7 @@ class OpusContent extends StatelessWidget {
                           if (item.word != null) {
                             return _getSpan(
                               item.word,
+                              brightness: colorScheme.brightness,
                               surfaceLuminance: getSurfaceLuminance,
                             );
                           }
@@ -752,6 +770,7 @@ CoverTranslateButton(cover: e.cover),
                         .map<TextSpan>(
                           (item) => _getSpan(
                             item.word,
+                            brightness: colorScheme.brightness,
                             surfaceLuminance: getSurfaceLuminance,
                           ),
                         )

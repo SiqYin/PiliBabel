@@ -265,7 +265,9 @@ void main() async {
     await windowManager.ensureInitialized();
 
     final windowOptions = WindowOptions(
-      minimumSize: const Size(400, 720),
+      // Linux 的 workArea 不含顶栏、窗口间隙与标题栏，固定 400×720 最小尺寸
+      // 可能把窗口顶出屏幕（Wayland 平铺合成器尤其明显）。其余平台维持原行为。
+      minimumSize: Platform.isLinux ? null : const Size(400, 720),
       skipTaskbar: false,
       titleBarStyle: Pref.showWindowTitleBar
           ? TitleBarStyle.normal

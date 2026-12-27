@@ -29,6 +29,7 @@ import 'package:PiliPlus/pages/live_room/superchat/superchat_panel.dart';
 import 'package:PiliPlus/pages/live_room/widgets/bottom_control.dart';
 import 'package:PiliPlus/pages/live_room/widgets/chat_panel.dart';
 import 'package:PiliPlus/pages/live_room/widgets/header_control.dart';
+import 'package:PiliPlus/pages/live_room/widgets/like_button.dart';
 import 'package:PiliPlus/pages/video/widgets/player_focus.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
@@ -42,15 +43,12 @@ import 'package:PiliPlus/services/pip_transition_coordinator.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/max_screen_size.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/share_utils.dart';
-import 'package:PiliPlus/utils/storage.dart';
-import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
@@ -83,6 +81,9 @@ class _LiveRoomPageState extends State<LiveRoomPage>
 
   // 标志位：是否正在进入 PiP 模式
   bool _isEnteringPipMode = false;
+
+  // 标志位：本页持有的 +1 播放器引用计数是否已正式转交给直播应用内小窗
+  bool _transferredPlayerRefToPip = false;
 
   late final GlobalKey pageKey = GlobalKey();
   late final GlobalKey chatKey = GlobalKey();
@@ -169,8 +170,12 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         currentEntryRoomId != null &&
         LivePipOverlayService.isCurrentLiveRoom(currentEntryRoomId);
 
-    // 无论是否是同一个房间，既然进入了直播详情页，就关闭现有的小窗（不销毁播放器）
+    bool livePipRefFromPop = false;
+    // 无论是否是同一个房间，既然进入了直播详情页，就关闭现有的小窗
     if (LivePipOverlayService.isInPipMode) {
+      final savedLive =
+          LivePipOverlayService.getSavedController<LiveRoomController>();
+      livePipRefFromPop = LivePipOverlayService.consumeFromPop();
       // 本页随后会新建 controller 并自开弹幕流/通知条目，旧 controller 就此退休
       LivePipOverlayService.cleanupSavedController();
       if (isReturningFromPip &&
@@ -179,11 +184,23 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         // 握手完成由协调器触发 _finalizeRestore 执行；本页播放器先透明占位
         _pipRestoreInFlight = true;
         _scheduleLivePipRestoreAttach();
+      } else if (isReturningFromPip) {
+        LivePipOverlayService.stopLivePip(callOnClose: false, immediate: true);
       } else {
-        // 其他房间/无动画路径：维持旧的非销毁式关闭，让新页面接管播放器
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          LivePipOverlayService.stopLivePip(callOnClose: false);
-        });
+        LivePipOverlayService.stopLivePip(callOnClose: false, immediate: true);
+        final savedPlayer = savedLive?.plPlayerController;
+        if (savedPlayer != null) {
+          if (livePipRefFromPop) {
+            savedPlayer.dispose();
+            if (savedPlayer.videoPlayerController != null &&
+                savedPlayer.isLive) {
+              savedPlayer.pause();
+            }
+          } else if (savedPlayer.isLive) {
+            savedPlayer.pause();
+          }
+        }
+        livePipRefFromPop = false;
       }
     }
 
@@ -191,9 +208,10 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     if (PipOverlayService.isInPipMode) {
       PipOverlayService.stopPip(
         callOnClose: false,
+        immediate: true,
         releaseSavedOwner: true,
-        // 小窗 owner 的视频页仍在栈内时只暂停不 dispose，避免破坏其计数
-        disposeSavedOwnerPlayer: VideoStackManager.getCount() == 0,
+        // 仅 Pop 收起时小窗独立持有播放器计数；Push 收起时原页仍在栈内，只暂停不 dispose
+        disposeSavedOwnerPlayer: PipOverlayService.isFromPop,
       );
     }
 
@@ -203,6 +221,11 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     );
     plPlayerController = _liveRoomController.plPlayerController
       ..addStatusLister(playerListener);
+    if (livePipRefFromPop) {
+      // LiveRoomController 通过 getInstance() 已记入本页 +1，
+      // 归还旧 Pop 直播小窗移交的 +1 计数，防止 _playerCount 永久虚高。
+      PlPlayerController.updatePlayCount();
+    }
     PlPlayerController.setPlayCallBack(plPlayerController.play);
 
     if (isReturningFromPip) {
@@ -284,7 +307,9 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     plPlayerController.danmakuController =
         _liveRoomController.danmakuController;
     PlPlayerController.setPlayCallBack(plPlayerController.play);
-    _liveRoomController.startService();
+    _liveRoomController
+      ..bindNeedsPlayerInit()
+      ..startService();
 
     // 如果是从小窗返回，直接恢复状态，不重新初始化
     if (_liveRoomController.isReturningFromPip) {
@@ -348,7 +373,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     } else {
       _liveRoomController
         ..danmakuController?.clear()
-        ..stopService()
+        ..stopService(stopTrace: false)
         ..closeLiveMsg()
         ..isPlaying = plPlayerController.playerStatus.isPlaying;
     }
@@ -372,9 +397,17 @@ class _LiveRoomPageState extends State<LiveRoomPage>
 
   @override
   void dispose() {
-    final isInLivePip = LivePipOverlayService.isCurrentLiveRoom(
-      _liveRoomController.roomId,
-    );
+    if (!_transferredPlayerRefToPip &&
+        _isEnteringPipMode &&
+        LivePipOverlayService.transition.phase != PipPhase.restoring &&
+        LivePipOverlayService.isCurrentOwner(_liveRoomController)) {
+      // Push 收起原直播页在小窗存活期间被强行移出栈时，转交本页 +1 计数给活跃小窗
+      LivePipOverlayService.adoptDetachedOwnerRef(_liveRoomController);
+      _transferredPlayerRefToPip = true;
+    }
+    final isInLivePip =
+        _transferredPlayerRefToPip ||
+        LivePipOverlayService.isCurrentOwner(_liveRoomController);
     if (!isInLivePip && !_isEnteringPipMode) {
       videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
     }
@@ -386,7 +419,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
       PlPlayerController.setPlayCallBack(null);
     }
     plPlayerController.removeStatusLister(playerListener);
-    if (!isInLivePip && !_isEnteringPipMode) {
+    if (!_transferredPlayerRefToPip) {
       plPlayerController.dispose();
     }
 
@@ -409,11 +442,11 @@ class _LiveRoomPageState extends State<LiveRoomPage>
       if (!plPlayerController.showDanmaku) {
         _liveRoomController
           ..refreshMsgIfNeeded()
-          ..startService();
+          ..startService(startTrace: false);
         plPlayerController.showDanmaku = true;
       }
     } else if (state == .paused) {
-      _liveRoomController.stopService();
+      _liveRoomController.stopService(stopTrace: false);
       plPlayerController
         ..showDanmaku = false
         ..danmakuController?.clear();
@@ -470,7 +503,6 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     if (!isFullScreen && !plPlayerController.isDesktopPip) {
       _liveRoomController.fsSC.value = null;
     }
-    _liveRoomController.isFullScreen = isFullScreen;
     Widget player = Obx(
       key: playerKey,
       () {
@@ -609,7 +641,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
 
   void _onPopInvokedWithResult(bool didPop, Object? result) {
     if (didPop) {
-      _startLivePipIfNeeded();
+      _startLivePipIfNeeded(fromPop: true);
     }
     plPlayerController.onPopInvokedWithResult(
       didPop,
@@ -638,7 +670,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     return true;
   }
 
-  void _startLivePipIfNeeded() {
+  void _startLivePipIfNeeded({bool fromPop = false}) {
     if (!_shouldStartLivePip()) {
       return;
     }
@@ -657,13 +689,13 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         controller: _liveRoomController,
         // 收起动画源矩形：页面播放器当前屏幕位置；量取失败则无动画直接出现
         sourceRect: _livePlayerRect(),
+        fromPop: fromPop,
         onClose: () {
           _isEnteringPipMode = false;
           _liveRoomController.isInPipMode.value = false;
           _handleLivePipCloseCleanup();
         },
         onReturn: () {
-          _isEnteringPipMode = false;
           Get.toNamed(
             '/liveRoom',
             arguments: {
@@ -673,9 +705,13 @@ class _LiveRoomPageState extends State<LiveRoomPage>
           );
         },
       );
+      if (fromPop && LivePipOverlayService.isCurrentOwner(_liveRoomController)) {
+        _transferredPlayerRefToPip = true;
+      }
     } catch (e) {
       // PiP 启动失败，重置状态
       _isEnteringPipMode = false;
+      _transferredPlayerRefToPip = false;
       _liveRoomController.isInPipMode.value = false;
       logger.e('Failed to start live PiP: $e');
     }
@@ -685,13 +721,18 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     if (plPlayerController.isCloseAll) {
       return;
     }
+    if (mounted && !_transferredPlayerRefToPip) {
+      // Push 收起原直播页仍在栈内，仅暂停并记录暂停意图，不得销毁其计数与 controller
+      _liveRoomController.isPlaying = false;
+      plPlayerController.pause();
+      return;
+    }
     _liveRoomController.isInPipMode.value = false;
     // 路由 pop 时 onClose 已因 isInPipMode 跳过清理，下方 Get.delete 对已
     // 注销实例是空操作，弹幕流与计时器需在此显式关闭
     _liveRoomController
       ..closeLiveMsg()
-      ..stopService()
-      ..cancelLikeTimer();
+      ..stopService();
     videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
     if (Platform.isAndroid && !plPlayerController.setSystemBrightness) {
       ScreenBrightnessPlatform.instance.resetApplicationScreenBrightness();
@@ -700,6 +741,10 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     plPlayerController
       ..removeStatusLister(playerListener)
       ..dispose();
+    if (plPlayerController.videoPlayerController != null &&
+        plPlayerController.isLive) {
+      plPlayerController.pause();
+    }
 
     // 彻底清理永久控制器
     Get.delete<LiveRoomController>(tag: heroTag, force: true);
@@ -1161,83 +1206,16 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                 Expanded(
                   child: Text(uiTx('发送弹幕'), style: const TextStyle(color: baseWhite)),
                 ),
-                Builder(
-                  builder: (context) {
-                    final isLogin = kDebugMode || _liveRoomController.isLogin;
-                    final colorScheme = ColorScheme.of(context);
-                    return Material(
-                      type: MaterialType.transparency,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          InkWell(
-                            overlayColor: _overlayColor(colorScheme),
-                            customBorder: const CircleBorder(),
-                            onTap: isLogin
-                                ? null
-                                : _liveRoomController.toastNotLogin,
-                            onTapDown: isLogin
-                                ? _liveRoomController.onLikeTapDown
-                                : null,
-                            onTapUp: isLogin
-                                ? _liveRoomController.onLikeTapUp
-                                : null,
-                            onTapCancel: isLogin
-                                ? _liveRoomController.onLikeTapUp
-                                : null,
-                            child: const SizedBox.square(
-                              dimension: 34,
-                              child: Icon(
-                                size: 22,
-                                color: baseWhite,
-                                Icons.thumb_up_off_alt,
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: 30,
-                            top: -12,
-                            child: Obx(() {
-                              final likeClickTime =
-                                  _liveRoomController.likeClickTime.value;
-                              if (likeClickTime == 0) {
-                                return const SizedBox.shrink();
-                              }
-                              return AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 160),
-                                transitionBuilder: (child, animation) {
-                                  return ScaleTransition(
-                                    scale: animation,
-                                    child: child,
-                                  );
-                                },
-                                child: Text(
-                                  key: ValueKey(likeClickTime),
-                                  'x$likeClickTime',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: colorScheme.isDark
-                                        ? colorScheme.primary
-                                        : colorScheme.inversePrimary,
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                LiveLikeButton(liveController: _liveRoomController),
                 SizedBox(
-                  width: 34,
-                  height: 34,
+                  width: kLiveBtnSize,
+                  height: kLiveBtnSize,
                   child: IconButton(
                     style: IconButton.styleFrom(padding: EdgeInsets.zero),
                     onPressed: () => _liveRoomController.onSendDanmaku(true),
                     icon: const Icon(
-                      size: 22,
-                      color: baseWhite,
+                      size: kLiveBtnIconSize,
+                      color: kLiveIconColor,
                       Icons.emoji_emotions_outlined,
                     ),
                   ),
@@ -1268,22 +1246,6 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     }
     return child;
   }
-
-  WidgetStateProperty<Color?>? _overlayColor(ColorScheme colorScheme) =>
-      WidgetStateProperty.resolveWith((Set<WidgetState> states) {
-        final color = states.contains(WidgetState.selected)
-            ? colorScheme.primary
-            : colorScheme.onSurfaceVariant;
-        if (states.contains(WidgetState.pressed)) {
-          return color.withValues(alpha: 0.1);
-        } else if (states.contains(WidgetState.hovered)) {
-          return color.withValues(alpha: 0.08);
-        } else if (states.contains(WidgetState.focused)) {
-          return color.withValues(alpha: 0.1);
-        } else {
-          return Colors.transparent;
-        }
-      });
 }
 
 class _BorderIndicator extends LeafRenderObjectWidget {

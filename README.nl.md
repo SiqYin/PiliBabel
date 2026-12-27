@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.11.3
+## Wijzigingslog: 2.6.x → 3.11.4
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.11.1** — Versnelt `GlossaryMatcher` met een 2-code-unit prefix-lengte bitmaskerindex, één-ronde context-/termenscan, O(1) BMP traditioneel→vereenvoudigd tabel en allocatievrije snelle paden (indexopbouw 7,6× sneller op ~260 ms, exacte zoekopdracht 35×, feed-/EN-/ondertitel-/danmakuscan 102×–660×, reacties van 500 tekens 763× sneller op 5,8 ms; gelijke uitkomst en cache behouden).
 - **3.11.2** — Verhelpt trage en mislukkende ingebouwde vertalingen: modelkeuze (`Auto / 2B / 9B / 35B`) met automatische fallback (`Index-Translate-2B` standaard, achtergrondcheck `35B/9B`, terugval bij 504), aparte precache-wachtrij met kleine vensters, echte `CancelToken`-watchdog (`25s/75s`), backoff-herpogingen (`2s→300s`), Keep-Alive-verbindingspool en 4-voudige ondertitel-fallback (20 items warm `1.07s` / gem. `0.49s`, 20 regels `3.50s`, cache behouden).
 - **3.11.3** — Verhelpt drie `0 min`-items in de slaaptimer (placeholdercontrole, cache-herstel, vaste sjablonen) en afgesneden knoppen onderin (`Wrap`); verbetert de **Audiospoor**-knop rechtsonder in de speler (icoon + label, accent, vinkjes, positiebehoud) en vervangt de schakelaar in *Instellingen → AI-vertaling* door 2 opties (*App-taal volgen* / *Originele audio*, cache behouden).
+- **3.11.4** — Upstream-sync PiliNara/PiliPlus: snellere danmaku-samenvoeging (omgekeerde index, kolomgewijs IPC, gedeelde Worker, offline decodering), PiP-levenscyclus & referentietellers opgeschoond, AI-assistent multi-P-context & tijdsprong, automatische tokenvernieuwing & Geetest4, SponsorBlock AIGC/nodelijst/ms-overslaan, doorzoekbare kiezer, populaire paginabeperking, live TCP-controle/lang-drukken-like/kopie, CDN-/volume- & desktopfixes (cache behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

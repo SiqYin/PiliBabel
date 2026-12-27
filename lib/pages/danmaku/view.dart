@@ -72,7 +72,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
       if (widget.isFileSource) {
         _plDanmakuController.initFileDmIfNeeded();
       } else {
-        _plDanmakuController.queryDanmaku(
+        _plDanmakuController.scheduleInitialSegment(
           DmUtils.calcSegment(playerController.positionInMilliseconds),
         );
       }
@@ -189,6 +189,12 @@ class _PlDanmakuState extends State<PlDanmaku> {
     if (currentDanmakuList != null) {
       final blockColorful = DanmakuOptions.blockColorful;
       final danmakuWeight = DanmakuOptions.danmakuWeight;
+      final markThreshold = Pref.mergeDanmakuMarkThreshold;
+      final preferredCountPosition = switch (Pref.mergeDanmakuMarkPosition) {
+        0 => DanmakuCountPosition.hidden,
+        2 => DanmakuCountPosition.tail,
+        _ => DanmakuCountPosition.head,
+      };
       for (DanmakuElem e in currentDanmakuList) {
         if (e.weight < danmakuWeight) return;
         if (e.mode == 7) {
@@ -217,14 +223,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
             );
           } catch (_) {}
         } else {
-          final displayCount = e.count > Pref.mergeDanmakuMarkThreshold
-              ? e.count
-              : null;
-          final preferredCountPosition = switch (Pref.mergeDanmakuMarkPosition) {
-            0 => DanmakuCountPosition.hidden,
-            2 => DanmakuCountPosition.tail,
-            _ => DanmakuCountPosition.head,
-          };
+          final displayCount = e.count > markThreshold ? e.count : null;
           final countPosition = displayCount == null
               ? DanmakuCountPosition.hidden
               : preferredCountPosition;
@@ -278,7 +277,6 @@ class _PlDanmakuState extends State<PlDanmaku> {
     }
   }
 
-  @override
   /// 原位换文（3.8.0）：遍历画布活体条目，凡是「显示的还是原文、而缓存里
   /// 已经有了译文」的，直接替换内容并作废其图像缓存——下一帧即按译文绘制，
   /// 飞行轨迹不变。mode 7 高级弹幕不做（同 add 时口径）。
@@ -323,6 +321,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
     if (_awaitingSwapSources.length > 600) _awaitingSwapSources.clear();
   }
 
+  @override
   void dispose() {
     if (kDebugMode) {
       debugPrint(

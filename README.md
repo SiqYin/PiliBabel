@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.11.3
+## Changelog: 2.6.x → 3.11.4
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.11.1** — Overhauls `GlossaryMatcher` performance with a 2-code-unit prefix-length bitmask index, single-pass context/term scanning, O(1) BMP Traditional→Simplified lookup, and zero-allocation hot paths (index build 7.6× faster at ~260 ms, exact lookup 35× faster, UI/EN/subtitle/danmaku scanning 102×–660× faster, and 500-char comments 763× faster at 5.8 ms while keeping 100% matching parity and warm cache).
 - **3.11.2** — Fixes slow and failing built-in translations with a model tier selector (`Auto / 2B / 9B / 35B`) and session circuit breaker (defaults to fast `Index-Translate-2B`, probes `35B/9B` asynchronously, auto-falls back on transient 504/timeout), isolated low-priority precache queue with windowed flushing, real `CancelToken` watchdog (`25s/75s`), cooldown backoff retries (`2s→300s`), shared Keep-Alive connection pool, and `4`-way concurrent subtitle fallback (20-item flush `1.07s` / `0.49s` avg warm, 20-line subtitle batch `3.50s`, cache kept).
 - **3.11.3** — Fixes the sleep timer showing three `0 min` entries (placeholder validation, cache self-healing, and pinned duration templates) and clipped bottom buttons (`Wrap` layout); upgrades the player's bottom-right **Audio Track** switcher (voice-over icon + label, active highlight, checkmarks, position-preserving switch) and replaces the *Settings → AI Translation* toggle with a 2-option default selector (*Follow App Language* / *Original Audio*, cache kept).
+- **3.11.4** — Upstream PiliNara/PiliPlus sync: danmaku merge perf overhaul (inverted index, columnar IPC, shared Worker, offline decode), in-app PiP lifecycle & refcount cleanup, AI assistant multi-P context & cross-P timestamp jump, auto token refresh & Geetest4 verification, SponsorBlock AIGC categories/node list/ms skip, searchable picker, hot-page throttling, live-room TCP guard/long-press like/copy, CDN & volume-boost fixes, and desktop build fixes (cache kept).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 
