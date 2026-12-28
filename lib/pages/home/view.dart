@@ -183,7 +183,7 @@ class _HomePageState extends CommonPageState<HomePage>
         Widget bar = SizedBox(
           height: isExpressive ? 42 : 44,
           child: Material(
-            borderRadius: borderRadius,
+            borderRadius: isExpressive ? null : borderRadius,
             color: isExpressive
                 ? _colorScheme.surfaceContainerHigh
                 : _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),

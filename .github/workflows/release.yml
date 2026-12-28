@@ -139,14 +139,15 @@ jobs:
           echo "publishing release for tag: $TAG"
           PRERELEASE_FLAG=()
           if [[ "$TAG" == *-* ]]; then
-            PRERELEASE_FLAG=(--prerelease)
+            PRERELEASE_FLAG=(--prerelease --draft)
           fi
+          RELEASE_TAG="$TAG"
           # 若 release 已存在则跳过创建，直接上传
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" \
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
               --target "$GITHUB_SHA" \
-              --title "PiliBabel $TAG" \
+              --title "PiliBabel $RELEASE_TAG" \
               --notes-file .github/release-notes.md \
               "${PRERELEASE_FLAG[@]}"
           fi
-          gh release upload "$TAG" output/PiliBabel.apk --clobber
+          gh release upload "$RELEASE_TAG" output/PiliBabel.apk --clobber

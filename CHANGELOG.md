@@ -1,3 +1,17 @@
+## 3.12.0-beta.2（2026-12-28）
+
+**緊急修復與草稿隔離預發佈：納入 `v3.11.4` 冷啟動白屏 P0 修復與 `account.hive` 無損自癒，並修復首頁搜尋列屬性衝突、新增硬體探測逾時保護及強化預發佈版本過濾；三端 CI 對含 `-` 的 Beta 標籤自動以草稿預發佈隔離，確保一般使用者穩定停留於 `v3.11.5`（保留既有快取）。**
+
+- **緊急修復與防護**：
+  - **P0 冷啟動白屏修復與 `account.hive` 無損自癒**（`lib/utils/accounts/account_adapter.dart`、`lib/utils/accounts.dart`）：將 `LoginAccountAdapter.write()` 誤寫的 `writeByte(6)`（實際僅寫入 5 欄位，源自 `v3.11.4`）修正為 `writeByte(5)`；啟動讀取時遇到截斷紀錄（`availableBytes <= 0`）即無損還原全部已登入帳號，隨即重寫並壓縮 `account.hive`，覆蓋安裝免卸載、免重新登入；`Accounts.init()` 外層補上兜底重置防止極端磁碟損壞導致啟動白屏退出。
+  - **首頁搜尋列 `Material` 斷言修復**（`lib/pages/home/view.dart`）：PiliBabel 風格下不再同時傳入 `borderRadius` 與 `shape`，修正 `assert(!(shape != null && borderRadius != null))`。
+  - **啟動硬體探測逾時保護**（`lib/common/design/device_perf_detector.dart`）：為 `DeviceInfoPlugin().androidInfo` 加上 2 秒逾時，避免慢速平台通道阻塞啟動。
+  - **更新檢查嚴格過濾預發佈**（`lib/utils/update.dart`）：抽出 `isPreReleaseEntry()` 與 `selectLatestRelease()`，穩定通道一律略過 `draft`、`prerelease: true` 以及任何含 `-` 的測試標籤。
+  - **CI 草稿預發佈隔離**：`release.yml`、`win_x64.yml`、`linux_x64.yml` 對含 `-` 的標籤自動設為 `draft: true` ＋ `prerelease: true`，公網未認證 `/releases` 維持最新穩定版 `v3.11.5`。
+- **沿用 `3.12.0-beta.1` 重構內容**：完整保留 Material You 配色與主題系統及全部既有功能；涵蓋「佈局風格與動效」設定頁、首次安裝低規格自動精簡提示、懸浮氣泡底欄預設開啟及六批次介面與動效重構。
+- **快取保留**：`promptRevision` 維持 `11`，既有翻譯快取不受影響。
+- **驗證**：`flutter analyze --no-pub` 改動與新增檔案 **0 issues**；全量 `flutter test --no-pub` **481/481** 通過（新增 `account_adapter_recovery_test.dart` 3 例與 `startup_smoke_test.dart` 5 例回歸測試）。
+
 ## 3.12.0-beta.1（2026-12-28）
 
 **全面重構 Material You（M3 Expressive）氣泡介面風格與全域轉場微互動動效——完整保留既有 Material You 配色與主題系統（動態取色、種子色板、深色模式、純黑 OLED）及全部既有功能與內容（保留既有快取）。**
@@ -19,6 +33,19 @@
   - 設定頁與「我的」頁改採 M3 Expressive 分組氣泡卡片（`BubbleCardItem`／`BubbleSurfaceCard`），平板／桌面雙欄設定詳情加入淡入滑動轉場。
 - **快取保留**：`promptRevision` 維持 `11`，升級不清空既有翻譯快取。
 - **驗證**：`flutter analyze --no-pub` 改動與新增檔案 **0 issues**；全量 `flutter test --no-pub` **473/473** 通過（新增 6 組設計系統與動效測試共 28 例測試）。
+
+## 3.11.5（2026-12-28）
+
+**緊急熱修：修復 `v3.11.4` 離線冷啟動純白屏崩潰並提供 `account.hive` 無損自癒（直接覆蓋安裝即可恢復，免卸載、免重新登入）；同步強化穩定通道預發佈過濾（保留既有快取）。**
+
+- **P0 冷啟動白屏修復**（`lib/utils/accounts/account_adapter.dart`）：修正 `LoginAccountAdapter.write()` 頭部誤寫 `writeByte(6)`（實際僅寫入 `0, 1, 2, 3, 5` 共 5 個欄位）為 `writeByte(5)`，消除 `refreshTokenIfNeeded()` 寫入 `expiresIn` 後下次冷啟動於 `GStorage.init()` 拋出 `RangeError: Not enough bytes available.` 並觸發 `exit(0)` 的問題。
+- **`account.hive` 無損自癒與啟動兜底**（`lib/utils/accounts/account_adapter.dart`、`lib/utils/accounts.dart`）：
+  - `read()` 偵測到 `v3.11.4` 截斷紀錄（`availableBytes <= 0`）時安全停止並完整保留已讀取的 5 個欄位；
+  - `Accounts.init()` 隨即以正確格式重寫所有帳號並執行 `compact()`，徹底修復磁碟上的 `account.hive`；
+  - 外層新增 `try/catch` 兜底（若遇無法自癒的極端磁碟損壞則重置該 box，避免啟動白屏退出）。
+- **更新檢查嚴格過濾預發佈**（`lib/utils/update.dart`）：新增 `isPreReleaseEntry()` 與 `selectLatestRelease()`，穩定通道一律略過 `draft`、`prerelease: true` 以及任何含 `-` 的預發佈標籤。
+- **升級說明**：受白屏影響的 `v3.11.4` 裝置直接覆蓋安裝 `v3.11.5` 即可無損恢復，既有帳號、設定與翻譯快取（`promptRevision: 11`）全數保留。
+- **驗證**：`flutter analyze --no-pub` 改動與新增檔案 **0 issues**；`hotfix/3.11.5` 全量 `flutter test --no-pub` **448/448** 通過（含 `account_adapter_recovery_test.dart` 3 例二進位級 Hive 恢復測試）。
 
 ## 3.11.4（2026-12-27）
 

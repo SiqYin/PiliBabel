@@ -4,15 +4,24 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:hive_ce/hive.dart';
 
 class LoginAccountAdapter extends TypeAdapter<LoginAccount> {
+  /// 標記是否曾在讀取時遇到 v3.11.4 寫入的截斷紀錄（頭部宣告 6 個欄位但實際僅寫入 5 個），
+  /// 供 `Accounts.init()` 在開啟 box 後立即以正確格式重寫並壓縮，實現無損自癒。
+  static bool recoveredTruncatedRecord = false;
+
   @override
   final int typeId = 9;
 
   @override
   LoginAccount read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    final fields = <int, dynamic>{};
+    for (int i = 0; i < numOfFields; i++) {
+      if (reader.availableBytes <= 0) {
+        recoveredTruncatedRecord = true;
+        break;
+      }
+      fields[reader.readByte()] = reader.read();
+    }
     return LoginAccount(
       cookieJar: fields[0] as DefaultCookieJar,
       accessKey: fields[1] as String?,
@@ -25,7 +34,7 @@ class LoginAccountAdapter extends TypeAdapter<LoginAccount> {
   @override
   void write(BinaryWriter writer, LoginAccount obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.cookieJar)
       ..writeByte(1)

@@ -66,7 +66,9 @@ abstract final class DevicePerfDetector {
 
     if (Platform.isAndroid) {
       try {
-        final info = await DeviceInfoPlugin().androidInfo;
+        final info = await DeviceInfoPlugin().androidInfo.timeout(
+          const Duration(seconds: 2),
+        );
         androidSdkInt = info.version.sdkInt;
         isLowRamFlag = info.isLowRamDevice;
       } catch (_) {}

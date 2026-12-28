@@ -2,6 +2,7 @@ import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/models/common/account_type.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
+import 'package:PiliPlus/utils/accounts/account_adapter.dart';
 import 'package:PiliPlus/utils/login_utils.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -30,12 +31,27 @@ abstract final class Accounts {
   // static set main(Account account) => set(AccountType.main, account);
 
   static Future<void> init() async {
-    account = await Hive.openBox(
+    LoginAccountAdapter.recoveredTruncatedRecord = false;
+    Future<Box<LoginAccount>> openAccountBox() => Hive.openBox<LoginAccount>(
       'account',
       compactionStrategy: (int entries, int deletedEntries) {
         return deletedEntries > 2;
       },
     );
+    try {
+      account = await openAccountBox();
+    } catch (_) {
+      // 最後兜底：若 account.hive 發生無法自癒的磁碟損壞，重置該 box 避免啟動白屏退出
+      await Hive.deleteBoxFromDisk('account');
+      account = await openAccountBox();
+    }
+    if (LoginAccountAdapter.recoveredTruncatedRecord) {
+      LoginAccountAdapter.recoveredTruncatedRecord = false;
+      for (final entry in account.toMap().entries) {
+        await account.put(entry.key, entry.value);
+      }
+      await account.compact();
+    }
   }
 
   static Future<void> refresh() {
