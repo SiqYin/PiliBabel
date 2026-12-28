@@ -10,6 +10,7 @@ import 'package:PiliPlus/models_new/space/space_archive/data.dart';
 import 'package:PiliPlus/models_new/space/space_archive/episodic_button.dart';
 import 'package:PiliPlus/models_new/space/space_archive/item.dart';
 import 'package:PiliPlus/pages/common/common_list_controller.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/extension/dimension_ext.dart';
 import 'package:PiliPlus/utils/extension/iterable_ext.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
@@ -94,6 +95,21 @@ class MemberVideoCtr
       }
     }
     count = type == .season ? data.item?.length : data.count;
+    final newItems = data.item;
+    if (newItems != null && newItems.isNotEmpty) {
+      try {
+        final skip = page == 0 ? 6 : 0;
+        if (newItems.length > skip) {
+          UiTranslateService.precache(
+            newItems
+                .skip(skip)
+                .map((e) => e.title)
+                .where((t) => t.isNotEmpty),
+            width: UiTextWidth.normal,
+          );
+        }
+      } catch (_) {}
+    }
     if (page != 0) {
       if (loadingState.value case Success(:final response)) {
         data.item ??= <SpaceArchiveItem>[];

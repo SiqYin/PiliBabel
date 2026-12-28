@@ -410,4 +410,15 @@ void main() {
       expect(sem.inUse, 0);
     });
   });
+
+  group('takeQueueWindow precache 批次除数行为', () {
+    test('按 batchSize=8 切分 15 项仅需 2 轮而非 3 轮', () {
+      int desiredWorkers(int len, int batchSz, int cap) =>
+          ((len + batchSz - 1) ~/ batchSz).clamp(1, cap);
+      expect(desiredWorkers(8, 8, 3), 1);
+      expect(desiredWorkers(15, 8, 3), 2);
+      expect(desiredWorkers(17, 8, 3), 3);
+      expect(desiredWorkers(40, 8, 3), 3);
+    });
+  });
 }

@@ -879,8 +879,9 @@ class HeaderControlState extends State<HeaderControl>
                     leading: const Icon(Icons.av_timer_outlined, size: 20),
                     title: Text(uiTx('解码格式'), style: titleStyle),
                     subtitle: Text(
-                      uiTx(
-                        '当前解码格式 ${videoDetailCtr.currentDecodeFormats.description}',
+                      uiTxP(
+                        '当前解码格式 {0}',
+                        [videoDetailCtr.currentDecodeFormats.description],
                       ),
                       style: subTitleStyle,
                     ),

@@ -45,6 +45,44 @@ class DynamicsTabController
   }
 
   @override
+  void handleListResponse(List<DynamicItemModel> dataList) {
+    try {
+      final skip = page == 1 ? 4 : 0;
+      if (dataList.length <= skip) return;
+      final titles = <String>[];
+      for (final item in dataList.skip(skip)) {
+        final moduleDynamic = item.modules.moduleDynamic;
+        final major = moduleDynamic?.major;
+        final opusTitle = major?.opus?.title;
+        if (opusTitle != null && opusTitle.isNotEmpty) titles.add(opusTitle);
+        final archiveTitle = major?.archive?.title;
+        if (archiveTitle != null && archiveTitle.isNotEmpty) {
+          titles.add(archiveTitle);
+        }
+        final pgcTitle = major?.pgc?.title;
+        if (pgcTitle != null && pgcTitle.isNotEmpty) titles.add(pgcTitle);
+        final liveTitle = major?.live?.title;
+        if (liveTitle != null && liveTitle.isNotEmpty) titles.add(liveTitle);
+        final desc = moduleDynamic?.desc;
+        if (desc != null) {
+          final nodes = desc.richTextNodes;
+          if (nodes == null || nodes.isEmpty) {
+            final text = desc.text;
+            if (text != null && text.isNotEmpty) titles.add(text);
+          } else if (nodes.length == 1 &&
+              nodes.first.type == 'RICH_TEXT_NODE_TYPE_TEXT') {
+            final orig = nodes.first.origText;
+            if (orig != null && orig.isNotEmpty) titles.add(orig);
+          }
+        }
+      }
+      if (titles.isNotEmpty) {
+        UiTranslateService.precache(titles, width: UiTextWidth.tight);
+      }
+    } catch (_) {}
+  }
+
+  @override
   Future<LoadingState<DynamicsDataModel>> customGetData() =>
       DynamicsHttp.followDynamic(
         offset: offset,

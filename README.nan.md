@@ -54,7 +54,7 @@ PiliBabel 保留 PiliNara / PiliPlus **所有的功能**（請看後壁的[繼�
 
 - **AI 翻譯，逐位攏有。** 導覽列、影片卡、詳細頁、評論、動態，閣有「我的」/「收藏」/「歷史」/「訊息」/「搜尋」攏有；全域處理蓋著**超過 ~1650 條介面字**，加減動態內容（標題、UP 主名、互動數字）。
 
-- **兩个引擎，一个開關。** *內建*（預設）用 bilibili 官方模型 **Index-Translate-35B-A3B** 的免費入口仔 —— 免設定。*自訂 API* 保留進前的做法：任何 OpenAI 相容的 `/chat/completions` 入口，家己的 base URL / Key / 模型。AI 影片摘要佮 AI 翻譯是**完全分開**的入口佮設定，兩項攏囥佇仝一頁「**AI 功能**」。
+- **兩種引擎，一個開關。** *內建*（預設）走 B 站官方 **Index-Translate** 免費介面（支援 `自動 / 2B / 9B / 35B` 檔位，`自動` 預設直連緊速 `Index-Translate-2B`，有熔斷佮即時 `2B` 救援），無免設定；*家己 API* 保留原本行為，會使接任何 OpenAI 相容 `/chat/completions`。AI 影片總結佮 AI 翻譯**各自獨立**設定。
 
 - **兩種引擎，仝一份言語清單。** 目標言語的清單無分引擎 —— 揀佗一个引擎，看的是仝一份清單。伊共 bilibili 官方模型**支援的 151 種言語**佮**官方無的 7 種**（傳統華語、簡體佮傳統吳語、台灣的閩南語、壯語、Tâi-gí）囥做伙。地區佮文字版本是**分開的項目**，無合做一个：摩洛哥 / 埃及 / 納吉德 / 黎凡特阿拉伯語逐个算一个，塞爾維亞語、烏茲別克語、烏爾都語的斯拉夫／拉丁、西里爾／拉丁嘛是按呢。
 - **蓋的範圍講清楚。** 官方清單內面的言語，模型攏蓋會著。官方無的彼幾種 —— 傳統華語、簡體佮傳統吳語、台灣的閩南語、壯語佮 Tâi-gí —— 嘛囥佇清單內面閣加註記，予你隨知影：欲有較好的結果，可能著用家己的模型。
@@ -102,14 +102,14 @@ PiliBabel 保留 PiliNara / PiliPlus **所有的功能**（請看後壁的[繼�
 
 | | 內建（預設） | 自訂 API |
 |---|---|---|
-| 模型 | bilibili **Index-Translate-35B-A3B** | 任何 OpenAI 相容的 |
+| 模型 | B 站 **Index-Translate**（`自動 / 2B / 9B / 35B`） | 任何 OpenAI 相容模型 |
 | 入口仔 | `index-translate.bilibili.com/v1` | 你的 base URL |
 | API Key | **免** | 你的 |
 | 開銷 | 免費 | 照你的供應商 |
-| 請求 | 一个請求一條 | 分批（一擺 ≤ 16 條） |
+| 請求方式 | 微批 JSON（看有 6／預熱 8）＋4 路單條回退 | 批次（每擺 ≤ 16 條） |
 | 加言語 | — | 你的模型識的言語 |
 
-**為啥物內建引擎是一條一个請求。** Index-Translate 是一个**專家**，伊的作者共呼叫做紀錄的是單項的模板（「共下面這段翻做 X，干焦輸出翻譯」）。所以佇彼个引擎頂懸，PiliBabel 是一條一个請求，毋是用自訂 API 彼套有編號清單佮 JSON 陣列的分批 prompt。彼个入口仔是免費的，用分批的輸出無啥通贏 —— 這是刻意的交換：加幾个請求，換來較少機會出錯。
+**內建引擎 ê 微批 JSON 策略。** PiliBabel 佇內建引擎用細包 JSON 微批（看有 6 條／預熱 8 條／請求），減省約 6–8× 往返開銷。若是格式走精，干焦補翻壞去 ê 格仔抑是自動用 4 路併發退轉單條請求。
 
 **對 0.3.x 升級。** 你自訂 API 的設定 —— base URL、Key、模型 —— **攏照你原本輸入的保留**。只是預設引擎是內建模型，所以升級了後頭一擺開起來會佇免費的 bilibili 模型頂懸；開 *設定 → AI → AI 功能 → 翻譯引擎*，換轉去 *自訂 API* 就會隨轉去進前的設定。
 
@@ -128,13 +128,13 @@ PiliBabel 保留 PiliNara / PiliPlus **所有的功能**（請看後壁的[繼�
 
 4. **傳輸**用仝一條經過驗證的**串流**管線，佮 AI 影片摘要仝款 —— `AiChatService.streamChat` → `{base}/chat/completions`，`stream: true`（相容干焦支援串流的閘道）—— 閣擴充予翻譯用**家己的** `apiUrl` / `apiKey` / `model` 佮 `enable_thinking` 開關。這个改變**向後相容**，所以影片摘要免改照舊會走。
 
-5. **有替代字的字**用 `uiTxP(template, args)`：規句有 `{0}`/`{1}` 替代位的句子，用做一个完整的記號去翻譯（prompt 會要求模型共替代位留落來），才共值囥轉去 —— 按呢 `"共 {0} 條"` 這種字翻譯起來袂變形。
+   - 排隊文案由**連續流水線 Worker 池**佮四級有界 LIFO 佇列（`urgent` ↔ 主可見 96 > 暱稱 96 > 預熱 300、上濟 3 路）消化，配合 `250ms` 週期節流刷新 `revision`，佮髒標記 `4s` 防抖加背景寫盤。批次：內建 **6／8 條**，家己 API **≤ 16 條、併發 ≤ 10**。
 
 6. **言語表**（`app_language.dart`）：逐个 `AppLanguage` 有一个予人看的家己的名、一个 `toModel` 的 prompt 字（交代文字佮地區的慣例），閣有一个講伊敢是 bilibili 官方清單有蓋的。寫法規則（簡體佮傳統的差別、方言一致性的指示）是透過 prompt 到模型的，了後才由一个客戶端的確定性正規化步驟共走精的字改掉。
 
 7. **評論**走 `uiTxComment(text, id)`，共 `@ / [表情符號] / #主題# / 連結` 當做完整的記號保留；有連結的格式化文字會翻譯，連結的辨識嘛留落來，逐个評論的 id 集合咧管「原文 ⇄ 翻譯」開關。
 
-8. **彈幕**（`danmaku/view.dart`）：開關開了後，一个位置監聽器會一秒一秒行過 `[位置, 位置 + 15 秒]`，先共每一條彈幕的內容 `uiTx()` 起來，所以彈幕走出來的時就已經翻好；開關開起來會清掉閣重畫彼个畫布。
+8. **彈幕**（`danmaku/view.dart`）：拍開了後，預譯用 `3s` 步長＋`100ms` 桶完整掃 `[播放頭, +15 秒]`，透過隔離 ê 後台連線池（`6` 連線＋信號量限流）處理；當咧走 ê 彈幕干焦讀同步 `txCachedOnly` 快取，袂污染主介面佇列。
 
 9. **儲存的 Key**：`uiTranslate{Enabled,Provider,Lang,Model,ApiUrl,ApiKey,Thinking,Cache,Onboarded}`。**設定介面**：一个第一層的「AI 功能」頁（`lib/pages/setting/ui_translate/`），內面 AI 影片摘要佮 AI 翻譯各有獨立的區塊。
 
@@ -174,7 +174,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.12.2
+## 更新記錄：2.6.x → 3.12.3
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -190,6 +190,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.12.0** —— 重大 Material You（M3 Expressive）氣泡介面 kap 全域動效重構（完整保留既有 Material You 色彩主題 kap 全部功能）：預設開啟懸浮氣泡底欄並加入拋物線「無形牆」回彈收合／鏡像展開、單層統一 1:1 連續變形 kap 鎖定高亮指示器；新增「設定 → 佈局風格 kap 動效」（PiliBabel／PiliPlus 原風格、完整／精簡／關閉、觸覺預覽）kap 首裝低配自動精簡氣泡彈窗；全站譯文版面擴展聯動 `Pref.videoTitleFull` kap 修復截斷溢出、補齊手機／平板／桌面全平台氣泡側欄 kap 響應式適配，並納入 `LoginAccountAdapter` 自癒 kap 首頁搜尋列修復（保留快取）。
 - **3.12.1** —— 根因修復更新檢查器問題：API 加 `?per_page=10`（約 26 KB gzip）kap 放寬逾時至 `10s`；移除背景覆查誤關彈窗 kap 加在途去重；`HTTP 403/429` 限流即時止損並改走免配額 `/releases/latest` 重定向回退；回前台節流縮至 `15 分鐘`；補齊預發佈版本比較（保留快取）。
 - **3.12.2** — Choân-bīn iu-hòa kài-bīn hoan-e̍k pâi-têng kah thun-thò͘ (P0–P3): kā 700ms bóe-liu hông-tō kái chò `250ms` chin chiat-liû, koh iōng liân-sòa̍h liû-súi-sòaⁿ Worker tî kah sì-kip ū-kài LIFO tūi-lia̍t (piau-tê/UI > sió-miâ > ī-jia̍t siōng-hān 3 lō͘) chhú-tāi chéng-thang só; `auto` si̍t-sî kài-bīn ti̍t-chiap iōng ko-sok `Index-Translate-2B` (`10s` kòe-sî, `4s` oân-chéng kù thàm-oa̍h, tē-it chhò liân-mi `2B` kiù-oān), ka-ji̍p lāi-chhòng bî-phoe JSON (6/8 tiâu) kah chū-tōng hôe-thòe; thui-chiàn/jia̍t-mn̂g liû ka-ji̍p bóe-tōaⁿ kah ē-chi̍t-ia̍h piau-tê ī-e̍k; chôan-chām 201 chhù tōng-thài chhah-ti̍t `uiTx` kái iōng `uiTxP`, koh kái chò `4s` hông-tō kah chhiat pōe-kéng pó-chûn; ka-ji̍p phêng-lūn/tōng-thài hù-bûn-pún ha̍p-tōaⁿ chiàm-ūi-hû hoan-e̍k, to̍k-li̍p `interactive` (12) kah `background` (6) liân-sòaⁿ-tî, `AsyncSemaphore` hān-liû, `txCachedOnly` tân-bō͘ cha-pió, `3s` pō͘-tiông ī-e̍k kah cheng-liōng hun-tōaⁿ ji̍p-e̍k (khoài-chhú pó-liû).
+- **3.12.3** — 收尾最佳化並且擴展去二級頁面：共上尾 3 處多行寫法動態插值 `uiTx` 遷去 `uiTxP`（`lib/` 清零）；修正 `_pumpWorkers()` 純預熱分支改用 `_effectivePrecacheBatchSize`；共尾部標題預譯擴展去揣（綜合／影片／專欄）、UP 主投稿、相關推薦佮動態流；共 `RichTextTranslationMerger` 擴展去轉發列表佮專欄／圖文（保留程式碼區塊佮 LaTeX）；同步更新 45 語 README 舊版架構描述（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

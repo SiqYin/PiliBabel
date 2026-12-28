@@ -53,6 +53,17 @@ class SearchVideoController
       list.removeWhere(
         (item) => RecommendFilter.searchShouldRemove(item.owner.mid, item.title),
       );
+      if (!searchInSourceLanguage) {
+        try {
+          final skip = isRefresh ? 6 : 0;
+          if (list.length > skip) {
+            UiTranslateService.precache(
+              list.skip(skip).map((e) => e.title).where((t) => t.isNotEmpty),
+              width: UiTextWidth.tight,
+            );
+          }
+        } catch (_) {}
+      }
     }
     if (searchType == SearchType.video && !hasJump2Video && isRefresh) {
       hasJump2Video = true;

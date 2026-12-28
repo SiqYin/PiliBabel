@@ -1,3 +1,4 @@
+import 'package:PiliPlus/services/ui_translate/rich_text_merge.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'dart:math' as math;
@@ -13,7 +14,7 @@ import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/models/common/image_preview_type.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
 import 'package:PiliPlus/models/dynamics/article_content_model.dart'
-    show ArticleContentModel, Rich, Style, Word, Node;
+    show ArticleContentModel, Style, Word, Node;
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/vote.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_reverse.dart';
@@ -25,8 +26,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:get/get.dart' hide Node;
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_highlight/languages/all.dart';
@@ -178,6 +178,7 @@ class OpusContent extends StatelessWidget {
   static TextSpan _getSpan(
     Word? word, {
     Color? defaultColor,
+    String? translatedText,
     required Brightness brightness,
     required ValueGetter<double> surfaceLuminance,
   }) {
@@ -198,12 +199,102 @@ class OpusContent extends StatelessWidget {
       }
     }
     return TextSpan(
-      text: word?.words,
+      text: translatedText ?? word?.words,
       style: _getStyle(
         word?.style,
         color ?? defaultColor,
         word?.effectiveFontSize,
       ),
+    );
+  }
+
+  static bool _isPlainWord(Word word, Brightness brightness) {
+    final s = word.style;
+    if (s?.bold == true || s?.italic == true || s?.strikethrough == true) {
+      return false;
+    }
+    if (word.adaptiveColor(brightness) != null) return false;
+    return true;
+  }
+
+  static List<InlineSpan> _buildMergedNodes({
+    required List<Node> nodes,
+    bool isQuote = false,
+    required String opusId,
+    required ColorScheme colorScheme,
+    required ValueGetter<double> surfaceLuminance,
+  }) {
+    final segments = <RichSegment<InlineSpan>>[];
+    for (final item in nodes) {
+      if (item.type == 'TEXT_NODE_TYPE_RICH' && item.rich != null) {
+        final rich = item.rich!;
+        final s = rich.style;
+        final isPlainRichText =
+            rich.type == 'RICH_TEXT_NODE_TYPE_TEXT' &&
+            (rich.jumpUrl == null || rich.jumpUrl!.isEmpty) &&
+            s?.bold != true &&
+            s?.italic != true &&
+            s?.strikethrough != true;
+        if (isPlainRichText) {
+          final txt = rich.text ?? '';
+          if (txt.isNotEmpty) {
+            segments.add(RichTextSegment<InlineSpan>(txt));
+          }
+        } else {
+          segments.add(
+            RichTokenSegment<InlineSpan>(
+              _node2Widget(
+                item: item,
+                isQuote: isQuote,
+                opusId: opusId,
+                colorScheme: colorScheme,
+                surfaceLuminance: surfaceLuminance,
+              ),
+            ),
+          );
+        }
+      } else if ((item.type == 'TEXT_NODE_TYPE_FORMULA' &&
+              item.formula != null) ||
+          item.link != null) {
+        segments.add(
+          RichTokenSegment<InlineSpan>(
+            _node2Widget(
+              item: item,
+              isQuote: isQuote,
+              opusId: opusId,
+              colorScheme: colorScheme,
+              surfaceLuminance: surfaceLuminance,
+            ),
+          ),
+        );
+      } else if (item.word case final word?) {
+        final raw = word.words ?? '';
+        if (raw.isEmpty) continue;
+        if (_isPlainWord(word, colorScheme.brightness)) {
+          segments.add(RichTextSegment<InlineSpan>(raw));
+        } else {
+          segments.add(
+            RichTokenSegment<InlineSpan>(
+              _getSpan(
+                word,
+                translatedText: uiTx(raw),
+                brightness: colorScheme.brightness,
+                surfaceLuminance: surfaceLuminance,
+                defaultColor: isQuote ? colorScheme.onSurfaceVariant : null,
+              ),
+            ),
+          );
+        }
+      }
+    }
+    return RichTextTranslationMerger.mergeAndTranslate<InlineSpan, InlineSpan>(
+      segments,
+      translate: uiTx,
+      buildText: (text) => TextSpan(
+        text: text,
+        style: isQuote ? TextStyle(color: colorScheme.onSurfaceVariant) : null,
+      ),
+      buildToken: (span) => span,
     );
   }
 
@@ -231,21 +322,23 @@ class OpusContent extends StatelessWidget {
           switch (element.paraType) {
             case 1 || 4:
               final isQuote = element.paraType == 4;
-              Widget widget = Text.rich(
-                textAlign: element.align == 1 ? TextAlign.center : null,
-                TextSpan(
-                  children: element.text?.nodes
-                      ?.map(
-                        (item) => _node2Widget(
-                          item: item,
-                          opusId: opusId,
-                          colorScheme: colorScheme,
-                          surfaceLuminance: getSurfaceLuminance,
-                        ),
-                      )
-                      .toList(),
-                ),
-              );
+              Widget widget = Obx(() {
+                if (Get.isRegistered<UiTranslateService>()) {
+                  UiTranslateService.to.revision.value;
+                }
+                return Text.rich(
+                  textAlign: element.align == 1 ? TextAlign.center : null,
+                  TextSpan(
+                    children: _buildMergedNodes(
+                      nodes: element.text?.nodes ?? const [],
+                      isQuote: isQuote,
+                      opusId: opusId,
+                      colorScheme: colorScheme,
+                      surfaceLuminance: getSurfaceLuminance,
+                    ),
+                  ),
+                );
+              });
               if (isQuote) {
                 widget = Container(
                   padding: const .only(left: 8, top: 4, right: 4, bottom: 4),
@@ -327,50 +420,33 @@ class OpusContent extends StatelessWidget {
                 return const Divider();
               }
             case 5 when (element.list?.items?.isNotEmpty == true):
-              return Text.rich(
-                TextSpan(
-                  children: element.list!.items!.mapIndexed((i, entry) {
-                    return TextSpan(
-                      children: [
-                        const WidgetSpan(
-                          child: Icon(MdiIcons.circleMedium),
-                          alignment: .middle,
-                        ),
-                        ...entry.nodes!.map((item) {
-                          if (item.word != null) {
-                            return _getSpan(
-                              item.word,
-                              brightness: colorScheme.brightness,
-                              surfaceLuminance: getSurfaceLuminance,
-                            );
-                          }
-                          if (item.rich case Rich(
-                            :final text,
-                            :final jumpUrl,
-                          )) {
-                            final hasUrl =
-                                jumpUrl != null && jumpUrl.isNotEmpty;
-                            return TextSpan(
-                              text: '${hasUrl ? '\u{1F517}' : ''}$text',
-                              recognizer: hasUrl
-                                  ? (NoDeadlineTapGestureRecognizer()
-                                      ..onTap = () =>
-                                          PiliScheme.routePushFromUrl(jumpUrl))
-                                  : null,
-                              style: hasUrl
-                                  ? TextStyle(color: colorScheme.primary)
-                                  : null,
-                            );
-                          }
-                          return const TextSpan();
-                        }),
-                        if (i < element.list!.items!.length - 1)
-                          const TextSpan(text: '\n'),
-                      ],
-                    );
-                  }).toList(),
-                ),
-              );
+              return Obx(() {
+                if (Get.isRegistered<UiTranslateService>()) {
+                  UiTranslateService.to.revision.value;
+                }
+                return Text.rich(
+                  TextSpan(
+                    children: element.list!.items!.mapIndexed((i, entry) {
+                      return TextSpan(
+                        children: [
+                          const WidgetSpan(
+                            child: Icon(MdiIcons.circleMedium),
+                            alignment: .middle,
+                          ),
+                          ..._buildMergedNodes(
+                            nodes: entry.nodes ?? const [],
+                            opusId: opusId,
+                            colorScheme: colorScheme,
+                            surfaceLuminance: getSurfaceLuminance,
+                          ),
+                          if (i < element.list!.items!.length - 1)
+                            const TextSpan(text: '\n'),
+                        ],
+                      );
+                    }).toList(),
+                  ),
+                );
+              });
             case 6:
               final type = element.linkCard!.card!.type;
               Widget child;
@@ -746,20 +822,21 @@ CoverTranslateButton(cover: e.cover),
                 child: Text.rich(renderer.span!),
               );
             case 8 when (element.heading?.nodes?.isNotEmpty == true):
-              return Text.rich(
-                TextSpan(
-                  children: element.heading!.nodes!
-                      .map(
-                        (e) => _node2Widget(
-                          item: e,
-                          opusId: opusId,
-                          colorScheme: colorScheme,
-                          surfaceLuminance: getSurfaceLuminance,
-                        ),
-                      )
-                      .toList(),
-                ),
-              );
+              return Obx(() {
+                if (Get.isRegistered<UiTranslateService>()) {
+                  UiTranslateService.to.revision.value;
+                }
+                return Text.rich(
+                  TextSpan(
+                    children: _buildMergedNodes(
+                      nodes: element.heading!.nodes!,
+                      opusId: opusId,
+                      colorScheme: colorScheme,
+                      surfaceLuminance: getSurfaceLuminance,
+                    ),
+                  ),
+                );
+              });
             default:
               if (kDebugMode) debugPrint('unknown type ${element.paraType}');
               if (element.text?.nodes?.isNotEmpty == true) {

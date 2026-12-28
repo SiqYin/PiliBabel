@@ -150,6 +150,32 @@ void main() {
       expect(out, ['T:图前', '<e1>', '句子', '<GRID>', 'T:图后', '<e2>', '补充']);
     });
 
+    test('RichBreakSegment 搭配混合加粗/链接与普通文本时各自独立合段并支持重排', () {
+      final asked = <String>[];
+      final out = merge(
+        const [
+          RichTextSegment('请看'),
+          RichTokenSegment('bold_term'),
+          RichTextSegment('的说明'),
+          RichBreakSegment('IMG_GRID'),
+          RichTextSegment('点击'),
+          RichTokenSegment('link_here'),
+          RichTextSegment('查看详情'),
+        ],
+        (src) {
+          asked.add(src);
+          if (src == '请看{0}的说明') return 'Read {0} guide';
+          if (src == '点击{0}查看详情') return 'Details at {0}!';
+          return src;
+        },
+      );
+      expect(asked, ['请看{0}的说明', '点击{0}查看详情']);
+      expect(
+        out,
+        ['Read ', '<bold_term>', ' guide', '<IMG_GRID>', 'Details at ', '<link_here>', '!'],
+      );
+    });
+
     test('超过 maxPlaceholders 自动分块且不丢失任何节点', () {
       final segments = <RichSegment<String>>[];
       for (var i = 0; i < 6; i++) {

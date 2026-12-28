@@ -59,6 +59,20 @@ class SearchArticleController
           item.title.map((e) => e.text).join(),
         ),
       );
+      if (!searchInSourceLanguage) {
+        try {
+          final skip = isRefresh ? 6 : 0;
+          if (list.length > skip) {
+            UiTranslateService.precache(
+              list
+                  .skip(skip)
+                  .map((e) => e.title.map((s) => s.text).join())
+                  .where((t) => t.isNotEmpty),
+              width: UiTextWidth.normal,
+            );
+          }
+        } catch (_) {}
+      }
     }
     return false;
   }

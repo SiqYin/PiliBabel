@@ -3,6 +3,7 @@ import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/common/search/search_type.dart';
 import 'package:PiliPlus/models/search/result.dart';
 import 'package:PiliPlus/pages/search_panel/controller.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/url_utils.dart';
@@ -35,6 +36,40 @@ class SearchAllController
     if (searchType == SearchType.video && !hasJump2Video && isRefresh) {
       hasJump2Video = true;
       onPushDetail(response.response.list);
+    }
+    if (!searchInSourceLanguage) {
+      try {
+        final rawList = response.response.list;
+        if (rawList is List) {
+          final skip = isRefresh ? 6 : 0;
+          if (rawList.length > skip) {
+            final tightTitles = <String>[];
+            final normalTitles = <String>[];
+            for (final item in rawList.skip(skip)) {
+              if (item is SearchVideoItemModel) {
+                if (item.title.isNotEmpty) tightTitles.add(item.title);
+              } else if (item is List<SearchPgcItemModel>) {
+                for (final pgc in item) {
+                  final title = pgc.title.map((s) => s.text).join();
+                  if (title.isNotEmpty) normalTitles.add(title);
+                }
+              }
+            }
+            if (tightTitles.isNotEmpty) {
+              UiTranslateService.precache(
+                tightTitles,
+                width: UiTextWidth.tight,
+              );
+            }
+            if (normalTitles.isNotEmpty) {
+              UiTranslateService.precache(
+                normalTitles,
+                width: UiTextWidth.normal,
+              );
+            }
+          }
+        }
+      } catch (_) {}
     }
     return false;
   }

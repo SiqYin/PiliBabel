@@ -693,9 +693,7 @@ class _DownloadPageState extends State<DownloadPage>
                           Tab(
                             child: Obx(
                               () => Text(
-                                uiTx(
-                                  '全部视频(${_controller.allVideos.length})',
-                                ),
+                                uiTxP('全部视频({0})', [_controller.allVideos.length]),
                               ),
                             ),
                           ),

@@ -40,7 +40,7 @@ class RuleFilter {
         dmRegExp.add(RegExp(normalized, caseSensitive: false));
       } catch (error, stackTrace) {
         final displayFilter = _shortText(raw);
-        SmartDialog.showToast(uiTx('"$displayFilter"无法处理，已跳过'));
+        SmartDialog.showToast(uiTxP('"{0}"无法处理，已跳过', [displayFilter]));
 
         final message =
             '[DanmakuFilter] skip invalid regex: '

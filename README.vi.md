@@ -53,7 +53,7 @@ Và từ phiên bản 1.0, việc đó chạy **ngay sau khi cài**: mô hình d
 - **Âm thanh tai nghe không còn trễ.** Trình phát mặc định dùng backend **AudioTrack** của mpv (thứ tự `audiotrack,aaudio,opensles`) thay cho **OpenSL ES**. AudioTrack báo độ trễ **đo được** — nó đọc số khung đã phát ra và mốc thời gian trình bày của thiết bị — đúng cách ứng dụng bilibili chính thức và `MediaSync` của Android giữ hình và tiếng khớp nhau. OpenSL ES chỉ **ước lượng**, nên với tai nghe Bluetooth đồng hồ âm thanh bị lệch và hình bị hiển thị sớm. Qua thử nghiệm, độ trễ gần như không còn. Có thể đổi thứ tự bất cứ lúc nào trong Cài đặt → Video → Thiết bị xuất âm thanh.
 
 - **Dịch bằng AI, ở khắp mọi nơi.** Thanh điều hướng, thẻ video, trang chi tiết, bình luận, động thái, cùng các màn hình Của tôi / Yêu thích / Lịch sử / Tin nhắn / Tìm kiếm — một lượt quét toàn cục bao phủ **khoảng 1650 chuỗi giao diện**, cộng thêm nội dung động (tiêu đề, tên tác giả, các bộ đếm).
-- **Hai bộ máy, một công tắc.** *Tích hợp* (mặc định) dùng điểm truy cập miễn phí của mô hình chính thức **Index-Translate-35B-A3B** của bilibili — không cần cấu hình gì. *API riêng* giữ nguyên hành vi trước đây: trỏ tới bất kỳ điểm truy cập `/chat/completions` tương thích OpenAI nào, với URL gốc / khóa / mô hình của bạn. Tính năng tóm tắt video bằng AI và dịch bằng AI vẫn có điểm truy cập và cài đặt **hoàn toàn độc lập**, cùng nằm trong một trang **«Tính năng AI»**.
+- **Hai engine, một công tắc.** *Tích hợp* (mặc định) dùng điểm cuối miễn phí chính thức **Index-Translate** của bilibili (mức `Auto / 2B / 9B / 35B`; `Auto` định tuyến UI trực tiếp sang `Index-Translate-2B` nhanh kèm bộ ngắt mạch và cứu hộ `2B` tức thì). *API riêng* hỗ trợ mọi điểm cuối `/chat/completions` tương thích OpenAI; tóm tắt và dịch vẫn **độc lập hoàn toàn**.
 - **Một danh sách ngôn ngữ, dùng chung cho cả hai bộ máy.** Danh sách ngôn ngữ đích không chia theo bộ máy: bạn chọn bộ máy nào cũng là cùng một danh sách. Nó hợp nhất **151 ngôn ngữ** của mô hình chính thức bilibili với **7 ngôn ngữ nữa mà nó chưa bao phủ** — tiếng Trung phồn thể, tiếng Ngô giản thể và phồn thể, tiếng Hokkien Đài Loan, và tiếng Choang, Tâi-gí. Các biến thể khu vực và chữ viết được giữ thành **mục riêng** thay vì gộp lại: tiếng Ả Rập Maroc / Ai Cập / Najd / Levant mỗi loại là một lựa chọn riêng, cũng như tiếng Serbia, Uzbek và Urdu ở dạng Kirin hoặc Latinh.
 - **Nói thẳng về phạm vi bao phủ.** Những ngôn ngữ nằm trong danh mục chính thức do mô hình bilibili đảm nhiệm. Vài ngôn ngữ nằm ngoài — tiếng Trung phồn thể, cùng các phương ngữ tiếng Trung và ngôn ngữ dân tộc thiểu số nêu trên mà bilibili không liệt kê — vẫn xuất hiện trong danh sách, có đánh dấu rõ, để bạn thấy ngay rằng muốn kết quả tốt hơn có thể cần mô hình của riêng bạn.
 - **Dịch một lần rồi cố định.** Mỗi chuỗi gốc được dịch **đúng một lần**; kết quả lưu cục bộ và **không bao giờ dịch lại** khi bạn mở lại màn hình — cùng nguyên tắc với ứng dụng chính thức, cho bản dịch ổn định và dễ đoán.
@@ -91,14 +91,14 @@ Hai tính năng mà PiliNara / PiliPlus không có — cũng là lý do chính �
 
 | | Tích hợp (mặc định) | API riêng |
 |---|---|---|
-| Mô hình | bilibili **Index-Translate-35B-A3B** | bất kỳ mô hình tương thích OpenAI |
+| Mô hình | bilibili **Index-Translate** (`Auto / 2B / 9B / 35B`) | bất kỳ mô hình tương thích OpenAI |
 | Điểm truy cập | `index-translate.bilibili.com/v1` | URL gốc của bạn |
 | Khóa API | **không cần** | của bạn |
 | Chi phí | miễn phí | tùy nhà cung cấp |
-| Cách gửi | một chuỗi mỗi yêu cầu | theo lô (≤ 16 mỗi yêu cầu) |
+| Yêu cầu | vi lô JSON (6 hiển thị / 8 tải trước) + dự phòng 4× | theo lô (≤ 16 mỗi yêu cầu) |
 | Ngôn ngữ thêm | — | mọi ngôn ngữ mô hình của bạn biết |
 
-**Vì sao bộ máy tích hợp gửi từng chuỗi một.** Index-Translate là mô hình **chuyên** dịch, và cách gọi mà chính tác giả tài liệu hóa là một mẫu đơn phần («dịch đoạn văn sau sang X, chỉ xuất bản dịch»). Vì vậy trên bộ máy này PiliBabel gửi một chuỗi mỗi yêu cầu, thay vì lời nhắc theo lô kiểu «danh sách đánh số / mảng JSON» dùng cho API riêng. Điểm truy cập miễn phí, nên chẳng có gì để được khi đánh cược vào đầu ra theo lô — đây là một đánh đổi có chủ đích: thêm vài yêu cầu để đổi lấy ít hơn hẳn khả năng thất bại.
+**Vi lô JSON cho engine tích hợp.** PiliBabel gửi các vi lô JSON nhỏ (6 chuỗi hiển thị / 8 chuỗi tải trước mỗi yêu cầu) để giảm ~6–8× số lượt HTTP. Nếu phản hồi sai định dạng, chỉ các ô lỗi được dịch lại hoặc tự động dự phòng bằng 4 yêu cầu đơn song song.
 
 **Nâng cấp từ 0.3.x.** Phần API riêng bạn đã cấu hình — URL gốc, khóa và mô hình — được **giữ nguyên xi, không bị ghi đè**. Việc chọn bộ máy chỉ mặc định sang mô hình tích hợp, nên lần mở đầu tiên sau khi nâng cấp bạn sẽ dùng mô hình miễn phí của bilibili; mở *Cài đặt → AI → Tính năng AI → bộ máy dịch* và chuyển về *API riêng* là quay lại cấu hình cũ ngay.
 
@@ -110,13 +110,13 @@ Kho mã **không có lớp tài nguyên i18n / ARB nào** — chuỗi giao diệ
 2. **Lõi `GetxService`** (`ui_translate_service.dart`):
    - một bộ nhớ đệm lâu dài **nguyên văn → bản dịch** (dựa trên GetStorage), nên mỗi chuỗi chỉ dịch một lần và dùng lại mãi mãi;
    - `tx()` đọc `RxInt revision` trước, rồi quyết định: nếu đang tắt → trả nguyên văn; nếu đích là **tiếng Trung giản thể (`zh-CN`)** → trả nguyên văn mà không gọi API (nội dung bilibili áp đảo là giản thể). Mọi đích khác — kể cả phồn thể, tiếng Quảng Đông, tiếng Ngô và Mân Nam — đều đi qua bộ máy đã cấu hình; **chỉ thuộc nhóm ngôn ngữ Trung Quốc là chưa đủ để bỏ qua dịch**. Sau đó: phục vụ từ bộ nhớ đệm hoặc **xếp hàng**;
-   - các chuỗi trong hàng được một **nhóm worker** xử lý, với **áp dụng tăng dần theo từng khối** (mỗi khối trả về lại tăng `revision`, nên chữ cập nhật dần), và kết quả được **lưu bền** (có tiết chế tần suất). Cỡ lô và số luồng đồng thời đi theo bộ máy: **1 mỗi yêu cầu** trên mô hình tích hợp, **≤ 16 với ≤ 10 đang bay** trên API riêng.
+   - chuỗi xếp hàng được xử lý bởi **bể worker liên tục** với 4 hàng đợi LIFO có giới hạn (`urgent` ↔ hiển thị tối đa 96 > biệt danh 96 > tải trước 300, tối đa 3 worker), điều tiết định kỳ `250ms`, lưu dirty-flag `4s` và ghi nền. Kích thước: tích hợp **6 / 8**, API riêng **≤ 16 (≤ 10 song song)**.
 3. **Xác định bộ máy.** `TranslateProvider` (`builtin` / `custom`) quyết định URL, khóa và mô hình mà lớp truyền tải dùng; ngoài điều đó, hai bộ máy chia sẻ một đường mã và một danh sách ngôn ngữ — nên đổi bộ máy chỉ là một cài đặt, **không bao giờ là một bộ tính năng khác**.
 4. **Lớp truyền tải** dùng lại đúng kênh **truyền phát** đã được kiểm chứng của tính năng tóm tắt video bằng AI — `AiChatService.streamChat` → `{base}/chat/completions` với `stream: true` (tương thích cả với gateway chỉ hỗ trợ truyền phát) — mở rộng để phần dịch dùng được `apiUrl` / `apiKey` / `model` **riêng** và cờ `enable_thinking`. Thay đổi này **tương thích ngược**, nên tóm tắt video vẫn chạy như cũ.
 5. **Câu có phần giữ chỗ** đi qua `uiTxP(template, args)`: một câu trọn vẹn chứa `{0}`/`{1}` được dịch như một khóa ổn định (lời nhắc yêu cầu mô hình giữ nguyên phần giữ chỗ), rồi các giá trị được đắp lại — nên những câu kiểu `"共 {0} 条"` được dịch mà không làm hỏng phần động.
 6. **Bảng ngôn ngữ** (`app_language.dart`): mỗi `AppLanguage` mang một tên tự gọi để hiển thị, một chuỗi lời nhắc `toModel` mã hóa quy ước chữ viết và vùng miền, cùng một dấu cho biết danh mục chính thức của bilibili có bao phủ nó hay không. Quy tắc chữ viết (giản thể / phồn thể) và yêu cầu nhất quán phương ngữ chỉ **đi tới mô hình qua lời nhắc**, sau đó một lượt chuẩn hóa chữ viết tất định ở phía ứng dụng sẽ sửa những ký tự lạc.
 7. **Bình luận** đi qua `uiTxComment(text, id)`, giữ `@ / [biểu tượng] / #chủ đề# / liên kết` nguyên vẹn như token; các đoạn văn bản giàu định dạng có liên kết vẫn được dịch mà vẫn nhận diện được liên kết, và một tập id theo từng bình luận điều khiển nút chuyển «Nguyên văn ⇄ Bản dịch».
-8. **Danmaku** (`danmaku/view.dart`): khi công tắc bật, một bộ lắng nghe vị trí chạy qua `[vị trí phát, vị trí phát + 15 giây]` từng giây một và làm nóng `uiTx()` trên nội dung mỗi danmaku, nên chúng được dịch trước khi lên màn hình; khi bật sẽ xóa và vẽ lại khung vẽ.
+8. **Danmaku** (`danmaku/view.dart`): khi bật, tác vụ dịch trước quét `[vị trí phát, +15s]` theo bước `3s` cùng bucket `100ms` đầy đủ trên bể HTTP nền cô lập (`6` kết nối, semaphore); danmaku trực tiếp chỉ đọc bộ nhớ đệm đồng bộ `txCachedOnly`.
 9. **Khóa lưu trữ**: `uiTranslate{Enabled,Provider,Lang,Model,ApiUrl,ApiKey,Thinking,Cache,Onboarded}`. **Giao diện cài đặt**: một trang cấp một duy nhất «Tính năng AI» (`lib/pages/setting/ui_translate/`) với các khối độc lập cho tóm tắt video AI và dịch giao diện.
 
 **CDN toàn cầu (`VideoUtils.getCdnUrl`).** URL luồng được ký, và việc đổi máy chủ của một URL sẽ bị từ chối với 403 — nên phần phát **không bao giờ đổi máy chủ**. PiliBabel trả về URL đã định tuyến theo vị trí mà bilibili giao cho IP của ứng dụng, và khi danh sách ứng viên vốn đã có một điểm biên nước ngoài (`*.akamaized.net`, `mirror(cos|ali|hw)ov`, `cn-hk-eq-bcache`) thì ưu tiên điểm đó. Với tải xuống, nơi việc đổi máy chủ là an toàn, hệ thống còn ưu tiên điểm biên Akamai toàn cầu và xoay sang ứng viên đã ký kế tiếp khi một tuyến đứng hoặc từ chối nối tiếp. Các liên kết P2P thô `/v/resource` vẫn quay về trung chuyển sẵn có để tránh lỗi 404.
@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.12.2
+## Nhật ký thay đổi: 2.6.x → 3.12.3
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -171,6 +171,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.12.0** — Đại tu giao diện bong bóng Material You (M3 Expressive) & chuyển động toàn cục (giữ nguyên bảng màu Material You và mọi tính năng): thanh dưới nổi bật mặc định với hiệu ứng thu gọn/mở rộng parabol "bức tường vô hình", biến hình đơn lớp 1:1 và chỉ báo tab khóa chặt theo chỉ số chuẩn hóa; *Cài đặt → Kiểu bố cục & Chuyển động* (PiliBabel/PiliPlus cổ điển, Đầy đủ/Rút gọn/Tắt, xem thử) cùng hộp thoại tự điều chỉnh trên máy yếu; mở rộng văn bản dịch gắn với `Pref.videoTitleFull`, sửa cắt chữ toàn app, thích ứng đa nền tảng điện thoại/máy tính bảng/desktop, tự phục hồi `LoginAccountAdapter` và sửa thanh tìm kiếm (giữ cache).
 - **3.12.1** — Sửa triệt để trình kiểm tra cập nhật: thêm `?per_page=10` (~26 KB gzip) và timeout Dio `10s`, ngăn lần thử lại sau 10s đóng hộp thoại cập nhật đang mở (chống trùng), dừng ngay khi `HTTP 403/429` kèm dự phòng chuyển hướng `/releases/latest`, giảm chu kỳ còn `15 phút` và hỗ trợ so sánh SemVer bản thử nghiệm (giữ cache).
 - **3.12.2** — Cải tổ toàn diện bộ lập lịch dịch UI, thông lượng, bộ nhớ đệm, gộp văn bản giàu định dạng và cách ly luồng danmaku (P0–P3): throttle định kỳ `250ms`, nhóm worker liên tục với 4 tầng hàng đợi LIFO giới hạn (tiêu đề/UI > biệt danh > precache tối đa 3), định tuyến `auto` UI trực tiếp sang `Index-Translate-2B` nhanh (timeout `10s`, kiểm tra cả câu `4s`, cứu hộ tức thì `2B`), micro-batch JSON (6/8) có dự phòng, dịch trước tiêu đề cuối trang/trang kế trong `RcmdController` và `HotController`, chuyển toàn bộ 201 lời gọi `uiTx` động sang `uiTxP`, lưu trì hoãn `4s` với cờ dirty + khi vào nền, `RichTextTranslationMerger`, tách biệt 2 pool HTTP `interactive` (12) và `background` (6), `AsyncSemaphore`, tra cứu `txCachedOnly`, quét trước `3s` và dịch tăng dần theo phân đoạn (giữ nguyên cache).
+- **3.12.3** — Hoàn tất tinh chỉnh cuối và mở rộng màn phụ: chuyển 3 lời gọi `uiTx` nhiều dòng động cuối cùng sang `uiTxP` (còn 0 trong `lib/`), sửa `_effectivePrecacheBatchSize` trong `_pumpWorkers()`, thêm dịch trước tiêu đề cho tìm kiếm, video tác giả, video liên quan và bảng tin động, mở rộng `RichTextTranslationMerger` cho danh sách chia sẻ lại và bài opus (giữ nguyên mã/LaTeX), và cập nhật kiến trúc cho cả 45 README (`promptRevision = 11` được giữ).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

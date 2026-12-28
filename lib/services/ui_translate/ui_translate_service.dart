@@ -1253,7 +1253,7 @@ class UiTranslateService extends GetxService {
         _maxConcurrent,
       );
     } else {
-      final batchSz = _effectiveBatchSize;
+      final batchSz = _effectivePrecacheBatchSize;
       desiredWorkers = ((_pendingPrecache.length + batchSz - 1) ~/ batchSz)
           .clamp(1, _maxPrecacheConcurrent);
     }
