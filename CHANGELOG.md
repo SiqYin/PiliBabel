@@ -1,3 +1,16 @@
+## 3.12.0-beta.7（2026-12-28）
+
+**草稿隔離預發佈：修復懸浮氣泡收合／展開期間選中高亮右移與左甩抖動的根因問題，全程 100% 鎖定目前分頁；同時加快大氣泡段（收合前半／展開後半）變形節奏（保留既有快取）。**
+
+- **選中高亮全程鎖定目前分頁**（`lib/common/widgets/floating_navigation_bar.dart`）：
+  - 根因：原 `AnimatedPositioned` 直接對像素座標 `left`／`width` 做 360ms 彈性緩動，氣泡急劇縮窄或變寬時像素座標滯後於 `slotWidth`，導致收合時看似右移一格、展開時短暫左甩回首頁再彈回。
+  - 修復：改用 `TweenAnimationBuilder<double>` 僅對歸一化分頁下標 `visualIndex` 做彈性緩動，再即時乘以當前幀 `slotWidth` 寫入同步 `Positioned`。收合與展開全程高亮與目前頁面 0 誤差鎖定，點擊切換分頁時保留原本流暢滑移。
+- **加快大氣泡階段節奏**（`lib/common/design/floating_bubble_motion.dart`）：
+  - `morphT` 改採 `0.45 * rawMorph + 0.55 * easeInOutQuad`，消除 `easeInOutCubic` 在 `p = 0` 附近的遲緩停頓；`labelReveal` 改採 `easeOutQuad`。
+  - 調整關鍵點與時長：`labelCollapseEndProgress = 0.24`、`apexProgress = 0.34`、`morphEndProgress = 0.56`；完整模式 `360ms / 390ms`，精簡模式 `190ms / 210ms`。
+- **快取保留**：`promptRevision` 維持 `11`，既有翻譯快取不受影響。
+- **驗證**：`flutter analyze --no-pub` 改動檔案 **0 issues**；全量 `flutter test --no-pub` **492/492** 通過（新增 `selectedIndex = 0 / 1` 逐幀高亮鎖定回歸測試，並同步更新 `navigation_motion_test.dart`）。
+
 ## 3.12.0-beta.6（2026-12-28）
 
 **草稿隔離預發佈：將懸浮氣泡底欄重構為單層統一連續變形——修復 Beta 5 雙層切換造成的圖示瞬間變小問題，改為圖示自第 0 幀起與氣泡 1:1 同步連續縮放；收合時文字立即向上收進圖示處，展開過半後再自圖示處向下展開（保留既有快取）。**

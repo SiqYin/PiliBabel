@@ -82,7 +82,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('FloatingNavigationBar uses sliding AnimatedPositioned pill in PiliBabel style', (
+  testWidgets('FloatingNavigationBar uses sliding normalized-index pill in PiliBabel style', (
     tester,
   ) async {
     int selected = 0;
@@ -117,23 +117,20 @@ void main() {
     );
 
     await tester.pumpAndSettle();
-    expect(find.byType(AnimatedPositioned), findsOneWidget);
+    const indicatorKey = ValueKey('floating_nav_active_indicator');
+    expect(find.byKey(indicatorKey), findsOneWidget);
 
-    final initialLeft = tester
-        .widget<AnimatedPositioned>(find.byType(AnimatedPositioned))
-        .left!;
+    final initialLeft = tester.widget<Positioned>(find.byKey(indicatorKey)).left!;
     await tester.tap(find.text('我的'));
     await tester.pumpAndSettle();
     expect(selected, 2);
-    final movedLeft = tester
-        .widget<AnimatedPositioned>(find.byType(AnimatedPositioned))
-        .left!;
+    final movedLeft = tester.widget<Positioned>(find.byKey(indicatorKey)).left!;
     expect(movedLeft, greaterThan(initialLeft));
 
     // Switch to PiliPlus style: reverts to per-slot NavigationIndicator
     AppDesignConfig.resetForTest(style: AppUiStyle.piliplus);
     await tester.pumpAndSettle();
-    expect(find.byType(AnimatedPositioned), findsNothing);
+    expect(find.byKey(indicatorKey), findsNothing);
     expect(find.byType(NavigationIndicator), findsWidgets);
   });
 }

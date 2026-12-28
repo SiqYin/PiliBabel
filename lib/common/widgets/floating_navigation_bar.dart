@@ -242,16 +242,25 @@ class FloatingNavigationBar extends StatelessWidget {
                         : selectedIndex;
                     return Stack(
                       children: [
-                        AnimatedPositioned(
+                        TweenAnimationBuilder<double>(
+                          tween: Tween<double>(end: visualIndex.toDouble()),
                           duration: AppMotion.duration(
                             AppMotion.bubbleSlide,
                             context,
                           ),
                           curve: AppMotion.curve(AppMotion.spring, context),
-                          left: visualIndex * slotWidth,
-                          top: 0,
-                          bottom: 0,
-                          width: slotWidth,
+                          builder: (context, animatedIndex, child) {
+                            return Positioned(
+                              key: const ValueKey(
+                                'floating_nav_active_indicator',
+                              ),
+                              left: animatedIndex * slotWidth,
+                              top: 0,
+                              bottom: 0,
+                              width: slotWidth,
+                              child: child!,
+                            );
+                          },
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
                               color: activeIndicatorColor,

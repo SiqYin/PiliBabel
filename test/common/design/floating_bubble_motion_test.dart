@@ -34,29 +34,29 @@ void main() {
 
     test('tucks labels immediately, then shrinks icons with capsule on parabolic arc', () {
       const fullW = 328.0;
-      final fMidLabel = FloatingBubbleMotion.evaluate(0.13, fullWidth: fullW);
-      final fLabelGone = FloatingBubbleMotion.evaluate(0.26, fullWidth: fullW);
-      final fApex = FloatingBubbleMotion.evaluate(0.36, fullWidth: fullW);
-      final fPostApex = FloatingBubbleMotion.evaluate(0.42, fullWidth: fullW);
-      final fCapsule = FloatingBubbleMotion.evaluate(0.58, fullWidth: fullW);
+      final fMidLabel = FloatingBubbleMotion.evaluate(0.12, fullWidth: fullW);
+      final fLabelGone = FloatingBubbleMotion.evaluate(0.24, fullWidth: fullW);
+      final fApex = FloatingBubbleMotion.evaluate(0.34, fullWidth: fullW);
+      final fPostApex = FloatingBubbleMotion.evaluate(0.40, fullWidth: fullW);
+      final fCapsule = FloatingBubbleMotion.evaluate(0.56, fullWidth: fullW);
       final fTail = FloatingBubbleMotion.evaluate(0.78, fullWidth: fullW);
       final fEnd = FloatingBubbleMotion.evaluate(1.0, fullWidth: fullW);
 
-      // Brisker cadence (~23% faster than Beta 4)
-      expect(FloatingBubbleMotion.collapseDurationFull.inMilliseconds, 400);
-      expect(FloatingBubbleMotion.expandDurationFull.inMilliseconds, 440);
-      expect(FloatingBubbleMotion.collapseDurationReduced.inMilliseconds, 210);
-      expect(FloatingBubbleMotion.expandDurationReduced.inMilliseconds, 240);
+      // Brisker big-bubble cadence (Beta 7)
+      expect(FloatingBubbleMotion.collapseDurationFull.inMilliseconds, 360);
+      expect(FloatingBubbleMotion.expandDurationFull.inMilliseconds, 390);
+      expect(FloatingBubbleMotion.collapseDurationReduced.inMilliseconds, 190);
+      expect(FloatingBubbleMotion.expandDurationReduced.inMilliseconds, 210);
 
-      // 1. Labels tuck up immediately AND icons scale 1:1 with the bubble right from p=0.0
+      // 1. Labels tuck up immediately, icons scale 1:1 with bubble, brisk exit from big state
       expect(fMidLabel.labelReveal, greaterThan(0.0));
       expect(fMidLabel.labelReveal, lessThan(1.0));
       expect(fMidLabel.iconScale, lessThan(1.0));
       expect(fMidLabel.iconScale, greaterThan(fLabelGone.iconScale));
       expect(fMidLabel.dy, lessThan(0.0));
-      expect(fMidLabel.width, lessThan(fullW));
+      expect(fMidLabel.width, lessThan(300.0));
 
-      // 2. By p=0.26 labels are completely tucked away while bubble has shrunk slightly,
+      // 2. By p=0.24 labels are completely tucked away while bubble has shrunk slightly,
       //    and icons continue shrinking monotonically in lockstep with the capsule
       expect(fLabelGone.labelReveal, 0.0);
       expect(fLabelGone.iconScale, greaterThan(fCapsule.iconScale));
@@ -66,7 +66,7 @@ void main() {
       expect(fApex.dy, closeTo(-16.0, 0.001));
       expect(fApex.ignorePointer, isTrue);
       final fApexReduced = FloatingBubbleMotion.evaluate(
-        0.36,
+        0.34,
         fullWidth: fullW,
         reduced: true,
       );
@@ -91,7 +91,7 @@ void main() {
     });
 
     test('trajectory is exact mirror between collapse and expand', () {
-      for (final p in [0.0, 0.13, 0.26, 0.36, 0.58, 0.82, 1.0]) {
+      for (final p in [0.0, 0.12, 0.24, 0.34, 0.56, 0.82, 1.0]) {
         final a = FloatingBubbleMotion.evaluate(p, fullWidth: 320.0);
         final b = FloatingBubbleMotion.evaluate(p, fullWidth: 320.0);
         expect(a.dy, b.dy);
@@ -106,7 +106,7 @@ void main() {
 
   group('FloatingNavigationBar & FloatingBubbleHideAnimator widgets', () {
     testWidgets('single-layer unified morph renders cleanly with no double icons', (tester) async {
-      for (final p in [0.0, 0.13, 0.26, 0.36, 0.58, 0.85, 1.0]) {
+      for (final p in [0.0, 0.12, 0.24, 0.34, 0.56, 0.85, 1.0]) {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
@@ -136,10 +136,53 @@ void main() {
           // Single unified row: always strictly 3 icons, never duplicated
           expect(find.byType(Icon), findsNWidgets(3), reason: 'Icon count at p=$p');
         }
-        if (p == 0.0 || p == 0.13) {
+        if (p == 0.0 || p == 0.12) {
           expect(find.byType(Text), findsNWidgets(3), reason: 'Text count at p=$p');
-        } else if (p == 0.26 || p == 0.58) {
+        } else if (p == 0.24 || p == 0.56) {
           expect(find.byType(Text), findsNothing, reason: 'Expected no text at p=$p');
+        }
+      }
+    });
+
+    testWidgets('active indicator stays pixel-locked to selectedIndex throughout collapse and expand', (tester) async {
+      const frames = [0.0, 0.12, 0.24, 0.34, 0.56, 0.80, 1.0, 0.80, 0.56, 0.34, 0.24, 0.12, 0.0];
+      for (final selected in [0, 1]) {
+        for (final p in frames) {
+          await tester.pumpWidget(
+            MaterialApp(
+              key: ValueKey('indicator_lock_$selected'),
+              home: Scaffold(
+                body: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SizedBox(
+                    width: 360,
+                    child: FloatingNavigationBar(
+                      selectedIndex: selected,
+                      collapseProgress: p,
+                      onDestinationSelected: (_) {},
+                      destinations: const [
+                        FloatingNavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+                        FloatingNavigationDestination(icon: Icon(Icons.dynamic_feed_outlined), label: 'Dynamics'),
+                        FloatingNavigationDestination(icon: Icon(Icons.person_outline), label: 'Mine'),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 30));
+          expect(tester.takeException(), isNull);
+          if (p < 1.0) {
+            final pos = tester.widget<Positioned>(
+              find.byKey(const ValueKey('floating_nav_active_indicator')),
+            );
+            expect(
+              pos.left,
+              closeTo(selected * pos.width!, 0.01),
+              reason: 'Indicator drifted for selected=$selected at p=$p',
+            );
+          }
         }
       }
     });

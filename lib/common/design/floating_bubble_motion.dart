@@ -55,15 +55,15 @@ class FloatingBubbleFrame {
 /// 展開時以完全相同的純函數從 `1.0 → 0.0` 反向驅動：膠囊撞牆回彈展開至一半稍過（`p ≈ 0.26`）
 /// 後，文字才從圖示處向下方優雅展開出現，呈完美鏡像效果。
 abstract final class FloatingBubbleMotion {
-  static const double labelCollapseEndProgress = 0.26;
-  static const double apexProgress = 0.36;
-  static const double morphEndProgress = 0.58;
+  static const double labelCollapseEndProgress = 0.24;
+  static const double apexProgress = 0.34;
+  static const double morphEndProgress = 0.56;
   static const double minCapsuleHeight = 34.0;
 
-  static const Duration collapseDurationFull = Duration(milliseconds: 400);
-  static const Duration expandDurationFull = Duration(milliseconds: 440);
-  static const Duration collapseDurationReduced = Duration(milliseconds: 210);
-  static const Duration expandDurationReduced = Duration(milliseconds: 240);
+  static const Duration collapseDurationFull = Duration(milliseconds: 360);
+  static const Duration expandDurationFull = Duration(milliseconds: 390);
+  static const Duration collapseDurationReduced = Duration(milliseconds: 190);
+  static const Duration expandDurationReduced = Duration(milliseconds: 210);
 
   static FloatingBubbleFrame evaluate(
     double progress, {
@@ -101,10 +101,12 @@ abstract final class FloatingBubbleMotion {
       dy = -apexLift + (apexLift + dropDistance) * math.pow(v, 2.4).toDouble();
     }
 
-    // 外層膠囊真實寬高收合，尾段高速下墜加入輕微氣動收窄
-    final morphT = Curves.easeInOutCubic.transform(
-      (p / morphEndProgress).clamp(0.0, 1.0),
-    );
+    // 外層膠囊真實寬高收合：混合線性分量消除 easeInOutCubic 在 p=0 附近的遲緩停頓，
+    // 讓大氣泡段（收合前半／展開後半）更俐落，小膠囊拋物線段維持柔順夢幻
+    final rawMorph = (p / morphEndProgress).clamp(0.0, 1.0);
+    final morphT = (0.45 * rawMorph +
+            0.55 * Curves.easeInOutQuad.transform(rawMorph))
+        .clamp(0.0, 1.0);
     final dropT = ((p - morphEndProgress) / (1.0 - morphEndProgress)).clamp(
       0.0,
       1.0,
@@ -113,11 +115,11 @@ abstract final class FloatingBubbleMotion {
     final width = ui.lerpDouble(baseWidth, minWidth * 0.90, dropT * dropT)!;
     final height = ui.lerpDouble(fullHeight, minCapsuleHeight, morphT)!;
 
-    // 文字於 p ∈ [0.0, 0.26] 立刻同步向上收合進圖示處；展開時則於過半後自圖示處向下展開
+    // 文字於 p ∈ [0.0, 0.24] 立刻同步向上收合進圖示處；展開時則於過半後自圖示處向下展開
     final labelT = (p / labelCollapseEndProgress).clamp(0.0, 1.0);
     final labelReveal = p >= labelCollapseEndProgress
         ? 0.0
-        : (1.0 - Curves.easeInOutCubic.transform(labelT)).clamp(0.0, 1.0);
+        : (1.0 - Curves.easeOutQuad.transform(labelT)).clamp(0.0, 1.0);
 
     // 圖示與膠囊本體自 p = 0 起嚴格 1:1 同步縮放，始終緊貼氣泡尺寸（無延遲、無跳變）
     final baseIconScale = ui.lerpDouble(1.0, 0.62, morphT)!;
