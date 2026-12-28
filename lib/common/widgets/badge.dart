@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/models/common/badge_type.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
@@ -57,7 +58,9 @@ class PBadge extends StatelessWidget {
         bgColor = theme.secondaryContainer.withValues(alpha: 0.5);
         color = theme.onSecondaryContainer;
       case PBadgeType.gray:
-        bgColor = Colors.black45;
+        bgColor = AppDesignConfig.isExpressive
+            ? Colors.black.withValues(alpha: 0.56)
+            : Colors.black45;
         color = Colors.white;
       case PBadgeType.error:
         if (theme.isDark) {
@@ -83,10 +86,17 @@ class PBadge extends StatelessWidget {
         color = theme.onSurfaceVariant;
     }
 
-    late EdgeInsets paddingStyle = const .symmetric(vertical: 2, horizontal: 3);
-    final BorderRadius br = size == .small
-        ? const .all(.circular(3))
-        : const .all(.circular(4));
+    final expressive = AppDesignConfig.isExpressive;
+    late EdgeInsets paddingStyle = expressive
+        ? const .symmetric(vertical: 2.5, horizontal: 6)
+        : const .symmetric(vertical: 2, horizontal: 3);
+    final BorderRadius br = expressive
+        ? (size == .small
+              ? const .all(.circular(8))
+              : AppShapes.pillBorderRadius)
+        : (size == .small
+              ? const .all(.circular(3))
+              : const .all(.circular(4)));
 
     Widget content = Container(
       padding: padding ?? paddingStyle,

@@ -16,6 +16,7 @@ import 'package:PiliPlus/pages/setting/models/recommend_settings.dart';
 import 'package:PiliPlus/pages/setting/models/video_settings.dart';
 import 'package:PiliPlus/pages/setting/pages/color_select.dart';
 import 'package:PiliPlus/pages/setting/pages/font_setting.dart';
+import 'package:PiliPlus/pages/setting/pages/layout_motion_setting.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/view.dart';
 import 'package:PiliPlus/pages/webdav/view.dart';
 import 'package:PiliPlus/utils/zh_search_compat.dart';
@@ -55,6 +56,12 @@ class _SettingsSearchPageState
       title: SettingType.themeSetting.title,
       subtitle: '主题模式、动态取色、高对比度深色、调色板与配色风格',
       onTap: (_, _) => Get.to(() => const ColorSelectPage()),
+    ),
+    NormalModel(
+      leading: const Icon(Icons.auto_awesome_motion_outlined),
+      title: SettingType.layoutMotionSetting.title,
+      subtitle: 'PiliBabel 气泡风格 / PiliPlus 原风格、动效级别与悬浮底栏',
+      onTap: (_, _) => Get.to(() => const LayoutMotionSettingPage()),
     ),
     NormalModel(
       leading: const Icon(Icons.text_fields),

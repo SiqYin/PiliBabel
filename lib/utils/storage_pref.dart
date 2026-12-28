@@ -1995,7 +1995,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.saveReply, defaultValue: true);
 
   static bool get floatingNavBar =>
-      _setting.get(SettingBoxKey.floatingNavBar, defaultValue: false);
+      _setting.get(SettingBoxKey.floatingNavBar, defaultValue: true);
 
   static bool get enableCurrentPageRefresh =>
       _setting.get(SettingBoxKey.enableCurrentPageRefresh, defaultValue: false);
@@ -2474,4 +2474,45 @@ static set glossaryDefaultsApplied(bool value) =>
       defaultValue: const <String, String>{},
     ),
   );
+
+  // ── 布局风格与动效 ──
+  static int get appUiStyle =>
+      _setting.get(SettingBoxKey.appUiStyle, defaultValue: 0);
+  static set appUiStyle(int value) =>
+      _setting.put(SettingBoxKey.appUiStyle, value);
+
+  static bool get hasExplicitMotionLevel =>
+      _setting.containsKey(SettingBoxKey.motionLevel);
+
+  static int get motionLevel =>
+      _setting.get(SettingBoxKey.motionLevel, defaultValue: 0);
+  static set motionLevel(int value) =>
+      _setting.put(SettingBoxKey.motionLevel, value);
+
+  static bool get motionBlurEnabled =>
+      _setting.get(SettingBoxKey.motionBlurEnabled, defaultValue: true);
+  static set motionBlurEnabled(bool value) =>
+      _setting.put(SettingBoxKey.motionBlurEnabled, value);
+
+  static bool get motionFollowSystemReduce =>
+      _setting.get(SettingBoxKey.motionFollowSystemReduce, defaultValue: true);
+  static set motionFollowSystemReduce(bool value) =>
+      _setting.put(SettingBoxKey.motionFollowSystemReduce, value);
+
+  static bool get lowSpecDeviceChecked =>
+      _setting.get(SettingBoxKey.lowSpecDeviceChecked, defaultValue: false);
+  static set lowSpecDeviceChecked(bool value) =>
+      _setting.put(SettingBoxKey.lowSpecDeviceChecked, value);
+
+  static bool get lowSpecMotionPromptPending => _setting.get(
+    SettingBoxKey.lowSpecMotionPromptPending,
+    defaultValue: false,
+  );
+  static set lowSpecMotionPromptPending(bool value) =>
+      _setting.put(SettingBoxKey.lowSpecMotionPromptPending, value);
+
+  static bool get lowSpecMotionPromptShown =>
+      _setting.get(SettingBoxKey.lowSpecMotionPromptShown, defaultValue: false);
+  static set lowSpecMotionPromptShown(bool value) =>
+      _setting.put(SettingBoxKey.lowSpecMotionPromptShown, value);
 }

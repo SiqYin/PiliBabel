@@ -1,6 +1,7 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:async' show Timer;
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
@@ -209,90 +210,93 @@ class _SuperChatCardState extends State<SuperChatCard> {
       );
     }
 
-    return Column(
-      mainAxisSize: .min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GestureDetector(
-          onTapUp: showMenu,
-          onSecondaryTapUp: PlatformUtils.isDesktop ? showMenu : null,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: const .vertical(top: .circular(8)),
-              color: ColourUtils.parseColor(item.backgroundColor),
-              border: Border(top: border, left: border, right: border),
-              image: item.backgroundImage == null
-                  ? null
-                  : DecorationImage(
-                      alignment: .topRight,
-                      image: CachedNetworkImageProvider(
-                        ImageUtils.safeThumbnailUrl(item.backgroundImage),
-                      ),
-                    ),
-            ),
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              spacing: 12,
-              children: [
-                _avatar(item.userInfo.face, item.userInfo.faceFrame),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: .min,
-                    crossAxisAlignment: .start,
-                    children: [name, price],
-                  ),
-                ),
-                if (_showTime)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ?remains,
-                      Text(
-                        _formatTime(item.ts),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: ColourUtils.parseColor(
-                            item.backgroundPriceColor,
-                          ).withValues(alpha: 0.6),
+    return Obx(() {
+      final radius = AppDesignConfig.isExpressive ? 16.0 : 8.0;
+      return Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GestureDetector(
+            onTapUp: showMenu,
+            onSecondaryTapUp: PlatformUtils.isDesktop ? showMenu : null,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+                color: ColourUtils.parseColor(item.backgroundColor),
+                border: Border(top: border, left: border, right: border),
+                image: item.backgroundImage == null
+                    ? null
+                    : DecorationImage(
+                        alignment: .topRight,
+                        image: CachedNetworkImageProvider(
+                          ImageUtils.safeThumbnailUrl(item.backgroundImage),
                         ),
                       ),
-                    ],
-                  )
-                else
-                  ?remains,
-              ],
-            ),
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: const .vertical(bottom: .circular(8)),
-            color: bottomColor,
-          ),
-          padding: const .all(8),
-          child: TextSelectionTheme(
-            data: TextSelectionThemeData(
-              selectionColor: Color.lerp(bottomColor, Colors.black, .26),
-              selectionHandleColor: Color.lerp(bottomColor, Colors.white, .26),
-            ),
-            child: SelectionText(
-              item.message,
-              contextMenuBuilder: scMenuBuilder,
-              style: TextStyle(
-                color: ColourUtils.parseColor(item.messageFontColor),
-                // decoration: widget.persistentSC && item.deleted
-                //     ? .lineThrough
-                //     : null,
-                // decorationThickness: 1.5,
-                // decorationStyle: .double,
-                // decorationColor: Colors.white,
+              ),
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                spacing: 12,
+                children: [
+                  _avatar(item.userInfo.face, item.userInfo.faceFrame),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .start,
+                      children: [name, price],
+                    ),
+                  ),
+                  if (_showTime)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ?remains,
+                        Text(
+                          _formatTime(item.ts),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: ColourUtils.parseColor(
+                              item.backgroundPriceColor,
+                            ).withValues(alpha: 0.6),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    ?remains,
+                ],
               ),
             ),
           ),
-        ),
-      ],
-    );
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(radius),
+              ),
+              color: bottomColor,
+            ),
+            padding: const .all(8),
+            child: TextSelectionTheme(
+              data: TextSelectionThemeData(
+                selectionColor: Color.lerp(bottomColor, Colors.black, .26),
+                selectionHandleColor: Color.lerp(
+                  bottomColor,
+                  Colors.white,
+                  .26,
+                ),
+              ),
+              child: SelectionText(
+                item.message,
+                contextMenuBuilder: scMenuBuilder,
+                style: TextStyle(
+                  color: ColourUtils.parseColor(item.messageFontColor),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
   }
 
   static Widget _avatar(String face, String? faceFrame) {

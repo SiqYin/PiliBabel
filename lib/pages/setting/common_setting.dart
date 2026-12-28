@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/models/common/setting_type.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
@@ -39,16 +40,26 @@ class _CommonSettingState extends State<CommonSetting> {
       // 缓存住之后就再也不会跟着刷新——关闭 AI 翻译后这些小字仍停在译文上。
       // 放进 Obx 里现取，revision 一变（开关翻译/译文回来）就整列表重取。
       body: Obx(() {
+        final isExpressive = AppDesignConfig.isExpressive;
         final settings = widget.settingType.settings;
         return ListView.builder(
           key: ValueKey(widget.settingType),
           padding: EdgeInsets.only(
             left: showAppBar ? padding.left : 0,
             right: showAppBar ? padding.right : 0,
+            top: isExpressive ? 6 : 0,
             bottom: padding.bottom + 100,
           ),
           itemCount: settings.length,
-          itemBuilder: (context, index) => settings[index].widget,
+          itemBuilder: (context, index) {
+            final item = settings[index].widget;
+            if (!isExpressive) return item;
+            return BubbleCardItem(
+              index: index,
+              count: settings.length,
+              child: item,
+            );
+          },
         );
       }),
     );

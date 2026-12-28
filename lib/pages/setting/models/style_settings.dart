@@ -144,7 +144,7 @@ List<SettingsModel> get styleSettings => [
     title: uiTx('悬浮底栏'),
     leading: const Icon(MdiIcons.soundbar),
     setKey: SettingBoxKey.floatingNavBar,
-    defaultVal: false,
+    defaultVal: true,
     needReboot: true,
   ),
   NormalModel(

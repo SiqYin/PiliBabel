@@ -2,9 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:ui' show ImageFilter;
+
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _kMaxLabelTextScaleFactor = 1.3;
@@ -77,6 +81,9 @@ class FloatingNavigationBar extends StatelessWidget {
         defaults.labelBehavior!;
 
     final padding = MediaQuery.viewPaddingOf(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
 
     return Padding(
       padding: .fromLTRB(
@@ -85,23 +92,108 @@ class FloatingNavigationBar extends StatelessWidget {
         padding.right + _kHorizontalMargin,
         bottomPadding + padding.bottom,
       ),
-      child: SizedBox(
-        height: _kNavigationHeight,
-        width:
-            destinations.length * _kIndicatorWidth + 2 * _kIndicatorPaddingInt,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: ElevationOverlay.applySurfaceTint(
-              backgroundColor ??
-                  navigationBarTheme.backgroundColor ??
-                  defaults.backgroundColor!,
-              surfaceTintColor ??
-                  navigationBarTheme.surfaceTintColor ??
-                  defaults.surfaceTintColor,
-              elevation ?? navigationBarTheme.elevation ?? defaults.elevation!,
+      child: Obx(() {
+        final isExpressive = AppDesignConfig.isExpressive;
+        final level = AppDesignConfig.effectiveMotion(context);
+        final useBlur = AppDesignConfig.useBlur(context);
+        final effectiveBg = ElevationOverlay.applySurfaceTint(
+          backgroundColor ??
+              navigationBarTheme.backgroundColor ??
+              defaults.backgroundColor!,
+          surfaceTintColor ??
+              navigationBarTheme.surfaceTintColor ??
+              defaults.surfaceTintColor,
+          elevation ?? navigationBarTheme.elevation ?? defaults.elevation!,
+        );
+
+        Widget buildDestinationsRow({required bool useSlidingIndicator}) {
+          return Row(
+            crossAxisAlignment: .stretch,
+            children: <Widget>[
+              for (int i = 0; i < destinations.length; i++)
+                Expanded(
+                  child: _SelectableAnimatedBuilder(
+                    duration: isExpressive
+                        ? AppMotion.duration(AppMotion.medium, context)
+                        : animationDuration,
+                    isSelected: i == selectedIndex,
+                    builder: (context, animation) {
+                      final info = _NavigationDestinationInfo(
+                        index: i,
+                        selectedIndex: selectedIndex,
+                        totalNumberOfDestinations: destinations.length,
+                        selectedAnimation: animation,
+                        labelBehavior: effectiveLabelBehavior,
+                        indicatorColor: indicatorColor,
+                        indicatorShape: indicatorShape,
+                        overlayColor: overlayColor,
+                        onTap: _handleTap(i),
+                        labelTextStyle: labelTextStyle,
+                        labelPadding: labelPadding,
+                        useSlidingIndicator: useSlidingIndicator,
+                        child: destinations[i],
+                      );
+                      return useSlidingIndicator
+                          ? PressableScale(
+                              pressedScale: 0.93,
+                              enableHoverLift: false,
+                              child: info,
+                            )
+                          : info;
+                    },
+                  ),
+                ),
+            ],
+          );
+        }
+
+        if (!isExpressive) {
+          return SizedBox(
+            height: _kNavigationHeight,
+            width:
+                destinations.length * _kIndicatorWidth +
+                2 * _kIndicatorPaddingInt,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: effectiveBg,
+                shape: RoundedSuperellipseBorder(
+                  side: defaults.borderSide,
+                  borderRadius: _kBorderRadius,
+                ),
+              ),
+              child: Padding(
+                padding: _kIndicatorPadding,
+                child: Semantics(
+                  role: .tabBar,
+                  explicitChildNodes: true,
+                  container: true,
+                  child: buildDestinationsRow(useSlidingIndicator: false),
+                ),
+              ),
             ),
+          );
+        }
+
+        final pillBg = useBlur
+            ? colorScheme.surfaceContainerHigh.withValues(
+                alpha: isDark ? 0.80 : 0.86,
+              )
+            : colorScheme.surfaceContainerHigh;
+        final pillBorder = BorderSide(
+          color: colorScheme.outlineVariant.withValues(
+            alpha: isDark ? 0.24 : 0.36,
+          ),
+        );
+        final activeIndicatorColor =
+            indicatorColor ??
+            navigationBarTheme.indicatorColor ??
+            colorScheme.secondaryContainer;
+
+        Widget barContent = DecoratedBox(
+          decoration: ShapeDecoration(
+            color: pillBg,
             shape: RoundedSuperellipseBorder(
-              side: defaults.borderSide,
+              side: pillBorder,
               borderRadius: _kBorderRadius,
             ),
           ),
@@ -111,38 +203,89 @@ class FloatingNavigationBar extends StatelessWidget {
               role: .tabBar,
               explicitChildNodes: true,
               container: true,
-              child: Row(
-                crossAxisAlignment: .stretch,
-                children: <Widget>[
-                  for (int i = 0; i < destinations.length; i++)
-                    Expanded(
-                      child: _SelectableAnimatedBuilder(
-                        duration: animationDuration,
-                        isSelected: i == selectedIndex,
-                        builder: (context, animation) {
-                          return _NavigationDestinationInfo(
-                            index: i,
-                            selectedIndex: selectedIndex,
-                            totalNumberOfDestinations: destinations.length,
-                            selectedAnimation: animation,
-                            labelBehavior: effectiveLabelBehavior,
-                            indicatorColor: indicatorColor,
-                            indicatorShape: indicatorShape,
-                            overlayColor: overlayColor,
-                            onTap: _handleTap(i),
-                            labelTextStyle: labelTextStyle,
-                            labelPadding: labelPadding,
-                            child: destinations[i],
-                          );
-                        },
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final count = destinations.length;
+                  final slotWidth = constraints.maxWidth / count;
+                  final visualIndex = isRtl
+                      ? (count - 1 - selectedIndex)
+                      : selectedIndex;
+                  return Stack(
+                    children: [
+                      AnimatedPositioned(
+                        duration: AppMotion.duration(
+                          AppMotion.bubbleSlide,
+                          context,
+                        ),
+                        curve: AppMotion.curve(AppMotion.spring, context),
+                        left: visualIndex * slotWidth,
+                        top: 0,
+                        bottom: 0,
+                        width: slotWidth,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: activeIndicatorColor,
+                            shape:
+                                indicatorShape ??
+                                navigationBarTheme.indicatorShape ??
+                                const RoundedSuperellipseBorder(
+                                  borderRadius: _kBorderRadius,
+                                ),
+                            shadows: level == AppMotionLevel.off
+                                ? null
+                                : [
+                                    BoxShadow(
+                                      color: colorScheme.primary.withValues(
+                                        alpha: isDark ? 0.22 : 0.14,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                          ),
+                        ),
                       ),
-                    ),
-                ],
+                      buildDestinationsRow(useSlidingIndicator: true),
+                    ],
+                  );
+                },
               ),
             ),
           ),
-        ),
-      ),
+        );
+
+        if (useBlur) {
+          barContent = ClipRRect(
+            borderRadius: _kBorderRadius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: barContent,
+            ),
+          );
+        }
+
+        return Container(
+          height: _kNavigationHeight,
+          width:
+              destinations.length * _kIndicatorWidth +
+              2 * _kIndicatorPaddingInt,
+          decoration: BoxDecoration(
+            borderRadius: _kBorderRadius,
+            boxShadow: level == AppMotionLevel.off
+                ? null
+                : [
+                    BoxShadow(
+                      color: colorScheme.shadow.withValues(
+                        alpha: isDark ? 0.34 : 0.12,
+                      ),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+          ),
+          child: barContent,
+        );
+      }),
     );
   }
 }
@@ -183,17 +326,18 @@ class FloatingNavigationDestination extends StatelessWidget {
       alignment: .center,
       clipBehavior: .none,
       children: [
-        NavigationIndicator(
-          animation: animation,
-          shape:
-              info.indicatorShape ??
-              navigationBarTheme.indicatorShape ??
-              defaults.indicatorShape!,
-          color:
-              info.indicatorColor ??
-              navigationBarTheme.indicatorColor ??
-              defaults.indicatorColor!,
-        ),
+        if (!info.useSlidingIndicator)
+          NavigationIndicator(
+            animation: animation,
+            shape:
+                info.indicatorShape ??
+                navigationBarTheme.indicatorShape ??
+                defaults.indicatorShape!,
+            color:
+                info.indicatorColor ??
+                navigationBarTheme.indicatorColor ??
+                defaults.indicatorColor!,
+          ),
         _NavigationDestinationBuilder(
           label: label,
           tooltip: tooltip,
@@ -377,6 +521,7 @@ class _NavigationDestinationInfo extends InheritedWidget {
     required this.onTap,
     this.labelTextStyle,
     this.labelPadding,
+    this.useSlidingIndicator = false,
     required super.child,
   });
 
@@ -402,6 +547,8 @@ class _NavigationDestinationInfo extends InheritedWidget {
 
   final EdgeInsetsGeometry? labelPadding;
 
+  final bool useSlidingIndicator;
+
   static _NavigationDestinationInfo of(BuildContext context) {
     final _NavigationDestinationInfo? result = context
         .dependOnInheritedWidgetOfExactType<_NavigationDestinationInfo>();
@@ -425,6 +572,7 @@ class _NavigationDestinationInfo extends InheritedWidget {
         overlayColor != oldWidget.overlayColor ||
         labelTextStyle != oldWidget.labelTextStyle ||
         labelPadding != oldWidget.labelPadding ||
+        useSlidingIndicator != oldWidget.useSlidingIndicator ||
         onTap != oldWidget.onTap;
   }
 }

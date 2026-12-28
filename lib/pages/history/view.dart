@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
 import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
@@ -115,8 +116,9 @@ class _HistoryPageState extends State<HistoryPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ?_buildPauseTip,
-                    TabBar(
+                    BubbleTabBar(
                       controller: _historyController.tabController,
+                      margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
                       onTap: (index) {
                         if (!_historyController
                             .tabController!

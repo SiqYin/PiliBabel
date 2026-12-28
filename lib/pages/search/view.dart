@@ -1,6 +1,7 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:convert';
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
 import 'package:PiliPlus/common/widgets/disabled_icon.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -33,10 +34,14 @@ class _SearchPageState extends State<SearchPage> {
   late bool isPortrait;
   late EdgeInsets padding;
 
+  late final bool _useSearchHero;
+
   @override
   void initState() {
     super.initState();
     _searchController = Get.put(SSearchController(_tag), tag: _tag);
+    _useSearchHero =
+        Get.arguments is Map && (Get.arguments as Map)['heroSearchBar'] == true;
   }
 
   @override
@@ -85,6 +90,50 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 
+  Widget _buildSearchField() {
+    final field = TextField(
+      autofocus: true,
+      focusNode: _searchController.searchFocusNode,
+      controller: _searchController.controller,
+      textInputAction: TextInputAction.search,
+      onChanged: _searchController.onChange,
+      decoration: InputDecoration(
+        visualDensity: .standard,
+        isDense: AppDesignConfig.isExpressive,
+        hintText: _searchController.hintText ?? uiTx('搜索'),
+        border: InputBorder.none,
+      ),
+      onSubmitted: (value) => _searchController.submit(),
+    );
+    if (!AppDesignConfig.isExpressive) return field;
+
+    final colorScheme = theme.colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+    Widget pill = Container(
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHigh,
+        borderRadius: AppShapes.pillBorderRadius,
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(
+            alpha: isDark ? 0.24 : 0.36,
+          ),
+        ),
+      ),
+      child: field,
+    );
+    if (_useSearchHero &&
+        AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off) {
+      pill = Hero(
+        tag: AppShapes.homeSearchBarHeroTag,
+        child: Material(type: MaterialType.transparency, child: pill),
+      );
+    }
+    return pill;
+  }
+
   PreferredSizeWidget get _buildAppBar => AppBar(
     shape: Border(
       bottom: BorderSide(
@@ -116,19 +165,7 @@ class _SearchPageState extends State<SearchPage> {
       ),
       const SizedBox(width: 10),
     ],
-    title: TextField(
-      autofocus: true,
-      focusNode: _searchController.searchFocusNode,
-      controller: _searchController.controller,
-      textInputAction: TextInputAction.search,
-      onChanged: _searchController.onChange,
-      decoration: InputDecoration(
-        visualDensity: .standard,
-        hintText: _searchController.hintText ?? uiTx('搜索'),
-        border: InputBorder.none,
-      ),
-      onSubmitted: (value) => _searchController.submit(),
-    ),
+    title: _buildSearchField(),
   );
 
   Widget _buildSearchSuggest() {

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
@@ -118,10 +119,11 @@ class _LaterPageState extends State<LaterPage>
             body: ViewSafeArea(
               child: Column(
                 children: [
-                  TabBar(
+                  BubbleTabBar(
                     // isScrollable: true,
                     // tabAlignment: TabAlignment.start,
                     controller: _tabController,
+                    margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
                     tabs: LaterViewType.values.map((item) {
                       final count = _baseCtr.counts[item.index];
                       return Tab(

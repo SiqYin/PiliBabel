@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
@@ -72,6 +73,7 @@ abstract final class ThemeUtils {
       );
     }
 
+    final expressive = AppDesignConfig.isExpressive;
     final theme = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
@@ -96,7 +98,9 @@ abstract final class ThemeUtils {
         surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
       ),
       snackBarTheme: SnackBarThemeData(
-        elevation: 20,
+        elevation: expressive ? 6 : 20,
+        behavior: expressive ? SnackBarBehavior.floating : null,
+        shape: expressive ? const StadiumBorder() : null,
         actionTextColor: colorScheme.primary,
         closeIconColor: colorScheme.secondary,
         backgroundColor: colorScheme.secondaryContainer,
@@ -109,13 +113,22 @@ abstract final class ThemeUtils {
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: colorScheme.surfaceContainerLow,
-        elevation: 3,
+        elevation: expressive ? 4 : 3,
         shadowColor: colorScheme.shadow,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: expressive
+              ? AppShapes.menuRadius
+              : const BorderRadius.all(Radius.circular(16)),
+          side: expressive
+              ? BorderSide(
+                  color: colorScheme.outlineVariant.withValues(
+                    alpha: isDark ? 0.2 : 0.3,
+                  ),
+                )
+              : BorderSide.none,
         ),
-        menuPadding: const EdgeInsets.symmetric(vertical: 4),
+        menuPadding: EdgeInsets.symmetric(vertical: expressive ? 6 : 4),
         labelTextStyle: WidgetStatePropertyAll(
           TextStyle(
             color: colorScheme.onSurface,
@@ -127,18 +140,38 @@ abstract final class ThemeUtils {
           ),
         ),
       ),
-      listTileTheme: const ListTileThemeData(
+      listTileTheme: ListTileThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: BorderRadius.all(
+            Radius.circular(expressive ? 16 : 12),
+          ),
         ),
         controlAffinity: .leading,
       ),
-      cardTheme: CardThemeData(
-        elevation: 1,
-        margin: EdgeInsets.zero,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: isDark ? colorScheme.onSurfaceVariant : null,
-      ),
+      cardTheme: expressive
+          ? CardThemeData(
+              elevation: 0,
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              shadowColor: Colors.transparent,
+              color: isDark
+                  ? colorScheme.surfaceContainerLow
+                  : colorScheme.surfaceContainerLowest,
+              shape: RoundedRectangleBorder(
+                borderRadius: AppShapes.cardRadius,
+                side: BorderSide(
+                  color: colorScheme.outlineVariant.withValues(
+                    alpha: isDark ? 0.2 : 0.34,
+                  ),
+                ),
+              ),
+            )
+          : CardThemeData(
+              elevation: 1,
+              margin: EdgeInsets.zero,
+              shadowColor: Colors.transparent,
+              surfaceTintColor: isDark ? colorScheme.onSurfaceVariant : null,
+            ),
       progressIndicatorTheme: isDark
           ? ProgressIndicatorThemeData(
               // ignore: deprecated_member_use
@@ -155,11 +188,20 @@ abstract final class ThemeUtils {
           fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
         ),
-        backgroundColor: colorScheme.surface,
+        backgroundColor: expressive
+            ? colorScheme.surfaceContainerHigh
+            : colorScheme.surface,
+        surfaceTintColor: expressive ? Colors.transparent : null,
+        shape: expressive
+            ? const RoundedRectangleBorder(borderRadius: AppShapes.dialogRadius)
+            : null,
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: expressive
+            ? colorScheme.surfaceContainerLow
+            : colorScheme.surface,
+        surfaceTintColor: expressive ? Colors.transparent : null,
         shape: const RoundedRectangleBorder(
           borderRadius: Style.bottomSheetRadius,
         ),
@@ -168,17 +210,38 @@ abstract final class ThemeUtils {
       sliderTheme: const SliderThemeData(year2023: false),
       tooltipTheme: TooltipThemeData(
         textStyle: TextStyle(
-          fontSize: 14,
-          color: Colors.white,
+          fontSize: expressive ? 13 : 14,
+          color: expressive ? colorScheme.onInverseSurface : Colors.white,
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
         ),
-        decoration: const BoxDecoration(
-          color: Color(0xE6616161), // Colors.grey[700]!.withValues(alpha: 0.9)
-          borderRadius: BorderRadius.all(Radius.circular(4)),
+        decoration: BoxDecoration(
+          color: expressive
+              ? colorScheme.inverseSurface.withValues(alpha: 0.94)
+              : const Color(0xE6616161),
+          borderRadius: expressive
+              ? AppShapes.pillBorderRadius
+              : const BorderRadius.all(Radius.circular(4)),
         ),
       ),
+      chipTheme: expressive
+          ? ChipThemeData(
+              shape: const StadiumBorder(),
+              side: BorderSide(
+                color: colorScheme.outlineVariant.withValues(
+                  alpha: isDark ? 0.25 : 0.36,
+                ),
+              ),
+            )
+          : null,
+      inputDecorationTheme: expressive
+          ? const InputDecorationTheme(
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(16)),
+              ),
+            )
+          : null,
       cupertinoOverrideTheme: CupertinoThemeData(
         selectionHandleColor: colorScheme.primary,
       ),
@@ -196,17 +259,58 @@ abstract final class ThemeUtils {
         shape: Border(),
         collapsedShape: Border(),
       ),
-      filledButtonTheme: const FilledButtonThemeData(
+      filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          shadowColor: WidgetStatePropertyAll(Colors.transparent),
+          shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+          shape: expressive
+              ? const WidgetStatePropertyAll(StadiumBorder())
+              : null,
         ),
       ),
+      outlinedButtonTheme: expressive
+          ? OutlinedButtonThemeData(
+              style: ButtonStyle(
+                shape: const WidgetStatePropertyAll(StadiumBorder()),
+                side: WidgetStatePropertyAll(
+                  BorderSide(
+                    color: colorScheme.outlineVariant.withValues(
+                      alpha: isDark ? 0.45 : 0.65,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : null,
+      elevatedButtonTheme: expressive
+          ? const ElevatedButtonThemeData(
+              style: ButtonStyle(
+                shape: WidgetStatePropertyAll(StadiumBorder()),
+                elevation: WidgetStatePropertyAll(1),
+              ),
+            )
+          : null,
+      textButtonTheme: expressive
+          ? const TextButtonThemeData(
+              style: ButtonStyle(
+                shape: WidgetStatePropertyAll(StadiumBorder()),
+              ),
+            )
+          : null,
       pageTransitionsTheme: PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: Pref.enablePredictiveBack
-              ? const PredictiveBackPageTransitionsBuilder()
-              : const ZoomPageTransitionsBuilder(),
-        },
+        builders: expressive
+            ? {
+                TargetPlatform.android: Pref.enablePredictiveBack
+                    ? const PredictiveBackPageTransitionsBuilder()
+                    : const ExpressivePageTransitionsBuilder(),
+                TargetPlatform.windows: const ExpressivePageTransitionsBuilder(),
+                TargetPlatform.linux: const ExpressivePageTransitionsBuilder(),
+                TargetPlatform.macOS: const ExpressivePageTransitionsBuilder(),
+              }
+            : {
+                TargetPlatform.android: Pref.enablePredictiveBack
+                    ? const PredictiveBackPageTransitionsBuilder()
+                    : const ZoomPageTransitionsBuilder(),
+              },
       ),
     );
     if (isDark && Pref.isPureBlackTheme) {

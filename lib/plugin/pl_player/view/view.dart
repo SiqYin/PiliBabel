@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/cropped_image.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
@@ -910,11 +911,12 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   ),
                 ];
               },
-              child: SizedBox(
-                height: 30,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Row(
+              child: PressableScale(
+                pressedScale: 0.92,
+                enableHoverLift: false,
+                child: Obx(() {
+                  final expressive = AppDesignConfig.isExpressive;
+                  final row = Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: 3,
                     children: [
@@ -930,8 +932,35 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         style: TextStyle(color: activeColor, fontSize: 13),
                       ),
                     ],
-                  ),
-                ),
+                  );
+                  if (!expressive) {
+                    return SizedBox(
+                      height: 30,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: row,
+                      ),
+                    );
+                  }
+                  return AnimatedContainer(
+                    duration: AppMotion.duration(AppMotion.short, context),
+                    curve: AppMotion.curve(AppMotion.soft, context),
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: isDubbed
+                          ? activeColor.withValues(alpha: 0.16)
+                          : Colors.transparent,
+                      borderRadius: AppShapes.pillBorderRadius,
+                      border: Border.all(
+                        color: isDubbed
+                            ? activeColor.withValues(alpha: 0.45)
+                            : Colors.transparent,
+                      ),
+                    ),
+                    child: row,
+                  );
+                }),
               ),
             );
           }
@@ -2001,10 +2030,15 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       };
                     }
                     final (icon, text) = _speedLockToastContent;
+                    final expressive = AppDesignConfig.isExpressive;
                     return AnimatedOpacity(
-                      curve: Curves.easeInOut,
+                      curve: expressive
+                          ? AppMotion.curve(AppMotion.emphasized, context)
+                          : Curves.easeInOut,
                       opacity: hint.isNone ? 0.0 : 1.0,
-                      duration: const Duration(milliseconds: 150),
+                      duration: expressive
+                          ? AppMotion.duration(AppMotion.short, context)
+                          : const Duration(milliseconds: 150),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -2060,10 +2094,15 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   final displayPosition = desktopPreview
                       ? plPlayerController.progressPreviewSeconds.value
                       : plPlayerController.position.value;
+                  final expressive = AppDesignConfig.isExpressive;
                   Widget child = AnimatedOpacity(
-                    curve: Curves.easeInOut,
+                    curve: expressive
+                        ? AppMotion.curve(AppMotion.emphasized, context)
+                        : Curves.easeInOut,
                     opacity: opacity,
-                    duration: const Duration(milliseconds: 150),
+                    duration: expressive
+                        ? AppMotion.duration(AppMotion.short, context)
+                        : const Duration(milliseconds: 150),
                     child: Container(
                       decoration: const BoxDecoration(
                         color: Color(0x88000000),
@@ -2137,10 +2176,15 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             child: Obx(
               () {
                 final volume = plPlayerController.volume.value;
+                final expressive = AppDesignConfig.isExpressive;
                 return AnimatedOpacity(
-                  curve: Curves.easeInOut,
+                  curve: expressive
+                      ? AppMotion.curve(AppMotion.emphasized, context)
+                      : Curves.easeInOut,
                   opacity: plPlayerController.volumeIndicator.value ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 150),
+                  duration: expressive
+                      ? AppMotion.duration(AppMotion.short, context)
+                      : const Duration(milliseconds: 150),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -2186,44 +2230,51 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           child: Align(
             alignment: Alignment.center,
             child: Obx(
-              () => AnimatedOpacity(
-                curve: Curves.easeInOut,
-                opacity: _brightnessIndicator.value ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 150),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: Color(0x88000000),
-                    borderRadius: BorderRadius.all(Radius.circular(64)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        _brightnessValue.value < 1.0 / 3.0
-                            ? Icons.brightness_low
-                            : _brightnessValue.value < 2.0 / 3.0
-                            ? Icons.brightness_medium
-                            : Icons.brightness_high,
-                        color: Colors.white,
-                        size: 18.0,
-                      ),
-                      const SizedBox(width: 2.0),
-                      Text(
-                        '${(_brightnessValue.value * 100.0).round()}%',
-                        style: const TextStyle(
-                          fontSize: 13.0,
+              () {
+                final expressive = AppDesignConfig.isExpressive;
+                return AnimatedOpacity(
+                  curve: expressive
+                      ? AppMotion.curve(AppMotion.emphasized, context)
+                      : Curves.easeInOut,
+                  opacity: _brightnessIndicator.value ? 1.0 : 0.0,
+                  duration: expressive
+                      ? AppMotion.duration(AppMotion.short, context)
+                      : const Duration(milliseconds: 150),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Color(0x88000000),
+                      borderRadius: BorderRadius.all(Radius.circular(64)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          _brightnessValue.value < 1.0 / 3.0
+                              ? Icons.brightness_low
+                              : _brightnessValue.value < 2.0 / 3.0
+                              ? Icons.brightness_medium
+                              : Icons.brightness_high,
                           color: Colors.white,
+                          size: 18.0,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 2.0),
+                        Text(
+                          '${(_brightnessValue.value * 100.0).round()}%',
+                          style: const TextStyle(
+                            fontSize: 13.0,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ),

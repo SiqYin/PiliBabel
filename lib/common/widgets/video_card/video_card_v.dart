@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/card_translate_buttons.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
@@ -105,33 +106,45 @@ class VideoCardV extends StatelessWidget {
       aid: videoItem.aid,
       epId: videoItem.goto == 'bangumi' ? videoItem.param : null,
     );
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Card(
-          child: InkWell(
-            onTap: onPushDetail,
-            onLongPress: onLongPress,
-            onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            borderRadius: const .all(.circular(12)),
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                AspectRatio(
-                  aspectRatio: Style.aspectRatio,
-                  child: LayoutBuilder(
-                    builder: (context, boxConstraints) {
-                      double maxWidth = boxConstraints.maxWidth;
-                      double maxHeight = boxConstraints.maxHeight;
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          NetworkImgLayer(
-                            src: videoItem.cover,
-                            width: maxWidth,
-                            height: maxHeight,
-                            borderRadius: const .vertical(top: .circular(12)),
-                          ),
+    final expressive = AppDesignConfig.isExpressive;
+    final cardRadius = expressive
+        ? AppShapes.cardRadius
+        : const BorderRadius.all(Radius.circular(12));
+    final coverRadius = expressive
+        ? const BorderRadius.vertical(top: Radius.circular(18))
+        : const BorderRadius.vertical(top: Radius.circular(12));
+    return AsyncCardTap(
+      builder: (context, opening, runGuarded) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          PressableScale(
+            pressedScale: 0.965,
+            hoverLift: 2.0,
+            child: Card(
+              child: InkWell(
+                onTap: () => runGuarded(onPushDetail),
+                onLongPress: onLongPress,
+                onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
+                borderRadius: cardRadius,
+                child: Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: Style.aspectRatio,
+                      child: LayoutBuilder(
+                        builder: (context, boxConstraints) {
+                          double maxWidth = boxConstraints.maxWidth;
+                          double maxHeight = boxConstraints.maxHeight;
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              NetworkImgLayer(
+                                src: videoItem.cover,
+                                width: maxWidth,
+                                height: maxHeight,
+                                borderRadius: coverRadius,
+                              ),
+                              CoverOpeningBubble(visible: opening),
                           if (videoItem.duration > 0)
                             PBadge(
                               bottom: 6,
@@ -193,6 +206,7 @@ class VideoCardV extends StatelessWidget {
             ),
           ),
         ),
+        ),
         if (videoItem.goto == 'av')
           Positioned(
             // RTL 镜像（3.8.1）：⋮ 菜单跟随阅读方向换边
@@ -208,6 +222,7 @@ class VideoCardV extends StatelessWidget {
             ),
           ),
       ],
+    ),
     );
   }
 

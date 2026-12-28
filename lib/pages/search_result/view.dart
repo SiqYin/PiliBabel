@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -141,11 +142,17 @@ class _SearchResultPageState extends State<SearchResultPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TabBar(
-              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              splashFactory: NoSplash.splashFactory,
-              padding: const EdgeInsets.only(top: 4, left: 8, right: 8),
+            BubbleTabBar(
               controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              margin: const EdgeInsets.fromLTRB(10, 6, 10, 4),
+              height: 38,
+              labelStyle:
+                  TabBarTheme.of(
+                    context,
+                  ).labelStyle?.copyWith(fontSize: 13) ??
+                  const TextStyle(fontSize: 13),
               tabs: SearchType.values
                   .map(
                     (item) => Obx(
@@ -159,27 +166,6 @@ class _SearchResultPageState extends State<SearchResultPage>
                     ),
                   )
                   .toList(),
-              isScrollable: true,
-              indicatorWeight: 0,
-              indicatorPadding: const EdgeInsets.symmetric(
-                horizontal: 3,
-                vertical: 8,
-              ),
-              indicator: BoxDecoration(
-                color: theme.colorScheme.secondaryContainer,
-                borderRadius: const BorderRadius.all(Radius.circular(20)),
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              labelColor: theme.colorScheme.onSecondaryContainer,
-              labelStyle:
-                  TabBarTheme.of(
-                    context,
-                  ).labelStyle?.copyWith(fontSize: 13) ??
-                  const TextStyle(fontSize: 13),
-              dividerColor: Colors.transparent,
-              dividerHeight: 0,
-              unselectedLabelColor: theme.colorScheme.outline,
-              tabAlignment: TabAlignment.start,
               onTap: (index) {
                 if (!_tabController.indexIsChanging) {
                   if (_searchResultController.toTopIndex.value == index) {
@@ -189,6 +175,55 @@ class _SearchResultPageState extends State<SearchResultPage>
                   }
                 }
               },
+              classicTabBarBuilder: (_) => TabBar(
+                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                splashFactory: NoSplash.splashFactory,
+                padding: const EdgeInsets.only(top: 4, left: 8, right: 8),
+                controller: _tabController,
+                tabs: SearchType.values
+                    .map(
+                      (item) => Obx(
+                        () {
+                          int count = _searchResultController.count[item.index];
+                          return Tab(
+                            text:
+                                '${uiTx(item.label)}${count != -1 ? ' ${count > 99 ? '99+' : count}' : ''}',
+                          );
+                        },
+                      ),
+                    )
+                    .toList(),
+                isScrollable: true,
+                indicatorWeight: 0,
+                indicatorPadding: const EdgeInsets.symmetric(
+                  horizontal: 3,
+                  vertical: 8,
+                ),
+                indicator: BoxDecoration(
+                  color: theme.colorScheme.secondaryContainer,
+                  borderRadius: const BorderRadius.all(Radius.circular(20)),
+                ),
+                indicatorSize: TabBarIndicatorSize.tab,
+                labelColor: theme.colorScheme.onSecondaryContainer,
+                labelStyle:
+                    TabBarTheme.of(
+                      context,
+                    ).labelStyle?.copyWith(fontSize: 13) ??
+                    const TextStyle(fontSize: 13),
+                dividerColor: Colors.transparent,
+                dividerHeight: 0,
+                unselectedLabelColor: theme.colorScheme.outline,
+                tabAlignment: TabAlignment.start,
+                onTap: (index) {
+                  if (!_tabController.indexIsChanging) {
+                    if (_searchResultController.toTopIndex.value == index) {
+                      _searchResultController.toTopIndex.refresh();
+                    } else {
+                      _searchResultController.toTopIndex.value = index;
+                    }
+                  }
+                },
+              ),
             ),
             if (Get.isRegistered<UiTranslateService>())
               _buildTranslateHint(theme),

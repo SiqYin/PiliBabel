@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
@@ -177,15 +178,12 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
           children: [
             ?leading,
             Expanded(
-              child: TabBar(
-                dividerHeight: 0,
+              child: BubbleTabBar(
                 isScrollable: true,
                 tabAlignment: .start,
-                dividerColor: Colors.transparent,
-                labelColor: colorScheme.primary,
-                indicatorColor: colorScheme.primary,
+                compact: true,
+                margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 controller: _dynamicsController.tabController,
-                unselectedLabelColor: colorScheme.onSurface,
                 labelStyle:
                     TabBarTheme.of(context).labelStyle
                         ?.copyWith(fontSize: 13) ??
@@ -207,6 +205,37 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
                     }
                   }
                 },
+                classicTabBarBuilder: (_) => TabBar(
+                  dividerHeight: 0,
+                  isScrollable: true,
+                  tabAlignment: .start,
+                  dividerColor: Colors.transparent,
+                  labelColor: colorScheme.primary,
+                  indicatorColor: colorScheme.primary,
+                  controller: _dynamicsController.tabController,
+                  unselectedLabelColor: colorScheme.onSurface,
+                  labelStyle:
+                      TabBarTheme.of(context).labelStyle
+                          ?.copyWith(fontSize: 13) ??
+                      const TextStyle(fontSize: 13),
+                  tabs: DynamicsTabType.values
+                      .map(
+                        (e) => Obx(() {
+                          UiTranslateService.to.revision.value;
+                          return Tab(text: uiTxTight(e.label));
+                        }),
+                      )
+                      .toList(),
+                  onTap: (index) {
+                    if (!_dynamicsController.tabController.indexIsChanging) {
+                      if (Pref.enableCurrentPageRefresh) {
+                        _dynamicsController.toTopAndRefresh();
+                      } else {
+                        _dynamicsController.animateToTop();
+                      }
+                    }
+                  },
+                ),
               ),
             ),
             actions,

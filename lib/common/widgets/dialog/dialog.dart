@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,7 @@ Future<bool> showConfirmDialog({
   // @Deprecated('use `bool result = await showConfirmDialog()` instead')
   VoidCallback? onConfirm,
 }) async {
-  return await showDialog<bool>(
+  return await showExpressiveDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: title,
@@ -21,13 +22,22 @@ Future<bool> showConfirmDialog({
                 style: TextStyle(color: ColorScheme.of(context).outline),
               ),
             ),
-            TextButton(
-              onPressed: () {
-                Get.back(result: true);
-                onConfirm?.call();
-              },
-              child: Text(uiTx('确认')),
-            ),
+            if (AppDesignConfig.isExpressive)
+              FilledButton(
+                onPressed: () {
+                  Get.back(result: true);
+                  onConfirm?.call();
+                },
+                child: Text(uiTx('确认')),
+              )
+            else
+              TextButton(
+                onPressed: () {
+                  Get.back(result: true);
+                  onConfirm?.call();
+                },
+                child: Text(uiTx('确认')),
+              ),
           ],
         ),
       ) ??
@@ -59,7 +69,7 @@ void showPgcFollowDialog({
   required int followStatus,
   required ValueChanged<int> onUpdateStatus,
 }) {
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: Clip.hardEdge,

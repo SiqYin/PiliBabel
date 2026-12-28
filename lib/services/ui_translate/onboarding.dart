@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/pages/setting/ai_setting/controller.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/view.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
@@ -12,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 bool _showing = false;
 bool _coverHintShowing = false;
+bool _lowSpecPromptShowing = false;
 
 /// 从系统 locale 推断应用语言代码（映射与兜底规则见 [languageCodeFromLocale]）。
 String detectSystemLanguageCode() => languageCodeFromLocale(Platform.localeName);
@@ -261,5 +263,164 @@ Future<void> showCoverButtonsHintIfNeeded() async {
     Pref.coverButtonsHintShown = true;
   } finally {
     _coverHintShowing = false;
+  }
+}
+
+/// 低配设备首次安装动效降级提示气泡里的文案，给预热用。
+const List<String> kLowSpecMotionPromptStrings = [
+  '界面动效已自动优化',
+  '根据您当前的配置，已将界面动效调整为精简',
+  '完整',
+  '精简',
+  '关闭',
+  '进入调整界面',
+  '知道了',
+];
+
+/// 当首次安装检测到设备配置较低并已自动将动效调至「精简」时，
+/// 等待**全部引导动画（含语言同步与封面按钮说明弹窗）结束且回到首页 `/`** 后，
+/// 弹出一个带滑动选择按钮（完整 / 精简 / 关闭）的气泡弹窗。
+Future<void> showLowSpecMotionDialogIfNeeded() async {
+  if (_lowSpecPromptShowing ||
+      Pref.lowSpecMotionPromptShown ||
+      !Pref.lowSpecMotionPromptPending) {
+    return;
+  }
+  _lowSpecPromptShowing = true;
+  try {
+    // 最多等待 60 秒（120 × 500ms），确保所有前置引导与动画完全结束后再弹出。
+    for (var tick = 0; tick < 120; tick++) {
+      if (Pref.lowSpecMotionPromptShown || !Pref.lowSpecMotionPromptPending) {
+        return;
+      }
+      final settled =
+          !_showing &&
+          !_coverHintShowing &&
+          Pref.uiTranslateUpgradeNoticeShown &&
+          Pref.coverButtonsHintShown &&
+          Get.currentRoute == '/';
+      if (settled && Get.context != null) break;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (tick == 119) return;
+    }
+
+    // 预留一小拍，让上一个引导弹窗退出动画完整播完
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    if (Pref.lowSpecMotionPromptShown || !Pref.lowSpecMotionPromptPending) {
+      return;
+    }
+
+    UiTranslateService.precache(kLowSpecMotionPromptStrings);
+    final context = Get.context;
+    if (context == null || !context.mounted) return;
+
+    final openSetting = await showExpressiveDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final colorScheme = Theme.of(dialogContext).colorScheme;
+        return Obx(
+          () => Dialog(
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppShapes.dialogRadius,
+            ),
+            backgroundColor: colorScheme.surfaceContainerHigh,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 24,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.auto_awesome_motion_outlined,
+                            color: colorScheme.onPrimaryContainer,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            uiTxUrgent('界面动效已自动优化'),
+                            style: Theme.of(dialogContext).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      uiTxUrgent('根据您当前的配置，已将界面动效调整为精简'),
+                      style: Theme.of(dialogContext).textTheme.bodyMedium
+                          ?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            height: 1.5,
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                    BubbleSegmentedControl<AppMotionLevel>(
+                      selectedValue: AppDesignConfig.motionLevel.value,
+                      onChanged: AppDesignConfig.setMotionLevel,
+                      options: [
+                        BubbleSegmentOption(
+                          value: AppMotionLevel.full,
+                          label: uiTxUrgent('完整'),
+                        ),
+                        BubbleSegmentOption(
+                          value: AppMotionLevel.reduced,
+                          label: uiTxUrgent('精简'),
+                        ),
+                        BubbleSegmentOption(
+                          value: AppMotionLevel.off,
+                          label: uiTxUrgent('关闭'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () => Navigator.pop(dialogContext, true),
+                          child: Text(uiTxUrgent('进入调整界面')),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(dialogContext, false),
+                          child: Text(uiTxUrgent('知道了')),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    Pref.lowSpecMotionPromptShown = true;
+    Pref.lowSpecMotionPromptPending = false;
+    if (openSetting == true) {
+      Get.toNamed('/layoutMotionSetting');
+    }
+  } finally {
+    _lowSpecPromptShowing = false;
   }
 }

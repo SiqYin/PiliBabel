@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -48,38 +49,30 @@ class _HomePageState extends CommonPageState<HomePage>
     super.build(context);
     Widget tabBar;
     if (_homeController.tabs.length > 1) {
-      tabBar = Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: SizedBox(
-          height: 42,
-          width: double.infinity,
-          child: TabBar(
-            controller: _homeController.tabController,
-            tabs: _homeController.tabs
-                .map(
-                  (e) => Obx(() {
-                    UiTranslateService.to.revision.value;
-                    return Tab(text: UiTranslateService.txTight(e.label));
-                  }),
-                )
-                .toList(),
-            isScrollable: true,
-            dividerColor: Colors.transparent,
-            dividerHeight: 0,
-            splashBorderRadius: Style.mdRadius,
-            tabAlignment: TabAlignment.center,
-            onTap: (_) {
-              feedBack();
-              if (!_homeController.tabController.indexIsChanging) {
-                if (Pref.enableCurrentPageRefresh) {
-                  _homeController.toTopAndRefresh();
-                } else {
-                  _homeController.animateToTop();
-                }
-              }
-            },
-          ),
-        ),
+      tabBar = BubbleTabBar(
+        controller: _homeController.tabController,
+        height: 38,
+        margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        isScrollable: true,
+        tabAlignment: TabAlignment.center,
+        tabs: _homeController.tabs
+            .map(
+              (e) => Obx(() {
+                UiTranslateService.to.revision.value;
+                return Tab(text: UiTranslateService.txTight(e.label));
+              }),
+            )
+            .toList(),
+        onTap: (_) {
+          feedBack();
+          if (!_homeController.tabController.indexIsChanging) {
+            if (Pref.enableCurrentPageRefresh) {
+              _homeController.toTopAndRefresh();
+            } else {
+              _homeController.animateToTop();
+            }
+          }
+        },
       );
     } else {
       tabBar = const SizedBox(height: 6);
@@ -111,9 +104,20 @@ class _HomePageState extends CommonPageState<HomePage>
       children: [
         searchBar(),
         const SizedBox(width: 4),
-        msgBadge(_mainController),
+        PressableScale(
+          pressedScale: 0.92,
+          enableHoverLift: false,
+          child: msgBadge(_mainController),
+        ),
         const SizedBox(width: 8),
-        userAvatar(colorScheme: _colorScheme, mainController: _mainController),
+        PressableScale(
+          pressedScale: 0.92,
+          enableHoverLift: false,
+          child: userAvatar(
+            colorScheme: _colorScheme,
+            mainController: _mainController,
+          ),
+        ),
       ],
     );
     if (_homeController.hideTopBar) {
@@ -164,49 +168,88 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget searchBar() {
-    const borderRadius = BorderRadius.all(Radius.circular(25));
     return Expanded(
-      child: SizedBox(
-        height: 44,
-        child: Material(
-          borderRadius: borderRadius,
-          color: _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
-          child: InkWell(
+      child: Obx(() {
+        final isExpressive = AppDesignConfig.isExpressive;
+        final isDark = _colorScheme.brightness == Brightness.dark;
+        final borderRadius = isExpressive
+            ? AppShapes.pillBorderRadius
+            : const BorderRadius.all(Radius.circular(25));
+        final useHero =
+            isExpressive &&
+            !widget.preview &&
+            AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off;
+
+        Widget bar = SizedBox(
+          height: isExpressive ? 42 : 44,
+          child: Material(
             borderRadius: borderRadius,
-            splashColor: _colorScheme.primaryContainer.withValues(
-              alpha: 0.3,
-            ),
-            onTap: () => Get.toNamed(
-              '/search',
-              parameters: _homeController.enableSearchWord
-                  ? {'hintText': _homeController.defaultSearch.value}
-                  : null,
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 14),
-                Icon(
-                  Icons.search_outlined,
-                  color: _colorScheme.onSecondaryContainer,
-                  semanticLabel: uiTx('搜索'),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Obx(
-                    () => Text(
-                      _homeController.defaultSearch.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: _colorScheme.outline),
+            color: isExpressive
+                ? _colorScheme.surfaceContainerHigh
+                : _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+            shape: isExpressive
+                ? RoundedRectangleBorder(
+                    borderRadius: borderRadius,
+                    side: BorderSide(
+                      color: _colorScheme.outlineVariant.withValues(
+                        alpha: isDark ? 0.24 : 0.36,
+                      ),
+                    ),
+                  )
+                : null,
+            child: InkWell(
+              borderRadius: borderRadius,
+              splashColor: _colorScheme.primaryContainer.withValues(
+                alpha: 0.3,
+              ),
+              onTap: () => Get.toNamed(
+                '/search',
+                parameters: _homeController.enableSearchWord
+                    ? {'hintText': _homeController.defaultSearch.value}
+                    : null,
+                arguments: useHero ? const {'heroSearchBar': true} : null,
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 14),
+                  Icon(
+                    Icons.search_outlined,
+                    color: _colorScheme.onSecondaryContainer,
+                    semanticLabel: uiTx('搜索'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Obx(
+                      () => Text(
+                        _homeController.defaultSearch.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: _colorScheme.outline),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 5),
-              ],
+                  const SizedBox(width: 5),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+
+        if (isExpressive) {
+          bar = PressableScale(
+            pressedScale: 0.98,
+            enableHoverLift: false,
+            child: bar,
+          );
+        }
+        if (useHero) {
+          bar = Hero(
+            tag: AppShapes.homeSearchBarHeroTag,
+            child: Material(type: MaterialType.transparency, child: bar),
+          );
+        }
+        return bar;
+      }),
     );
   }
 }

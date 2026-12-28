@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/pages/live_room/controller.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -127,24 +128,28 @@ class LiveLikeButtonState extends State<LiveLikeButton>
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
-    final child = Material(
-      type: .transparency,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        overlayColor: _overlayColor(colorScheme),
-        onTap: _isLogin ? null : _liveController.toastNotLogin,
-        onTapDown: _isLogin ? _onTapDown : null,
-        onTapUp: _isLogin ? _onTapEnd : null,
-        onTapCancel: _isLogin ? _onTapEnd : null,
-        child: _LikeProgressRing(
-          size: kLiveBtnSize,
-          animation: animation,
-          color: colorScheme.primary,
-          strokeWidth: _kLikeRingStrokeWidth,
-          child: const Icon(
-            size: kLiveBtnIconSize,
-            color: kLiveIconColor,
-            Icons.thumb_up_off_alt,
+    final child = PressableScale(
+      pressedScale: 0.88,
+      enableHoverLift: false,
+      child: Material(
+        type: .transparency,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          overlayColor: _overlayColor(colorScheme),
+          onTap: _isLogin ? null : _liveController.toastNotLogin,
+          onTapDown: _isLogin ? _onTapDown : null,
+          onTapUp: _isLogin ? _onTapEnd : null,
+          onTapCancel: _isLogin ? _onTapEnd : null,
+          child: _LikeProgressRing(
+            size: kLiveBtnSize,
+            animation: animation,
+            color: colorScheme.primary,
+            strokeWidth: _kLikeRingStrokeWidth,
+            child: const Icon(
+              size: kLiveBtnIconSize,
+              color: kLiveIconColor,
+              Icons.thumb_up_off_alt,
+            ),
           ),
         ),
       ),
@@ -159,9 +164,15 @@ class LiveLikeButtonState extends State<LiveLikeButton>
             top: -12,
             child: Obx(() {
               final likeClickTime = _likeClickTime.value;
+              final isExpressive = AppDesignConfig.isExpressive;
               if (likeClickTime == 0) return const SizedBox.shrink();
               return AnimatedSwitcher(
-                duration: const Duration(milliseconds: 160),
+                duration: isExpressive
+                    ? AppMotion.duration(const Duration(milliseconds: 160), context)
+                    : const Duration(milliseconds: 160),
+                switchInCurve: isExpressive
+                    ? AppMotion.curve(AppMotion.spring, context)
+                    : Curves.linear,
                 transitionBuilder: (child, animation) =>
                     ScaleTransition(scale: animation, child: child),
                 child: Text(

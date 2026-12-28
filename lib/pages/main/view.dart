@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -502,11 +503,15 @@ class _MainAppState extends PopScopeState<MainApp>
                   selectedIndex: _mainController.selectedIndex.value,
                   header: Expanded(flex: 4, child: userAndSearchVertical()),
                   tilePadding: const .symmetric(vertical: 5, horizontal: 12),
-                  indicatorShape: RoundedRectangleBorder(
-                    borderRadius: .all(
-                      .circular(_mainController.hideSideBarLabel ? 12 : 16),
-                    ),
-                  ),
+                  indicatorShape: AppDesignConfig.isExpressive
+                      ? const StadiumBorder()
+                      : RoundedRectangleBorder(
+                          borderRadius: .all(
+                            .circular(
+                              _mainController.hideSideBarLabel ? 12 : 16,
+                            ),
+                          ),
+                        ),
                   children: _mainController.navigationBars
                       .map(
                         (e) => NavigationDrawerDestination(
@@ -538,6 +543,9 @@ class _MainAppState extends PopScopeState<MainApp>
           minExtendedWidth: _railWidth(context),
           leading: userAndSearchVertical(),
           backgroundColor: Colors.transparent,
+          indicatorShape: AppDesignConfig.isExpressive
+              ? const StadiumBorder()
+              : null,
           onDestinationSelected: _mainController.setIndex,
           selectedIndex: _mainController.selectedIndex.value,
           trailing: _sideBarCloseButton(),
@@ -590,6 +598,11 @@ class _MainAppState extends PopScopeState<MainApp>
         children: _mainController.navigationBars.map((i) => i.page).toList(),
       );
     }
+
+    child = _MainJumpTransition(
+      jumpTick: _mainController.pageJumpTick,
+      child: child,
+    );
 
     Widget? sideBar;
     Widget? bottomNav;
@@ -694,18 +707,93 @@ class _MainAppState extends PopScopeState<MainApp>
   Widget userAndSearchVertical() {
     return Column(
       children: [
-        userAvatar(colorScheme: _colorScheme, mainController: _mainController),
-        const SizedBox(height: 8),
-        msgBadge(_mainController),
-        IconButton(
-          tooltip: uiTx('搜索'),
-          icon: Icon(
-            Icons.search_outlined,
-            semanticLabel: uiTx('搜索'),
+        PressableScale(
+          pressedScale: 0.92,
+          enableHoverLift: false,
+          child: userAvatar(
+            colorScheme: _colorScheme,
+            mainController: _mainController,
           ),
-          onPressed: () => Get.toNamed('/search'),
+        ),
+        const SizedBox(height: 8),
+        PressableScale(
+          pressedScale: 0.92,
+          enableHoverLift: false,
+          child: msgBadge(_mainController),
+        ),
+        PressableScale(
+          pressedScale: 0.92,
+          enableHoverLift: false,
+          child: IconButton(
+            tooltip: uiTx('搜索'),
+            icon: Icon(
+              Icons.search_outlined,
+              semanticLabel: uiTx('搜索'),
+            ),
+            onPressed: () => Get.toNamed('/search'),
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// 非相邻底栏跳转时，为目标页提供轻柔淡入 + 微缩放过渡，避免中间页闪过。
+class _MainJumpTransition extends StatefulWidget {
+  const _MainJumpTransition({required this.jumpTick, required this.child});
+
+  final RxInt jumpTick;
+  final Widget child;
+
+  @override
+  State<_MainJumpTransition> createState() => _MainJumpTransitionState();
+}
+
+class _MainJumpTransitionState extends State<_MainJumpTransition>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.short,
+    value: 1.0,
+  );
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 0.86,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _controller, curve: AppMotion.emphasized));
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.988,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _controller, curve: AppMotion.emphasized));
+  Worker? _worker;
+
+  @override
+  void initState() {
+    super.initState();
+    _worker = ever<int>(widget.jumpTick, (_) {
+      if (!mounted) return;
+      final duration = AppMotion.duration(AppMotion.short, context);
+      if (duration == Duration.zero) {
+        _controller.value = 1.0;
+        return;
+      }
+      _controller
+        ..duration = duration
+        ..forward(from: 0.0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _worker?.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _opacity,
+      child: ScaleTransition(scale: _scale, child: widget.child),
     );
   }
 }

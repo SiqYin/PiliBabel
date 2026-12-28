@@ -1,5 +1,6 @@
 // 定时关闭服务
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:async' show Timer;
 import 'dart:io' show exit;
@@ -190,7 +191,7 @@ class ShutdownTimerService {
     final hourController = FixedExtentScrollController(initialItem: hour);
     final minuteController = FixedExtentScrollController(initialItem: minute);
 
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) => AlertDialog(
         contentPadding: const .fromLTRB(20, 6, 20, 0),
@@ -255,12 +256,15 @@ class ShutdownTimerService {
     final child = ShutdownPanel(
       builder: (context, countdown, onCountdown, setState) {
         final theme = Theme.of(context);
+        final expressive = AppDesignConfig.isExpressive;
         return Padding(
           padding: const .all(12),
           child: Material(
             clipBehavior: .hardEdge,
-            color: theme.colorScheme.surface,
-            borderRadius: const .all(.circular(12)),
+            color: expressive
+                ? theme.colorScheme.surfaceContainerLow
+                : theme.colorScheme.surface,
+            borderRadius: .all(.circular(expressive ? 24 : 12)),
             child: ListView(
               padding: const .symmetric(vertical: 14),
               children: [
@@ -278,6 +282,19 @@ class ShutdownTimerService {
                     .map(
                       (minutes) => ListTile(
                         dense: true,
+                        selected: expressive && _durationInMinutes == minutes,
+                        selectedTileColor: expressive
+                            ? theme.colorScheme.secondaryContainer.withValues(
+                                alpha: 0.45,
+                              )
+                            : null,
+                        shape: expressive
+                            ? const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(14),
+                                ),
+                              )
+                            : null,
                         onTap: () {
                           Navigator.pop(context);
                           _startShutdownTimer(minutes);

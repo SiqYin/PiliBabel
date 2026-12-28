@@ -401,6 +401,13 @@ abstract final class SettingBoxKey {
   static const String videoTitleFull = 'videoTitleFull';
   static const String replyDefaultExpand = 'replyDefaultExpand';
   static const String dynamicDefaultExpand = 'dynamicDefaultExpand';
+  static const String appUiStyle = 'appUiStyle',
+      motionLevel = 'motionLevel',
+      motionBlurEnabled = 'motionBlurEnabled',
+      motionFollowSystemReduce = 'motionFollowSystemReduce',
+      lowSpecDeviceChecked = 'lowSpecDeviceChecked',
+      lowSpecMotionPromptPending = 'lowSpecMotionPromptPending',
+      lowSpecMotionPromptShown = 'lowSpecMotionPromptShown';
 }
 
 abstract final class LocalCacheKey {

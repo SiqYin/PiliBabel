@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,7 +78,7 @@ Future<T?> showSearchablePicker<T>({
       useDialogOverride ?? (PlatformUtils.isDesktop || size.width >= 600);
 
   if (useDialog) {
-    return showDialog<T>(
+    return showExpressiveDialog<T>(
       context: context,
       builder: (context) => _SearchablePickerDialog<T>(
         title: title,
@@ -94,7 +95,7 @@ Future<T?> showSearchablePicker<T>({
     );
   }
 
-  return showModalBottomSheet<T>(
+  return showExpressiveBottomSheet<T>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
@@ -151,39 +152,100 @@ class _MediaPageState extends CommonPageState<MinePage>
   }
 
   Widget _buildActions(Color primary) {
-    return Row(
-      mainAxisAlignment: .spaceEvenly,
-      children: controller.list
-          .map(
-            (e) => Flexible(
-              child: InkWell(
-                onTap: e.onTap,
-                borderRadius: Style.mdRadius,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 80),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: Column(
-                      spacing: 6,
-                      mainAxisSize: .min,
-                      mainAxisAlignment: .center,
-                      children: [
-                        Icon(e.icon, color: primary),
-                        Obx(
-                          () => Text(
-                            uiTx(e.title),
-                            style: const TextStyle(fontSize: 13),
-                          ),
+    return Obx(() {
+      final isExpressive = AppDesignConfig.isExpressive;
+      final items = controller.list;
+      if (!isExpressive) {
+        return Row(
+          mainAxisAlignment: .spaceEvenly,
+          children: items
+              .map(
+                (e) => Flexible(
+                  child: InkWell(
+                    onTap: e.onTap,
+                    borderRadius: Style.mdRadius,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 80),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: Column(
+                          spacing: 6,
+                          mainAxisSize: .min,
+                          mainAxisAlignment: .center,
+                          children: [
+                            Icon(e.icon, color: primary),
+                            Obx(
+                              () => Text(
+                                uiTx(e.title),
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          )
-          .toList(),
-    );
+              )
+              .toList(),
+        );
+      }
+      final colorScheme = ColorScheme.of(context);
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        child: Row(
+          spacing: 8,
+          children: items
+              .map(
+                (e) => Expanded(
+                  child: PressableScale(
+                    pressedScale: 0.92,
+                    enableHoverLift: false,
+                    child: Material(
+                      color: colorScheme.surfaceContainerLow,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppShapes.cardRadius,
+                        side: BorderSide(
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: 0.2,
+                          ),
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: e.onTap,
+                        borderRadius: AppShapes.cardRadius,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                            horizontal: 4,
+                          ),
+                          child: Column(
+                            spacing: 6,
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(e.icon, color: primary),
+                              Obx(
+                                () => Text(
+                                  uiTx(e.title),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12.5),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+      );
+    });
   }
 
   Widget get _buildHeaderActions {
@@ -295,9 +357,13 @@ class _MediaPageState extends CommonPageState<MinePage>
       final hasLevel = levelInfo != null;
       final isVip = userInfo.vipStatus != null && userInfo.vipStatus! > 0;
       final userStat = controller.userStat.value;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      return BubbleSurfaceCard(
+        margin: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        radius: AppShapes.radiusL,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           GestureDetector(
             behavior: .opaque,
             onTap: controller.onLogin,
@@ -450,6 +516,7 @@ class _MediaPageState extends CommonPageState<MinePage>
             ],
           ),
         ],
+        ),
       );
     });
   }
@@ -462,29 +529,33 @@ class _MediaPageState extends CommonPageState<MinePage>
     required VoidCallback onTap,
   }) {
     return Flexible(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: Style.mdRadius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 80),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Column(
-              spacing: 4,
-              mainAxisSize: .min,
-              mainAxisAlignment: .center,
-              children: [
-                Text(
-                  count?.toString() ?? '-',
-                  style: countStyle,
-                ),
-                Obx(
-                  () => Text(
-                    uiTx(name),
-                    style: labelStyle,
+      child: PressableScale(
+        pressedScale: 0.92,
+        enableHoverLift: false,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: Style.mdRadius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 80),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Column(
+                spacing: 4,
+                mainAxisSize: .min,
+                mainAxisAlignment: .center,
+                children: [
+                  Text(
+                    count?.toString() ?? '-',
+                    style: countStyle,
                   ),
-                ),
-              ],
+                  Obx(
+                    () => Text(
+                      uiTx(name),
+                      style: labelStyle,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -498,47 +569,63 @@ class _MediaPageState extends CommonPageState<MinePage>
   );
 
   Widget _buildToView(ThemeData theme, Color secondary) {
-    return Column(
-      children: [
-        Divider(
-          height: 20,
-          color: theme.dividerColor.withValues(alpha: 0.1),
-        ),
-        ListTile(
-          onTap: () => Get.toNamed('/later'),
-          dense: true,
-          title: Padding(
-            padding: const EdgeInsets.only(left: 10),
-            child: Text.rich(
+    final header = ListTile(
+      onTap: () => Get.toNamed('/later'),
+      dense: true,
+      title: Padding(
+        padding: const EdgeInsets.only(left: 10),
+        child: Text.rich(
+          TextSpan(
+            children: [
               TextSpan(
-                children: [
-                  TextSpan(
-                    text: uiTx('稍后再看  '),
-                    style: TextStyle(
-                      fontSize: theme.textTheme.titleMedium!.fontSize,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  WidgetSpan(
-                    child: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 18,
-                      color: secondary,
-                    ),
-                  ),
-                ],
+                text: uiTx('稍后再看  '),
+                style: TextStyle(
+                  fontSize: theme.textTheme.titleMedium!.fontSize,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ),
-          trailing: IconButton(
-            tooltip: uiTx('刷新'),
-            onPressed: controller.queryToView,
-            icon: const Icon(Icons.refresh, size: 20),
+              WidgetSpan(
+                child: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 18,
+                  color: secondary,
+                ),
+              ),
+            ],
           ),
         ),
-        _buildToViewBody(theme, secondary, controller.toViewLoadingState.value),
-      ],
+      ),
+      trailing: IconButton(
+        tooltip: uiTx('刷新'),
+        onPressed: controller.queryToView,
+        icon: const Icon(Icons.refresh, size: 20),
+      ),
     );
+    final body = _buildToViewBody(
+      theme,
+      secondary,
+      controller.toViewLoadingState.value,
+    );
+    return Obx(() {
+      if (AppDesignConfig.isExpressive) {
+        return BubbleSurfaceCard(
+          margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+          padding: const EdgeInsets.only(bottom: 10),
+          radius: AppShapes.radiusL,
+          child: Column(children: [header, body]),
+        );
+      }
+      return Column(
+        children: [
+          Divider(
+            height: 20,
+            color: theme.dividerColor.withValues(alpha: 0.1),
+          ),
+          header,
+          body,
+        ],
+      );
+    });
   }
 
   Widget _buildToViewBody(
@@ -605,51 +692,63 @@ class _MediaPageState extends CommonPageState<MinePage>
   }
 
   Widget _buildHistory(ThemeData theme, Color secondary) {
-    return Column(
-      children: [
-        Divider(
-          height: 20,
-          color: theme.dividerColor.withValues(alpha: 0.1),
-        ),
-        ListTile(
-          onTap: () => Get.toNamed('/history'),
-          dense: true,
-          title: Padding(
-            padding: const EdgeInsets.only(left: 10),
-            child: Text.rich(
+    final header = ListTile(
+      onTap: () => Get.toNamed('/history'),
+      dense: true,
+      title: Padding(
+        padding: const EdgeInsets.only(left: 10),
+        child: Text.rich(
+          TextSpan(
+            children: [
               TextSpan(
-                children: [
-                  TextSpan(
-                    text: uiTx('观看记录  '),
-                    style: TextStyle(
-                      fontSize: theme.textTheme.titleMedium!.fontSize,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  WidgetSpan(
-                    child: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 18,
-                      color: secondary,
-                    ),
-                  ),
-                ],
+                text: uiTx('观看记录  '),
+                style: TextStyle(
+                  fontSize: theme.textTheme.titleMedium!.fontSize,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ),
-          trailing: IconButton(
-            tooltip: uiTx('刷新'),
-            onPressed: controller.queryHistory,
-            icon: const Icon(Icons.refresh, size: 20),
+              WidgetSpan(
+                child: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 18,
+                  color: secondary,
+                ),
+              ),
+            ],
           ),
         ),
-        _buildHistoryBody(
-          theme,
-          secondary,
-          controller.historyLoadingState.value,
-        ),
-      ],
+      ),
+      trailing: IconButton(
+        tooltip: uiTx('刷新'),
+        onPressed: controller.queryHistory,
+        icon: const Icon(Icons.refresh, size: 20),
+      ),
     );
+    final body = _buildHistoryBody(
+      theme,
+      secondary,
+      controller.historyLoadingState.value,
+    );
+    return Obx(() {
+      if (AppDesignConfig.isExpressive) {
+        return BubbleSurfaceCard(
+          margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+          padding: const EdgeInsets.only(bottom: 10),
+          radius: AppShapes.radiusL,
+          child: Column(children: [header, body]),
+        );
+      }
+      return Column(
+        children: [
+          Divider(
+            height: 20,
+            color: theme.dividerColor.withValues(alpha: 0.1),
+          ),
+          header,
+          body,
+        ],
+      );
+    });
   }
 
   Widget _buildHistoryBody(
@@ -718,55 +817,67 @@ class _MediaPageState extends CommonPageState<MinePage>
   }
 
   Widget _buildFav(ThemeData theme, Color secondary) {
-    return Column(
-      children: [
-        Divider(
-          height: 20,
-          color: theme.dividerColor.withValues(alpha: 0.1),
-        ),
-        ListTile(
-          onTap: () => Get.toNamed('/fav')?.whenComplete(_autoRefresh),
-          dense: true,
-          title: Padding(
-            padding: const EdgeInsets.only(left: 10),
-            child: Text.rich(
+    final header = ListTile(
+      onTap: () => Get.toNamed('/fav')?.whenComplete(_autoRefresh),
+      dense: true,
+      title: Padding(
+        padding: const EdgeInsets.only(left: 10),
+        child: Text.rich(
+          TextSpan(
+            children: [
               TextSpan(
-                children: [
-                  TextSpan(
-                    text: uiTx('我的收藏  '),
-                    style: TextStyle(
-                      fontSize: theme.textTheme.titleMedium!.fontSize,
-                      fontWeight: .bold,
-                    ),
-                  ),
-                  if (controller.favFolderCount != null)
-                    TextSpan(
-                      text: "${controller.favFolderCount}  ",
-                      style: TextStyle(
-                        fontSize: theme.textTheme.titleSmall!.fontSize,
-                        color: secondary,
-                      ),
-                    ),
-                  WidgetSpan(
-                    child: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 18,
-                      color: secondary,
-                    ),
-                  ),
-                ],
+                text: uiTx('我的收藏  '),
+                style: TextStyle(
+                  fontSize: theme.textTheme.titleMedium!.fontSize,
+                  fontWeight: .bold,
+                ),
               ),
-            ),
-          ),
-          trailing: IconButton(
-            tooltip: uiTx('刷新'),
-            onPressed: controller.onRefresh,
-            icon: const Icon(Icons.refresh, size: 20),
+              if (controller.favFolderCount != null)
+                TextSpan(
+                  text: "${controller.favFolderCount}  ",
+                  style: TextStyle(
+                    fontSize: theme.textTheme.titleSmall!.fontSize,
+                    color: secondary,
+                  ),
+                ),
+              WidgetSpan(
+                child: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 18,
+                  color: secondary,
+                ),
+              ),
+            ],
           ),
         ),
-        _buildFavBody(theme, secondary, controller.loadingState.value),
-      ],
+      ),
+      trailing: IconButton(
+        tooltip: uiTx('刷新'),
+        onPressed: controller.onRefresh,
+        icon: const Icon(Icons.refresh, size: 20),
+      ),
     );
+    final body = _buildFavBody(theme, secondary, controller.loadingState.value);
+    return Obx(() {
+      if (AppDesignConfig.isExpressive) {
+        return BubbleSurfaceCard(
+          margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+          padding: const EdgeInsets.only(bottom: 10),
+          radius: AppShapes.radiusL,
+          child: Column(children: [header, body]),
+        );
+      }
+      return Column(
+        children: [
+          Divider(
+            height: 20,
+            color: theme.dividerColor.withValues(alpha: 0.1),
+          ),
+          header,
+          body,
+        ],
+      );
+    });
   }
 
   Widget _buildFavBody(

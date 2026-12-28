@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
@@ -124,28 +125,57 @@ class _RcmdPageState extends State<RcmdPage>
                     final actualIndex = index > lastRefreshAt
                         ? index - 1
                         : index;
-                    return VideoCardV(
-                      videoItem: response[actualIndex],
+                    return index < 8
+                        ? StaggeredEntrance(
+                            index: index,
+                            slideOffset: 10.0,
+                            child: VideoCardV(
+                              videoItem: response[actualIndex],
+                              onRemove: () {
+                                if (controller.lastRefreshAt != null &&
+                                    actualIndex < controller.lastRefreshAt!) {
+                                  controller.lastRefreshAt =
+                                      controller.lastRefreshAt! - 1;
+                                }
+                                controller.loadingState
+                                  ..value.data!.removeAt(actualIndex)
+                                  ..refresh();
+                              },
+                            ),
+                          )
+                        : VideoCardV(
+                            videoItem: response[actualIndex],
 
-                      onRemove: () {
-                        if (controller.lastRefreshAt != null &&
-                            actualIndex < controller.lastRefreshAt!) {
-                          controller.lastRefreshAt =
-                              controller.lastRefreshAt! - 1;
-                        }
-                        controller.loadingState
-                          ..value.data!.removeAt(actualIndex)
-                          ..refresh();
-                      },
-                    );
+                            onRemove: () {
+                              if (controller.lastRefreshAt != null &&
+                                  actualIndex < controller.lastRefreshAt!) {
+                                controller.lastRefreshAt =
+                                    controller.lastRefreshAt! - 1;
+                              }
+                              controller.loadingState
+                                ..value.data!.removeAt(actualIndex)
+                                ..refresh();
+                            },
+                          );
                   } else {
-                    return VideoCardV(
-                      videoItem: response[index],
+                    return index < 8
+                        ? StaggeredEntrance(
+                            index: index,
+                            slideOffset: 10.0,
+                            child: VideoCardV(
+                              videoItem: response[index],
+                              onRemove: () => controller.loadingState
+                                ..value.data!.removeAt(index)
+                                ..refresh(),
+                            ),
+                          )
+                        : VideoCardV(
+                            videoItem: response[index],
 
-                      onRemove: () => controller.loadingState
-                        ..value.data!.removeAt(index)
-                        ..refresh(),
-                    );
+                            onRemove: () => controller.loadingState
+                              ..value.data!.removeAt(index)
+                              ..refresh(),
+                          );
                   }
                 },
                 itemCount: lastRefreshAt != null

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,19 +12,40 @@ class CustomToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
+    final expressive = AppDesignConfig.isExpressive;
     return Container(
       margin: .only(
         bottom: MediaQuery.viewPaddingOf(context).bottom + 30,
       ),
-      padding: const .symmetric(horizontal: 17, vertical: 10),
+      padding: EdgeInsets.symmetric(
+        horizontal: expressive ? 20 : 17,
+        vertical: expressive ? 11 : 10,
+      ),
       decoration: BoxDecoration(
         color: colorScheme.primaryContainer.withValues(alpha: toastOpacity),
-        borderRadius: const .all(.circular(20)),
+        borderRadius: expressive
+            ? AppShapes.pillBorderRadius
+            : const .all(.circular(20)),
+        border: expressive
+            ? Border.all(
+                color: colorScheme.outlineVariant.withValues(alpha: 0.25),
+              )
+            : null,
+        boxShadow: expressive
+            ? [
+                BoxShadow(
+                  color: colorScheme.shadow.withValues(alpha: 0.14),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
       ),
       child: Text(
         msg,
         style: TextStyle(
           fontSize: 13,
+          fontWeight: expressive ? FontWeight.w500 : null,
           color: colorScheme.onPrimaryContainer,
         ),
       ),
@@ -41,11 +63,17 @@ class LoadingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
+    final expressive = AppDesignConfig.isExpressive;
     return Container(
       padding: const .symmetric(horizontal: 30, vertical: 20),
       decoration: BoxDecoration(
         color: theme.dialogTheme.backgroundColor,
-        borderRadius: const .all(.circular(15)),
+        borderRadius: .all(.circular(expressive ? 24 : 15)),
+        border: expressive
+            ? Border.all(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+              )
+            : null,
       ),
       child: Column(
         spacing: 20,
@@ -73,10 +101,16 @@ class NotifyWarning extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
+    final expressive = AppDesignConfig.isExpressive;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: const .all(.circular(8)),
+        borderRadius: .all(.circular(expressive ? 20 : 8)),
         color: theme.dialogTheme.backgroundColor,
+        border: expressive
+            ? Border.all(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+              )
+            : null,
       ),
       padding: const .symmetric(horizontal: 20, vertical: 10),
       child: Column(

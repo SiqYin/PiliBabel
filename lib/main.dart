@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/constants.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
@@ -141,6 +142,8 @@ void main() async {
   // 调色板删过重复色，下标表变了：先把老用户存的下标迁移到新表，
   // 否则他们的主题色会静默变成另一个颜色（详见 migrateColorPalette 注释）。
   migrateColorPalette();
+  AppDesignConfig.initFromPref();
+  await DevicePerfDetector.runFirstInstallCheckIfNeeded();
   ScaledWidgetsFlutterBinding.instance.scaleFactor = Pref.uiScale;
 
   // Flutter 的 build / layout 异常此前没有任何记录：release 版只会把出错的那块

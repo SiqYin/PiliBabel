@@ -1,6 +1,8 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/custom_arc.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ActionItem extends StatelessWidget {
@@ -40,54 +42,78 @@ class ActionItem extends StatelessWidget {
     late final primary = !expand && colorScheme.isLight
         ? colorScheme.inversePrimary
         : colorScheme.primary;
-    Widget child = Icon(
-      selectStatus ? selectIcon!.icon! : icon.icon,
-      size: 18,
-      color: selectStatus ? primary : icon.color ?? colorScheme.outline,
-      semanticLabel: semanticsLabel,
-    );
-
-    if (animation != null) {
-      child = Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          AnimatedBuilder(
-            animation: animation!,
-            builder: (context, child) =>
-                Arc(size: 28, color: primary, progress: -animation!.value),
-          ),
-          child,
-        ],
+    final content = Obx(() {
+      final isExpressive = AppDesignConfig.isExpressive;
+      final level = AppDesignConfig.effectiveMotion(context);
+      final iconWidget = Icon(
+        key: ValueKey(selectStatus),
+        selectStatus ? selectIcon!.icon! : icon.icon,
+        size: 18,
+        color: selectStatus ? primary : icon.color ?? colorScheme.outline,
+        semanticLabel: semanticsLabel,
       );
-    } else {
-      child = SizedBox.square(dimension: 28, child: child);
-    }
+      Widget child = isExpressive && level != AppMotionLevel.off
+          ? AnimatedSwitcher(
+              duration: AppMotion.duration(AppMotion.short, context),
+              switchInCurve: AppMotion.curve(AppMotion.spring, context),
+              switchOutCurve: AppMotion.curve(AppMotion.soft, context),
+              transitionBuilder: (c, anim) => ScaleTransition(
+                scale: anim,
+                child: FadeTransition(opacity: anim, child: c),
+              ),
+              child: iconWidget,
+            )
+          : iconWidget;
 
-    child = Material(
-      type: .transparency,
-      child: InkWell(
-        borderRadius: const .all(.circular(6)),
-        onTap: _isThumbsUp ? null : onTap,
-        onLongPress: _isThumbsUp ? null : onLongPress,
-        onSecondaryTap: PlatformUtils.isMobile || _isThumbsUp
-            ? null
-            : onLongPress,
-        onTapDown: _isThumbsUp ? (_) => onStartTriple!() : null,
-        onTapUp: _isThumbsUp ? (_) => onCancelTriple!(true) : null,
-        onTapCancel: _isThumbsUp ? onCancelTriple : null,
-        child: expand
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [child, _buildText(theme)],
-              )
-            : child,
-      ),
-    );
-    return expand ? Expanded(child: child) : child;
+      if (animation != null) {
+        child = Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: animation!,
+              builder: (context, child) =>
+                  Arc(size: 28, color: primary, progress: -animation!.value),
+            ),
+            child,
+          ],
+        );
+      } else {
+        child = SizedBox.square(dimension: 28, child: child);
+      }
+
+      child = PressableScale(
+        pressedScale: 0.90,
+        enableHoverLift: false,
+        child: Material(
+          type: .transparency,
+          child: InkWell(
+            borderRadius: isExpressive
+                ? const BorderRadius.all(Radius.circular(14))
+                : const BorderRadius.all(Radius.circular(6)),
+            onTap: _isThumbsUp ? null : onTap,
+            onLongPress: _isThumbsUp ? null : onLongPress,
+            onSecondaryTap: PlatformUtils.isMobile || _isThumbsUp
+                ? null
+                : onLongPress,
+            onTapDown: _isThumbsUp ? (_) => onStartTriple!() : null,
+            onTapUp: _isThumbsUp ? (_) => onCancelTriple!(true) : null,
+            onTapCancel: _isThumbsUp ? onCancelTriple : null,
+            child: expand
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [child, _buildText(theme, context, isExpressive)],
+                  )
+                : child,
+          ),
+        ),
+      );
+      return child;
+    });
+    return expand ? Expanded(child: content) : content;
   }
 
-  Widget _buildText(ThemeData theme) {
+  Widget _buildText(ThemeData theme, BuildContext context, bool isExpressive) {
     final hasText = text != null;
     final child = Text(
       hasText ? text! : '-',
@@ -101,7 +127,12 @@ class ActionItem extends StatelessWidget {
     );
     if (hasText) {
       return AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
+        duration: isExpressive
+            ? AppMotion.duration(AppMotion.short, context)
+            : const Duration(milliseconds: 300),
+        switchInCurve: isExpressive
+            ? AppMotion.curve(AppMotion.spring, context)
+            : Curves.linear,
         transitionBuilder: (child, animation) =>
             ScaleTransition(scale: animation, child: child),
         child: child,

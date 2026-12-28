@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:math';
 
@@ -101,7 +102,7 @@ abstract final class PageUtils {
     }
 
     if (context.mounted) {
-      showModalBottomSheet(
+      showExpressiveBottomSheet(
         context: context,
         builder: (context) => SharePanel(
           content: content,
@@ -156,7 +157,7 @@ abstract final class PageUtils {
     required BuildContext context,
     required FavMixin ctr,
   }) {
-    showModalBottomSheet(
+    showExpressiveBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -482,6 +483,7 @@ abstract final class PageUtils {
     if (!context.mounted) {
       return null;
     }
+    final expressive = AppDesignConfig.isExpressive;
     return Get.key.currentState!.push(
       PublishRoute(
         pageBuilder: (context, animation, secondaryAnimation) {
@@ -499,19 +501,38 @@ abstract final class PageUtils {
             ),
           );
         },
-        transitionDuration: const Duration(milliseconds: 350),
+        transitionDuration: expressive
+            ? AppMotion.duration(AppMotion.medium, context)
+            : const Duration(milliseconds: 350),
         transitionBuilder: (context, animation, secondaryAnimation, child) {
           final begin = context.isPortrait
               ? const Offset(0.0, 1.0)
               : const Offset(1.0, 0.0);
-          return SlideTransition(
-            position: animation.drive(
-              Tween<Offset>(
+          if (!expressive) {
+            return SlideTransition(
+              position: animation.drive(
+                Tween<Offset>(
+                  begin: begin,
+                  end: Offset.zero,
+                ).chain(CurveTween(curve: Curves.easeInOut)),
+              ),
+              child: child,
+            );
+          }
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: AppMotion.curve(AppMotion.emphasized, context),
+            reverseCurve: AppMotion.emphasized.flipped,
+          );
+          return FadeTransition(
+            opacity: Tween<double>(begin: 0.72, end: 1.0).animate(curved),
+            child: SlideTransition(
+              position: Tween<Offset>(
                 begin: begin,
                 end: Offset.zero,
-              ).chain(CurveTween(curve: Curves.easeInOut)),
+              ).animate(curved),
+              child: child,
             ),
-            child: child,
           );
         },
         settings: RouteSettings(arguments: Get.arguments),

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/avatars.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -126,6 +127,32 @@ class DynamicPanel extends StatelessWidget {
     );
     if (isSave || (isDetail && !isDetailPortraitW)) {
       return child;
+    }
+    if (AppDesignConfig.isExpressive && !isDetail) {
+      final colorScheme = theme.colorScheme;
+      final isDark = colorScheme.brightness == Brightness.dark;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: PressableScale(
+          pressedScale: 0.985,
+          hoverLift: 1.0,
+          child: Material(
+            color: isDark
+                ? colorScheme.surfaceContainerLow
+                : colorScheme.surfaceContainerLowest,
+            shape: RoundedRectangleBorder(
+              borderRadius: const BorderRadius.all(Radius.circular(20)),
+              side: BorderSide(
+                color: colorScheme.outlineVariant.withValues(
+                  alpha: isDark ? 0.2 : 0.34,
+                ),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: child,
+          ),
+        ),
+      );
     }
     return DecoratedBox(
       decoration: BoxDecoration(

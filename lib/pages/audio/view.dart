@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'dart:math' show min;
 
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
@@ -539,7 +540,7 @@ class _AudioPageState extends State<AudioPage> {
       );
       return;
     }
-    final res = await showDialog<int>(
+    final res = await showExpressiveDialog<int>(
       context: context,
       builder: (context) => SelectDialog<int>(
         // SelectDialog 内部会对 title 再做一次 uiTx，这里传原文即可。
@@ -557,7 +558,7 @@ class _AudioPageState extends State<AudioPage> {
   }
 
   void _showPlaySettings() {
-    showModalBottomSheet(
+    showExpressiveBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -668,45 +669,53 @@ class _AudioPageState extends State<AudioPage> {
   }) {
     final isCurr = playMode == _controller.playMode.value;
     final color = isCurr ? colorScheme.primary : colorScheme.outline;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        Get.back();
-        if (!isCurr) {
-          _controller.playMode.value = playMode;
-          GStorage.setting.put(SettingBoxKey.audioPlayMode, playMode.index);
-        }
-      },
-      child: Column(
-        spacing: 6,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isCurr
-                  ? colorScheme.primary.withValues(alpha: 0.15)
-                  : colorScheme.onInverseSurface.withValues(alpha: 0.8),
-            ),
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(
-                size: 26,
-                playMode.icon,
-                color: color,
+    return PressableScale(
+      pressedScale: 0.92,
+      enableHoverLift: false,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          Get.back();
+          if (!isCurr) {
+            _controller.playMode.value = playMode;
+            GStorage.setting.put(SettingBoxKey.audioPlayMode, playMode.index);
+          }
+        },
+        child: Column(
+          spacing: 6,
+          children: [
+            Obx(
+              () => AnimatedContainer(
+                duration: AppDesignConfig.isExpressive
+                    ? AppMotion.duration(AppMotion.short, context)
+                    : Duration.zero,
+                curve: AppMotion.curve(AppMotion.soft, context),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isCurr
+                      ? colorScheme.primary.withValues(alpha: 0.15)
+                      : colorScheme.onInverseSurface.withValues(alpha: 0.8),
+                ),
+                child: Icon(
+                  size: 26,
+                  playMode.icon,
+                  color: color,
+                ),
               ),
             ),
-          ),
-          Text(uiTx(playMode.label),
-            style: TextStyle(fontSize: 13, color: color),
-          ),
-        ],
+            Text(uiTx(playMode.label),
+              style: TextStyle(fontSize: 13, color: color),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   void _showMore() {
-    showModalBottomSheet(
+    showExpressiveBottomSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -1068,42 +1077,76 @@ class _AudioPageState extends State<AudioPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        Obx(
-          () => IconButton(
-            onPressed: _showPlaySettings,
-            icon: Icon(
-              size: 26,
-              _controller.playMode.value.icon,
+        PressableScale(
+          pressedScale: 0.88,
+          enableHoverLift: false,
+          child: Obx(
+            () => IconButton(
+              onPressed: _showPlaySettings,
+              icon: Icon(
+                size: 26,
+                _controller.playMode.value.icon,
+              ),
             ),
           ),
         ),
-        IconButton(
-          onPressed: _controller.playPrev,
-          icon: const Icon(
-            size: 40,
-            Icons.skip_previous_rounded,
+        PressableScale(
+          pressedScale: 0.88,
+          enableHoverLift: false,
+          child: IconButton(
+            onPressed: _controller.playPrev,
+            icon: const Icon(
+              size: 40,
+              Icons.skip_previous_rounded,
+            ),
           ),
         ),
-        IconButton(
-          onPressed: _controller.playOrPause,
-          icon: AnimatedIcon(
-            size: 40,
-            icon: AnimatedIcons.play_pause,
-            progress: _controller.animController,
+        PressableScale(
+          pressedScale: 0.88,
+          enableHoverLift: false,
+          child: Obx(() {
+            final isExpressive = AppDesignConfig.isExpressive;
+            final btn = IconButton(
+              onPressed: _controller.playOrPause,
+              color: isExpressive
+                  ? ColorScheme.of(context).onPrimaryContainer
+                  : null,
+              icon: AnimatedIcon(
+                size: 40,
+                icon: AnimatedIcons.play_pause,
+                progress: _controller.animController,
+              ),
+            );
+            if (!isExpressive) return btn;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: ColorScheme.of(context).primaryContainer,
+              ),
+              child: btn,
+            );
+          }),
+        ),
+        PressableScale(
+          pressedScale: 0.88,
+          enableHoverLift: false,
+          child: IconButton(
+            onPressed: _controller.playNext,
+            icon: const Icon(
+              size: 40,
+              Icons.skip_next_rounded,
+            ),
           ),
         ),
-        IconButton(
-          onPressed: _controller.playNext,
-          icon: const Icon(
-            size: 40,
-            Icons.skip_next_rounded,
-          ),
-        ),
-        IconButton(
-          onPressed: _showPlaylist,
-          icon: const Icon(
-            size: 26,
-            Icons.menu_rounded,
+        PressableScale(
+          pressedScale: 0.88,
+          enableHoverLift: false,
+          child: IconButton(
+            onPressed: _showPlaylist,
+            icon: const Icon(
+              size: 26,
+              Icons.menu_rounded,
+            ),
           ),
         ),
       ],
@@ -1127,25 +1170,39 @@ class _AudioPageState extends State<AudioPage> {
                   physics: platformClampingPhysics,
                   key: const PageStorageKey(_AudioPageState),
                   children: [
-                    Center(
-                      child: GestureDetector(
-                        onTap: () => PageUtils.imageView(
-                          imgList: [SourceModel(url: cover)],
-                        ),
-                        child: fromHero(
-                          tag: cover,
-                          child: Stack(children: [
-NetworkImgLayer(
-                            src: cover,
-                            width: 170,
-                            height: 170,
-                            cacheWidth: false,
+                    Obx(() {
+                      final coverWidget = Center(
+                        key: ValueKey(cover),
+                        child: GestureDetector(
+                          onTap: () => PageUtils.imageView(
+                            imgList: [SourceModel(url: cover)],
                           ),
-CoverTranslateButton(cover: cover),
-]),
+                          child: fromHero(
+                            tag: cover,
+                            child: Stack(
+                              children: [
+                                NetworkImgLayer(
+                                  src: cover,
+                                  width: 170,
+                                  height: 170,
+                                  cacheWidth: false,
+                                ),
+                                CoverTranslateButton(cover: cover),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                      if (!AppDesignConfig.isExpressive) return coverWidget;
+                      return AnimatedSwitcher(
+                        duration: AppMotion.duration(AppMotion.medium, context),
+                        switchInCurve: AppMotion.curve(
+                          AppMotion.emphasized,
+                          context,
+                        ),
+                        child: coverWidget,
+                      );
+                    }),
                     const SizedBox(height: 12),
                     SelectionText(
                       uiTxTight(audioItem.arc.title),

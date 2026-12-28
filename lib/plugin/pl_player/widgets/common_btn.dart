@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ComBtn extends StatelessWidget {
@@ -22,7 +23,9 @@ class ComBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = SizedBox(
+    final interactive =
+        onTap != null || onLongPress != null || onSecondaryTap != null;
+    Widget child = SizedBox(
       width: width,
       height: height,
       child: GestureDetector(
@@ -33,6 +36,13 @@ class ComBtn extends StatelessWidget {
         child: icon,
       ),
     );
+    if (interactive) {
+      child = PressableScale(
+        pressedScale: 0.90,
+        enableHoverLift: false,
+        child: child,
+      );
+    }
     if (tooltip != null) {
       return Tooltip(message: tooltip, child: child);
     }

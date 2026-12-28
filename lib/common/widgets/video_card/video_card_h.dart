@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/card_translate_buttons.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -62,95 +63,109 @@ class VideoCardH extends StatelessWidget {
       aid: videoItem.aid,
       seasonId: videoItem.seasonId,
     );
-    return Material(
-      type: .transparency,
-      child: Stack(
-        clipBehavior: .none,
-        children: [
-          InkWell(
-            onLongPress: onLongPress,
-            onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            onTap:
-                onTap ??
-                () async {
-                  if (videoItem.isPugv ?? false) {
-                    PageUtils.viewPugv(seasonId: videoItem.seasonId);
-                    return;
-                  }
+    final expressive = AppDesignConfig.isExpressive;
+    final coverRadius = expressive
+        ? const BorderRadius.all(Radius.circular(12))
+        : Style.mdRadius;
+    final inkRadius = expressive
+        ? const BorderRadius.all(Radius.circular(14))
+        : null;
+    return AsyncCardTap(
+      builder: (context, opening, runGuarded) => Material(
+        type: .transparency,
+        child: Stack(
+          clipBehavior: .none,
+          children: [
+            PressableScale(
+              pressedScale: 0.98,
+              hoverLift: 1.0,
+              child: InkWell(
+                borderRadius: inkRadius,
+                onLongPress: onLongPress,
+                onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
+                onTap:
+                    onTap ??
+                    () => runGuarded(() async {
+                      if (videoItem.isPugv ?? false) {
+                        PageUtils.viewPugv(seasonId: videoItem.seasonId);
+                        return;
+                      }
 
-                  if (videoItem.isLive ?? false) {
-                    if (videoItem.roomId case final roomId?) {
-                      PageUtils.toLiveRoom(roomId);
-                    }
-                    return;
-                  }
+                      if (videoItem.isLive ?? false) {
+                        if (videoItem.roomId case final roomId?) {
+                          PageUtils.toLiveRoom(roomId);
+                        }
+                        return;
+                      }
 
-                  if (videoItem.redirectUrl?.isNotEmpty == true &&
-                      PageUtils.viewPgcFromUri(videoItem.redirectUrl!)) {
-                    return;
-                  }
+                      if (videoItem.redirectUrl?.isNotEmpty == true &&
+                          PageUtils.viewPgcFromUri(videoItem.redirectUrl!)) {
+                        return;
+                      }
 
-                  int? cid = videoItem.cid;
-                  Dimension? dimension = videoItem.dimension;
-                  if (cid == null) {
-                    if (await SearchHttp.ab2cWithDimension(
-                          aid: videoItem.aid,
+                      int? cid = videoItem.cid;
+                      Dimension? dimension = videoItem.dimension;
+                      if (cid == null) {
+                        if (await SearchHttp.ab2cWithDimension(
+                              aid: videoItem.aid,
+                              bvid: videoItem.bvid,
+                            )
+                            case final res?) {
+                          cid = res.cid;
+                          dimension = res.dimension;
+                        }
+                      }
+                      if (cid != null) {
+                        PageUtils.toVideoPage(
                           bvid: videoItem.bvid,
-                        )
-                        case final res?) {
-                      cid = res.cid;
-                      dimension = res.dimension;
-                    }
-                  }
-                  if (cid != null) {
-                    PageUtils.toVideoPage(
-                      bvid: videoItem.bvid,
-                      cid: cid,
-                      cover: videoItem.cover,
-                      title: videoItem.title,
-                      dimension: dimension,
-                    );
-                    final String? key =
-                        videoItem.bvid ?? videoItem.aid?.toString();
-                    if (key != null && key.isNotEmpty) {
-                      VideoCardH.clickedBvids.add(key);
-                    }
-                  }
-                },
-            child: Padding(
-              padding: const .symmetric(
-                horizontal: Style.safeSpace,
-                vertical: 5,
-              ),
-              child: Row(
-                crossAxisAlignment: .start,
-                children: [
-                  // 封面高度：
-                  // - 开启「标题完全显示」(Pref.videoTitleFull)时，标题可能展开 4 行，
-                  //   维持固定高度（Style.cardHCoverHeight），避免封面跟着放大挤干文字区。
-                  // - 默认 2 行模式下，RelatedVideoPanel(adaptive: true) 按实测字体高度
-                  //   计算格子高度；封面同步跟随高度以保持大字号下封面与元数据底边对齐。
-                  SizedBox(
-                    height: adaptive && !Pref.videoTitleFull
-                        ? null
-                        : Style.cardHCoverHeight,
-                    child: AspectRatio(
-                      aspectRatio: Style.aspectRatio,
-                      child: LayoutBuilder(
-                        builder: (context, boxConstraints) {
-                          final double maxWidth = boxConstraints.maxWidth;
-                          final double maxHeight = boxConstraints.maxHeight;
+                          cid: cid,
+                          cover: videoItem.cover,
+                          title: videoItem.title,
+                          dimension: dimension,
+                        );
+                        final String? key =
+                            videoItem.bvid ?? videoItem.aid?.toString();
+                        if (key != null && key.isNotEmpty) {
+                          VideoCardH.clickedBvids.add(key);
+                        }
+                      }
+                    }),
+                child: Padding(
+                  padding: const .symmetric(
+                    horizontal: Style.safeSpace,
+                    vertical: 5,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: .start,
+                    children: [
+                      // 封面高度：
+                      // - 开启「标题完全显示」(Pref.videoTitleFull)时，标题可能展开 4 行，
+                      //   维持固定高度（Style.cardHCoverHeight），避免封面跟着放大挤干文字区。
+                      // - 默认 2 行模式下，RelatedVideoPanel(adaptive: true) 按实测字体高度
+                      //   计算格子高度；封面同步跟随高度以保持大字号下封面与元数据底边对齐。
+                      SizedBox(
+                        height: adaptive && !Pref.videoTitleFull
+                            ? null
+                            : Style.cardHCoverHeight,
+                        child: AspectRatio(
+                          aspectRatio: Style.aspectRatio,
+                          child: LayoutBuilder(
+                            builder: (context, boxConstraints) {
+                              final double maxWidth = boxConstraints.maxWidth;
+                              final double maxHeight = boxConstraints.maxHeight;
 
-                        final progress = videoItem.progress;
+                            final progress = videoItem.progress;
 
-                        return Stack(
-                          clipBehavior: .none,
-                          children: [
-                            NetworkImgLayer(
-                              src: videoItem.cover,
-                              width: maxWidth,
-                              height: maxHeight,
-                            ),
+                            return Stack(
+                              clipBehavior: .none,
+                              children: [
+                                NetworkImgLayer(
+                                  src: videoItem.cover,
+                                  width: maxWidth,
+                                  height: maxHeight,
+                                  borderRadius: coverRadius,
+                                ),
+                                CoverOpeningBubble(visible: opening),
                             if (videoItem.badge case final badge?)
                               PBadge(
                                 text: uiTx(badge),
@@ -228,6 +243,7 @@ class VideoCardH extends StatelessWidget {
                 ],
               ),
             ),
+            ),
           ),
           Positioned(
             bottom: 0,
@@ -242,6 +258,7 @@ class VideoCardH extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -131,10 +132,11 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
       body: ViewSafeArea(
         child: Column(
           children: [
-            TabBar(
+            BubbleTabBar(
               controller: _tabController,
               isScrollable: true,
               tabAlignment: TabAlignment.start,
+              margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
               tabs: FavTabType.values
                   .map(
                     (item) => Obx(() {

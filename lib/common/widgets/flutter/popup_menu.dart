@@ -4,6 +4,7 @@
 
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:material_ui/material_ui.dart' hide PopupMenuItem;
 import 'package:material_ui/material_ui.dart' as material show PopupMenuItem;
 
@@ -72,7 +73,16 @@ Future<T?> showStaticPositionMenu<T>({
     constraints: constraints,
     clipBehavior: clipBehavior,
     routeSettings: routeSettings,
-    popUpAnimationStyle: popUpAnimationStyle,
+    popUpAnimationStyle:
+        popUpAnimationStyle ??
+        (AppDesignConfig.isExpressive
+            ? AnimationStyle(
+                duration: AppMotion.duration(AppMotion.short, context),
+                reverseDuration: AppMotion.duration(AppMotion.micro, context),
+                curve: AppMotion.curve(AppMotion.spring, context),
+                reverseCurve: AppMotion.emphasized,
+              )
+            : null),
     requestFocus: requestFocus,
   );
 }
@@ -177,7 +187,16 @@ class StaticPopupMenuButton<T> extends StatelessWidget {
       menuItemStateLayerColor: menuItemStateLayerColor,
       clipBehavior: clipBehavior,
       routeSettings: routeSettings,
-      popUpAnimationStyle: popUpAnimationStyle,
+      popUpAnimationStyle:
+        popUpAnimationStyle ??
+        (AppDesignConfig.isExpressive
+            ? AnimationStyle(
+                duration: AppMotion.duration(AppMotion.short, context),
+                reverseDuration: AppMotion.duration(AppMotion.micro, context),
+                curve: AppMotion.curve(AppMotion.spring, context),
+                reverseCurve: AppMotion.emphasized,
+              )
+            : null),
       requestFocus: requestFocus,
     );
     if (value == null) {
@@ -460,7 +479,20 @@ class _PopupMenuDefaultsM3 extends PopupMenuThemeData {
   Color? get surfaceTintColor => Colors.transparent;
 
   @override
-  ShapeBorder? get shape => const RoundedRectangleBorder(borderRadius: _kMd3eMenuContainerRadius);
+  ShapeBorder? get shape {
+    if (!AppDesignConfig.isExpressive) {
+      return const RoundedRectangleBorder(
+        borderRadius: _kMd3eMenuContainerRadius,
+      );
+    }
+    final isDark = _colors.brightness == Brightness.dark;
+    return RoundedRectangleBorder(
+      borderRadius: AppShapes.menuRadius,
+      side: BorderSide(
+        color: _colors.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.3),
+      ),
+    );
+  }
 
   // TODO(bleroux): This is taken from https://m3.material.io/components/menus/specs
   // Update this when the token is available.

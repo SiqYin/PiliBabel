@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -32,44 +33,55 @@ class LiveCardVApp extends StatelessWidget {
       title: item.title,
       cover: showFirstFrame ? item.systemCover : item.cover,
     );
+    final expressive = AppDesignConfig.isExpressive;
+    final cardRadius = expressive
+        ? AppShapes.cardRadius
+        : const BorderRadius.all(Radius.circular(12));
+    final coverRadius = expressive
+        ? const BorderRadius.vertical(top: Radius.circular(18))
+        : const BorderRadius.vertical(top: Radius.circular(12));
     return Stack(
       children: [
-        Card(
-          child: InkWell(
-            onTap: () => PageUtils.toLiveRoom(item.roomid),
-            onLongPress: onLongPress,
-            onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            borderRadius: const .all(.circular(12)),
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                AspectRatio(
-                  aspectRatio: Style.aspectRatio,
-                  child: LayoutBuilder(
-                    builder: (context, boxConstraints) => Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Stack(children: [
+        PressableScale(
+          pressedScale: 0.965,
+          hoverLift: 2.0,
+          child: Card(
+            child: InkWell(
+              onTap: () => PageUtils.toLiveRoom(item.roomid),
+              onLongPress: onLongPress,
+              onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
+              borderRadius: cardRadius,
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  AspectRatio(
+                    aspectRatio: Style.aspectRatio,
+                    child: LayoutBuilder(
+                      builder: (context, boxConstraints) => Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Stack(children: [
 NetworkImgLayer(
-                          src: showFirstFrame ? item.systemCover : item.cover,
-                          width: boxConstraints.maxWidth,
-                          height: boxConstraints.maxHeight,
-                          borderRadius: const .vertical(top: .circular(12)),
-                        ),
+                            src: showFirstFrame ? item.systemCover : item.cover,
+                            width: boxConstraints.maxWidth,
+                            height: boxConstraints.maxHeight,
+                            borderRadius: coverRadius,
+                          ),
 CoverTranslateButton(cover: showFirstFrame ? item.systemCover : item.cover),
 ]),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: videoStat(),
-                        ),
-                      ],
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: videoStat(),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                liveContent(theme),
-              ],
+                  liveContent(theme),
+                ],
+              ),
             ),
           ),
         ),

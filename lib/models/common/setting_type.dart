@@ -13,6 +13,7 @@ enum SettingType {
   dynamicsSetting('动态流设置'),
   aiTranslateSetting('AI 翻译'),
   themeSetting('主题与色彩'),
+  layoutMotionSetting('布局风格与动效'),
   fontSetting('字体设定'),
   videoSetting('音视频设置'),
   playSetting('播放器设置'),

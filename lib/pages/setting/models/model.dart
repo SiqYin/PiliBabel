@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/pages/setting/widgets/normal_item.dart';
 import 'package:PiliPlus/pages/setting/widgets/popup_item.dart';
@@ -260,7 +261,7 @@ SettingsModel getListBanWordModel({
 
     },
     onTap: (context, setState) async {
-      final result = await showDialog<List<String>>(
+      final result = await showExpressiveDialog<List<String>>(
         context: context,
         builder: (context) {
           return ListEditorDialog(
@@ -318,7 +319,7 @@ SettingsModel getListUidWithNameModel({
         return '${e.value} (${e.key})';
       }).toList();
 
-      final result = await showDialog<List<String>>(
+      final result = await showExpressiveDialog<List<String>>(
         context: context,
         builder: (context) {
           return ListEditorDialog(
@@ -393,7 +394,7 @@ SettingsModel getListUidModel({
       final uids = getUids();
       final items = uids.map((e) => e.toString()).toList();
 
-      final result = await showDialog<List<String>>(
+      final result = await showExpressiveDialog<List<String>>(
         context: context,
         builder: (context) {
           return ListEditorDialog(
@@ -467,7 +468,7 @@ SettingsModel getVideoFilterSelectModel({
           }
         : null,
     onTap: (context, setState) async {
-      var result = await showDialog<int>(
+      var result = await showExpressiveDialog<int>(
         context: context,
         builder: (context) => SelectDialog<int>(
           title: uiTx('选择$title${isFilter ? '（0即不过滤）' : ''}'),
@@ -490,7 +491,7 @@ SettingsModel getVideoFilterSelectModel({
       if (result != null) {
         if (result == -1 && context.mounted) {
           String valueStr = '';
-          await showDialog(
+          await showExpressiveDialog(
             context: context,
             builder: (context) => AlertDialog(
               title: Text(uiTx('自定义$title')),

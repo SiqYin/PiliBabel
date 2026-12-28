@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,7 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final expressive = AppDesignConfig.isExpressive;
     return AlertDialog(
       clipBehavior: Clip.hardEdge,
       title: Text(uiTx(widget.title)),
@@ -43,8 +45,19 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
               return Builder(
                 builder: (context) {
                   bool isChecked = _tempValues.contains(i.key);
-                  return CheckboxListTile(
+                  final tile = CheckboxListTile(
                     dense: true,
+                    selected: expressive && isChecked,
+                    selectedTileColor: expressive
+                        ? theme.colorScheme.secondaryContainer.withValues(
+                            alpha: 0.45,
+                          )
+                        : null,
+                    shape: expressive
+                        ? const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(14)),
+                          )
+                        : null,
                     value: isChecked,
                     title: Text(
                       i.value,
@@ -57,6 +70,15 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
                       (context as Element).markNeedsBuild();
                     },
                   );
+                  return expressive
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          child: tile,
+                        )
+                      : tile;
                 },
               );
             }).toList(),
@@ -73,10 +95,16 @@ class _MultiSelectDialogState<T> extends State<MultiSelectDialog<T>> {
             ),
           ),
         ),
-        TextButton(
-          onPressed: () => Get.back(result: _tempValues),
-          child: Text(uiTx('确定')),
-        ),
+        if (expressive)
+          FilledButton(
+            onPressed: () => Get.back(result: _tempValues),
+            child: Text(uiTx('确定')),
+          )
+        else
+          TextButton(
+            onPressed: () => Get.back(result: _tempValues),
+            child: Text(uiTx('确定')),
+          ),
       ],
     );
   }

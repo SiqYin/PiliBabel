@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/services/ui_translate/onboarding.dart';
 import 'package:PiliPlus/services/ui_translate/outage_guard.dart';
@@ -86,6 +87,7 @@ class MainController extends GetxController
     // 首页首次可见时解释封面左下角那两个按钮。函数自己会等引导弹窗结束、
     // 且当前路由回到首页之后才弹，所以这里不需要再串行 await。
     showCoverButtonsHintIfNeeded();
+    showLowSpecMotionDialogIfNeeded();
     checkBuiltinTranslateOutage();
   }
 
@@ -298,6 +300,7 @@ class MainController extends GetxController
   }
 
   int? _mineIndex;
+  final RxInt pageJumpTick = 0.obs;
   void toMinePage() {
     _mineIndex ??= navigationBars.indexOf(NavigationBarType.mine);
     if (_mineIndex != -1) {
@@ -319,11 +322,33 @@ class MainController extends GetxController
 
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
+      final prev = selectedIndex.value;
       selectedIndex.value = value;
+      final isExpressive = AppDesignConfig.isExpressive;
+      final motion = AppDesignConfig.effectiveMotion();
       if (mainTabBarView) {
-        controller.animateTo(value);
+        if (isExpressive) {
+          (controller as TabController).animateTo(
+            value,
+            duration: AppMotion.duration(AppMotion.short),
+            curve: AppMotion.curve(AppMotion.emphasized),
+          );
+        } else {
+          controller.animateTo(value);
+        }
+      } else if (isExpressive &&
+          motion != AppMotionLevel.off &&
+          (value - prev).abs() == 1) {
+        (controller as PageController).animateToPage(
+          value,
+          duration: AppMotion.duration(AppMotion.medium),
+          curve: AppMotion.curve(AppMotion.emphasized),
+        );
       } else {
         controller.jumpToPage(value);
+        if (isExpressive && motion != AppMotionLevel.off) {
+          pageJumpTick.value++;
+        }
       }
       if (currentNav == NavigationBarType.home) {
         checkDefaultSearch();

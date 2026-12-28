@@ -1,6 +1,8 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/pages/setting/pages/color_select.dart';
 import 'package:PiliPlus/pages/setting/pages/font_setting.dart';
+import 'package:PiliPlus/pages/setting/pages/layout_motion_setting.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/login.dart';
@@ -88,6 +90,11 @@ void initState() {
       icon: Icon(Icons.palette_outlined),
     ),
     const _SettingsModel(
+      type: SettingType.layoutMotionSetting,
+      subtitle: 'PiliBabel 气泡风格 / PiliPlus 原风格、动效级别与悬浮底栏',
+      icon: Icon(Icons.auto_awesome_motion_outlined),
+    ),
+    const _SettingsModel(
       type: SettingType.fontSetting,
       subtitle: '内置霞鹜文楷、系统字体与自定义字体，字重与字号',
       icon: Icon(Icons.text_fields),
@@ -154,27 +161,68 @@ void initState() {
                   ),
                   Expanded(
                     flex: 6,
-                    child: switch (_type) {
-                      .privacySetting ||
-                      .recommendSetting ||
-                      .dynamicsSetting ||
-                      .videoSetting ||
-                      .playSetting ||
-                      .styleSetting ||
-                      .extraSetting => CommonSetting(
-                        settingType: _type,
-                        showAppBar: false,
-                      ),
-                      .aiTranslateSetting => const UiTranslateSettingPage(
-                        showAppBar: false,
-                      ),
-                      .themeSetting => const ColorSelectPage(showAppBar: false),
-                      .fontSetting => const FontSettingPage(showAppBar: false),
-                      .webdavSetting => const WebDavSettingPage(
-                        showAppBar: false,
-                      ),
-                      .about => const AboutPage(showAppBar: false),
-                    },
+                    child: Obx(() {
+                      final detailWidget = switch (_type) {
+                        .privacySetting ||
+                        .recommendSetting ||
+                        .dynamicsSetting ||
+                        .videoSetting ||
+                        .playSetting ||
+                        .styleSetting ||
+                        .extraSetting => CommonSetting(
+                          settingType: _type,
+                          showAppBar: false,
+                        ),
+                        .aiTranslateSetting => const UiTranslateSettingPage(
+                          showAppBar: false,
+                        ),
+                        .themeSetting => const ColorSelectPage(
+                          showAppBar: false,
+                        ),
+                        .layoutMotionSetting => const LayoutMotionSettingPage(
+                          showAppBar: false,
+                        ),
+                        .fontSetting => const FontSettingPage(
+                          showAppBar: false,
+                        ),
+                        .webdavSetting => const WebDavSettingPage(
+                          showAppBar: false,
+                        ),
+                        .about => const AboutPage(showAppBar: false),
+                      };
+                      final animate =
+                          AppDesignConfig.isExpressive &&
+                          AppDesignConfig.effectiveMotion(context) !=
+                              AppMotionLevel.off;
+                      if (!animate) {
+                        return detailWidget;
+                      }
+                      return AnimatedSwitcher(
+                        duration: AppMotion.duration(AppMotion.short, context),
+                        switchInCurve: AppMotion.curve(
+                          AppMotion.emphasized,
+                          context,
+                        ),
+                        switchOutCurve: AppMotion.curve(
+                          AppMotion.soft,
+                          context,
+                        ),
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.02),
+                              end: Offset.zero,
+                            ).animate(anim),
+                            child: child,
+                          ),
+                        ),
+                        child: KeyedSubtree(
+                          key: ValueKey(_type),
+                          child: detailWidget,
+                        ),
+                      );
+                    }),
                   ),
                 ],
               ),
@@ -201,6 +249,7 @@ void initState() {
           .extraSetting => CommonSetting(settingType: type),
           .aiTranslateSetting => const UiTranslateSettingPage(),
           .themeSetting => const ColorSelectPage(),
+          .layoutMotionSetting => const LayoutMotionSettingPage(),
           .fontSetting => const FontSettingPage(),
           .webdavSetting => const WebDavSettingPage(),
           .about => const AboutPage(),
@@ -226,51 +275,113 @@ void initState() {
     TextStyle subTitleStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
     );
-    return ListView(
-      padding: EdgeInsets.only(bottom: padding.bottom + 100),
-      children: [
-        _buildSearchItem(theme),
-        ..._items
-            .take(_items.length - 1)
-            .map(
-              (item) => ListTile(
-                tileColor: _getTileColor(theme, item.type),
-                onTap: () => _toPage(item.type),
-                leading: item.icon,
-                title: Obx(
-                  () => Text(uiTx(item.type.title), style: titleStyle),
-                ),
-                subtitle: item.subtitle == null
-                    ? null
-                    : Obx(
-                        () => Text(uiTx(item.subtitle!), style: subTitleStyle),
-                      ),
+
+    Widget buildItemTile(_SettingsModel item, {required bool useTileColor}) {
+      return ListTile(
+        tileColor: useTileColor ? _getTileColor(theme, item.type) : null,
+        onTap: () => _toPage(item.type),
+        leading: item.icon,
+        title: Obx(
+          () => Text(uiTx(item.type.title), style: titleStyle),
+        ),
+        subtitle: item.subtitle == null
+            ? null
+            : Obx(
+                () => Text(uiTx(item.subtitle!), style: subTitleStyle),
               ),
+      );
+    }
+
+    return Obx(() {
+      final isExpressive = AppDesignConfig.isExpressive;
+      final noAccount = _noAccount.value;
+      if (!isExpressive) {
+        return ListView(
+          padding: EdgeInsets.only(bottom: padding.bottom + 100),
+          children: [
+            _buildSearchItem(theme),
+            ..._items
+                .take(_items.length - 1)
+                .map((item) => buildItemTile(item, useTileColor: true)),
+            ListTile(
+              onTap: () => LoginPageController.switchAccountDialog(context),
+              leading: const Icon(Icons.switch_account_outlined),
+              title: Text(uiTx('切换账号'), style: titleStyle),
             ),
-        ListTile(
-          onTap: () => LoginPageController.switchAccountDialog(context),
-          leading: const Icon(Icons.switch_account_outlined),
-          title: Text(uiTx('切换账号'), style: titleStyle),
-        ),
-        Obx(
-          () => _noAccount.value
-              ? const SizedBox.shrink()
-              : ListTile(
-                  leading: const Icon(Icons.logout_outlined),
-                  onTap: () => _logoutDialog(context),
-                  title: Text(uiTx('退出登录'), style: titleStyle),
-                ),
-        ),
-        ListTile(
-          tileColor: _getTileColor(theme, _items.last.type),
-          onTap: () => _toPage(_items.last.type),
-          leading: _items.last.icon,
-          title: Obx(
-            () => Text(uiTx(_items.last.type.title), style: titleStyle),
+            if (!noAccount)
+              ListTile(
+                leading: const Icon(Icons.logout_outlined),
+                onTap: () => _logoutDialog(context),
+                title: Text(uiTx('退出登录'), style: titleStyle),
+              ),
+            buildItemTile(_items.last, useTileColor: true),
+          ],
+        );
+      }
+
+      List<Widget> buildGroup(List<(SettingType?, Widget)> entries) {
+        final count = entries.length;
+        return [
+          for (var i = 0; i < count; i++)
+            BubbleCardItem(
+              index: i,
+              count: count,
+              color: (!_isPortrait && entries[i].$1 == _type)
+                  ? theme.colorScheme.secondaryContainer.withValues(alpha: 0.72)
+                  : null,
+              child: entries[i].$2,
+            ),
+        ];
+      }
+
+      final group1 = _items
+          .sublist(0, 3)
+          .map((e) => (e.type, buildItemTile(e, useTileColor: false)))
+          .toList();
+      final group2 = _items
+          .sublist(3, 7)
+          .map((e) => (e.type, buildItemTile(e, useTileColor: false)))
+          .toList();
+      final group3 = _items
+          .sublist(7, 11)
+          .map((e) => (e.type, buildItemTile(e, useTileColor: false)))
+          .toList();
+      final group4 = <(SettingType?, Widget)>[
+        (_items[11].type, buildItemTile(_items[11], useTileColor: false)),
+        (
+          null,
+          ListTile(
+            onTap: () => LoginPageController.switchAccountDialog(context),
+            leading: const Icon(Icons.switch_account_outlined),
+            title: Text(uiTx('切换账号'), style: titleStyle),
           ),
         ),
-      ],
-    );
+        if (!noAccount)
+          (
+            null,
+            ListTile(
+              leading: const Icon(Icons.logout_outlined),
+              onTap: () => _logoutDialog(context),
+              title: Text(uiTx('退出登录'), style: titleStyle),
+            ),
+          ),
+        (_items.last.type, buildItemTile(_items.last, useTileColor: false)),
+      ];
+
+      return ListView(
+        padding: EdgeInsets.only(bottom: padding.bottom + 100),
+        children: [
+          _buildSearchItem(theme),
+          ...buildGroup(group1),
+          const SizedBox(height: 6),
+          ...buildGroup(group2),
+          const SizedBox(height: 6),
+          ...buildGroup(group3),
+          const SizedBox(height: 6),
+          ...buildGroup(group4),
+        ],
+      );
+    });
   }
 
   Future<void> _removeAccounts(Set<LoginAccount> accounts) async {
@@ -289,7 +400,7 @@ void initState() {
   }
 
   Future<void> _logoutDialog(BuildContext context) async {
-    final result = await showDialog<Set<LoginAccount>>(
+    final result = await showExpressiveDialog<Set<LoginAccount>>(
       context: context,
       builder: (context) => MultiSelectDialog<LoginAccount>(
         title: uiTx('选择要登出的账号uid'),
@@ -301,7 +412,7 @@ void initState() {
     );
     if (!context.mounted || result == null || result.isEmpty) return;
 
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
@@ -359,29 +470,33 @@ void initState() {
       right: 16,
       bottom: 8,
     ),
-    child: Material(
-      color: theme.colorScheme.onInverseSurface,
-      borderRadius: const BorderRadius.all(Radius.circular(50)),
-      child: InkWell(
-        onTap: () => Get.toNamed('/settingsSearch'),
+    child: PressableScale(
+      pressedScale: 0.97,
+      enableHoverLift: false,
+      child: Material(
+        color: theme.colorScheme.onInverseSurface,
         borderRadius: const BorderRadius.all(Radius.circular(50)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  size: 18,
-                  applyTextScaling: true,
-                  Icons.search,
-                ),
-                Text(
-                  uiTx(' 搜索'),
-                  style: const TextStyle(height: 1),
-                  strutStyle: const StrutStyle(height: 1, leading: 0),
-                ),
-              ],
+        child: InkWell(
+          onTap: () => Get.toNamed('/settingsSearch'),
+          borderRadius: const BorderRadius.all(Radius.circular(50)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    size: 18,
+                    applyTextScaling: true,
+                    Icons.search,
+                  ),
+                  Text(
+                    uiTx(' 搜索'),
+                    style: const TextStyle(height: 1),
+                    strutStyle: const StrutStyle(height: 1, leading: 0),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -2,6 +2,8 @@ import 'dart:io' show Platform;
 import 'dart:math';
 
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/design/design.dart';
+import 'package:PiliPlus/plugin/pl_player/models/data_status.dart';
 import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
@@ -2260,8 +2262,60 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       );
     }
 
-    Widget tabBar() {
-      final flag = !needIndicator || tabs.length == 1;
+    final flag = !needIndicator || tabs.length == 1;
+    final tabWidgets = tabs.map((text) {
+      if (text == '评论') {
+        return Obx(() {
+          final count = _videoReplyController.count.value;
+          UiTranslateService.to.revision.value;
+          return Tab(
+            child: Text(
+              '${uiTx('评论')}${count == -1 ? '' : ' ${NumUtils.numFormat(count)}'}',
+              softWrap: false,
+              overflow: .visible,
+            ),
+          );
+        });
+      } else {
+        return Obx(
+          () {
+            UiTranslateService.to.revision.value;
+            return Tab(
+              child: Text(uiTx(text), softWrap: false, overflow: .visible),
+            );
+          },
+        );
+      }
+    }).toList();
+
+    void onTabTap(int value) {
+      // 切 tab 后免点击直接支持方向键滚动：焦点交给 tab 内容区
+      if (value != videoDetailController.tabCtr.index) {
+        tabContentFocusNode.requestFocus();
+      }
+      void animToTop() {
+        if (onTap != null) {
+          onTap();
+          return;
+        }
+        String text = tabs[value];
+        if (videoDetailController.isFileSource ||
+            text == '简介' ||
+            text == '相关视频') {
+          videoDetailController.introScrollCtr?.animToTop();
+        } else if (text.startsWith('评论')) {
+          _videoReplyController.animateToTop();
+        }
+      }
+
+      if (flag) {
+        animToTop();
+      } else if (!videoDetailController.tabCtr.indexIsChanging) {
+        animToTop();
+      }
+    }
+
+    Widget classicTabBar() {
       return TabBar(
         padding: .zero,
         dividerHeight: 0,
@@ -2281,56 +2335,26 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         labelStyle:
             TabBarTheme.of(context).labelStyle?.copyWith(fontSize: 13) ??
             const TextStyle(fontSize: 13),
-        onTap: (value) {
-          // 切 tab 后免点击直接支持方向键滚动：焦点交给 tab 内容区
-          if (value != videoDetailController.tabCtr.index) {
-            tabContentFocusNode.requestFocus();
-          }
-          void animToTop() {
-            if (onTap != null) {
-              onTap();
-              return;
-            }
-            String text = tabs[value];
-            if (videoDetailController.isFileSource ||
-                text == '简介' ||
-                text == '相关视频') {
-              videoDetailController.introScrollCtr?.animToTop();
-            } else if (text.startsWith('评论')) {
-              _videoReplyController.animateToTop();
-            }
-          }
+        onTap: onTabTap,
+        tabs: tabWidgets,
+      );
+    }
 
-          if (flag) {
-            animToTop();
-          } else if (!videoDetailController.tabCtr.indexIsChanging) {
-            animToTop();
-          }
-        },
-        tabs: tabs.map((text) {
-          if (text == '评论') {
-            return Obx(() {
-              final count = _videoReplyController.count.value;
-              UiTranslateService.to.revision.value;
-              return Tab(
-                child: Text(
-                  '${uiTx('评论')}${count == -1 ? '' : ' ${NumUtils.numFormat(count)}'}',
-                  softWrap: false,
-                  overflow: .visible,
-                ),
-              );
-            });
-          } else {
-            return Obx(
-              () {
-                UiTranslateService.to.revision.value;
-                return Tab(
-                  child: Text(uiTx(text), softWrap: false, overflow: .visible),
-                );
-              },
-            );
-          }
-        }).toList(),
+    Widget tabBar() {
+      if (flag) return classicTabBar();
+      return BubbleTabBar(
+        controller: videoDetailController.tabCtr,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        compact: true,
+        margin: const EdgeInsets.only(left: 10),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 10),
+        labelStyle:
+            TabBarTheme.of(context).labelStyle?.copyWith(fontSize: 13) ??
+            const TextStyle(fontSize: 13),
+        onTap: onTabTap,
+        tabs: tabWidgets,
+        classicTabBarBuilder: (_) => classicTabBar(),
       );
     }
 
@@ -2352,56 +2376,72 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               Expanded(
                 child: Align(
                   alignment: .centerLeft,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 96.0 * tabs.length),
-                    child: tabBar(),
+                  child: Obx(
+                    () => ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth:
+                            (AppDesignConfig.isExpressive && !flag
+                                ? 118.0
+                                : 96.0) *
+                            tabs.length,
+                      ),
+                      child: tabBar(),
+                    ),
                   ),
                 ),
               ),
-            SizedBox(
-              height: 32,
-              child: TextButton(
-                style: const ButtonStyle(
-                  padding: WidgetStatePropertyAll(.zero),
-                ),
-                onPressed: videoDetailController.showShootDanmakuSheet,
-                child: Text(
-                  uiTx('发弹幕'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: colorScheme.onSurfaceVariant,
+            PressableScale(
+              pressedScale: 0.92,
+              enableHoverLift: false,
+              child: SizedBox(
+                height: 32,
+                child: TextButton(
+                  style: const ButtonStyle(
+                    padding: WidgetStatePropertyAll(.zero),
+                  ),
+                  onPressed: videoDetailController.showShootDanmakuSheet,
+                  child: Text(
+                    uiTx('发弹幕'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),
             ),
-            SizedBox.square(
-              dimension: 38,
-              child: Obx(
-                () {
-                  final ctr = videoDetailController.plPlayerController;
-                  final enableShowDanmaku = ctr.enableShowDanmaku.value;
-                  return IconButton(
-                    onPressed: () {
-                      final newVal = !enableShowDanmaku;
-                      ctr.enableShowDanmaku.value = newVal;
-                      if (!ctr.tempPlayerConf) {
-                        GStorage.setting.put(
-                          SettingBoxKey.enableShowDanmaku,
-                          newVal,
-                        );
-                      }
-                    },
-                    icon: Icon(
-                      size: 22,
-                      enableShowDanmaku
-                          ? CustomIcons.dm_on
-                          : CustomIcons.dm_off,
-                      color: enableShowDanmaku
-                          ? colorScheme.secondary
-                          : colorScheme.outline,
-                    ),
-                  );
-                },
+            PressableScale(
+              pressedScale: 0.92,
+              enableHoverLift: false,
+              child: SizedBox.square(
+                dimension: 38,
+                child: Obx(
+                  () {
+                    final ctr = videoDetailController.plPlayerController;
+                    final enableShowDanmaku = ctr.enableShowDanmaku.value;
+                    return IconButton(
+                      onPressed: () {
+                        final newVal = !enableShowDanmaku;
+                        ctr.enableShowDanmaku.value = newVal;
+                        if (!ctr.tempPlayerConf) {
+                          GStorage.setting.put(
+                            SettingBoxKey.enableShowDanmaku,
+                            newVal,
+                          );
+                        }
+                      },
+                      icon: Icon(
+                        size: 22,
+                        enableShowDanmaku
+                            ? CustomIcons.dm_on
+                            : CustomIcons.dm_off,
+                        color: enableShowDanmaku
+                            ? colorScheme.secondary
+                            : colorScheme.outline,
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
             const SizedBox(width: 14),
@@ -2429,6 +2469,38 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         ),
 
         plPlayer(width: width, height: height),
+
+        // 进视频页首帧就绪前由缓存封面无缝承接，loaded 后轻柔淡出，消除黑块硬跳。
+        // 绝不对 media_kit 原生 Texture 套 Hero，避免表面重建闪黑。
+        Obx(() {
+          if (!AppDesignConfig.isExpressive ||
+              !videoDetailController.autoPlay ||
+              AppDesignConfig.effectiveMotion(context) == AppMotionLevel.off) {
+            return const SizedBox.shrink();
+          }
+          final cover = videoDetailController.cover.value;
+          if (cover.isEmpty) return const SizedBox.shrink();
+          final ready =
+              videoDetailController.plPlayerController.dataStatus.value ==
+              DataStatus.loaded;
+          return Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: ready ? 0.0 : 1.0,
+                duration: AppMotion.duration(AppMotion.short, context),
+                curve: AppMotion.soft,
+                child: NetworkImgLayer(
+                  type: .emote,
+                  quality: 60,
+                  src: cover,
+                  width: width,
+                  height: height,
+                  cacheWidth: true,
+                ),
+              ),
+            ),
+          );
+        }),
 
         Obx(() {
           if (!videoDetailController.autoPlay) {

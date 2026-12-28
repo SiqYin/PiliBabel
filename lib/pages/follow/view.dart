@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -166,9 +167,10 @@ class _FollowPageState extends State<FollowPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ViewSafeArea(
-            child: TabBar(
+            child: BubbleTabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
+              margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
               controller: _followController.tabController,
               tabs: List.generate(_followController.tabs.length, (index) {
                 return Obx(() {
