@@ -49,9 +49,34 @@ class _PlDanmakuState extends State<PlDanmaku> {
   int latestAddedPosition = -1;
   int _preTranslateCursor = 0;
   bool _loggedEarlySpecialDanmaku = false;
+  static const int _preTranslateLookaheadMs = 15000;
+  static const int _preTranslateStrideMs = 3000;
+  final Set<String> _missedDanmakuBuffer = <String>{};
+  Timer? _missedDanmakuTimer;
+
   /// 3.8.9：原位换文去抖标记。译文一批批回来会连着触发多次 revision 递增，
   /// 每次都全量扫描在飞弹幕会把主线程压住；这里合并到**帧末**只扫一次。
   bool _swapScheduled = false;
+
+  void _enqueueMissedDanmaku(String content) {
+    if (content.isEmpty) return;
+    _missedDanmakuBuffer.add(content);
+    if (_missedDanmakuTimer?.isActive ?? false) return;
+    _missedDanmakuTimer = Timer(const Duration(milliseconds: 400), () {
+      _missedDanmakuTimer = null;
+      if (!mounted || _missedDanmakuBuffer.isEmpty) return;
+      final service = UiTranslateService.to;
+      if (!service.enabled ||
+          service.isSourceLanguage ||
+          !service.danmakuTranslate.value) {
+        _missedDanmakuBuffer.clear();
+        return;
+      }
+      final batch = _missedDanmakuBuffer.toList(growable: false);
+      _missedDanmakuBuffer.clear();
+      unawaited(service.pretranslateDanmaku(batch));
+    });
+  }
 
   @override
   void initState() {
@@ -85,6 +110,9 @@ class _PlDanmakuState extends State<PlDanmaku> {
     _danmakuTranslateWorker = ever(
       UiTranslateService.to.danmakuTranslate,
       (bool on) {
+        _missedDanmakuTimer?.cancel();
+        _missedDanmakuTimer = null;
+        _missedDanmakuBuffer.clear();
         if (on) {
           _preTranslateCursor = 0;
           _controller?.clear();
@@ -144,25 +172,25 @@ class _PlDanmakuState extends State<PlDanmaku> {
     }
     latestAddedPosition = currentPosition;
 
-    // 弹幕翻译：预译“当前进度往后 ~15 秒”的弹幕，使播放到达时已是译文；
-    // 用游标避免重复入队，并在跳转（含拖到中间再开启）时从当前位置重新计。
+    // 弹幕翻译：按 3 秒步长预译“当前进度往后 ~15 秒”的弹幕（避免每 100ms 反复扫表派发），
+    // 并按 100ms 桶完整扫描防止漏译；用游标在跳转时重置。
     if (UiTranslateService.to.danmakuTranslate.value) {
-      final to = currentPosition + 15000;
-      if (_preTranslateCursor < currentPosition - 5000 ||
-          _preTranslateCursor > to) {
+      final to = currentPosition + _preTranslateLookaheadMs;
+      final needsReset =
+          _preTranslateCursor < currentPosition - 5000 ||
+          _preTranslateCursor > to;
+      if (needsReset) {
         _preTranslateCursor = currentPosition;
       }
-      if (to > _preTranslateCursor) {
-        // 3.8.9：整段批量送翻，而不是逐条 uiTx。
-        // 逐条入队赶不上内置引擎的单条请求速度（弹幕会先于译文出生，
-        // 只能等「原位换文」再改写），这里改成一段一次批量，译文成片到达。
+      if (needsReset || to - _preTranslateCursor >= _preTranslateStrideMs) {
         final contents = <String>[];
-        for (int t = _preTranslateCursor; t <= to; t += 1000) {
+        final seen = <String>{};
+        for (int t = _preTranslateCursor; t <= to; t += 100) {
           final list = _plDanmakuController.getCurrentDanmaku(t);
           if (list == null) continue;
           for (final e in list) {
             if (e.mode == 7) continue;
-            contents.add(e.content);
+            if (seen.add(e.content)) contents.add(e.content);
           }
         }
         if (contents.isNotEmpty) {
@@ -239,14 +267,15 @@ class _PlDanmakuState extends State<PlDanmaku> {
           // If itemFontSize is null, canvas_danmaku uses global fontSize from DanmakuOption
           
           final showText = UiTranslateService.to.danmakuTranslate.value
-              ? uiTx(e.content)
+              ? UiTranslateService.txCachedOnly(e.content)
               : e.content;
-          // 译文未就绪（uiTx 原样返回）→ 记入等待换文集合，
-          // 缓存到达后由 _swapTranslatedInFlight 原位切换（3.8.0）。
+          // 译文未就绪（只读缓存未命中）→ 记入等待换文集合并走后台弹幕批译，
+          // 绝不把飞行弹幕塞进交互式 UI 主队列 _pending。
           if (showText == e.content &&
               UiTranslateService.to.danmakuTranslate.value &&
               !UiTranslateService.to.isSourceLanguage) {
             _awaitingSwapSources.add(e.content);
+            _enqueueMissedDanmaku(e.content);
             if (_awaitingSwapSources.length > 600) {
               _awaitingSwapSources.clear();
             }
@@ -299,7 +328,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
       for (final item in track) {
         final current = item.content.text;
         if (!_awaitingSwapSources.contains(current)) continue;
-        final translated = UiTranslateService.tx(current);
+        final translated = UiTranslateService.txCachedOnly(current);
         if (translated != current) {
           item.replaceContent(translated);
           _awaitingSwapSources.remove(current);
@@ -328,6 +357,9 @@ class _PlDanmakuState extends State<PlDanmaku> {
         '[PlDanmaku] dispose state=${identityHashCode(this)} cid=${widget.cid}',
       );
     }
+    _missedDanmakuTimer?.cancel();
+    _missedDanmakuTimer = null;
+    _missedDanmakuBuffer.clear();
     playerController
       ..removePositionListener(videoPositionListen)
       ..removeStatusLister(playerListener);

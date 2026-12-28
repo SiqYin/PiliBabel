@@ -417,7 +417,7 @@ void initState() {
       builder: (context) {
         return AlertDialog(
           title: Text(uiTx('提示')),
-          content: Text(uiTx("确认要退出以下账号登录吗\n\n${result.map((i) => i.mid).join('\n')}"),
+          content: Text(uiTxP('确认要退出以下账号登录吗\n\n{0}', [result.map((i) => i.mid).join('\n')]),
           ),
           actions: [
             TextButton(

@@ -80,7 +80,7 @@ class _MemberAudioState extends State<MemberAudio>
                       padding: const EdgeInsets.fromLTRB(14, 2.5, 8, 2.5),
                       child: Row(
                         children: [
-                          Text(uiTx('共${_controller.totalSize ?? 0}首'),
+                          Text(uiTxP('共{0}首', [_controller.totalSize ?? 0]),
                             style: const TextStyle(fontSize: 13),
                           ),
                           Padding(

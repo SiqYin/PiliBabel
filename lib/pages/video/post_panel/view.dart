@@ -370,7 +370,7 @@ class _PostPanelState extends State<PostPanel>
         videoDetailController.initSkip();
       }
     } else {
-      SmartDialog.showToast(uiTx('提交失败: $res'));
+      SmartDialog.showToast(uiTxP('提交失败: {0}', [res]));
     }
   }
 

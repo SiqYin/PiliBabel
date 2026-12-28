@@ -99,7 +99,7 @@ class _BlackListPageState extends State<BlackListPage> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 14),
                     ),
-                    subtitle: Text(uiTx('添加时间: ${DateFormatUtils.format(item.mtime, format: DateFormatUtils.longFormatDs)}'),
+                    subtitle: Text(uiTxP('添加时间: {0}', [DateFormatUtils.format(item.mtime, format: DateFormatUtils.longFormatDs)]),
                       maxLines: 1,
                       style: style,
                       overflow: TextOverflow.ellipsis,

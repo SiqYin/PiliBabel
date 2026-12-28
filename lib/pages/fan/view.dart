@@ -59,7 +59,7 @@ class _FansPageState extends FollowTypePageState<FansPage> {
               ? Text(uiTx('我的粉丝'))
               : Obx(() {
                   final name = controller.name.value;
-                  if (name != null) return Text(uiTx('$name的粉丝'));
+                  if (name != null) return Text(uiTxP('{0}的粉丝', [name]));
                   return const SizedBox.shrink();
                 }),
         )
@@ -69,7 +69,7 @@ class _FansPageState extends FollowTypePageState<FansPage> {
   Widget buildItem(int index, FollowItemModel item) {
     void onRemove() => showConfirmDialog(
       context: context,
-      title: Text(uiTx('确定移除 ${item.uname} ？')),
+      title: Text(uiTxP('确定移除 {0} ？', [item.uname])),
       onConfirm: () => controller.onRemoveFan(index, item.mid),
     );
 

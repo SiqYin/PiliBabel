@@ -108,7 +108,7 @@ CoverTranslateButton(cover: item.cover?.url),
                     ],
                   ),
                   if (item.itemSourceName?.isNotEmpty == true)
-                    Text(uiTx('来自${item.itemSourceName}'),
+                    Text(uiTxP('来自{0}', [item.itemSourceName]),
                       style: TextStyle(
                         fontSize: 11,
                         color: colorScheme.freeColor,

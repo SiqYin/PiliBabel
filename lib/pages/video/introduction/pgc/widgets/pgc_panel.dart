@@ -102,7 +102,7 @@ class _PgcPanelState extends State<PgcPanel> {
             children: [
               Text(uiTx('合集 ')),
               Expanded(
-                child: Text(uiTx(' 正在播放：${currEpisode.longTitle ?? currEpisode.title}'),
+                child: Text(uiTxP(' 正在播放：{0}', [uiTxTight(currEpisode.longTitle ?? currEpisode.title ?? '')]),
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: theme.outline),
                 ),

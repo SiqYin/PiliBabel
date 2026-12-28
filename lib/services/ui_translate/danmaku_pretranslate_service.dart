@@ -245,6 +245,7 @@ abstract final class DanmakuPretranslateService {
       await UiTranslateService.to.pretranslateDanmaku(
         contents,
         contextHint: meta.title,
+        backgroundTask: true,
         isCancelled: () => _cancelRequested.contains(runningKey),
         onProgress: (translated, total) {
           // 分段抓取占前 20%，翻译占后 80%。

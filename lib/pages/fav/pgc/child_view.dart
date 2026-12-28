@@ -142,7 +142,7 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
                               vertical: 14,
                               horizontal: 5,
                             ),
-                            child: Text(uiTx('标记为${item.title}'),
+                            child: Text(uiTxP('标记为{0}', [uiTx(item.title)]),
                               style: TextStyle(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),

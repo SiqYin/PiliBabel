@@ -29,7 +29,7 @@ abstract final class StorageUtils {
       }
       SmartDialog.showToast(uiTx("已保存"));
     } catch (e) {
-      SmartDialog.showToast(uiTx("保存失败: $e"));
+      SmartDialog.showToast(uiTxP("保存失败: {0}", [e]));
     }
   }
 }

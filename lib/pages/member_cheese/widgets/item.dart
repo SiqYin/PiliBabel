@@ -46,7 +46,7 @@ class MemberCheeseItem extends StatelessWidget {
         ],
         if (item.ctime != null) ...[
           const Spacer(),
-          Text(uiTx('收藏于${DateFormatUtils.dateFormat(int.parse(item.ctime!))}'),
+          Text(uiTxP('收藏于{0}', [DateFormatUtils.dateFormat(int.parse(item.ctime!))]),
             style: TextStyle(
               fontSize: 12,
               color: theme.colorScheme.outline,

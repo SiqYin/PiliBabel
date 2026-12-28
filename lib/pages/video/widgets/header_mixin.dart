@@ -41,7 +41,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
 
   Widget resetBtn(ThemeData theme, Object def, VoidCallback onPressed) {
     return iconButton(
-      tooltip: uiTx('默认值: $def'),
+      tooltip: uiTxP('默认值: {0}', [def]),
       icon: const Icon(Icons.refresh),
       onPressed: onPressed,
       iconColor: theme.colorScheme.outline,
@@ -182,7 +182,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     ),
                     const SizedBox(height: 10),
                     if (!isLive) ...[
-                      Text(uiTx('智能云屏蔽 ${DanmakuOptions.danmakuWeight} 级')),
+                      Text(uiTxP('智能云屏蔽 {0} 级', [DanmakuOptions.danmakuWeight])),
                       Padding(
                         padding: sliderPadding,
                         child: Slider(
@@ -264,7 +264,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('显示区域 ${(DanmakuOptions.danmakuShowArea * 100).toStringAsFixed(1)}%'),
+                        Text(uiTxP('显示区域 {0}%', [(DanmakuOptions.danmakuShowArea * 100).toStringAsFixed(1)]),
                         ),
                         resetBtn(theme, '50.0%', () => updateShowArea(0.5)),
                       ],
@@ -283,7 +283,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('不透明度 ${(plPlayerController.danmakuOpacity * 100).toStringAsFixed(1)}%'),
+                        Text(uiTxP('不透明度 {0}%', [(plPlayerController.danmakuOpacity * 100).toStringAsFixed(1)]),
                         ),
                         resetBtn(theme, '100.0%', () => updateOpacity(1.0)),
                       ],
@@ -303,7 +303,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('字体粗细 ${DanmakuOptions.danmakuFontWeight + 1}（可能无法精确调节）'),
+                        Text(uiTxP('字体粗细 {0}（可能无法精确调节）', [DanmakuOptions.danmakuFontWeight + 1]),
                         ),
                         resetBtn(theme, 6, () => updateFontWeight(5)),
                       ],
@@ -322,7 +322,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('描边粗细 ${DanmakuOptions.danmakuStrokeWidth}')),
+                        Text(uiTxP('描边粗细 {0}', [DanmakuOptions.danmakuStrokeWidth])),
                         resetBtn(theme, 1.5, () => updateStrokeWidth(1.5)),
                       ],
                     ),
@@ -340,7 +340,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('字体大小 ${(DanmakuOptions.danmakuFontScale * 100).toStringAsFixed(1)}%'),
+                        Text(uiTxP('字体大小 {0}%', [(DanmakuOptions.danmakuFontScale * 100).toStringAsFixed(1)]),
                         ),
                         resetBtn(theme, '100.0%', () => updateFontSize(1.0)),
                       ],
@@ -360,7 +360,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('全屏字体大小 ${(DanmakuOptions.danmakuFontScaleFS * 100).toStringAsFixed(1)}%'),
+                        Text(uiTxP('全屏字体大小 {0}%', [(DanmakuOptions.danmakuFontScaleFS * 100).toStringAsFixed(1)]),
                         ),
                         resetBtn(theme, '120.0%', () => updateFontSizeFS(1.2)),
                       ],
@@ -380,7 +380,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('滚动弹幕时长 ${DanmakuOptions.danmakuDuration} 秒')),
+                        Text(uiTxP('滚动弹幕时长 {0} 秒', [DanmakuOptions.danmakuDuration])),
                         resetBtn(theme, 7.0, () => updateDuration(7.0)),
                       ],
                     ),
@@ -398,7 +398,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('静态弹幕时长 ${DanmakuOptions.danmakuStaticDuration} 秒'),
+                        Text(uiTxP('静态弹幕时长 {0} 秒', [DanmakuOptions.danmakuStaticDuration]),
                         ),
                         resetBtn(theme, 4.0, () => updateStaticDuration(4.0)),
                       ],
@@ -417,7 +417,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(uiTx('弹幕行高 ${DanmakuOptions.danmakuLineHeight}')),
+                        Text(uiTxP('弹幕行高 {0}', [DanmakuOptions.danmakuLineHeight])),
                         resetBtn(theme, 1.6, () => updateLineHeight(1.6)),
                       ],
                     ),
@@ -447,7 +447,9 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
     final count = plPlayerController.filters.count;
     final subtitle = count == 0
         ? uiTx('暂无规则 · 点击添加')
-        : uiTx('${enabled ? "已启用" : "已暂停"} · $count 条规则');
+        : enabled
+        ? uiTxP('已启用 · {0} 条规则', [count])
+        : uiTxP('已暂停 · {0} 条规则', [count]);
     final colors = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),

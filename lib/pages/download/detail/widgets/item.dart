@@ -644,9 +644,9 @@ CoverTranslateButton(cover: entry.cover),
                         ) {
                           _ExportDialog.progressNotifier.value = progress;
                         });
-                        SmartDialog.showToast(uiTx('已导出到 $dest'));
+                        SmartDialog.showToast(uiTxP('已导出到 {0}', [dest]));
                       } catch (e) {
-                        SmartDialog.showToast(uiTx('导出失败: $e'));
+                        SmartDialog.showToast(uiTxP('导出失败: {0}', [e]));
                       } finally {
                         SmartDialog.dismiss(tag: 'export');
                       }

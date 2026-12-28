@@ -148,7 +148,7 @@ class _FavDetailPageState extends State<FavDetailPage> with GridMixin {
                 ),
                 Obx(
                   () {
-                    return Text(uiTx('已选: ${_favDetailController.checkedCount}'),
+                    return Text(uiTxP('已选: {0}', [_favDetailController.checkedCount]),
                       style: const TextStyle(fontSize: 15),
                     );
                   },
@@ -167,7 +167,7 @@ class _FavDetailPageState extends State<FavDetailPage> with GridMixin {
                   uiTx(_favDetailController.folderInfo.value.title),
                   style: theme.textTheme.titleMedium,
                 ),
-                Text(uiTx('共${_favDetailController.folderInfo.value.mediaCount}条视频'),
+                Text(uiTxP('共{0}条视频', [_favDetailController.folderInfo.value.mediaCount]),
                   style: theme.textTheme.labelMedium,
                 ),
               ],

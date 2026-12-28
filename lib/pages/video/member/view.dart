@@ -154,7 +154,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
   Widget? _buildCount() {
     final count = _controller.count;
     if (count != null) {
-      return Text(uiTx('共$count视频'),
+      return Text(uiTxP('共{0}视频', [count]),
         style: const TextStyle(fontSize: 13),
       );
     }

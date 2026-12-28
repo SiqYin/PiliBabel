@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.12.1
+## Endringslogg: 2.6.x → 3.12.2
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.11.5** — Nød-hotfix mot hvit oppstartsskjerm forårsaket av feil Hive-feltantall i `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), med tapsfri selvreparasjon av `account.hive` og streng filtrering av forhåndsversjoner (buffer beholdes).
 - **3.12.0** — Stor Material You (M3 Expressive) boble-UI- og animasjonsoppgradering (full Material You-palett og alle funksjoner beholdes): flytende boble-bunnlinje som standard med parabolsk "usynlig vegg"-sammenslåing/utvidelse, ettlags 1:1-morph og låst faneindikator; *Innstillinger → Oppsettstil & bevegelse* (PiliBabel/PiliPlus klassisk, Full/Redusert/Av, forhåndsvisning) og automatisk bobledialog på svakere enheter; utvidelse av oversatt tekst koblet til `Pref.videoTitleFull`, kutt-fikser, telefon/nettbrett/desktop-tilpasning, `LoginAccountAdapter`-gjenoppretting og søkelinjefiks (buffer beholdes).
 - **3.12.1** — Grundige rettelser i oppdateringssjekken: `?per_page=10` (~26 KB gzip) og `10s` Dio-tidsavbrudd, hindrer at 10s-gjentakelsen lukker en åpen dialog (med deduplisering), stopper umiddelbart ved `HTTP 403/429` med `/releases/latest`-viderekobling, `15 min` intervall og SemVer-sammenligning (buffer beholdes).
+- **3.12.2** — Omfattende oppgradering av UI-oversettelsesplanlegger, gjennomstrømning, cache, riktekstfletting og danmaku-rørledning (P0–P3): `250ms` periodisk throttle, kontinuerlig worker-pool med 4-nivås begrensede LIFO-køer (titler/UI > kallenavn > precache maks 3), rask `Index-Translate-2B` for live UI i `auto` (`10s` tidsavbrudd, `4s` helsetningsprobe, umiddelbar `2B`-redning), mikro-batch JSON (6/8) med reservevei, forhåndsoversettelse av titler i `RcmdController` og `HotController`, migrering av alle 201 dynamiske `uiTx`-kall til `uiTxP`, `4s` dirty-lagring + bakgrunnslagring, `RichTextTranslationMerger`, atskilte `interactive` (12) og `background` (6) HTTP-pooler, `AsyncSemaphore`, `txCachedOnly` danmaku-oppslag, `3s`-forhåndsvisning og inkrementell segmentforhåndsoversettelse (cache beholdes).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

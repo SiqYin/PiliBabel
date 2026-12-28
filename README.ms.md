@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.12.1
+## Senarai perubahan: 2.6.x → 3.12.2
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.11.5** — Pembaikan kecemasan skrin putih semasa mula sejuk akibat bilangan medan Hive tidak sepadan dalam `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), dengan pemulihan kendiri `account.hive` tanpa kehilangan data dan penapis pra-keluaran ketat (cache dikekalkan).
 - **3.12.0** — Rombakan besar UI buih Material You (M3 Expressive) & animasi global (palet Material You dan semua fungsi dikekalkan): bar bawah buih terapung aktif lalai dengan kuncup/kembang parabola "dinding halimunan", morph satu lapis 1:1 & penunjuk tab terkunci tepat; *Tetapan → Gaya Susun Atur & Gerakan* (PiliBabel/PiliPlus klasik, Penuh/Ringkas/Mati, pratonton) dan dialog automatik pada peranti rendah; peluasan teks terjemahan terikat `Pref.videoTitleFull`, pembaikan potongan teks, penyesuaian merentas platform telefon/tablet/desktop, pemulihan `LoginAccountAdapter` & bar carian utama (cache dikekalkan).
 - **3.12.1** — Pembaikan punca penyemak kemas kini: tambah `?per_page=10` (~26 KB gzip) & tamat masa Dio `10s`, halang cubaan semula 10 saat menutup dialog aktif (deduplikasi), henti serta-merta pada `HTTP 403/429` dengan sandaran ubah hala `/releases/latest`, sela `15 min` & perbandingan pra-keluaran SemVer (cache dikekalkan).
+- **3.12.2** — Penambahbaikan menyeluruh penjadual terjemahan UI, pemprosesan, kebersihan cache, gabungan teks kaya dan pengasingan saluran danmaku (P0–P3): throttle berkala `250ms`, kolam worker berterusan dengan baris gilir LIFO terhad 4 peringkat (tajuk/UI > nama samaran > precache maks 3), `Index-Translate-2B` pantas untuk UI langsung dalam `auto` (tamat masa `10s`, ujian ayat penuh `4s`, penyelamatan segera `2B`), JSON mikro-kelompok (6/8) dengan sandaran, praterjemahan tajuk dalam `RcmdController` dan `HotController`, migrasi 201 panggilan dinamik `uiTx` ke `uiTxP`, simpanan `4s` bertanda dirty + latar belakang, `RichTextTranslationMerger`, kolam HTTP berasingan `interactive` (12) dan `background` (6), `AsyncSemaphore`, carian `txCachedOnly`, tinjauan awal `3s` dan praterjemahan segmen berperingkat (cache dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

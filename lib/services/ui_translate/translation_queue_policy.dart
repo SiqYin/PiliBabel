@@ -7,8 +7,168 @@
 /// 很久才出译文」。当时按用户要求只评估未修；本版修复。
 library;
 
+import 'dart:async';
+import 'dart:collection';
+
 /// 翻译队列层级：高优先级（更新弹窗等） > 可见队列（当前屏标题/UI/评论） > 预热队列。
 enum TranslationQueueTier { urgent, visible, precache }
+
+/// 调度器细分层级：高优先级 > 主可见队列（标题/正文/UI） > 次可见队列（UP 昵称等 wide） > 预热队列。
+enum TranslationDispatchTier {
+  urgent,
+  primaryVisible,
+  secondaryVisible,
+  precache,
+}
+
+/// 周期性事件合并器（真节流）：触发时不重置已激活的定时器，
+/// 确保高频连续到达的完成事件按固定间隔 [interval] 持续刷新，不会被尾随防抖饿死。
+class PeriodicEventCoalescer {
+  PeriodicEventCoalescer({
+    required this.interval,
+    required this.onFire,
+  });
+
+  final Duration interval;
+  final void Function() onFire;
+  Timer? _timer;
+
+  bool get isScheduled => _timer?.isActive ?? false;
+
+  void trigger() {
+    if (_timer?.isActive ?? false) return;
+    _timer = Timer(interval, () {
+      _timer = null;
+      onFire();
+    });
+  }
+
+  void cancel() {
+    _timer?.cancel();
+    _timer = null;
+  }
+}
+
+/// 四级队列调度选择：
+/// - `urgent` 与 `primaryVisible` 任一非空时，两者交替防饿死，绝不调度次级或预热；
+/// - 仅在二者均空时才消化 `secondaryVisible`；
+/// - 仅在前三者均空时才消化 `precache`。
+TranslationDispatchTier? nextDispatchTier({
+  required bool urgentNotEmpty,
+  required bool primaryVisibleNotEmpty,
+  required bool secondaryVisibleNotEmpty,
+  required bool precacheNotEmpty,
+  required bool lastTookUrgent,
+}) {
+  if (urgentNotEmpty || primaryVisibleNotEmpty) {
+    return nextFlushFromUrgent(
+      urgentNotEmpty: urgentNotEmpty,
+      pendingNotEmpty: primaryVisibleNotEmpty,
+      lastFlushTookUrgent: lastTookUrgent,
+    )
+        ? TranslationDispatchTier.urgent
+        : TranslationDispatchTier.primaryVisible;
+  }
+  if (secondaryVisibleNotEmpty) {
+    return TranslationDispatchTier.secondaryVisible;
+  }
+  if (precacheNotEmpty) {
+    return TranslationDispatchTier.precache;
+  }
+  return null;
+}
+
+/// 按最近活跃顺序（newest at tail）向有界队列入队或刷新位置。
+/// 若队列已包含 [item]，将其移至队尾（最新）并返回 `added: false`；
+/// 若插入前超出 [maxSize]，从队首（最老）淘汰并返回被淘汰项。
+({bool added, List<T> evicted}) enqueueRecencyBounded<T>(
+  Set<T> queue,
+  T item, {
+  required int maxSize,
+}) {
+  if (maxSize <= 0) return (added: false, evicted: const []);
+  if (queue.contains(item)) {
+    queue
+      ..remove(item)
+      ..add(item);
+    return (added: false, evicted: const []);
+  }
+  final evicted = <T>[];
+  while (queue.length >= maxSize) {
+    final old = queue.first;
+    queue.remove(old);
+    evicted.add(old);
+  }
+  queue.add(item);
+  return (added: true, evicted: evicted);
+}
+
+/// 异步并发信号量：限制同类后台任务跨多个并发调用点的总在飞请求数。
+class AsyncSemaphore {
+  AsyncSemaphore(int maxPermits)
+      : assert(maxPermits > 0),
+        _maxPermits = maxPermits;
+
+  int _maxPermits;
+  int _inUse = 0;
+  final Queue<Completer<void>> _waiters = Queue<Completer<void>>();
+
+  int get maxPermits => _maxPermits;
+  int get inUse => _inUse;
+  int get waiting => _waiters.length;
+
+  void setMaxPermits(int value) {
+    if (value <= 0) return;
+    _maxPermits = value;
+    _drainWaiters();
+  }
+
+  Future<T> withPermit<T>(Future<T> Function() action) async {
+    await _acquire();
+    try {
+      return await action();
+    } finally {
+      _release();
+    }
+  }
+
+  Future<void> _acquire() {
+    if (_inUse < _maxPermits) {
+      _inUse++;
+      return Future<void>.value();
+    }
+    final completer = Completer<void>();
+    _waiters.addLast(completer);
+    return completer.future;
+  }
+
+  void _release() {
+    if (_inUse > 0) _inUse--;
+    _drainWaiters();
+  }
+
+  void _drainWaiters() {
+    while (_inUse < _maxPermits && _waiters.isNotEmpty) {
+      final next = _waiters.removeFirst();
+      if (!next.isCompleted) {
+        _inUse++;
+        next.complete();
+      }
+    }
+  }
+}
+
+/// 从 [queue] 尾部取出最多 [maxItems] 项（最新入队优先，LIFO），并从原队列移除。
+List<T> takeLatestQueueWindow<T>(Set<T> queue, int maxItems) {
+  if (maxItems <= 0 || queue.isEmpty) return <T>[];
+  final all = queue.toList(growable: false);
+  final start = all.length > maxItems ? all.length - maxItems : 0;
+  final taken = all.sublist(start).reversed.toList(growable: false);
+  for (final item in taken) {
+    queue.remove(item);
+  }
+  return taken;
+}
 
 /// 本轮 `_flush` 从哪个队列取任务。
 ///

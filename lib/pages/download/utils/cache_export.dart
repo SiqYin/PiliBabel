@@ -38,7 +38,7 @@ Future<void> exportDownloadEntries(
       SmartDialog.dismiss(tag: _batchExportDialogTag);
     }
   }
-  SmartDialog.showToast(uiTx('导出完成 ($total)'));
+  SmartDialog.showToast(uiTxP('导出完成 ({0})', [total]));
 }
 
 class _BatchExportDialog extends StatelessWidget {
@@ -64,7 +64,7 @@ class _BatchExportDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(uiTx('正在导出 ($current/$total)'),
+              Text(uiTxP('正在导出 ({0}/{1})', [current, total]),
                 style: TextStyle(
                   fontSize: 14,
                   color: theme.colorScheme.onSurfaceVariant,

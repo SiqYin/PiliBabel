@@ -235,7 +235,7 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
           if (pickedFiles.isNotEmpty) {
             for (int i = 0; i < pickedFiles.length; i++) {
               if (imageList.length == limit) {
-                SmartDialog.showToast(uiTx('最多选择$limit张图片'));
+                SmartDialog.showToast(uiTxP('最多选择{0}张图片', [limit]));
                 break;
               } else {
                 imageList.add(FilePicModel(path: pickedFiles[i].path));

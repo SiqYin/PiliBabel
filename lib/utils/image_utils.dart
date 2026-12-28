@@ -402,7 +402,7 @@ abstract final class ImageUtils {
       if (res.isSuccess) {
         SmartDialog.showToast(uiTx(' 已保存 '));
       } else {
-        SmartDialog.showToast(uiTx('保存失败，${res.errorMessage}'));
+        SmartDialog.showToast(uiTxP('保存失败，{0}', [res.errorMessage]));
       }
     } else {
       SmartDialog.dismiss();
@@ -458,7 +458,7 @@ abstract final class ImageUtils {
       if (res.isSuccess) {
         SmartDialog.showToast(uiTx(' 已保存 '));
       } else {
-        SmartDialog.showToast(uiTx('保存失败，${res.errorMessage}'));
+        SmartDialog.showToast(uiTxP('保存失败，{0}', [res.errorMessage]));
       }
     }
   }

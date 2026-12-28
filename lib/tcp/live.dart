@@ -224,7 +224,7 @@ class LiveMessageStream {
       );
       _channel?.sink.add(authPackage.marshal());
     } catch (e) {
-      SmartDialog.showToast(uiTx("弹幕地址链接失败: $e"));
+      SmartDialog.showToast(uiTxP("弹幕地址链接失败: {0}", [e]));
     }
   }
 

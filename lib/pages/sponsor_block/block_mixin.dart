@@ -607,7 +607,7 @@ mixin BlockMixin on GetxController {
                   ),
                 ),
                 contentPadding: const EdgeInsets.only(left: 16, right: 8),
-                subtitle: Text(uiTx('${DurationUtils.formatDuration(item.segment.$1 / 1000)} 至 ${DurationUtils.formatDuration(item.segment.$2 / 1000)}'),
+                subtitle: Text(uiTxP('{0} 至 {1}', [DurationUtils.formatDuration(item.segment.$1 / 1000), DurationUtils.formatDuration(item.segment.$2 / 1000)]),
                   style: const TextStyle(fontSize: 13),
                 ),
                 trailing: Row(

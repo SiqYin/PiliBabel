@@ -145,10 +145,10 @@ class _WebDavSettingPageState extends State<WebDavSettingPage> {
                 if (res.first) {
                   SmartDialog.showToast(uiTx('配置成功'));
                 } else {
-                  SmartDialog.showToast(uiTx('配置失败: ${res.second}'));
+                  SmartDialog.showToast(uiTxP('配置失败: {0}', [res.second]));
                 }
               } catch (e) {
-                SmartDialog.showToast(uiTx('配置失败: ${e.toString()}'));
+                SmartDialog.showToast(uiTxP('配置失败: {0}', [e.toString()]));
                 return;
               }
             },

@@ -97,7 +97,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
                     plPlayerController.enableShowLiveDanmaku.value;
                 return ComBtn(
                   height: 30,
-                  tooltip: uiTx("${enableShowLiveDanmaku ? '关闭' : '开启'}弹幕"),
+                  tooltip: enableShowLiveDanmaku ? uiTx('关闭弹幕') : uiTx('开启弹幕'),
                   icon: enableShowLiveDanmaku
                       ? const Icon(
                           size: 18,

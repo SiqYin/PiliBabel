@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.12.1
+## Catatan perubahan: 2.6.x → 3.12.2
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.11.5** — Perbaikan darurat layar putih saat mulai dingin akibat ketidaksesuaian jumlah kolom Hive di `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), dengan pemulihan mandiri `account.hive` tanpa kehilangan data dan filter pembaruan pra-rilis yang ketat (cache tetap).
 - **3.12.0** — Perombakan besar UI gelembung Material You (M3 Expressive) & animasi global (palet Material You dan semua fitur tetap): bilah bawah gelembung mengambang aktif bawaan dengan lipat/buka parabola "dinding tak terlihat", morph satu lapis 1:1 & indikator tab terkunci presisi; *Setelan → Gaya Tata Letak & Gerak* (PiliBabel/PiliPlus klasik, Penuh/Ringkas/Mati, pratinjau) dan popup otomatis di perangkat rendah; perluasan teks terjemahan tertaut `Pref.videoTitleFull`, perbaikan pemotongan teks, adaptasi lintas platform ponsel/tablet/desktop, pemulihan `LoginAccountAdapter` & bilah pencarian beranda (cache tetap).
 - **3.12.1** — Perbaikan akar masalah pemeriksa pembaruan: tambah `?per_page=10` (~26 KB gzip) & timeout Dio `10s`, cegah percobaan ulang 10 dtk menutup dialog aktif (deduplikasi), berhenti seketika saat `HTTP 403/429` dengan cadangan redirect `/releases/latest`, interval `15 mnt` & perbandingan pra-rilis SemVer (cache tetap).
+- **3.12.2** — Perombakan menyeluruh penjadwal terjemahan UI, throughput, cache, penggabungan rich-text, dan isolasi pipeline danmaku (P0–P3): throttle periodik `250ms`, worker pool kontinu dengan antrean LIFO 4 tingkat terbatas (judul/UI > nama panggilan > precache maks. 3), `Index-Translate-2B` cepat untuk live UI di `auto` (timeout `10s`, probe kalimat penuh `4s`, penyelamatan instan `2B`), micro-batch JSON (6/8) dengan fallback, praterjemahan judul di `RcmdController` dan `HotController`, migrasi 201 panggilan dinamis `uiTx` ke `uiTxP`, simpan `4s` dengan dirty flag + flush latar belakang, `RichTextTranslationMerger` untuk komentar/dinamika, pemisahan pool HTTP `interactive` (12) dan `background` (6), `AsyncSemaphore`, lookup `txCachedOnly` untuk danmaku, lookahead `3s`, dan praterjemahan segmen inkremental (cache tetap).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

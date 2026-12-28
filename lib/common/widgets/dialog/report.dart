@@ -169,7 +169,7 @@ Future<void> autoWrapReportDialog(
               }
             } catch (e, s) {
               SmartDialog.dismiss();
-              SmartDialog.showToast(uiTx('提交失败：$e'));
+              SmartDialog.showToast(uiTxP('提交失败：{0}', [e]));
               Utils.reportError(e, s);
             }
           },

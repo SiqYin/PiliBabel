@@ -35,7 +35,7 @@ class DynMentionItem extends StatelessWidget {
           uiTx(item.name!),
           style: const TextStyle(fontSize: 14),
         ),
-        subtitle: Text(uiTx('${NumUtils.numFormat(item.fans)}粉丝'),
+        subtitle: Text(uiTxP('{0}粉丝', [NumUtils.numFormat(item.fans)]),
           style: TextStyle(color: Theme.of(context).colorScheme.outline),
         ),
         trailing: Checkbox(

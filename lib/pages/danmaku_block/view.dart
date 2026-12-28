@@ -262,7 +262,11 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(uiTx('${itemId != null ? "编辑" : "添加新的"}${type.label}规则')),
+        title: Text(
+          itemId != null
+              ? uiTxP('编辑{0}规则', [uiTx(type.label)])
+              : uiTxP('添加新的{0}规则', [uiTx(type.label)]),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

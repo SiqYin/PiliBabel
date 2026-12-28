@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.12.1
+## Muutoshistoria: 2.6.x → 3.12.2
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.11.5** — Hätäkorjaus kylmäkäynnistyksen valkoiseen ruutuun, jonka aiheutti `LoginAccountAdapter`-luokan virheellinen Hive-kenttämäärä (`writeByte(6)` → `writeByte(5)`); mukana häviötön `account.hive`-itsekorjaus ja tiukka esijulkaisusuodatus (välimuisti säilyy).
 - **3.12.0** — Suuri Material You (M3 Expressive) -kuplakäyttöliittymän ja animaatioiden uudistus (Material You -väripaletti ja kaikki toiminnot säilyvät): oletuksena päällä oleva kelluva kupla-alapalkki parabolisella "näkymätön seinä" -animaatiolla, yksikerroksisella 1:1-muunnoksella ja lukitulla välilehti-ilmaisimella; *Asetukset → Asettelutyyli ja liike* (PiliBabel/PiliPlus klassinen, Täysi/Kevyt/Pois, esikatselu) sekä automaattinen kevytkuplailmoitus hitailla laitteilla; `Pref.videoTitleFull`-linkitetty käännöstekstien laajennus, katkaisukorjaukset, puhelin/tabletti/työpöytä-mukautus, `LoginAccountAdapter`-palautus ja hakupalkin korjaus (välimuisti säilyy).
 - **3.12.1** — Päivitystarkistuksen peruskorjaukset: `?per_page=10` (~26 kt gzip) ja `10s` Dio-aikakatkaisu, estää 10 s uudelleenyritystä sulkemasta avointa valintaikkunaa (duplikaattisuoja), välitön pysäytys `HTTP 403/429`-rajalla ja `/releases/latest`-uudelleenohjausvaratie, `15 min` väli ja SemVer-esijulkaisuvertailu (välimuisti säilyy).
+- **3.12.2** — Kattava käyttöliittymäkäännöksen ajastimen, suorituskyvyn, välimuistin, rikastetun tekstin yhdistämisen ja danmaku-putken uudistus (P0–P3): `250ms` jaksollinen rajoitin, jatkuva worker-allas 4-tasoisilla rajatuilla LIFO-jonoilla (otsikot/UI > lempinimet > esilataus enintään 3), nopea `Index-Translate-2B` live-UI:lle `auto`-tilassa (`10s` aikakatkaisu, `4s` koko lauseen testi, välitön `2B`-varatie), mikroerä-JSON (6/8) varatiellä, otsikoiden esikäännös (`RcmdController`/`HotController`), kaikkien 201 dynaamisen `uiTx`-kutsun siirto `uiTxP`:hen, dirty-lipullinen `4s` + taustatallennus, `RichTextTranslationMerger` kommenteille/dynaamisille, erotetut `interactive` (12) ja `background` (6) HTTP-altaat, `AsyncSemaphore`, `txCachedOnly` danmaku-haku, `3s`-ennakointi ja inkrementaalinen osioesikäännös (välimuisti säilytetään).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

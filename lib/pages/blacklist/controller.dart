@@ -36,7 +36,7 @@ class BlackListController
   void onRemove(BuildContext context, int index, name, mid) {
     showConfirmDialog(
       context: context,
-      title: Text(uiTx('确定将 $name 移出黑名单？')),
+      title: Text(uiTxP('确定将 {0} 移出黑名单？', [name])),
       onConfirm: () async {
         final result = await VideoHttp.relationMod(mid: mid, act: 6, reSrc: 11);
         if (result.isSuccess) {

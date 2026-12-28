@@ -715,7 +715,7 @@ class HeaderControlState extends State<HeaderControl>
                     title: Text(uiTx('CDN 设置'), style: titleStyle),
                     leading: const Icon(MdiIcons.cloudPlusOutline, size: 20),
                     subtitle: Text(
-                      uiTx('当前：${VideoUtils.effectiveCdnDesc()}，无法播放请切换'),
+                      uiTxP('当前：{0}，无法播放请切换', [uiTx(VideoUtils.effectiveCdnDesc())]),
                       style: subTitleStyle,
                     ),
                     onTap: () async {
@@ -852,7 +852,7 @@ class HeaderControlState extends State<HeaderControl>
                     leading: const Icon(Icons.play_circle_outline, size: 20),
                     title: Text(uiTx('选择画质'), style: titleStyle),
                     subtitle: Text(
-                      uiTx('当前画质 ${videoDetailCtr.currentVideoQa.value?.desc}'),
+                      uiTxP('当前画质 {0}', [uiTx(videoDetailCtr.currentVideoQa.value?.desc ?? '')]),
                       style: subTitleStyle,
                     ),
                   ),
@@ -866,7 +866,7 @@ class HeaderControlState extends State<HeaderControl>
                       leading: const Icon(Icons.album_outlined, size: 20),
                       title: Text(uiTx('选择音质'), style: titleStyle),
                       subtitle: Text(
-                        uiTx('当前音质 ${videoDetailCtr.currentAudioQa.value!.desc}'),
+                        uiTxP('当前音质 {0}', [uiTx(videoDetailCtr.currentAudioQa.value!.desc)]),
                         style: subTitleStyle,
                       ),
                     ),
@@ -997,7 +997,7 @@ class HeaderControlState extends State<HeaderControl>
                         );
                       }
                     } catch (e) {
-                      SmartDialog.showToast(uiTx('加载失败: $e'));
+                      SmartDialog.showToast(uiTxP('加载失败: {0}', [e]));
                     }
                   },
                   leading: const Icon(Icons.file_open_outlined, size: 20),
@@ -1130,7 +1130,7 @@ class HeaderControlState extends State<HeaderControl>
                           ..currentVideoQa.value = newQa
                           ..updatePlayer();
 
-                        SmartDialog.showToast(uiTx("画质已变为：${newQa.desc}"));
+                        SmartDialog.showToast(uiTxP('画质已变为：{0}', [uiTx(newQa.desc)]));
 
                         // update
                         videoDetailCtr.persistVideoQa(quality);
@@ -1203,7 +1203,7 @@ class HeaderControlState extends State<HeaderControl>
                           ..currentAudioQa.value = newQa
                           ..updatePlayer();
 
-                        SmartDialog.showToast(uiTx("音质已变为：${newQa.desc}"));
+                        SmartDialog.showToast(uiTxP('音质已变为：{0}', [uiTx(newQa.desc)]));
 
                         // update
                         if (!plPlayerController.tempPlayerConf) {
@@ -1291,7 +1291,7 @@ class HeaderControlState extends State<HeaderControl>
                                 ..currentDecodeFormats = format
                                 ..updatePlayer();
                               SmartDialog.showToast(
-                                uiTx("解码已变为：${format.name}"),
+                                uiTxP('解码已变为：{0}', [format.name]),
                               );
                             },
                             contentPadding: const .symmetric(horizontal: 20),
@@ -1673,7 +1673,7 @@ class HeaderControlState extends State<HeaderControl>
                     onChanged: updateFontWeight,
                   ),
                   ...sliderRow(
-                    title: uiTx('描边粗细 $strokeWidth'),
+                    title: uiTxP('描边粗细 {0}', [strokeWidth]),
                     reset: resetBtn(theme, 2.0, () => updateStrokeWidth(2.0)),
                     min: 0,
                     max: 5,
@@ -1684,7 +1684,7 @@ class HeaderControlState extends State<HeaderControl>
                   ),
                   if (isPrimary) ...[
                     ...sliderRow(
-                      title: uiTx('左右边距 $subtitlePaddingH'),
+                      title: uiTxP('左右边距 {0}', [subtitlePaddingH]),
                       reset: resetBtn(
                         theme,
                         24,
@@ -1698,7 +1698,7 @@ class HeaderControlState extends State<HeaderControl>
                       onChanged: updateHorizontalPadding,
                     ),
                     ...sliderRow(
-                      title: uiTx('底部边距 $subtitlePaddingB'),
+                      title: uiTxP('底部边距 {0}', [subtitlePaddingB]),
                       reset: resetBtn(theme, 24, () => updateBottomPadding(24)),
                       min: 0,
                       max: 200,
@@ -1946,9 +1946,9 @@ class HeaderControlState extends State<HeaderControl>
                   child: Obx(() {
                     final parts = <String>[
                       if (showOnline)
-                        uiTx('${introController.total.value}人正在看'),
+                        uiTxP('{0}人正在看', [introController.total.value]),
                       if (showDmCount && videoDetailCtr.dmCount.value != null)
-                        uiTx('${videoDetailCtr.dmCount.value}条弹幕'),
+                        uiTxP('{0}条弹幕', [videoDetailCtr.dmCount.value]),
                     ];
                     return Text(
                       parts.join('  '),
@@ -2320,7 +2320,7 @@ class HeaderControlState extends State<HeaderControl>
                     final enableShowDanmaku =
                         plPlayerController.enableShowDanmaku.value;
                     return IconButton(
-                      tooltip: uiTx("${enableShowDanmaku ? '关闭' : '开启'}弹幕"),
+                      tooltip: enableShowDanmaku ? uiTx('关闭弹幕') : uiTx('开启弹幕'),
                       style: btnStyle,
                       onPressed: () {
                         final newVal = !enableShowDanmaku;

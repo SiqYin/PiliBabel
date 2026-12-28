@@ -884,7 +884,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     onTap: _showRank,
     child: Obx(() {
       if (_liveRoomController.onlineCount.value case final onlineCount?) {
-        return Text(uiTx('高能观众($onlineCount)'),
+        return Text(uiTxP('高能观众({0})', [onlineCount]),
           style: const TextStyle(fontSize: 12, color: Colors.white),
         );
       }

@@ -68,7 +68,7 @@ class VideoPopupMenu extends StatelessWidget {
     Pref.recommendBlockedMids = blockedMids;
     GlobalData().recommendBlockedMids = blockedMids;
     RecommendFilter.recommendBlockedMids = blockedMids;
-    SmartDialog.showToast(uiTx('已屏蔽$name($mid)，可在推荐流设置中管理'));
+    SmartDialog.showToast(uiTxP('已屏蔽{0}({1})，可在推荐流设置中管理', [name, mid]));
     onRemove?.call();
   }
 
@@ -80,7 +80,7 @@ class VideoPopupMenu extends StatelessWidget {
     }
     final name = videoItem.owner.name ?? 'UID:$mid';
     UserWhitelist.add(mid: mid, name: name);
-    SmartDialog.showToast(uiTx('已将$name($mid)加入白名单'));
+    SmartDialog.showToast(uiTxP('已将{0}({1})加入白名单', [name, mid]));
   }
 
   void _appendKeyword({

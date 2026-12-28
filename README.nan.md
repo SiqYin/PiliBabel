@@ -174,7 +174,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.12.1
+## 更新記錄：2.6.x → 3.12.2
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -189,6 +189,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.11.5** —— 緊急熱修冷啟動白畫面問題：修正 `LoginAccountAdapter` ê Hive 欄位數無合（`writeByte(6)` → `writeByte(5)`），加入無損 `account.hive` 自癒機制 kap 嚴格預發佈更新過濾（保留快取）。
 - **3.12.0** —— 重大 Material You（M3 Expressive）氣泡介面 kap 全域動效重構（完整保留既有 Material You 色彩主題 kap 全部功能）：預設開啟懸浮氣泡底欄並加入拋物線「無形牆」回彈收合／鏡像展開、單層統一 1:1 連續變形 kap 鎖定高亮指示器；新增「設定 → 佈局風格 kap 動效」（PiliBabel／PiliPlus 原風格、完整／精簡／關閉、觸覺預覽）kap 首裝低配自動精簡氣泡彈窗；全站譯文版面擴展聯動 `Pref.videoTitleFull` kap 修復截斷溢出、補齊手機／平板／桌面全平台氣泡側欄 kap 響應式適配，並納入 `LoginAccountAdapter` 自癒 kap 首頁搜尋列修復（保留快取）。
 - **3.12.1** —— 根因修復更新檢查器問題：API 加 `?per_page=10`（約 26 KB gzip）kap 放寬逾時至 `10s`；移除背景覆查誤關彈窗 kap 加在途去重；`HTTP 403/429` 限流即時止損並改走免配額 `/releases/latest` 重定向回退；回前台節流縮至 `15 分鐘`；補齊預發佈版本比較（保留快取）。
+- **3.12.2** — Choân-bīn iu-hòa kài-bīn hoan-e̍k pâi-têng kah thun-thò͘ (P0–P3): kā 700ms bóe-liu hông-tō kái chò `250ms` chin chiat-liû, koh iōng liân-sòa̍h liû-súi-sòaⁿ Worker tî kah sì-kip ū-kài LIFO tūi-lia̍t (piau-tê/UI > sió-miâ > ī-jia̍t siōng-hān 3 lō͘) chhú-tāi chéng-thang só; `auto` si̍t-sî kài-bīn ti̍t-chiap iōng ko-sok `Index-Translate-2B` (`10s` kòe-sî, `4s` oân-chéng kù thàm-oa̍h, tē-it chhò liân-mi `2B` kiù-oān), ka-ji̍p lāi-chhòng bî-phoe JSON (6/8 tiâu) kah chū-tōng hôe-thòe; thui-chiàn/jia̍t-mn̂g liû ka-ji̍p bóe-tōaⁿ kah ē-chi̍t-ia̍h piau-tê ī-e̍k; chôan-chām 201 chhù tōng-thài chhah-ti̍t `uiTx` kái iōng `uiTxP`, koh kái chò `4s` hông-tō kah chhiat pōe-kéng pó-chûn; ka-ji̍p phêng-lūn/tōng-thài hù-bûn-pún ha̍p-tōaⁿ chiàm-ūi-hû hoan-e̍k, to̍k-li̍p `interactive` (12) kah `background` (6) liân-sòaⁿ-tî, `AsyncSemaphore` hān-liû, `txCachedOnly` tân-bō͘ cha-pió, `3s` pō͘-tiông ī-e̍k kah cheng-liōng hun-tōaⁿ ji̍p-e̍k (khoài-chhú pó-liû).
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

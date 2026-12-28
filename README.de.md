@@ -155,7 +155,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.12.1
+## Änderungsverlauf: 2.6.x → 3.12.2
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.11.5** — Notfall-Hotfix für den Kaltstart-Weißbildschirm durch falsche Hive-Feldanzahl in `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), inklusive verlustfreier `account.hive`-Selbstheilung und strikter Vorabversionsfilterung (Cache bleibt).
 - **3.12.0** — Großes Material-You-(M3 Expressive)-Bubble-UI- und Animations-Update (Farbschema & alle Funktionen bleiben erhalten): standardmäßig aktive schwebende Bubble-Navigationsleiste mit parabolischem „unsichtbare Wand“-Auf-/Zuklappen, einstufigem 1:1-Morph und pixelgenau fixiertem Tab-Indikator; *Einstellungen → Layoutstil & Animationen* (PiliBabel/PiliPlus-Klassik, Voll/Reduziert/Aus, Vorschau) samt automatischem Hinweis-Bubble bei schwächerer Hardware; an `Pref.videoTitleFull` gekoppelte Erweiterung übersetzter Texte, Kürzungsfixes, Multiplattform-Anpassung (Smartphone/Tablet/Desktop-Seitenleiste), `LoginAccountAdapter`-Reparatur & Suchleistenfix (Cache bleibt).
 - **3.12.1** — Grundlegende Behebung des Update-Prüfers: `?per_page=10` (~26 KB gzip) und `10s`-Dio-Timeout, kein versehentliches Schließen des Dialogs durch den 10s-Start-Retry mehr (mit Deduplizierung), sofortiger Abbruch bei `HTTP 403/429` samt `/releases/latest`-Weiterleitungs-Fallback, `15 Min.`-Drosselung und SemVer-Vorabversionsvergleich (Cache bleibt).
+- **3.12.2** — Umfassende Überarbeitung von UI-Übersetzungsplaner, Durchsatz, Cache-Hygiene, Rich-Text-Zusammenführung und Danmaku-Pipeline (P0–P3): `250ms` periodisches Throttle, kontinuierlicher Worker-Pool mit 4-stufigen begrenzten LIFO-Warteschlangen (Titel/UI > Nicknamen > Precache max. 3), schnelles `Index-Translate-2B` für Live-UI im `auto`-Modus (`10s` Timeout, `4s` Vollsatz-Probe, sofortiger `2B`-Fallback), Mikro-Batch-JSON (6/8) mit Fallback, Vorabübersetzung in `RcmdController` und `HotController`, Migration aller 201 dynamischen `uiTx`-Aufrufe auf `uiTxP`, Dirty-Flag-Speicherung (`4s` + Hintergrund), `RichTextTranslationMerger` für Kommentare/Dynamiken, getrennte HTTP-Pools `interactive` (12) und `background` (6), `AsyncSemaphore`-Limitierung, `txCachedOnly` für Danmaku, `3s`-Vorausschau und inkrementelle Segment-Vorabübersetzung (Cache bleibt erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

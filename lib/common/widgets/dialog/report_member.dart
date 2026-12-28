@@ -36,7 +36,7 @@ Future<void> showMemberReportDialog(
                 spacing: 4,
                 crossAxisAlignment: .start,
                 children: [
-                  Text(uiTx('举报: $name'),
+                  Text(uiTxP('举报: {0}', [name]),
                     style: const TextStyle(fontSize: 18),
                   ),
                   Text('uid: $mid'),

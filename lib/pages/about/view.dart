@@ -323,7 +323,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
             leading: const Icon(Icons.delete_outline),
             title: Text(uiTx('清除缓存')),
             subtitle: Obx(
-              () => Text(uiTx('图片及网络缓存 ${cacheSize.value}'),
+              () => Text(uiTxP('图片及网络缓存 {0}', [cacheSize.value]),
                 style: subTitleStyle,
               ),
             ),

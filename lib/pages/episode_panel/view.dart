@@ -446,7 +446,7 @@ class EpisodePanelState extends State<EpisodePanel>
                 SmartDialog.showToast(uiTx('需要大会员'));
                 // return;
               }
-              SmartDialog.showToast(uiTx('切换到：$title'));
+              SmartDialog.showToast(uiTxP('切换到：{0}', [uiTxTight(title)]));
               widget.onClose?.call();
 
               widget.onChangeEpisode(episode, manual: true).then((res) {

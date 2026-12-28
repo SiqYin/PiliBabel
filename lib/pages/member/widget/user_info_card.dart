@@ -336,7 +336,7 @@ class UserInfoCard extends StatelessWidget {
       child: Padding(
         padding: const .only(left: 20, top: 6, right: 20),
         child: remark.isNotEmpty
-            ? Text(uiTx('备注：$remark'),
+            ? Text(uiTxP('备注：{0}', [remark]),
                 style: TextStyle(fontSize: 13, color: colorScheme.primary),
               )
             : Text(uiTx('添加备注'),

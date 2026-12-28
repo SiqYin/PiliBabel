@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.12.1
+## Dziennik zmian: 2.6.x → 3.12.2
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.11.5** — Pilna poprawka białego ekranu przy starcie wywołanego błędną liczbą pól Hive w `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), z bezstratną samonaprawą `account.hive` i ścisłym filtrowaniem wersji wstępnych (cache zachowany).
 - **3.12.0** — Duża przebudowa interfejsu bąbelkowego Material You (M3 Expressive) i globalnych animacji (pełna paleta Material You i funkcje zachowane): domyślnie włączony pływający dolny pasek z parabolicznym zwijaniem/rozwijaniem „niewidzialnej ściany”, jednowarstwowym morfem 1:1 i zablokowanym wskaźnikiem karty; *Ustawienia → Styl układu i animacje* (PiliBabel/PiliPlus klasyczny, Pełne/Ograniczone/Wył., podgląd) oraz automatyczne powiadomienie na słabszych urządzeniach; rozszerzenie tłumaczeń powiązane z `Pref.videoTitleFull`, poprawki przycinania, dostosowanie do telefonów/tabletów/desktopu, naprawa `LoginAccountAdapter` i paska wyszukiwania (cache zachowany).
 - **3.12.1** — Gruntowna naprawa sprawdzania aktualizacji: `?per_page=10` (~26 KB gzip) i limit czasu Dio `10s`, brak zamykania okna przez ponowienie po 10 s (z deduplikacją), natychmiastowe przerwanie przy `HTTP 403/429` i awaryjne przekierowanie `/releases/latest`, interwał `15 min` oraz porównywanie wersji wstępnych SemVer (cache zachowany).
+- **3.12.2** — Kompleksowe usprawnienie harmonogramu tłumaczeń UI, przepustowości, pamięci podręcznej, łączenia tekstu i potoku danmaku (P0–P3): okresowy throttle `250ms`, ciągła pula workerów z 4-poziomowymi ograniczonymi kolejkami LIFO (tytuły/UI > pseudonimy > precache maks. 3), szybki `Index-Translate-2B` dla UI na żywo w `auto` (limit `10s`, sonda pełnego zdania `4s`, natychmiastowy ratunek `2B`), mikro-partie JSON (6/8) z fallbackiem, wstępne tłumaczenie tytułów w `RcmdController` i `HotController`, migracja wszystkich 201 dynamicznych wywołań `uiTx` do `uiTxP`, zapis `4s` z flagą dirty + w tle, `RichTextTranslationMerger` dla komentarzy/dynamik, oddzielne pule HTTP `interactive` (12) i `background` (6), `AsyncSemaphore`, wyszukiwanie `txCachedOnly`, wyprzedzenie `3s` i przyrostowe wstępne tłumaczenie (cache zachowany).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

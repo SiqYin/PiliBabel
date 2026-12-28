@@ -50,7 +50,7 @@ class _FavSortPageState extends State<FavSortPage> with ReorderMixin {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text(uiTx('排序: ${_favDetailController.folderInfo.value.title}')),
+        title: Text(uiTxP('排序: {0}', [_favDetailController.folderInfo.value.title])),
         actions: [
           TextButton(
             onPressed: () {

@@ -76,7 +76,7 @@ class SearchUserItem extends StatelessWidget {
                     ),
                   ],
                 ),
-                Text(uiTx('粉丝：${NumUtils.numFormat(item.fans)}  视频：${NumUtils.numFormat(item.videos)}'),
+                Text(uiTxP('粉丝：{0}  视频：{1}', [NumUtils.numFormat(item.fans), NumUtils.numFormat(item.videos)]),
                   style: style,
                 ),
                 if (item.officialVerify?.desc?.isNotEmpty == true)

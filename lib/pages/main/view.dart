@@ -131,6 +131,13 @@ class _MainAppState extends PopScopeState<MainApp>
       // 回前台再检查更新（update.dart 内 30 分钟节流 + 同版本去重），
       // 解决「常驻不重启就一直收不到新版本推送」。
       Update.checkUpdate();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      if (Get.isRegistered<UiTranslateService>()) {
+        UiTranslateService.to.flushPersistIfDirty();
+      }
     }
   }
 

@@ -54,7 +54,7 @@ Widget _statusItem({
     enabled: enabled,
     title: Padding(
       padding: const EdgeInsets.only(left: 10),
-      child: Text(uiTx('标记为 $text'),
+      child: Text(uiTxP('标记为 {0}', [text]),
         style: const TextStyle(fontSize: 14),
       ),
     ),
@@ -93,7 +93,7 @@ void showPgcFollowDialog({
           dense: true,
           title: Padding(
             padding: const EdgeInsets.only(left: 10),
-            child: Text(uiTx('取消$type'),
+            child: Text(uiTxP('取消{0}', [uiTx(type)]),
               style: const TextStyle(fontSize: 14),
             ),
           ),

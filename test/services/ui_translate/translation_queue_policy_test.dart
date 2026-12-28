@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:PiliPlus/services/ui_translate/translation_queue_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -218,6 +220,194 @@ void main() {
         ..clear();
       expect(tracker.isEmpty, isTrue);
       expect(tracker.canAttempt('x'), isTrue);
+    });
+  });
+
+  group('PeriodicEventCoalescer 真节流', () {
+    test('持续高频触发时仍按固定间隔触发，不被尾随防抖饿死', () async {
+      var fires = 0;
+      final coalescer = PeriodicEventCoalescer(
+        interval: const Duration(milliseconds: 80),
+        onFire: () => fires++,
+      );
+      addTearDown(coalescer.cancel);
+
+      // 连续 5 次每隔 30ms 触发一次（共 ~150ms），尾随防抖会一直被推迟到结束后才触发；
+      // 真节流在 80ms 附近必会先触发一次，结束后再触发一次。
+      for (var i = 0; i < 6; i++) {
+        coalescer.trigger();
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      }
+      expect(fires, greaterThanOrEqualTo(1));
+      await Future<void>.delayed(const Duration(milliseconds: 110));
+      expect(fires, greaterThanOrEqualTo(2));
+    });
+
+    test('cancel 后不再触发回调', () async {
+      var fires = 0;
+      final coalescer = PeriodicEventCoalescer(
+        interval: const Duration(milliseconds: 60),
+        onFire: () => fires++,
+      )..trigger();
+      expect(coalescer.isScheduled, isTrue);
+      coalescer.cancel();
+      expect(coalescer.isScheduled, isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+      expect(fires, 0);
+    });
+  });
+
+  group('nextDispatchTier 四级调度优先级', () {
+    test('urgent/primaryVisible 交替且绝不让 secondaryVisible 或 precache 抢占', () {
+      expect(
+        nextDispatchTier(
+          urgentNotEmpty: true,
+          primaryVisibleNotEmpty: true,
+          secondaryVisibleNotEmpty: true,
+          precacheNotEmpty: true,
+          lastTookUrgent: false,
+        ),
+        TranslationDispatchTier.urgent,
+      );
+      expect(
+        nextDispatchTier(
+          urgentNotEmpty: true,
+          primaryVisibleNotEmpty: true,
+          secondaryVisibleNotEmpty: true,
+          precacheNotEmpty: true,
+          lastTookUrgent: true,
+        ),
+        TranslationDispatchTier.primaryVisible,
+      );
+      expect(
+        nextDispatchTier(
+          urgentNotEmpty: false,
+          primaryVisibleNotEmpty: true,
+          secondaryVisibleNotEmpty: true,
+          precacheNotEmpty: true,
+          lastTookUrgent: false,
+        ),
+        TranslationDispatchTier.primaryVisible,
+      );
+    });
+
+    test('仅在 urgent 与 primaryVisible 为空时消费 secondaryVisible，最后才消费 precache', () {
+      expect(
+        nextDispatchTier(
+          urgentNotEmpty: false,
+          primaryVisibleNotEmpty: false,
+          secondaryVisibleNotEmpty: true,
+          precacheNotEmpty: true,
+          lastTookUrgent: true,
+        ),
+        TranslationDispatchTier.secondaryVisible,
+      );
+      expect(
+        nextDispatchTier(
+          urgentNotEmpty: false,
+          primaryVisibleNotEmpty: false,
+          secondaryVisibleNotEmpty: false,
+          precacheNotEmpty: true,
+          lastTookUrgent: false,
+        ),
+        TranslationDispatchTier.precache,
+      );
+      expect(
+        nextDispatchTier(
+          urgentNotEmpty: false,
+          primaryVisibleNotEmpty: false,
+          secondaryVisibleNotEmpty: false,
+          precacheNotEmpty: false,
+          lastTookUrgent: false,
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('enqueueRecencyBounded 与 takeLatestQueueWindow', () {
+    test('重复入队刷新到队尾（最新），超上限淘汰最老条目', () {
+      final q = <String>{};
+      final r1 = enqueueRecencyBounded(q, 'a', maxSize: 3);
+      expect(r1.added, isTrue);
+      expect(r1.evicted, isEmpty);
+      final r2 = enqueueRecencyBounded(q, 'b', maxSize: 3);
+      expect(r2.added, isTrue);
+      expect(r2.evicted, isEmpty);
+      final r3 = enqueueRecencyBounded(q, 'c', maxSize: 3);
+      expect(r3.added, isTrue);
+      expect(r3.evicted, isEmpty);
+      // 重新渲染 'a' -> 移至最新位置，顺序变为 b, c, a
+      final r4 = enqueueRecencyBounded(q, 'a', maxSize: 3);
+      expect(r4.added, isFalse);
+      expect(r4.evicted, isEmpty);
+      expect(q.toList(), ['b', 'c', 'a']);
+      // 加入 'd' -> 淘汰最老的 'b'，顺序变为 c, a, d
+      final res = enqueueRecencyBounded(q, 'd', maxSize: 3);
+      expect(res.added, isTrue);
+      expect(res.evicted, ['b']);
+      expect(q.toList(), ['c', 'a', 'd']);
+    });
+
+    test('takeLatestQueueWindow 按最新优先（LIFO）弹出并移除', () {
+      final q = <String>{'a', 'b', 'c', 'd', 'e'};
+      expect(takeLatestQueueWindow(q, 2), ['e', 'd']);
+      expect(q.toList(), ['a', 'b', 'c']);
+      expect(takeLatestQueueWindow(q, 10), ['c', 'b', 'a']);
+      expect(q, isEmpty);
+      expect(takeLatestQueueWindow(q, 3), isEmpty);
+      expect(takeLatestQueueWindow(<String>{'x'}, 0), isEmpty);
+    });
+  });
+
+  group('AsyncSemaphore 并发限流', () {
+    test('严格限制最大在飞并发数，并在异常时正确释放许可', () async {
+      final sem = AsyncSemaphore(2);
+      var active = 0;
+      var peak = 0;
+
+      final futures = <Future<void>>[];
+      for (var i = 0; i < 8; i++) {
+        futures.add(
+          sem
+              .withPermit(() async {
+                active++;
+                if (active > peak) peak = active;
+                await Future<void>.delayed(const Duration(milliseconds: 15));
+                if (i == 1) throw StateError('boom');
+              })
+              .catchError((_) {})
+              .whenComplete(() => active--),
+        );
+      }
+      await Future.wait(futures);
+      expect(peak, lessThanOrEqualTo(2));
+      expect(sem.inUse, 0);
+      expect(sem.waiting, 0);
+    });
+
+    test('动态上调 maxPermits 立即唤醒等待中的任务', () async {
+      final sem = AsyncSemaphore(1);
+      final gate = Completer<void>();
+      final started = <int>[];
+
+      final f1 = sem.withPermit(() async {
+        started.add(1);
+        await gate.future;
+      });
+      final f2 = sem.withPermit(() async {
+        started.add(2);
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(started, [1]);
+      expect(sem.waiting, 1);
+
+      sem.setMaxPermits(2);
+      await Future<void>.delayed(Duration.zero);
+      expect(started, [1, 2]);
+      gate.complete();
+      await Future.wait([f1, f2]);
+      expect(sem.inUse, 0);
     });
   });
 }

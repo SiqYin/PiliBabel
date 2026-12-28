@@ -76,7 +76,7 @@ class ForwardSeekIndicatorState extends State<ForwardSeekIndicator> {
                 color: Colors.white,
               ),
               const SizedBox(height: 8.0),
-              Text(uiTx('快进${duration.inSeconds}秒'),
+              Text(uiTxP('快进{0}秒', [duration.inSeconds]),
                 style: const TextStyle(
                   fontSize: 12.0,
                   color: Colors.white,

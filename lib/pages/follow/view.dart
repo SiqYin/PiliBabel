@@ -99,7 +99,7 @@ class _FollowPageState extends State<FollowPage>
         ? Text(uiTx('我的关注'))
         : Obx(() {
             final name = _followController.name.value;
-            if (name != null) return Text(uiTx('$name的关注'));
+            if (name != null) return Text(uiTxP('{0}的关注', [name]));
             return const SizedBox.shrink();
           }),
     actions: _followController.isOwner

@@ -231,7 +231,7 @@ class _CdnNodeDialogState extends State<CdnNodeDialog> {
                       ),
                     ),
                     const Spacer(),
-                    Text(uiTx('${hosts.length} 个节点'),
+                    Text(uiTxP('{0} 个节点', [hosts.length]),
                       style: textTheme.bodySmall!.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),

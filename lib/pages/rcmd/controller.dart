@@ -9,6 +9,7 @@ import 'package:PiliPlus/models/common/rcmd_mode.dart';
 import 'package:PiliPlus/models/model_rec_video_item.dart';
 import 'package:PiliPlus/pages/common/common_list_controller.dart';
 import 'package:PiliPlus/services/logger.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
@@ -113,6 +114,7 @@ class RcmdController extends CommonListController<
       }
       if (res case Success(:final response)) {
         _prefetchTailCovers(response);
+        _prefetchTailTitles(response);
         if (page == 0 && prefetched == null) {
           _prefetchNextPage(0);
         }
@@ -171,6 +173,7 @@ class RcmdController extends CommonListController<
     _appPage++; // App端页码自增（Web端由基类 page++ 管理）
 
     _prefetchTailCovers(merged);
+    _prefetchTailTitles(merged);
     return Success(merged);
   }
 
@@ -186,6 +189,20 @@ class RcmdController extends CommonListController<
           list.take(_prefetchCovers).map((e) => e.cover),
         );
       }
+    } catch (_) {}
+  }
+
+  /// 低优先级预翻译尚未滚入首屏的标题，滚动时直接命中缓存。
+  void _prefetchTailTitles(
+    List<BaseRcmdVideoItemModel> list, {
+    int skip = 6,
+  }) {
+    try {
+      if (list.length <= skip) return;
+      UiTranslateService.precache(
+        list.skip(skip).map((e) => e.title).where((t) => t.isNotEmpty),
+        width: UiTextWidth.tight,
+      );
     } catch (_) {}
   }
 
@@ -212,6 +229,7 @@ class RcmdController extends CommonListController<
                 data: response,
                 generation: gen,
               );
+              _prefetchTailTitles(response, skip: 0);
             }
           }
         } catch (_) {}

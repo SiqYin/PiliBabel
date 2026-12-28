@@ -461,6 +461,7 @@ class PlDanmakuController {
     final enlarge = Pref.danmakuEnlarge;
     final enlargeThreshold = Pref.danmakuEnlargeThreshold;
     final logBaseValue = log(Pref.danmakuEnlargeLogBase.toDouble());
+    final newContents = <String>[];
     for (final element in elems) {
       if (!element.isSelf) {
         if (element.weight < danmakuWeight ||
@@ -481,11 +482,24 @@ class PlDanmakuController {
 
       final pos = element.progress ~/ 100;
       (_dmSegMap[pos] ??= []).add(element);
+      if (element.mode != 7) {
+        newContents.add(element.content);
+      }
     }
-    // 弹幕批量预翻译：整段弹幕入表就立刻批量入译，出生前译文就绪。
-    // 逐条 uiTx + 15 秒窗口赶不上内置引擎的单条请求速度（详见
-    // UiTranslateService.pretranslateDanmaku），这里整段批量才真正生效。
-    pretranslateLoadedDanmaku();
+    // 仅将本次新增入表的弹幕批量送翻，避免每到一段就重扫整张 _dmSegMap。
+    if (newContents.isNotEmpty) {
+      _pretranslateContents(newContents);
+    }
+  }
+
+  void _pretranslateContents(Iterable<String> contents) {
+    if (!Get.isRegistered<UiTranslateService>()) return;
+    final service = UiTranslateService.to;
+    if (!service.danmakuTranslate.value) return;
+    // 3.8.9：「自动翻译弹幕」关掉后，弹幕分段载入时的整段批量预翻译
+    // 也不该再自动发起——否则用户关了开关，弹幕照样会被翻。
+    if (!Pref.uiTranslateAutoDanmaku) return;
+    unawaited(service.pretranslateDanmaku(contents));
   }
 
   /// 把已入表的全部弹幕批量送进翻译缓存（幂等：已缓存的直接跳过）。
@@ -493,8 +507,6 @@ class PlDanmakuController {
     if (!Get.isRegistered<UiTranslateService>()) return;
     final service = UiTranslateService.to;
     if (!service.danmakuTranslate.value) return;
-    // 3.8.9：「自动翻译弹幕」关掉后，弹幕分段载入时的整段批量预翻译
-    // 也不该再自动发起——否则用户关了开关，弹幕照样会被翻。
     if (!Pref.uiTranslateAutoDanmaku) return;
     final contents = <String>[
       for (final list in _dmSegMap.values)

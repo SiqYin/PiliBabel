@@ -138,7 +138,7 @@ abstract class BaseVideoWebState<
   Widget? buildCount() {
     final count = controller.count;
     if (count == null) return null;
-    return Text(uiTx('共 $count 视频'),
+    return Text(uiTxP('共 {0} 视频', [count]),
       style: const TextStyle(height: 1),
       strutStyle: const StrutStyle(leading: 0, height: 1),
     );

@@ -724,7 +724,7 @@ void _showSideBarThresholdDialog(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(uiTx('当前屏幕宽度: ${MediaQuery.sizeOf(context).width.toStringAsFixed(1)}dp'),
+            Text(uiTxP('当前屏幕宽度: {0}dp', [MediaQuery.sizeOf(context).width.toStringAsFixed(1)]),
             ),
             const SizedBox(height: 8),
             Text(uiTx('当屏幕宽度大于该阈值时，会自动切换为侧边栏。')),
@@ -839,7 +839,7 @@ void _showReduceColorDialog(
               if (color.computeLuminance() < 0.2) {
                 showConfirmDialog(
                   context: context,
-                  title: Text(uiTx('确认使用#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).toUpperCase().padLeft(6)}？'),
+                  title: Text(uiTxP('确认使用#{0}？', [(color.toARGB32() & 0xFFFFFF).toRadixString(16).toUpperCase().padLeft(6)]),
                   ),
                   content: Text(uiTx('所选颜色过于昏暗，可能会影响图片观看')),
                   onConfirm: onConfirm,

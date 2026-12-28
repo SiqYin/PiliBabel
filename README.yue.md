@@ -155,7 +155,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 
 <br/>
 
-## 更新紀錄：2.6.x → 3.12.1
+## 更新紀錄：2.6.x → 3.12.2
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -170,6 +170,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 - **3.11.5** —— 緊急熱修冷啟動白畫面問題：修正 `LoginAccountAdapter` 嘅 Hive 欄位數不符（`writeByte(6)` → `writeByte(5)`），加入無損 `account.hive` 自癒機制同嚴格預發佈更新過濾（保留快取）。
 - **3.12.0** —— 重大 Material You（M3 Expressive）氣泡介面同全域動效重構（完整保留既有 Material You 色彩主題同全部功能）：預設開啟懸浮氣泡底欄並加入拋物線「無形牆」回彈收合／鏡像展開、單層統一 1:1 連續變形同鎖定高亮指示器；新增「設定 → 佈局風格同動效」（PiliBabel／PiliPlus 原風格、完整／精簡／關閉、觸覺預覽）同首裝低配自動精簡氣泡彈窗；全站譯文版面擴展聯動 `Pref.videoTitleFull` 同修復截斷溢出、補齊手機／平板／桌面全平台氣泡側欄同響應式適配，並納入 `LoginAccountAdapter` 自癒同首頁搜尋列修復（保留快取）。
 - **3.12.1** —— 根因修復更新檢查器問題：API 加 `?per_page=10`（約 26 KB gzip）並放寬逾時至 `10s`；移除背景覆查誤關彈窗同加在途去重；`HTTP 403/429` 限流即時止損並改走免配額 `/releases/latest` 重定向回退；回前台節流縮至 `15 分鐘`；補齊預發佈版本比較（保留快取）。
+- **3.12.2** — 全面優化介面翻譯排程同吞吐（P0–P3）：將 700ms 尾隨防抖改成 `250ms` 真節流，並用連續流水線 Worker 池同四級有界 LIFO 佇列（標題／UI > 暱稱 > 預熱上限 3 路）取代整窗鎖；`auto` 實時介面直連高速 `Index-Translate-2B`（`10s` 逾時、`4s` 完整句探活、首錯即時 `2B` 救援），加入內置微批 JSON（可見 6／預熱 8 條）同自動回退；推薦流同熱門流加入尾部同下一頁標題預譯；全站 201 處動態插值 `uiTx` 改用 `uiTxP`，並改成髒標記 `4s` 防抖加切背景落盤；加入評論／動態富文本合段佔位符翻譯、獨立 `interactive`（12）同 `background`（6）連線池、`AsyncSemaphore` 限流、`txCachedOnly` 唯讀彈幕查表、`3s` 步長預譯同增量分段入譯（快取保留）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

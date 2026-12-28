@@ -90,7 +90,7 @@ class WebDav {
     try {
       client = await _connect(config);
     } catch (e) {
-      SmartDialog.showToast(uiTx('备份失败，请检查配置: $e'));
+      SmartDialog.showToast(uiTxP('备份失败，请检查配置: {0}', [e]));
       return;
     }
     try {
@@ -101,7 +101,7 @@ class WebDav {
       await client.write(path, utf8.encode(data));
       SmartDialog.showToast(uiTx('备份成功'));
     } catch (e) {
-      SmartDialog.showToast(uiTx('备份失败: $e'));
+      SmartDialog.showToast(uiTxP('备份失败: {0}', [e]));
     }
   }
 
@@ -111,7 +111,7 @@ class WebDav {
     try {
       client = await _connect(config);
     } catch (e) {
-      SmartDialog.showToast(uiTx('恢复失败，请检查配置: $e'));
+      SmartDialog.showToast(uiTxP('恢复失败，请检查配置: {0}', [e]));
       return;
     }
     try {
@@ -126,7 +126,7 @@ class WebDav {
       await GStorage.importAllSettings(utf8.decode(data));
       SmartDialog.showToast(uiTx('恢复成功'));
     } catch (e) {
-      SmartDialog.showToast(uiTx('恢复失败: $e'));
+      SmartDialog.showToast(uiTxP('恢复失败: {0}', [e]));
     }
   }
 }

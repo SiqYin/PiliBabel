@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.12.1
+## Değişiklik günlüğü: 2.6.x → 3.12.2
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -170,6 +170,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.11.5** — `LoginAccountAdapter` içindeki hatalı Hive alan sayısının (`writeByte(6)` → `writeByte(5)`) yol açtığı soğuk başlatma beyaz ekranı için acil düzeltme; kayıpsız `account.hive` kendi kendini onarma ve katı ön-sürüm güncelleme filtresi eklendi (önbellek korunur).
 - **3.12.0** — Büyük Material You (M3 Expressive) baloncuk arayüzü ve genel animasyon yenilemesi (Material You renk paleti ve tüm özellikler korundu): varsayılan açık yüzen baloncuk alt çubuk, parabolik "görünmez duvar" daralma/açılma fiziği, tek katmanlı 1:1 geçiş ve sabitlenen etkin sekme göstergesi; *Ayarlar → Düzen Stili ve Hareket* (PiliBabel/PiliPlus klasik, Tam/Azaltılmış/Kapalı, önizleme) ve düşük donanımda otomatik baloncuk uyarısı; `Pref.videoTitleFull` bağlı çeviri metni genişletmesi, kesilme düzeltmeleri, telefon/tablet/masaüstü çoklu platform uyumu, `LoginAccountAdapter` kurtarma ve ana sayfa arama çubuğu düzeltmesi (önbellek korunur).
 - **3.12.1** — Güncelleme denetleyicisi kök düzeltmeleri: `?per_page=10` (~26 KB gzip) ve `10s` Dio zaman aşımı, 10 sn başlangıç tekrarının açık pencereyi kapatması engellendi (çift istek önleme), `HTTP 403/429` sınırında anında durdurma ve `/releases/latest` yönlendirme yedeği, `15 dk` aralık ve SemVer ön-sürüm karşılaştırması (önbellek korunur).
+- **3.12.2** — UI çeviri zamanlayıcısı, aktarım hızı, önbellek hijyeni, zengin metin birleştirme ve danmaku hattında kapsamlı yenileme (P0–P3): `250ms` periyodik throttle, 4 katmanlı sınırlı LIFO kuyruklarıyla (başlıklar/UI > takma adlar > precache maks. 3) sürekli worker havuzu, `auto` canlı UI için hızlı `Index-Translate-2B` (`10s` zaman aşımı, `4s` tam cümle testi, anında `2B` kurtarma), geri dönüşlü mikro-toplu JSON (6/8), akış başlıklarını ön çevirme, 201 dinamik `uiTx` çağrısının tümünün `uiTxP`ye taşınması, dirty bayraklı `4s` + arka plan kaydı, `RichTextTranslationMerger`, ayrılmış `interactive` (12) ve `background` (6) HTTP havuzları, `AsyncSemaphore`, `txCachedOnly`, `3s` ileri bakış ve artımlı bölüm ön çevirisi (önbellek korunur).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

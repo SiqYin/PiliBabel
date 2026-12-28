@@ -264,7 +264,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
             Obx(() {
               final count = _controller.count.value;
               return count != -1
-                  ? Text(uiTx('相关回复共${NumUtils.numFormat(count)}条'),
+                  ? Text(uiTxP('相关回复共{0}条', [NumUtils.numFormat(count)]),
                       style: const TextStyle(fontSize: 13),
                     )
                   : const SizedBox.shrink();

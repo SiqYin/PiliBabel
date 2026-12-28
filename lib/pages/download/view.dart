@@ -357,7 +357,7 @@ class _DownloadPageState extends State<DownloadPage>
       ...folders.map(
         (folder) => CustomPopupMenuItem<void>(
           height: 38,
-          child: Text(uiTx('添加到「${folder.title}」'),
+          child: Text(uiTxP('添加到「{0}」', [folder.title]),
             style: const TextStyle(fontSize: 13),
           ),
           onTap: () async {
@@ -365,7 +365,7 @@ class _DownloadPageState extends State<DownloadPage>
               [entry.cid],
               [folder.id],
             );
-            SmartDialog.showToast(uiTx('已添加到「${folder.title}」'));
+            SmartDialog.showToast(uiTxP('已添加到「{0}」', [folder.title]));
           },
         ),
       ),
@@ -702,7 +702,7 @@ class _DownloadPageState extends State<DownloadPage>
                           Tab(
                             child: Obx(
                               () => Text(
-                                uiTx('文件夹(${_controller.folders.length})'),
+                                uiTxP('文件夹({0})', [_controller.folders.length]),
                               ),
                             ),
                           ),
@@ -941,7 +941,7 @@ class _DownloadPageState extends State<DownloadPage>
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(left: 12, bottom: 7),
-                      child: Text(uiTx('正在缓存 (${_downloadService.waitDownloadQueue.length})'),
+                      child: Text(uiTxP('正在缓存 ({0})', [_downloadService.waitDownloadQueue.length]),
                       ),
                     ),
                     SizedBox(

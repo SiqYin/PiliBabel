@@ -258,7 +258,7 @@ class SearchPanelController<R extends SearchNumData<T>, T>
     if (result != null) {
       keywords.value = result;
       setState(() {});
-      SmartDialog.showToast(uiTx('已更新$title'));
+      SmartDialog.showToast(uiTxP('已更新{0}', [uiTx(title)]));
     }
   }
 
@@ -269,7 +269,7 @@ class SearchPanelController<R extends SearchNumData<T>, T>
     if (getBack) Get.back();
     SmartDialog.dismiss();
     if (label != null) {
-      SmartDialog.showToast(uiTx("「$label」的筛选结果"));
+      SmartDialog.showToast(uiTxP('「{0}」的筛选结果', [uiTx(label)]));
     }
     SmartDialog.showLoading(msg: 'loading');
     onReload().whenComplete(SmartDialog.dismiss);

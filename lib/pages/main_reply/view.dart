@@ -171,7 +171,7 @@ class _MainReplyPageState extends State<MainReplyPage>
             // 请求成功但没有条目 = 确实没有评论，不是加载失败，不给重试按钮
             : EmptyPlaceholder(
                 msg: _controller.count.value > 0
-                    ? uiTx('${NumUtils.numFormat(_controller.count.value)}条评论')
+                    ? uiTxP('{0}条评论', [NumUtils.numFormat(_controller.count.value)])
                     : uiTx('0条评论'),
               ),
       Error(:final errMsg) => HttpError(
@@ -193,7 +193,7 @@ class _MainReplyPageState extends State<MainReplyPage>
             Obx(
               () {
                 final count = _controller.count.value;
-                return Text(uiTx('${count == -1 ? 0 : NumUtils.numFormat(count)}条回复'),
+                return Text(uiTxP('{0}条回复', [count == -1 ? 0 : NumUtils.numFormat(count)]),
                 );
               },
             ),

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.12.1
+## Tarihin canje-canje: 2.6.x → 3.12.2
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.11.5** — Gyaran gaggawa na farin allo lokacin buɗe manhaja saboda rashin daidaituwar adadin filayen Hive a `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), tare da gyaran `account.hive` ba tare da asarar bayanai ba da matakin tace sabuntawar gwaji mai tsauri (cache yana nan).
 - **3.12.0** — Babban gyaran UI na kumfa na Material You (M3 Expressive) da motsi a duk manhaja (tsarin launin Material You da duk fasaloli suna nan): sandar ƙasa mai yawo a buɗe ta tsoho tare da matsewa/faɗaɗawa mai siffar "bango marar ganuwa", sauyi 1:1 mai Layer ɗaya da mai nuna shafi mai kulle; *Saituna → Salon Tsari & Motsi* (PiliBabel/PiliPlus na gargajiya, Cikakke/Rage/Kashe, samfoti) da saƙon kumfa na atomatik a ƙananan na'urori; faɗaɗa fassarar rubutu da ke alaƙa da `Pref.videoTitleFull`, gyaran yankewar rubutu, daidaiton waya/allon kwamfuta/tebur, farfaɗo da `LoginAccountAdapter` da gyaran sandar bincike (cache yana nan).
 - **3.12.1** — Gyaran tushen mai duba sabuntawa: ƙara `?per_page=10` (~26 KB gzip) da `10s` Dio timeout, hana gwajin 10s rufe tagar da ke buɗe, dakatarwa nan take akan `HTTP 403/429` tare da `/releases/latest` redirect, tazarar `15 min` da kwatancen SemVer (cache yana nan).
+- **3.12.2** — Cikakken gyara na tsarin fassarar UI, gudu, cache, haɗa rubutu mai wadata, da raba bututun danmaku (P0–P3): `250ms` periodic throttle, continuous worker pool mai layukan LIFO guda 4 (taken/UI > sunaye > precache iyaka 3), saurin `Index-Translate-2B` ga live UI a `auto` (timeout `10s`, gwajin cikakkiyar jumla `4s`, ceto na gaggawa zuwa `2B`), micro-batch JSON (6/8) tare da madadin, rigakafin fassarar take a `RcmdController` da `HotController`, mayar da kiran `uiTx` masu canzawa 201 zuwa `uiTxP`, ajiye na `4s` tare da dirty flag da background flush, `RichTextTranslationMerger`, raba HTTP pools `interactive` (12) da `background` (6), `AsyncSemaphore`, `txCachedOnly`, `3s`-stride lookahead da ƙarin fassarar sashi (an kiyaye cache).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

@@ -148,7 +148,7 @@ class _ListEditorDialogState extends State<ListEditorDialog> {
   }
 
   void _showDuplicateToast() {
-    SmartDialog.showToast(uiTx('该${widget.itemLabel}已存在'));
+    SmartDialog.showToast(uiTxP('该{0}已存在', [uiTx(widget.itemLabel)]));
   }
 
   /// 两个错误集合按槽位独立清理：
@@ -239,7 +239,7 @@ class _ListEditorDialogState extends State<ListEditorDialog> {
                 autofocus: true,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: widget.searchHint ?? uiTx('筛选${widget.itemLabel}'),
+                  hintText: widget.searchHint ?? uiTxP('筛选{0}', [uiTx(widget.itemLabel)]),
                   isDense: true,
                   suffixIcon: _searchController.text.isEmpty
                       ? null
@@ -293,7 +293,7 @@ class _ListEditorDialogState extends State<ListEditorDialog> {
                 child: Center(
                   child: Text(
                     _items.isEmpty
-                        ? uiTx('暂无${widget.itemLabel}')
+                        ? uiTxP('暂无{0}', [uiTx(widget.itemLabel)])
                         : uiTx('没有匹配的结果'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.outline,

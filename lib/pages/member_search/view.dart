@@ -116,7 +116,7 @@ class _MemberSearchPageState extends State<MemberSearchPage> {
                   ? const SizedBox.shrink()
                   : Align(
                       alignment: const Alignment(0, -0.5),
-                      child: Text(uiTx('搜索「${_controller.uname}」的动态、视频'),
+                      child: Text(uiTxP('搜索「{0}」的动态、视频', [_controller.uname]),
                         textAlign: TextAlign.center,
                       ),
                     ),

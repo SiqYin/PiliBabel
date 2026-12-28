@@ -55,7 +55,7 @@ Future<void> importFromClipBoard<T>(
       json = jsonDecode(text);
       formatText = Utils.jsonEncoder.convert(json);
     } catch (e) {
-      SmartDialog.showToast(uiTx('解析json失败：$e'));
+      SmartDialog.showToast(uiTxP('解析json失败：{0}', [e]));
       return;
     }
     bool? executeImport;
@@ -81,7 +81,7 @@ Future<void> importFromClipBoard<T>(
             result.render(renderer);
           }
           return AlertDialog(
-            title: Text(uiTx('是否导入如下$title？')),
+            title: Text(uiTxP('是否导入如下{0}？', [uiTx(title)])),
             content: SingleChildScrollView(
               child: Text.rich(renderer.span!),
             ),
@@ -106,7 +106,7 @@ Future<void> importFromClipBoard<T>(
         await onImport(json);
         SmartDialog.showToast(uiTx('导入成功'));
       } catch (e) {
-        SmartDialog.showToast(uiTx('导入失败：$e'));
+        SmartDialog.showToast(uiTxP('导入失败：{0}', [e]));
       }
     }
   } else {
@@ -128,14 +128,14 @@ Future<void> importFromLocalFile<T>({
     try {
       json = jsonDecode(data);
     } catch (e) {
-      SmartDialog.showToast(uiTx('解析json失败：$e'));
+      SmartDialog.showToast(uiTxP('解析json失败：{0}', [e]));
       return;
     }
     try {
       await onImport(json);
       SmartDialog.showToast(uiTx('导入成功'));
     } catch (e) {
-      SmartDialog.showToast(uiTx('导入失败：$e'));
+      SmartDialog.showToast(uiTxP('导入失败：{0}', [e]));
     }
   }
 }
@@ -152,7 +152,7 @@ void importFromInput<T>(
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(uiTx('输入$title')),
+      title: Text(uiTxP('输入{0}', [uiTx(title)])),
       constraints: Style.dialogFixedConstraints,
       content: TextFormField(
         key: key,
@@ -216,7 +216,7 @@ Future<void> showImportExportDialog<T>(
     const style = TextStyle(fontSize: 15);
     return SimpleDialog(
       clipBehavior: .hardEdge,
-      title: Text(uiTx('导入/导出$title')),
+      title: Text(uiTxP('导入/导出{0}', [uiTx(title)])),
       children: [
         DialogOption(
           child: Text(uiTx('导出至剪贴板'), style: style),

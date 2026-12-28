@@ -125,7 +125,7 @@ CoverTranslateButton(cover: liveItem.roomCover!),
             style: const TextStyle(fontSize: 11, color: Colors.white),
           ),
           if (liveItem.textSmall case final textSmall?)
-            Text(uiTx('$textSmall围观'),
+            Text(uiTxP('{0}围观', [textSmall]),
               style: const TextStyle(fontSize: 11, color: Colors.white),
             ),
         ],

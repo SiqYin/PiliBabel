@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.12.1
+## Histórico de alterações: 2.6.x → 3.12.2
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.11.5** — Correção emergencial da tela branca na inicialização causada pela contagem de campos Hive em `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), com autorrecuperação sem perdas de `account.hive` e filtragem estrita de pré-lançamentos (cache mantido).
 - **3.12.0** — Grande reformulação Material You (M3 Expressive) em bolhas e animações globais (mantendo a paleta Material You e todas as funções): barra inferior flutuante ativada por padrão com recolhimento/expansão parabólica de «parede invisível», morphing contínuo 1:1 em camada única e indicador ativo travado por índice normalizado; *Configurações → Estilo e animações* (PiliBabel/PiliPlus clássico, Completo/Reduzido/Desativado, prévia) e aviso automático em aparelhos básicos; expansão de textos traduzidos ligada a `Pref.videoTitleFull`, correções de corte, adaptação multiplataforma celular/tablet/desktop, recuperação de `LoginAccountAdapter` e barra de busca (cache mantido).
 - **3.12.1** — Correção definitiva do verificador de atualizações: `?per_page=10` (~26 KB gzip) e timeout Dio de `10s`, impede que a nova tentativa de 10 s feche o diálogo ativo (com deduplicação), interrompe em `HTTP 403/429` com fallback de redirecionamento `/releases/latest`, reduz o intervalo para `15 min` e adiciona ordenação SemVer de pré-lançamentos (cache mantido).
+- **3.12.2** — Reformulação completa do agendador de tradução da UI, taxa de transferência, cache, fusão de texto rico e isolamento do danmaku (P0–P3): throttle periódico de `250ms`, pool contínuo de workers com filas LIFO limitadas de 4 níveis (títulos/UI > apelidos > precache máx. 3), `Index-Translate-2B` rápido para UI ao vivo no modo `auto` (timeout `10s`, sonda de frase completa `4s`, resgate imediato `2B`), micro-lotes JSON (6/8) com fallback, pré-tradução de títulos em `RcmdController` e `HotController`, migração das 201 chamadas dinâmicas `uiTx` para `uiTxP`, gravação `4s` com flag dirty e em segundo plano, `RichTextTranslationMerger`, pools HTTP isolados `interactive` (12) e `background` (6), `AsyncSemaphore`, consulta `txCachedOnly`, antecipação de `3s` e pré-tradução incremental por segmento (cache preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

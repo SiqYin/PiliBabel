@@ -606,7 +606,7 @@ class _AudioPageState extends State<AudioPage> {
                       spacing: 12,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(uiTx('播放倍速(${_controller.speed})')),
+                        Text(uiTxP('播放倍速({0})', [_controller.speed])),
                         Slider(
                           padding: EdgeInsets.zero,
                           min: 0.5,

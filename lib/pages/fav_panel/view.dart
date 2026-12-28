@@ -71,7 +71,7 @@ class _FavPanelState extends State<FavPanel> {
                         : const Icon(Icons.lock_outline),
                     minLeadingWidth: 0,
                     title: Text(uiTx(item.title)),
-                    subtitle: Text(uiTx('${item.mediaCount}个内容 . ${BiliUtils.isPublicFavText(item.attr)}'),
+                    subtitle: Text(uiTxP('{0}个内容 . {1}', [item.mediaCount, uiTx(BiliUtils.isPublicFavText(item.attr))]),
                     ),
                     trailing: Transform.scale(
                       scale: 0.9,

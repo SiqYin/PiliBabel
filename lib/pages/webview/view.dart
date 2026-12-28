@@ -182,7 +182,7 @@ document.addEventListener('click', function(e) {
       return webview;
     } catch (e) {
       if (kDebugMode) debugPrint('Linux Webview open error: $e');
-      SmartDialog.showToast(uiTx('无法启动网页窗口: $e'));
+      SmartDialog.showToast(uiTxP('无法启动网页窗口: {0}', [e]));
       return null;
     }
   }
@@ -585,7 +585,7 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                             }
                             final url = request.url.toString();
                             return AlertDialog(
-                              title: Text(uiTx('下载文件: $suggestedFilename ?'),
+                              title: Text(uiTxP('下载文件: {0} ?', [suggestedFilename]),
                                 style: const TextStyle(fontSize: 18),
                               ),
                               content: SelectionText(url),
@@ -605,7 +605,7 @@ document.styleSheets[0].insertRule('#app__display-area > div.control-panel {disp
                                     Get.back();
                                     PageUtils.launchURL(url);
                                   },
-                                  child: Text(uiTx('确定 ($fileSize)')),
+                                  child: Text(uiTxP('确定 ({0})', [fileSize])),
                                 ),
                               ],
                             );

@@ -448,7 +448,7 @@ class _PayCoinsPageState extends State<PayCoinsPage>
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Center(
-                    child: Text(uiTx('经验值+$gainExp（今日$todayExp/50）'),
+                    child: Text(uiTxP('经验值+{0}（今日{1}/50）', [gainExp, todayExp]),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.75),
                         fontSize: 12,

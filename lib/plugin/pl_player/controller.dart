@@ -2672,7 +2672,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
             },
           );
         } else if (event.startsWith('Could not open codec')) {
-          SmartDialog.showToast(uiTx('无法加载解码器, $event，可能会切换至软解'));
+          SmartDialog.showToast(uiTxP('无法加载解码器, {0}，可能会切换至软解', [event]));
         } else if (!onlyPlayAudio.value) {
           if (event.startsWith("error running") ||
               event.startsWith("Failed to open .") ||

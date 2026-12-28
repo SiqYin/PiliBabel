@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.12.1
+## Talaan ng pagbabago: 2.6.x → 3.12.2
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -170,6 +170,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.11.5** — Agarang hotfix para sa puting screen sa cold start na dulot ng maling bilang ng Hive field sa `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), na may walang-bawas na self-healing ng `account.hive` at mahigpit na filter sa pre-release update (pinanatili ang cache).
 - **3.12.0** — Malaking pag-upgrade sa Material You (M3 Expressive) bubble UI at pandaigdigang motion (nananatili ang buong Material You palette at lahat ng feature): naka-on nang default ang floating bubble bottom bar na may parabolic "invisible wall" collapse/expand, single-layer 1:1 morph at nakakandadong active indicator; *Settings → Layout Style & Motion* (PiliBabel/PiliPlus classic, Full/Reduced/Off, preview) at auto-Reduced bubble prompt sa low-spec device; pagpapalawak ng translated text na nakaugnay sa `Pref.videoTitleFull`, pag-ayos ng clipping, cross-platform na adaptasyon sa phone/tablet/desktop, `LoginAccountAdapter` recovery at home search bar fix (pinanatili ang cache).
 - **3.12.1** — Malalim na ayos sa update checker: nagdagdag ng `?per_page=10` (~26 KB gzip) at `10s` Dio timeout, pinigilan ang 10s startup retry na magsara ng bukas na dialog (may deduplication), agarang hinto sa `HTTP 403/429` na may `/releases/latest` redirect fallback, `15 min` throttle at SemVer pre-release comparison (pinanatili ang cache).
+- **3.12.2** — Malawakang pag-update sa UI translation scheduler, bilis, cache hygiene, rich-text merge, at danmaku pipeline (P0–P3): `250ms` periodic throttle, tuloy-tuloy na worker pool na may 4-tier bounded LIFO queues (mga pamagat/UI > mga palayaw > precache max 3), mabilis na `Index-Translate-2B` para sa live UI sa `auto` (`10s` timeout, `4s` full-sentence probe, agarang `2B` fallback), micro-batch JSON (6/8) na may fallback, pre-translation ng mga pamagat sa `RcmdController` at `HotController`, paglipat ng 201 dynamic `uiTx` calls sa `uiTxP`, dirty-flagged `4s` debounced + background persist, `RichTextTranslationMerger` para sa komento/dynamics, hiwalay na `interactive` (12) at `background` (6) HTTP pools, `AsyncSemaphore`, `txCachedOnly` danmaku lookup, `3s`-stride lookahead, at incremental segment pre-translation (nananatili ang cache).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

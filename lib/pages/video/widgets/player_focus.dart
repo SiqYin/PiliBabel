@@ -184,7 +184,7 @@ class PlayerFocus extends StatelessWidget {
           final speed = isDigit1 ? 1.0 : 2.0;
           // 无条件走手动调速：锁定态下即使速度相同也需要解除锁定
           plPlayerController.setManualPlaybackSpeed(speed);
-          SmartDialog.showToast(uiTx('${speed}x播放'));
+          SmartDialog.showToast(uiTxP('{0}x播放', [speed]));
         }
         return true;
       }

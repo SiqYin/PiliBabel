@@ -455,7 +455,7 @@ CoverTranslateButton(cover: e.cover),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      Text(uiTx('${NumUtils.numFormat(vote.joinNum)}人参与'),
+                      Text(uiTxP('{0}人参与', [NumUtils.numFormat(vote.joinNum)]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

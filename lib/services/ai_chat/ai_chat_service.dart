@@ -42,25 +42,41 @@ class AiPromptTemplate {
       AiPromptTemplate(name: json['name'] ?? '', prompt: json['prompt'] ?? '');
 }
 
+/// 流式请求的连接池隔离等级：
+/// - [interactive]：界面可见文本、搜索词、AI 对话（独立 12 连接池，低延迟优先）；
+/// - [background]：字幕与弹幕批量预翻译（独立 6 连接池，与界面翻译物理隔离，
+///   连接错误重置时也互不干扰）。
+enum AiStreamPool { interactive, background }
+
 class AiChatService {
-  static Dio? _sharedStreamDio;
+  static Dio? _sharedInteractiveDio;
+  static Dio? _sharedBackgroundDio;
   // 应用生命周期内的全局网络变化监听，用于在切网时重建连接池。
   // ignore: cancel_subscriptions
   static StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
   /// 直连流式请求共享 Keep-Alive 客户端，避免逐条翻译重复 TCP+TLS 握手。
   /// 每条请求的超时通过局部 [Options] 传入，绝不改写共享 `client.options`。
-  static Dio _getSharedStreamClient() {
-    final existing = _sharedStreamDio;
+  static Dio _getSharedStreamClient([
+    AiStreamPool pool = AiStreamPool.interactive,
+  ]) {
+    final isBackground = pool == AiStreamPool.background;
+    final existing = isBackground
+        ? _sharedBackgroundDio
+        : _sharedInteractiveDio;
     if (existing != null) return existing;
     final dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 15)))
       ..httpClientAdapter = IOHttpClientAdapter(
         createHttpClient: () => HttpClient()
           ..connectionTimeout = const Duration(seconds: 15)
           ..idleTimeout = const Duration(seconds: 30)
-          ..maxConnectionsPerHost = 12,
+          ..maxConnectionsPerHost = isBackground ? 6 : 12,
       );
-    _sharedStreamDio = dio;
+    if (isBackground) {
+      _sharedBackgroundDio = dio;
+    } else {
+      _sharedInteractiveDio = dio;
+    }
     if (_connectivitySub == null) {
       try {
         _connectivitySub = Connectivity().onConnectivityChanged.listen((_) {
@@ -73,11 +89,18 @@ class AiChatService {
     return dio;
   }
 
-  /// 关闭并重建直连流式连接池（网络切换或发生连接级错误时调用）。
-  static void resetStreamClient() {
-    final old = _sharedStreamDio;
-    _sharedStreamDio = null;
-    if (old != null) old.close(force: true);
+  /// 关闭并重建直连流式连接池（传 null 时同时重建交互池与后台池）。
+  static void resetStreamClient([AiStreamPool? pool]) {
+    if (pool == null || pool == AiStreamPool.interactive) {
+      final old = _sharedInteractiveDio;
+      _sharedInteractiveDio = null;
+      if (old != null) old.close(force: true);
+    }
+    if (pool == null || pool == AiStreamPool.background) {
+      final old = _sharedBackgroundDio;
+      _sharedBackgroundDio = null;
+      if (old != null) old.close(force: true);
+    }
   }
 
   static Dio _subtitleProxyClient(SubtitleTranslationProxy proxy) {
@@ -313,6 +336,7 @@ class AiChatService {
     Duration? receiveTimeout,
     SubtitleTranslationProxy? subtitleProxy,
     CancelToken? cancelToken,
+    AiStreamPool pool = AiStreamPool.interactive,
   }) async* {
     final baseUrl = _baseUrl(apiUrl);
     if (baseUrl.isEmpty) throw Exception(uiTx('请先配置 API 地址'));
@@ -327,7 +351,7 @@ class AiChatService {
     )..responseType = ResponseType.stream;
     final useShared = subtitleProxy == null;
     final client = useShared
-        ? _getSharedStreamClient()
+        ? _getSharedStreamClient(pool)
         : _subtitleProxyClient(subtitleProxy);
     if (!useShared) {
       client.options
@@ -354,7 +378,7 @@ class AiChatService {
         if (e.type == DioExceptionType.connectionError ||
             e.type == DioExceptionType.connectionTimeout ||
             e.type == DioExceptionType.sendTimeout) {
-          resetStreamClient();
+          resetStreamClient(pool);
         }
       } else {
         client.close(force: true);
@@ -416,7 +440,7 @@ class AiChatService {
           (e.type == DioExceptionType.connectionError ||
               e.type == DioExceptionType.connectionTimeout ||
               e.type == DioExceptionType.sendTimeout)) {
-        resetStreamClient();
+        resetStreamClient(pool);
       }
       throw await _requestError(url, e);
     } finally {

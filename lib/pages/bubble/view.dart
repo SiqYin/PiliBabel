@@ -138,7 +138,7 @@ class _BubblePageState extends State<BubblePage>
           if (tribeName == null) {
             return const SizedBox.shrink();
           }
-          return Text(uiTx('$tribeName小站'));
+          return Text(uiTxP('{0}小站', [tribeName]));
         }),
       ),
       body: Padding(

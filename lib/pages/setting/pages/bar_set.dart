@@ -71,7 +71,7 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text(uiTx('$title编辑')),
+        title: Text(uiTxP('{0}编辑', [uiTx(title)])),
         actions: [
           TextButton(onPressed: onReset, child: Text(uiTx('重置'))),
           TextButton(onPressed: saveEdit, child: Text(uiTx('保存'))),

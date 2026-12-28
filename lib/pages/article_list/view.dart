@@ -169,12 +169,12 @@ CoverTranslateButton(cover: item.imageUrl),
                   Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: uiTx('${NumUtils.numFormat(item.articlesCount)}篇专栏'),
+                        TextSpan(text: uiTxP('{0}篇专栏', [NumUtils.numFormat(item.articlesCount)]),
                         ),
                         divider,
-                        TextSpan(text: uiTx('${NumUtils.numFormat(item.words)}个字')),
+                        TextSpan(text: uiTxP('{0}个字', [NumUtils.numFormat(item.words)])),
                         divider,
-                        TextSpan(text: uiTx('${NumUtils.numFormat(item.read)}次阅读')),
+                        TextSpan(text: uiTxP('{0}次阅读', [NumUtils.numFormat(item.read)])),
                       ],
                       style: style,
                     ),
@@ -182,10 +182,10 @@ CoverTranslateButton(cover: item.imageUrl),
                   Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: uiTx('${DateFormatUtils.dateFormat(item.updateTime)}更新'),
+                        TextSpan(text: uiTxP('{0}更新', [DateFormatUtils.dateFormat(item.updateTime)]),
                         ),
                         divider,
-                        TextSpan(text: uiTx('文集号: ${item.id}')),
+                        TextSpan(text: uiTxP('文集号: {0}', [item.id])),
                       ],
                       style: style,
                     ),

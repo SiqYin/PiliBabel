@@ -394,7 +394,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
               final count = _controller.count.value;
               return count == null
                   ? const SizedBox.shrink()
-                  : Text(uiTx('${NumUtils.numFormat(count)}条点评'),
+                  : Text(uiTxP('{0}条点评', [NumUtils.numFormat(count)]),
                       style: const TextStyle(fontSize: 13),
                     );
             },

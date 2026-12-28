@@ -99,7 +99,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           _SectionTitle('基础设置', theme),
           ListTile(
             title: Text(uiTx('时间阈值')),
-            subtitle: Text(uiTx('合并时间差在 ${_windowSeconds.round()} 秒以内的相似弹幕')),
+            subtitle: Text(uiTxP('合并时间差在 {0} 秒以内的相似弹幕', [_windowSeconds.round()])),
             trailing: Text(
               '${_windowSeconds.round()}s',
               style: TextStyle(color: theme.colorScheme.primary, fontSize: 16),
@@ -227,7 +227,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           ),
           ListTile(
             title: Text(uiTx('数量标记门槛')),
-            subtitle: Text(uiTx('仅当数量大于 ${_markThreshold.round()} 时显示标记')),
+            subtitle: Text(uiTxP('仅当数量大于 {0} 时显示标记', [_markThreshold.round()])),
             trailing: Text(
               '> ${_markThreshold.round()}',
               style: TextStyle(color: theme.colorScheme.primary, fontSize: 16),
@@ -263,7 +263,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           if (_enlarge) ...[
             ListTile(
               title: Text(uiTx('字体放大门槛')),
-              subtitle: Text(uiTx('重复 ${_enlargeThreshold.round()} 条以上开始放大')),
+              subtitle: Text(uiTxP('重复 {0} 条以上开始放大', [_enlargeThreshold.round()])),
               trailing: Text(
                 '${_enlargeThreshold.round()}',
                 style: TextStyle(color: theme.colorScheme.primary, fontSize: 16),
@@ -288,7 +288,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
             ),
             ListTile(
               title: Text(uiTx('放大速度')),
-              subtitle: Text(uiTx('对数底数 ${_enlargeLogBase.round()}（越小放大越快）')),
+              subtitle: Text(uiTxP('对数底数 {0}（越小放大越快）', [_enlargeLogBase.round()])),
               trailing: Text(
                 '${_enlargeLogBase.round()}',
                 style: TextStyle(color: theme.colorScheme.primary, fontSize: 16),
@@ -365,7 +365,7 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           ),
           ListTile(
             title: Text(uiTx('代表性百分位')),
-            subtitle: Text(uiTx('合并后弹幕时间取该组前 ${_representativePercent.round()}% 位置的代表弹幕'),
+            subtitle: Text(uiTxP('合并后弹幕时间取该组前 {0}% 位置的代表弹幕', [_representativePercent.round()]),
             ),
             trailing: Text(
               '${_representativePercent.round()}%',

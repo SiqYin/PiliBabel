@@ -516,7 +516,7 @@ CoverTranslateButton(cover: opus.cover),
                           crossAxisAlignment: .start,
                           children: [
                             Text(uiTxTight(opus.title!)),
-                            Text(uiTx('${opus.authorName} · ${opus.statView ?? 0}阅读'),
+                            Text(uiTxP('{0} · {1}阅读', [opus.authorName, opus.statView ?? 0]),
                               style: TextStyle(
                                 fontSize: 13,
                                 color: colorScheme.outline,
@@ -550,7 +550,7 @@ CoverTranslateButton(cover: opus.cover),
                           crossAxisAlignment: .start,
                           children: [
                             Text(vote.desc!),
-                            Text(uiTx('${vote.joinNum}人参与'),
+                            Text(uiTxP('{0}人参与', [vote.joinNum]),
                               style: TextStyle(
                                 fontSize: 13,
                                 color: colorScheme.outline,
@@ -631,7 +631,7 @@ CoverTranslateButton(cover: e.cover),
                                       ),
                                     ),
                                   if (e.price?.isNotEmpty == true)
-                                    Text(uiTx('${e.price!}起'),
+                                    Text(uiTxP('{0}起', [e.price!]),
                                       style: TextStyle(
                                         fontSize: 13,
                                         color: colorScheme.outline,
@@ -779,7 +779,7 @@ CoverTranslateButton(cover: e.cover),
                 );
               }
 
-              return Text(uiTx('不支持的类型 (${element.paraType})'),
+              return Text(uiTxP('不支持的类型 ({0})', [element.paraType]),
                 style: const TextStyle(
                   fontWeight: .bold,
                   color: Colors.red,

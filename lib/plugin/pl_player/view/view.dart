@@ -1177,7 +1177,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     child: Text(
                       "${speed}X",
                       style: const TextStyle(color: Colors.white, fontSize: 13),
-                      semanticsLabel: uiTx("$speed倍速"),
+                      semanticsLabel: uiTxP("{0}倍速", [speed]),
                     ),
                   ),
                 )
@@ -1188,7 +1188,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             child: Text(
               "${plPlayerController.playbackSpeed}X",
               style: const TextStyle(color: Colors.white, fontSize: 13),
-              semanticsLabel: uiTx("${plPlayerController.playbackSpeed}倍速"),
+              semanticsLabel: uiTxP("{0}倍速", [plPlayerController.playbackSpeed]),
             ),
           ),
         ),
@@ -1233,7 +1233,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         ..currentVideoQa.value = newQa
                         ..updatePlayer();
 
-                      SmartDialog.showToast(uiTx("画质已变为：${newQa.desc}"));
+                      SmartDialog.showToast(uiTxP('画质已变为：{0}', [uiTx(newQa.desc)]));
 
                       // update
                       videoDetailController.persistVideoQa(quality);

@@ -57,7 +57,7 @@ class _SearchUserPanelState
             Expanded(
               child: Obx(
                 () => Text(
-                  uiTx('排序: ${controller.userOrderType!.value.label}'),
+                  uiTxP('排序: {0}', [uiTx(controller.userOrderType!.value.label)]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: theme.colorScheme.outline),
@@ -68,7 +68,7 @@ class _SearchUserPanelState
             Expanded(
               child: Obx(
                 () => Text(
-                  uiTx('用户类型: ${controller.userType!.value.label}'),
+                  uiTxP('用户类型: {0}', [uiTx(controller.userType!.value.label)]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: theme.colorScheme.outline),

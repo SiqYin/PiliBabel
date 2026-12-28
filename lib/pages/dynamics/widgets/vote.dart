@@ -251,7 +251,7 @@ class _VotePanelState extends State<VotePanel> {
             spacing: 10,
             runSpacing: 5,
             children: [
-              Text(uiTx('至 ${DateFormatUtils.format(_voteInfo.endTime, format: DateFormatUtils.longFormatDs)}'),
+              Text(uiTxP('至 {0}', [DateFormatUtils.format(_voteInfo.endTime, format: DateFormatUtils.longFormatDs)]),
               ),
               Text.rich(
                 TextSpan(

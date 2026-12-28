@@ -322,7 +322,7 @@ CoverTranslateButton(cover: item.cover!),
               if (!isLandscape) ...desc(),
               const SizedBox(height: 5),
               Expanded(
-                child: Text(uiTx('简介：${item.evaluate}'),
+                child: Text(uiTxP('简介：{0}', [uiTx(item.evaluate ?? '')]),
                   style: TextStyle(fontSize: 13, color: colorScheme.outline),
                 ),
               ),

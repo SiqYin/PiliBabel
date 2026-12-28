@@ -100,7 +100,7 @@ class FollowItem extends StatelessWidget {
                       ),
                     if (!GlobalData().remarkReplaceName &&
                         remarkOf(item.mid) != null)
-                      Text(uiTx('备注：${remarkOf(item.mid)}'),
+                      Text(uiTxP('备注：{0}', [remarkOf(item.mid)]),
                         maxLines: 1,
                         overflow: .ellipsis,
                         style: TextStyle(

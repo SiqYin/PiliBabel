@@ -390,7 +390,7 @@ class AuthorPanel extends StatelessWidget {
                   minLeadingWidth: 0,
                 ),
               ListTile(
-                title: Text(uiTx('临时屏蔽：${moduleAuthor.name}'),
+                title: Text(uiTxP('临时屏蔽：{0}', [moduleAuthor.name]),
                   style: theme.textTheme.titleSmall,
                 ),
                 leading: const Icon(Icons.visibility_off_outlined, size: 19),
@@ -412,7 +412,7 @@ class AuthorPanel extends StatelessWidget {
                 minLeadingWidth: 0,
               ),
               ListTile(
-                title: Text(uiTx('永久屏蔽：${moduleAuthor.name}'),
+                title: Text(uiTxP('永久屏蔽：{0}', [moduleAuthor.name]),
                   style: theme.textTheme.titleSmall,
                 ),
                 leading: const Icon(Icons.block_outlined, size: 19),
@@ -450,7 +450,7 @@ class AuthorPanel extends StatelessWidget {
                 minLeadingWidth: 0,
               ),
               ListTile(
-                title: Text(uiTx('加入白名单：${moduleAuthor.name}'),
+                title: Text(uiTxP('加入白名单：{0}', [moduleAuthor.name]),
                   style: theme.textTheme.titleSmall,
                 ),
                 leading: const Icon(Icons.person_add_alt_1_outlined, size: 19),

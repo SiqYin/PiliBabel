@@ -1,3 +1,24 @@
+## 3.12.2（2026-12-28）
+
+**全面最佳化介面翻譯排程與吞吐（P0–P3）：根治首頁下滑約 20 秒停頓，將內建引擎吞吐提升約 5 倍，清零全站動態插值快取穿透，新增評論／動態富文本合段佔位符翻譯，並物理隔離彈幕預譯連線池與並發限流（保留既有快取，`promptRevision = 11`）。**
+
+- **核心排程器重構（P0）**：
+  - `PeriodicEventCoalescer` 真節流：`revision` 刷新的尾隨 700ms 防抖改為固定 250ms 週期節流，連續收到譯文時穩定漸進刷新，不再被餓死。
+  - 連續流水線 Worker 池 + 四級有界 LIFO 佇列：移除 20 條 `Future.wait` 整窗 `_busy` 鎖，改為空閒即拉取、逐塊 `CancelToken` + 獨立看門狗、在飛去重（`_inFlight`）；可見主佇列（標題／正文／UI，上限 96、最新渲染優先）> 次可見佇列（`uiTxWide` 暱稱，上限 96）> 預熱佇列（上限 300，最多佔 10 路中的 3 路）；防抖收緊至 `100ms`。
+  - `auto` 實時 UI 策略與首錯救援：內建 UI 接收逾時收緊至 `10s`，`auto` 模式下實時介面直連高速 `Index-Translate-2B`（手動鎖定 `9B`/`35B` 維持生效）；背景高檔探活改為完整句且逾時 `4s`；非 `2B` 模型首次遇瞬時錯誤／逾時立即以 `2B` 單次救援。
+- **吞吐提升與資訊流預譯（P1）**：
+  - 內建微批 JSON（可見 6 條／預熱 8 條／請求）：新增 `parseBuiltinBatchJson` 與 `_translateBuiltinUiBatch`，整批格式異常自動 4 路並發回退單條模板，個別槽位異常僅單條補翻。
+  - 推薦流與熱門流尾部標題預譯：`UiTranslateService.precache` 支援傳入 `UiTextWidth`；`RcmdController`（含下一頁預取 `skip: 0`）與 `HotController` 自動將螢幕下方標題排入低優先級預熱佇列。
+- **動態插值治理與非同步落盤（P2）**：
+  - 修復 `uiTxPAsync` 為「先翻譯模板再回填參數」；全站遷移 **201 處**動態插值 `uiTx` 呼叫至參數化 `uiTxP`（剩餘掃描僅 2 行註解與 1 處字面量 `\$` 提示），避免計數器／時間戳／例外訊息穿透快取。
+  - 移除 worker 熱路徑同步全表 `_persist()`，改為 `_cacheDirty`／`_queryCacheDirty` 髒標記 `4s` 防抖寫盤，並於 `MainApp` 切後台／退出生命週期強制落盤。
+- **富文本合段翻譯與彈幕管線隔離（P3）**：
+  - 新增純 Dart `RichTextTranslationMerger` 並接入評論（`reply_item_grpc.dart`）與動態（`rich_node_panel.dart`）：連續不可譯組件摺疊為單個佔位符、支援語序重排、`RichBreakSegment` 隔離內嵌圖片網格、佔位符丟棄或重複時安全回退原順序。
+  - `AiChatService` 物理隔離 `interactive`（12 連線）與 `background`（6 連線）串流連線池；新增全域 `AsyncSemaphore` 限流與失敗冷卻追蹤；新增 `txCachedOnly` 同步唯讀查表供活體彈幕渲染與原位換文（絕不污染 UI 主佇列）；播放頁預譯改為 `3s` 步長 + `100ms` 桶完整掃描，分段載入改為增量送翻。
+- **快取與驗證**：
+  - `promptRevision` 維持 `11`，既有翻譯快取完整保留。
+  - `dart analyze --fatal-infos` 所有 P0–P3 改動檔案 **0 error / 0 warning / 0 新增 info**；全量 `flutter test --no-pub` **523/523** 通過；45 語 `README*.md` 全量校驗通過。
+
 ## 3.12.1（2026-12-28）
 
 **根因修復更新檢查器多項可靠性與競態缺陷：縮減請求體積、移除背景覆查誤關彈窗問題、新增免 REST 配額網頁重定向回退、縮短回前台節流，並補齊語意化預發佈版本比較（保留既有快取，`3.12.1+6605`）。**

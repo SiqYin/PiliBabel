@@ -109,7 +109,7 @@ class _PagesPanelState extends State<PagesPanel> {
               children: [
                 Text(uiTx('视频选集 ')),
                 Expanded(
-                  child: Text(uiTx(' 正在播放：${pages[pageIndex].part}'),
+                  child: Text(uiTxP(' 正在播放：{0}', [uiTxTight(pages[pageIndex].part ?? '')]),
                     overflow: .ellipsis,
                     style: TextStyle(fontSize: 12, color: colorScheme.outline),
                   ),
@@ -129,7 +129,7 @@ class _PagesPanelState extends State<PagesPanel> {
                       IdUtils.bv2av(widget.bvid),
                       cid,
                     ),
-                    child: Text(uiTx('共${pages.length}集'),
+                    child: Text(uiTxP('共{0}集', [pages.length]),
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),

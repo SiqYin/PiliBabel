@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.12.1
+## Historial de cambios: 2.6.x → 3.12.2
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.11.5** — Corrección urgente de la pantalla en blanco al iniciar causada por el conteo de campos Hive en `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), con autorreparación sin pérdida de `account.hive` y filtrado estricto de versiones preliminares (caché conservada).
 - **3.12.0** — Gran rediseño de interfaz de burbujas Material You (M3 Expressive) y animaciones globales (conservando toda la paleta Material You y funciones): barra inferior flotante activada por defecto con plegado/despliegue parabólico de «muro invisible», morphing continuo 1:1 en una sola capa e indicador activo fijo por índice normalizado; *Ajustes → Estilo y animaciones* (PiliBabel/PiliPlus clásico, Completo/Reducido/Desactivado, vista previa) y aviso burbuja automático en dispositivos modestos; expansión de textos traducidos vinculada a `Pref.videoTitleFull`, correcciones de recorte, adaptación multiplataforma móvil/tableta/escritorio, recuperación de `LoginAccountAdapter` y barra de búsqueda (caché conservada).
 - **3.12.1** — Corrección raíz del comprobador de actualizaciones: `?per_page=10` (~26 KB gzip) y espera Dio de `10s`, evita que el reintento de 10 s cierre el diálogo abierto (con deduplicación), detiene reintentos en `HTTP 403/429` con respaldo de redirección `/releases/latest`, reduce el intervalo a `15 min` y añade comparación SemVer de prelanzamientos (caché conservada).
+- **3.12.2** — Mejora integral del planificador, rendimiento, caché, fusión de texto enriquecido y canalización de danmaku (P0–P3): throttle periódico de `250ms`, pool continuo de workers con colas LIFO acotadas de 4 niveles (títulos/UI > apodos > precache máx. 3), `Index-Translate-2B` rápido para UI en vivo en `auto` (timeout `10s`, sonda completa `4s`, rescate inmediato a `2B`), micro-lotes JSON (6/8) con respaldo, pretraducción de títulos en `RcmdController` y `HotController`, migración de las 201 llamadas dinámicas `uiTx` a `uiTxP`, guardado `4s` con dirty flag y en segundo plano, `RichTextTranslationMerger` para comentarios/dinámicas, pools HTTP separados `interactive` (12) y `background` (6), `AsyncSemaphore`, consulta `txCachedOnly` para danmaku, anticipación de `3s` y pretraducción incremental por segmento (caché conservada).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

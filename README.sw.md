@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.12.1
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.12.2
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.11.5** — Marekebisho ya dharura ya skrini nyeupe wakati wa kuwasha yaliyosababishwa na idadi isiyolingana ya sehemu za Hive katika `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), pamoja na ukarabati wa `account.hive` bila kupoteza data na uchujaji mkali wa matoleo ya awali (kache huhifadhiwa).
 - **3.12.0** — Maboresho makubwa ya UI ya viputo vya Material You (M3 Expressive) na mwendo wa programu nzima (rangi za Material You na vipengele vyote vimehifadhiwa): upau wa chini unaoelea ukiwa umewashwa kwa chaguomsingi na mwendo wa "ukuta usioonekana", mabadiliko 1:1 ya tabaka moja na kiashiria cha kichupo kilichofungwa; *Mipangilio → Mtindo wa Mpangilio & Mwendo* (PiliBabel/PiliPlus ya zamani, Kamili/Punguza/Zima, hakikisho) na arifa ya kiputo kwa vifaa vya uwezo mdogo; upanuzi wa maandishi ya tafsiri unaoungana na `Pref.videoTitleFull`, marekebisho ya kukatwa, urekebishaji wa simu/kompyuta kibao/kompyuta, urejeshaji wa `LoginAccountAdapter` na upau wa utafutaji (kache huhifadhiwa).
 - **3.12.1** — Marekebisho ya msingi ya kikagua masasisho: `?per_page=10` (~26 KB gzip) na muda wa Dio `10s`, kuzuia jaribio la sekunde 10 kufunga dirisha wazi, kusitisha mara moja kwa `HTTP 403/429` na mbadala wa `/releases/latest`, muda wa `dakika 15` na ulinganisho wa SemVer (kache huhifadhiwa).
+- **3.12.2** — Marekebisho makubwa ya mpangaji wa tafsiri ya UI, kasi, usafi wa cache, muunganisho wa maandishi na utenganishaji wa danmaku (P0–P3): `250ms` periodic throttle, kundi endelevu la workers na foleni 4 za LIFO zilizodhibitiwa (vichwa/UI > majina > precache upeo 3), `Index-Translate-2B` ya haraka kwa UI ya moja kwa moja katika `auto` (timeout `10s`, jaribio la sentensi kamili `4s`, uokoaji wa haraka wa `2B`), micro-batch JSON (6/8) na fallback, tafsiri ya awali ya vichwa katika `RcmdController` na `HotController`, uhamishaji wa miito yote 201 ya `uiTx` hadi `uiTxP`, uhifadhi wa `4s` na dirty flag + nyuma, `RichTextTranslationMerger`, HTTP pools zilizotengwa `interactive` (12) na `background` (6), `AsyncSemaphore`, `txCachedOnly`, uangalizi wa `3s` na tafsiri ya awali ya vipande (cache imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

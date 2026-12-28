@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.12.1
+## Wijzigingslog: 2.6.x → 3.12.2
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.11.5** — Nood-hotfix voor het witte opstartscherm door een verkeerd aantal Hive-velden in `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), met verliesvrij herstel van `account.hive` en strikte filtering van pre-releases (cache behouden).
 - **3.12.0** — Grote Material You (M3 Expressive) bubbel-UI- en animatierevisie (volledig Material You-kleurenpalet en functies behouden): standaard zwevende bubbel-onderbalk met parabolisch "onzichtbare muur"-inklap/uitklap-effect, enkelvoudige 1:1-morph en vastgezette actieve tabindicator; *Instellingen → Lay-outstijl & animaties* (PiliBabel/PiliPlus klassiek, Volledig/Beperkt/Uit, voorbeeld) en automatische bubbelmelding op lichtere apparaten; vertaalde tekstuitbreiding gekoppeld aan `Pref.videoTitleFull`, afkappingsfixes, aanpassing voor telefoon/tablet/desktop, `LoginAccountAdapter`-herstel en zoekbalkfix (cache behouden).
 - **3.12.1** — Grondige reparatie van de updatecontrole: `?per_page=10` (~26 KB gzip) en `10s` Dio-time-out, voorkomt dat de 10s-herpoging het open dialoog sluit (met deduplicatie), directe stop bij `HTTP 403/429` met `/releases/latest`-redirect-fallback, `15 min`-interval en SemVer-vergelijking voor pre-releases (cache behouden).
+- **3.12.2** — Uitgebreide herziening van UI-vertaalplanner, doorvoer, cache-hygiëne, rich-text-samenvoeging en danmaku-pijplijn (P0–P3): `250ms` periodieke throttle, continue worker-pool met 4-laags begrensde LIFO-wachtrijen (titels/UI > bijnamen > precache max. 3), snelle `Index-Translate-2B` voor live UI in `auto` (`10s` time-out, `4s` volledige-zin-probe, directe `2B`-redding), micro-batch JSON (6/8) met fallback, voorvertaling van titels in `RcmdController` en `HotController`, migratie van alle 201 dynamische `uiTx`-aanroepen naar `uiTxP`, dirty-flagged `4s` + achtergrondopslag, `RichTextTranslationMerger` voor reacties/dynamiek, gescheiden HTTP-pools `interactive` (12) en `background` (6), `AsyncSemaphore`, `txCachedOnly` danmaku-opzoek, `3s`-vooruitblik en incrementele segmentvoorvertaling (cache behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

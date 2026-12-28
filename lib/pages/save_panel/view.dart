@@ -473,7 +473,7 @@ CoverTranslateButton(cover: cover!),
                                                       color: colorScheme.primary,
                                                     ),
                                                   ),
-                                                Text(uiTx('识别二维码，$viewType$itemType'),
+                                                Text(uiTxP('识别二维码，{0}{1}', [uiTx(viewType), uiTx(itemType)]),
                                                   textAlign: .end,
                                                   style: TextStyle(
                                                     color: colorScheme

@@ -135,7 +135,7 @@ class _MusicRecommendPageState extends State<MusicRecommendPage>
                             _controller.loadingState.value.dataOrNull?.length;
                         return count == null
                             ? const SizedBox.shrink()
-                            : Text(uiTx('共$count条视频'),
+                            : Text(uiTxP('共{0}条视频', [count]),
                                 style: theme.textTheme.labelMedium,
                               );
                       }),

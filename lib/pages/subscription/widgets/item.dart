@@ -39,7 +39,7 @@ class SubItem extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (item.state == 1) {
-            SmartDialog.showToast(uiTx('该$type已失效'));
+            SmartDialog.showToast(uiTxP('该{0}已失效', [uiTx(type)]));
             return;
           }
           if (item.type == 11) {
@@ -128,14 +128,14 @@ CoverTranslateButton(cover: item.cover),
                   ),
                 ),
               ),
-              Text(uiTx('UP主: ${item.upper!.name!}'),
+              Text(uiTxP('UP主: {0}', [item.upper!.name!]),
                 textAlign: TextAlign.start,
                 style: style,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
-              Text(uiTx('${item.mediaCount}个视频'),
+              Text(uiTxP('{0}个视频', [item.mediaCount]),
                 textAlign: TextAlign.start,
                 style: style,
               ),

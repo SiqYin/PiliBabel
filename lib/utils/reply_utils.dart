@@ -197,7 +197,7 @@ abstract final class ReplyUtils {
       );
 
       if (res case Error(:final errMsg)) {
-        SmartDialog.showToast(uiTx('获取评论主列表时发生错误：$errMsg'));
+        SmartDialog.showToast(uiTxP('获取评论主列表时发生错误：{0}', [errMsg]));
         return;
       } else if (res case Success(:final response)) {
         final index =

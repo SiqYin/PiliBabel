@@ -183,7 +183,7 @@ abstract final class RequestUtils {
                     isAdd: !isSpecialFollowed,
                   );
                   if (res.isSuccess) {
-                    SmartDialog.showToast(uiTx('$text成功'));
+                    SmartDialog.showToast(uiTxP('{0}成功', [uiTx(text)]));
                     afterMod?.call(isSpecialFollowed ? 2 : -10);
                   } else {
                     res.toast();

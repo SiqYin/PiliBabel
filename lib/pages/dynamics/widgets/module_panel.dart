@@ -404,7 +404,7 @@ CoverTranslateButton(cover: major.medialist!.cover),
         padding: floor == 1
             ? const EdgeInsets.symmetric(horizontal: 12)
             : EdgeInsets.zero,
-        child: Text(uiTx('暂未支持的类型: \n${item.idStr}\n${item.type}')),
+        child: Text(uiTxP('暂未支持的类型: \n{0}\n{1}', [item.idStr, item.type])),
       );
   }
 }

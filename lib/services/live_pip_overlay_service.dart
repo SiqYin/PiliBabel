@@ -184,7 +184,7 @@ class LivePipOverlayService {
         if (kDebugMode) {
           debugPrint('Error inserting live pip overlay: $e');
         }
-        SmartDialog.showToast(uiTx('小窗启动失败: $e'));
+        SmartDialog.showToast(uiTxP('小窗启动失败: {0}', [e]));
         _setSystemAutoPipEnabled(plPlayerController, false);
 
         // 完整清理所有状态

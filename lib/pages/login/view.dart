@@ -53,7 +53,7 @@ class _LoginPageState extends State<LoginPage> {
         Text(uiTx('使用 bilibili 官方 App 扫码登录')),
         const SizedBox(height: 20),
         Obx(
-          () => Text(uiTx('剩余有效时间: ${_loginPageCtr.qrCodeLeftTime} 秒'),
+          () => Text(uiTxP('剩余有效时间: {0} 秒', [_loginPageCtr.qrCodeLeftTime]),
             style: TextStyle(
               fontFeatures: const [FontFeature.tabularFigures()],
               color: theme.colorScheme.primaryFixedDim,
@@ -161,7 +161,7 @@ class _LoginPageState extends State<LoginPage> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(uiTx('请务必在 ${Constants.appName} 开源仓库等可信渠道下载安装。'),
+          child: Text(uiTxP('请务必在 {0} 开源仓库等可信渠道下载安装。', [Constants.appName]),
             style: theme.textTheme.labelSmall!.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
             ),

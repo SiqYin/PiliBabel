@@ -212,7 +212,7 @@ List<SettingsModel> get extraSettings => [
     title: uiTx('评论折叠行数'),
     subtitle: uiTx('0行为不折叠'),
     leading: const Icon(Icons.compress),
-    getTrailing: (theme) => Text(uiTx('${ReplyItemGrpc.replyLengthLimit}行'),
+    getTrailing: (theme) => Text(uiTxP('{0}行', [ReplyItemGrpc.replyLengthLimit]),
       style: theme.textTheme.titleSmall,
     ),
     onTap: _showReplyLengthDialog,

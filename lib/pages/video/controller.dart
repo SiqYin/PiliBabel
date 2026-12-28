@@ -1068,7 +1068,7 @@ class VideoDetailController extends GetxController
                     Part part =
                         ugcIntroController.videoDetail.value.pages![item];
                     ugcIntroController.onChangeEpisode(part);
-                    SmartDialog.showToast(uiTx('已跳至第${item + 1}P'));
+                    SmartDialog.showToast(uiTxP('已跳至第{0}P', [item + 1]));
                   } catch (e) {
                     if (kDebugMode) debugPrint('$e');
                     SmartDialog.showToast(uiTx('跳转失败'));

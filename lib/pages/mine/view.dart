@@ -340,7 +340,7 @@ class _MediaPageState extends CommonPageState<MinePage>
               iconSize: iconSize,
               padding: padding,
               style: style,
-              tooltip: uiTx("${anonymity ? '退出' : '进入'}无痕模式"),
+              tooltip: anonymity ? uiTx('退出无痕模式') : uiTx('进入无痕模式'),
               onPressed: MineController.onChangeAnonymity,
               icon: anonymity
                   ? const Icon(MdiIcons.incognito)
@@ -362,7 +362,7 @@ class _MediaPageState extends CommonPageState<MinePage>
               iconSize: iconSize,
               padding: padding,
               style: style,
-              tooltip: uiTx('切换至${controller.nextThemeType.label}主题'),
+              tooltip: uiTxP('切换至{0}主题', [uiTx(controller.nextThemeType.label)]),
               onPressed: controller.onChangeTheme,
               icon: controller.themeType.value.icon,
             );

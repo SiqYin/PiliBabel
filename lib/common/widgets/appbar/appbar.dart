@@ -30,7 +30,7 @@ class MultiSelectAppBarWidget extends StatelessWidget
           onPressed: ctr.handleSelect,
           icon: const Icon(Icons.close_outlined),
         ),
-        title: Obx(() => Text(uiTx('已选: ${ctr.checkedCount}'))),
+        title: Obx(() => Text(uiTxP('已选: {0}', [ctr.checkedCount]))),
         actions: [
           TextButton(
             style: style,

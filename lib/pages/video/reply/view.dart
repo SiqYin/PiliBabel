@@ -253,7 +253,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
         final replyCount = _videoReplyController.count.value;
         final child = EmptyPlaceholder(
           msg: replyCount > 0
-              ? uiTx('${NumUtils.numFormat(replyCount)}条评论')
+              ? uiTxP('{0}条评论', [NumUtils.numFormat(replyCount)])
               : uiTx('0条评论'),
         );
         if (_videoReplyController.voteCard case final voteCard?) {

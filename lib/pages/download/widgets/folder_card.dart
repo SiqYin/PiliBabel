@@ -73,7 +73,7 @@ class DownloadFolderCard extends StatelessWidget {
                       style: const TextStyle(letterSpacing: 0.3),
                     ),
                     const SizedBox(height: 6),
-                    Text(uiTx('$count 个视频'),
+                    Text(uiTxP('{0} 个视频', [count]),
                       style: TextStyle(
                         fontSize: 12,
                         color: Theme.of(context).colorScheme.outline,

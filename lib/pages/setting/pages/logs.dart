@@ -352,7 +352,7 @@ class _ReportCard extends StatelessWidget {
               Utils.copyText('```\n$report```', needToast: false);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(uiTx('已将 $dateTime 复制至剪贴板')),
+                  content: Text(uiTxP('已将 {0} 复制至剪贴板', [dateTime])),
                   duration: _snackBarDisplayDuration,
                 ),
               );

@@ -250,7 +250,7 @@ class _DynTopicPageState extends State<DynTopicPage>
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Text(uiTx('${NumUtils.numFormat(response.topicItem!.view)}浏览 · ${NumUtils.numFormat(response.topicItem!.discuss)}讨论'),
+                  Text(uiTxP('{0}浏览 · {1}讨论', [NumUtils.numFormat(response.topicItem!.view), NumUtils.numFormat(response.topicItem!.discuss)]),
                     style: TextStyle(
                       fontSize: 13,
                       color: colorScheme.outline,

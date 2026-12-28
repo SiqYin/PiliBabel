@@ -470,7 +470,7 @@ CoverTranslateButton(cover: item.mvCover),
                               for (final artist in item.artistsList!)
                                 _buildArtist(artist, textTheme.bodySmall),
                             if (!item.musicPublish.isNullOrEmpty)
-                              Text(uiTx('发行日期：${item.musicPublish}'),
+                              Text(uiTxP('发行日期：{0}', [item.musicPublish]),
                                 style: textTheme.bodySmall!.copyWith(
                                   color: theme.colorScheme.outline,
                                 ),
@@ -596,7 +596,7 @@ CoverTranslateButton(cover: item.mvCover),
       child: Column(
         spacing: 8,
         children: [
-          Text(uiTx('近${heat.length}日热度趋势'), style: theme.textTheme.titleMedium),
+          Text(uiTxP('近{0}日热度趋势', [heat.length]), style: theme.textTheme.titleMedium),
           SizedBox(
             width: maxWidth,
             height: maxWidth * 0.5,

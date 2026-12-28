@@ -110,9 +110,9 @@ CoverTranslateButton(cover: item.imageUrls?.firstOrNull),
                     ),
                     Row(
                       children: [
-                        Text(uiTx('${item.view}浏览'), style: textStyle),
+                        Text(uiTxP('{0}浏览', [item.view]), style: textStyle),
                         Text(' • ', style: textStyle),
-                        Text(uiTx('${item.reply}评论'), style: textStyle),
+                        Text(uiTxP('{0}评论', [item.reply]), style: textStyle),
                       ],
                     ),
                   ],

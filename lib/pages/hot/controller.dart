@@ -2,6 +2,7 @@ import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/model_hot_video_item.dart';
 import 'package:PiliPlus/pages/common/common_list_controller.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/recommend_filter.dart';
 import 'package:get/get.dart';
 
@@ -145,6 +146,17 @@ class HotController
               filterActive &&
               _roundFetchCount >= _maxRequestsPerRound;
           handleListResponse(dataList);
+          try {
+            if (dataList.length > 6) {
+              UiTranslateService.precache(
+                dataList
+                    .skip(6)
+                    .map((e) => e.title)
+                    .where((t) => t.isNotEmpty),
+                width: UiTextWidth.tight,
+              );
+            }
+          } catch (_) {}
           if (isRefresh) {
             loadingState.value = Success(List<HotVideoItemModel>.of(dataList));
           } else if (loadingState.value case Success(:final response)

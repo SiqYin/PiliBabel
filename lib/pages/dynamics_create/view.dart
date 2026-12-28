@@ -838,7 +838,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
                   spacing: 3,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(uiTx('直播预约: ${reserveCard.title}')),
+                    Text(uiTxP('直播预约: {0}', [uiTx(reserveCard.title ?? '')])),
                     Text(
                       '${DateFormatUtils.longFormatD.format(
                         DateTime.fromMillisecondsSinceEpoch(reserveCard.livePlanStartTime! * 1000),

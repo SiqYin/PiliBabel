@@ -120,7 +120,7 @@ class _SeasonPanelState extends State<SeasonPanel> {
             child: Row(
               children: <Widget>[
                 Expanded(
-                  child: Text(uiTx('合集：${videoDetail.ugcSeason!.title!}'),
+                  child: Text(uiTxP('合集：{0}', [uiTxTight(videoDetail.ugcSeason!.title!)]),
                     style: theme.textTheme.labelMedium,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -138,7 +138,7 @@ class _SeasonPanelState extends State<SeasonPanel> {
                   () => Text(
                     '${currentIndex.value + 1}/${episodes.length}',
                     style: theme.textTheme.labelMedium,
-                    semanticsLabel: uiTx('第${currentIndex.value + 1}集，共${episodes.length}集'),
+                    semanticsLabel: uiTxP('第{0}集，共{1}集', [currentIndex.value + 1, episodes.length]),
                   ),
                 ),
                 const SizedBox(width: 6),

@@ -164,6 +164,6 @@ class DanmakuBlockController extends GetxController
     }
 
     SmartDialog.dismiss();
-    SmartDialog.showToast(uiTx('同步完成：新增 $added 条，删除 $deleted 条'));
+    SmartDialog.showToast(uiTxP('同步完成：新增 {0} 条，删除 {1} 条', [added, deleted]));
   }
 }

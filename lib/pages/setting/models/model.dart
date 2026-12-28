@@ -471,7 +471,9 @@ SettingsModel getVideoFilterSelectModel({
       var result = await showExpressiveDialog<int>(
         context: context,
         builder: (context) => SelectDialog<int>(
-          title: uiTx('选择$title${isFilter ? '（0即不过滤）' : ''}'),
+          title: isFilter
+              ? uiTxP('选择{0}（0即不过滤）', [uiTx(title)])
+              : uiTxP('选择{0}', [uiTx(title)]),
           value: value,
           values:
               (List<int>.of(values)
@@ -494,7 +496,7 @@ SettingsModel getVideoFilterSelectModel({
           await showExpressiveDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: Text(uiTx('自定义$title')),
+              title: Text(uiTxP('自定义{0}', [uiTx(title)])),
               content: TextField(
                 autofocus: true,
                 onChanged: (value) => valueStr = value,

@@ -34,7 +34,7 @@ Widget buildVoteCard(
               crossAxisAlignment: .start,
               children: [
                 Text(uiTx(voteCard.title), maxLines: 1, overflow: .ellipsis),
-                Text(uiTx('${NumUtils.numFormat(voteCard.count.toInt())}人参与'),
+                Text(uiTxP('{0}人参与', [NumUtils.numFormat(voteCard.count.toInt())]),
                   maxLines: 1,
                   overflow: .ellipsis,
                   style: TextStyle(fontSize: 13, color: colorScheme.outline),

@@ -116,7 +116,7 @@ class _SuperChatCardState extends State<SuperChatCard> {
         CustomPopupMenuItem<void>(
           height: 38,
           onTap: () => Get.toNamed('/member?mid=${item.uid}'),
-          child: Text(uiTx('访问: ${item.userInfo.uname}'),
+          child: Text(uiTxP('访问: {0}', [item.userInfo.uname]),
             style: const TextStyle(fontSize: 13),
           ),
         ),

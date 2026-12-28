@@ -639,7 +639,10 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                               final confirmed = await showConfirmDialog(
                                 context: context,
                                 title: Text(uiTx('空降助手：搬运视频同步')),
-                                content: Text(uiTx('${hasPortVideo ? "" : "是否将"}该视频${hasPortVideo ? "已" : ""}绑定到此YouTube视频($ytbId)'),
+                                content: Text(
+                                  hasPortVideo
+                                      ? uiTxP('该视频已绑定到此YouTube视频({0})', [ytbId])
+                                      : uiTxP('是否将该视频绑定到此YouTube视频({0})', [ytbId]),
                                 ),
                               );
                               if (!hasPortVideo && confirmed) {
@@ -1029,7 +1032,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
         if (introController.isShowOnlineTotal)
           Obx(
-            () => Text(uiTx('${introController.total.value}人在看'),
+            () => Text(uiTxP('{0}人在看', [introController.total.value]),
               style: TextStyle(fontSize: 12, color: colorScheme.outline),
             ),
           ),

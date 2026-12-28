@@ -369,7 +369,7 @@ class LoginPageController extends GetxController
       );
     } catch (e) {
       if (showResultToast) {
-        SmartDialog.showToast(uiTx('检测网页登录状态失败: $e'));
+        SmartDialog.showToast(uiTxP('检测网页登录状态失败: {0}', [e]));
       }
       return false;
     } finally {
@@ -447,7 +447,7 @@ class LoginPageController extends GetxController
     if (res['status']) {
       final data = res['data'];
       if (data == null) {
-        SmartDialog.showToast(uiTx('登录异常，接口未返回数据：${res["msg"]}'));
+        SmartDialog.showToast(uiTxP('登录异常，接口未返回数据：{0}', [res['msg']]));
         return;
       }
       // 服务端风控二次验证（status=1 + scene=secLogin）：

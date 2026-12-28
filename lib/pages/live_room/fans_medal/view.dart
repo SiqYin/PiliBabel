@@ -91,7 +91,7 @@ class _TitleBar extends StatelessWidget {
               if (total != null) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 4),
-                  child: Text(uiTx('共 $total 枚'),
+                  child: Text(uiTxP('共 {0} 枚', [total]),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

@@ -119,7 +119,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
             Obx(
               () {
                 final count = controller.count.value;
-                return Text(uiTx('${count == -1 ? 0 : NumUtils.numFormat(count)}条回复'),
+                return Text(uiTxP('{0}条回复', [count == -1 ? 0 : NumUtils.numFormat(count)]),
                 );
               },
             ),
@@ -209,7 +209,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
         final replyCount = controller.count.value;
         final child = EmptyPlaceholder(
           msg: replyCount > 0
-              ? uiTx('${NumUtils.numFormat(replyCount)}条评论')
+              ? uiTxP('{0}条评论', [NumUtils.numFormat(replyCount)])
               : uiTx('0条评论'),
         );
         if (controller.voteCard case final voteCard?) {

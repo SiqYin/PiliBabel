@@ -294,7 +294,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       builder: (BuildContext context) {
         final theme = Theme.of(context);
         return AlertDialog(
-          title: Text(uiTx('修改$title')),
+          title: Text(uiTxP('修改{0}', [uiTx(title)])),
           content: TextField(
             controller: _textController,
             minLines: lines,
@@ -327,7 +327,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             TextButton(
               onPressed: () {
                 if (_textController.text == text) {
-                  SmartDialog.showToast(uiTx('与原$title相同'));
+                  SmartDialog.showToast(uiTxP('与原{0}相同', [uiTx(title)]));
                 } else {
                   _update(type: type);
                 }

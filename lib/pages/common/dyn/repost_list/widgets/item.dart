@@ -235,7 +235,7 @@ List<InlineSpan> _parseSummary(
                   ),
                 )
                 ..add(
-                  TextSpan(text: uiTx('投票：${e.rawText}'),
+                  TextSpan(text: uiTxP('投票：{0}', [uiTx(e.rawText)]),
                     style: TextStyle(color: colorScheme.primary),
                     recognizer: (NoDeadlineTapGestureRecognizer()
                       ..onTap = () => showVoteDialog(

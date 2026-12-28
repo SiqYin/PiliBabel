@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.12.1
+## Breytingaskrá: 2.6.x → 3.12.2
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.11.5** — Neyðarlagfæring vegna hvíts ræsiskjás út af röngum Hive-reitafjölda í `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), með taplausri sjálfviðgerð á `account.hive` og strangri síun forútgáfna (skyndiminni haldið).
 - **3.12.0** — Stór Material You (M3 Expressive) kúluviðmóts- og hreyfingarendurbót (Material You litakerfi og allir eiginleikar haldast): sjálfgefin fljótandi kúlu-botnstika með fleygboga „ósýnilegur veggur“ hreyfingu, eins lags 1:1 umbreytingu og læstum flipavísi; *Stillingar → Útlit og hreyfingar* (PiliBabel/PiliPlus klassískt, Fullt/Skert/Af, forskoðun) og sjálfvirkur kúlu-gluggi á hægari tækjum; útvíkkun þýdds texta tengd `Pref.videoTitleFull`, lagfæringar á klippingu, aðlögun fyrir síma/spjaldtölvur/borðtölvur, endurheimt `LoginAccountAdapter` og lagfæring leitarstiku (skyndiminni haldið).
 - **3.12.1** — Róttækar lagfæringar á uppfærsluleit: `?per_page=10` (~26 KB gzip) og `10s` Dio-tímatakmörk, kemur í veg fyrir að 10s endurtaka loki opnum glugga (með afritunarvörn), stoppar strax við `HTTP 403/429` með `/releases/latest` tilvísun, `15 mín` bil og SemVer-samanburður (skyndiminni haldið).
+- **3.12.2** — Alhliða uppfærsla á tímaáætlun viðmótsþýðinga, afköstum, skyndiminni, sameiningu texta og aðskilnaði danmaku-röra (P0–P3): `250ms` reglubundinn throttle, samfelldur worker-pool með 4-þrepa takmörkuðum LIFO-biðröðum (titlar/UI > gælunöfn > forvinnsla hámark 3), hratt `Index-Translate-2B` fyrir lifandi UI í `auto` (`10s` biðtími, `4s` heildarsetningarpróf, tafarlaus `2B`-björgun), smálotu-JSON (6/8) með varaleið, forþýðing titla í `RcmdController` og `HotController`, flutningur allra 201 breytilegra `uiTx`-kalla yfir í `uiTxP`, `4s` vistun með dirty flag + bakgrunnsvistun, `RichTextTranslationMerger`, aðskilin HTTP-poll `interactive` (12) og `background` (6), `AsyncSemaphore`, `txCachedOnly`, `3s`-forsýn og stigvaxandi forþýðing (skyndiminni haldið).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

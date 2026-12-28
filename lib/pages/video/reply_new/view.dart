@@ -336,7 +336,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
               item(
                 onTap: () async {
                   if (imageList.length >= limit) {
-                    SmartDialog.showToast(uiTx('最多选择$limit张图片'));
+                    SmartDialog.showToast(uiTxP('最多选择{0}张图片', [limit]));
                     return;
                   }
                   try {

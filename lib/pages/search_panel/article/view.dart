@@ -59,7 +59,7 @@ class _SearchArticlePanelState
             Expanded(
               child: Obx(
                 () => Text(
-                  uiTx('排序: ${controller.articleOrderType.value.label}'),
+                  uiTxP('排序: {0}', [uiTx(controller.articleOrderType.value.label)]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: theme.colorScheme.outline),
@@ -70,7 +70,7 @@ class _SearchArticlePanelState
             Expanded(
               child: Obx(
                 () => Text(
-                  uiTx('分区: ${controller.articleZoneType!.value.label}'),
+                  uiTxP('分区: {0}', [uiTx(controller.articleZoneType!.value.label)]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: theme.colorScheme.outline),

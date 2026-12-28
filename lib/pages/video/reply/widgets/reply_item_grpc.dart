@@ -34,6 +34,7 @@ import 'package:PiliPlus/pages/save_panel/view.dart';
 import 'package:PiliPlus/pages/audio/controller.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/zan_grpc.dart';
+import 'package:PiliPlus/services/ui_translate/rich_text_merge.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -856,7 +857,11 @@ class ReplyItemGrpc extends StatelessWidget {
     ReplyControl replyControl,
     String id,
   ) {
-    final List<InlineSpan> spanChildren = <InlineSpan>[];
+    if (Get.isRegistered<UiTranslateService>()) {
+      UiTranslateService.to.revision.value;
+    }
+    final List<InlineSpan> prefixSpans = <InlineSpan>[];
+    final List<RichSegment<InlineSpan>> segments = <RichSegment<InlineSpan>>[];
     bool hasNote = false;
 
     final urlKeys = content.urls.keys;
@@ -877,8 +882,9 @@ class ReplyItemGrpc extends StatelessWidget {
 
     late List<String> matchedUrls = [];
 
-    void addPlainTextSpan(str) {
-      spanChildren.add(TextSpan(text: uiTxComment(str, id)));
+    void addPlainTextSpan(String str) {
+      if (str.isEmpty) return;
+      segments.add(RichTextSegment<InlineSpan>(str));
     }
 
     void addUrl(String matchStr, Url url, {bool addPlainText = false}) {
@@ -949,9 +955,11 @@ class ReplyItemGrpc extends StatelessWidget {
         ),
       ];
       if (isCv) {
-        spanChildren.insertAll(0, children);
+        prefixSpans.insertAll(0, children);
       } else {
-        spanChildren.addAll(children);
+        for (final child in children) {
+          segments.add(RichTokenSegment<InlineSpan>(child));
+        }
       }
     }
 
@@ -966,39 +974,46 @@ class ReplyItemGrpc extends StatelessWidget {
           // 处理表情
           final emote = content.emotes[matchStr]!;
           final size = emote.size.toInt() * 20.0;
-          spanChildren.add(
-            WidgetSpan(
-              child: NetworkImgLayer(
-                src: emote.hasWebpUrl()
-                    ? emote.webpUrl
-                    : emote.hasGifUrl()
-                    ? emote.gifUrl
-                    : emote.url,
-                type: ImageType.emote,
-                width: size,
-                height: size,
+          segments.add(
+            RichTokenSegment<InlineSpan>(
+              WidgetSpan(
+                child: NetworkImgLayer(
+                  src: emote.hasWebpUrl()
+                      ? emote.webpUrl
+                      : emote.hasGifUrl()
+                      ? emote.gifUrl
+                      : emote.url,
+                  type: ImageType.emote,
+                  width: size,
+                  height: size,
+                ),
               ),
             ),
           );
         } else if (matchStr.startsWith("@") &&
             content.atNameToMid.containsKey(name)) {
           // 处理@用户
-          spanChildren.add(
-            TextSpan(
-              text: matchStr,
-              style: TextStyle(color: colorScheme.primary),
-              recognizer: NoDeadlineTapGestureRecognizer()
-                ..onTap = () =>
-                    Get.toNamed('/member?mid=${content.atNameToMid[name]}'),
+          segments.add(
+            RichTokenSegment<InlineSpan>(
+              TextSpan(
+                text: matchStr,
+                style: TextStyle(color: colorScheme.primary),
+                recognizer: NoDeadlineTapGestureRecognizer()
+                  ..onTap = () =>
+                      Get.toNamed('/member?mid=${content.atNameToMid[name]}'),
+              ),
             ),
           );
         } else if (_voteRegExp.hasMatch(matchStr)) {
-          spanChildren.add(
-            TextSpan(text: uiTx('投票: ${content.vote.title}'),
-              style: TextStyle(color: colorScheme.primary),
-              recognizer: NoDeadlineTapGestureRecognizer()
-                ..onTap = () =>
-                    showVoteDialog(context, content.vote.id.toInt()),
+          segments.add(
+            RichTokenSegment<InlineSpan>(
+              TextSpan(
+                text: uiTxP('投票: {0}', [uiTx(content.vote.title)]),
+                style: TextStyle(color: colorScheme.primary),
+                recognizer: NoDeadlineTapGestureRecognizer()
+                  ..onTap = () =>
+                      showVoteDialog(context, content.vote.id.toInt()),
+              ),
             ),
           );
         } else if (_timeRegExp.hasMatch(matchStr)) {
@@ -1025,51 +1040,53 @@ class ReplyItemGrpc extends StatelessWidget {
               if (kDebugMode) debugPrint('No controller found for tag: $heroTag, error: $e');
             }
           }
-          spanChildren.add(
-            TextSpan(
-              text: isValid ? ' $matchStr ' : matchStr,
-              style: isValid ? TextStyle(color: colorScheme.primary) : null,
-              recognizer: isValid
-                  ? (NoDeadlineTapGestureRecognizer()
-                      ..onTap = () async {
-                        // 跳转到指定位置
-                        try {
-                          final heroTag =
-                              getTag?.call() ?? Get.arguments?['heroTag'];
-                          final duration = Duration(
-                            seconds: DurationUtils.parseDuration(matchStr),
-                          );
-                          // 模板而不是插值：插值会让每个时间戳各成一个词条，缓存永远命不中；
-                          // 并且 toast 只渲染一次，必须等译文到齐再弹。
-                          SmartDialog.showToast(
-                            await uiTxPAsync('跳转至：{0}', [matchStr]),
-                          );
-                          if (kDebugMode) {
-                            debugPrint('Seeking to $duration with tag: $heroTag');
-                          }
+          segments.add(
+            RichTokenSegment<InlineSpan>(
+              TextSpan(
+                text: isValid ? ' $matchStr ' : matchStr,
+                style: isValid ? TextStyle(color: colorScheme.primary) : null,
+                recognizer: isValid
+                    ? (NoDeadlineTapGestureRecognizer()
+                        ..onTap = () async {
+                          // 跳转到指定位置
                           try {
-                            final ctr = Get.find<AudioController>(tag: heroTag);
-                            if (kDebugMode) debugPrint('Seeking AudioController');
-                            ctr.seekTo(
-                              duration,
-                              isSeek: false,
+                            final heroTag =
+                                getTag?.call() ?? Get.arguments?['heroTag'];
+                            final duration = Duration(
+                              seconds: DurationUtils.parseDuration(matchStr),
                             );
-                          } catch (_) {
-                            final ctr = Get.find<VideoDetailController>(tag: heroTag);
-                            if (kDebugMode) debugPrint('Seeking VideoDetailController');
-                            ctr.plPlayerController.seekTo(
-                              duration,
-                              isSeek: false,
+                            // 模板而不是插值：插值会让每个时间戳各成一个词条，缓存永远命不中；
+                            // 并且 toast 只渲染一次，必须等译文到齐再弹。
+                            SmartDialog.showToast(
+                              await uiTxPAsync('跳转至：{0}', [matchStr]),
                             );
+                            if (kDebugMode) {
+                              debugPrint('Seeking to $duration with tag: $heroTag');
+                            }
+                            try {
+                              final ctr = Get.find<AudioController>(tag: heroTag);
+                              if (kDebugMode) debugPrint('Seeking AudioController');
+                              ctr.seekTo(
+                                duration,
+                                isSeek: false,
+                              );
+                            } catch (_) {
+                              final ctr = Get.find<VideoDetailController>(tag: heroTag);
+                              if (kDebugMode) debugPrint('Seeking VideoDetailController');
+                              ctr.plPlayerController.seekTo(
+                                duration,
+                                isSeek: false,
+                              );
+                            }
+                          } catch (e) {
+                            SmartDialog.showToast(
+                              await uiTxPAsync('跳转失败: {0}', [e]),
+                            );
+                            if (kDebugMode) debugPrint('Seek error: $e');
                           }
-                        } catch (e) {
-                          SmartDialog.showToast(
-                            await uiTxPAsync('跳转失败: {0}', [e]),
-                          );
-                          if (kDebugMode) debugPrint('Seek error: $e');
-                        }
-                      })
-                  : null,
+                        })
+                    : null,
+              ),
             ),
           );
         } else {
@@ -1079,26 +1096,30 @@ class ReplyItemGrpc extends StatelessWidget {
             // 只显示一次
             matchedUrls.add(matchStr);
           } else if (matchStr.length > 1 && content.topics[topic] != null) {
-            spanChildren.add(
-              TextSpan(
-                text: matchStr,
-                style: TextStyle(color: colorScheme.primary),
-                recognizer: NoDeadlineTapGestureRecognizer()
-                  ..onTap = () {
-                    Get.toNamed(
-                      '/searchResult',
-                      parameters: {'keyword': topic},
-                    );
-                  },
+            segments.add(
+              RichTokenSegment<InlineSpan>(
+                TextSpan(
+                  text: matchStr,
+                  style: TextStyle(color: colorScheme.primary),
+                  recognizer: NoDeadlineTapGestureRecognizer()
+                    ..onTap = () {
+                      Get.toNamed(
+                        '/searchResult',
+                        parameters: {'keyword': topic},
+                      );
+                    },
+                ),
               ),
             );
           } else if (Constants.urlRegex.hasMatch(matchStr)) {
-            spanChildren.add(
-              TextSpan(
-                text: matchStr,
-                style: TextStyle(color: colorScheme.primary),
-                recognizer: NoDeadlineTapGestureRecognizer()
-                  ..onTap = () => PageUtils.handleWebview(matchStr),
+            segments.add(
+              RichTokenSegment<InlineSpan>(
+                TextSpan(
+                  text: matchStr,
+                  style: TextStyle(color: colorScheme.primary),
+                  recognizer: NoDeadlineTapGestureRecognizer()
+                    ..onTap = () => PageUtils.handleWebview(matchStr),
+                ),
               ),
             );
           } else {
@@ -1113,16 +1134,14 @@ class ReplyItemGrpc extends StatelessWidget {
       },
     );
 
-    // if (urlKeys.isNotEmpty) {
-    //   List<String> unmatchedItems = urlKeys
-    //       .where((url) => !matchedUrls.contains(url))
-    //       .toList();
-    //   if (unmatchedItems.isNotEmpty) {
-    //     for (final patternStr in unmatchedItems) {
-    //       addUrl(patternStr, content.urls[patternStr]!);
-    //     }
-    //   }
-    // }
+    final mergedSpans =
+        RichTextTranslationMerger.mergeAndTranslate<InlineSpan, InlineSpan>(
+          segments,
+          translate: (src) => uiTxComment(src, id),
+          buildText: (text) => TextSpan(text: text),
+          buildToken: (span) => span,
+        );
+    final spanChildren = <InlineSpan>[...prefixSpans, ...mergedSpans];
 
     if (!hasNote && replyControl.isNote && replyControl.isNoteV2) {
       final Color color;
@@ -1300,7 +1319,7 @@ class ReplyItemGrpc extends StatelessWidget {
                   SmartDialog.showToast(uiTx('删除成功'));
                   onDelete();
                 } else {
-                  SmartDialog.showToast(uiTx('删除失败, $res'));
+                  SmartDialog.showToast(uiTxP('删除失败, {0}', [res]));
                 }
               },
               minLeadingWidth: 0,
@@ -1352,7 +1371,7 @@ class ReplyItemGrpc extends StatelessWidget {
                 Pref.replyBlockedMids = mids;
                 ReplyGrpc.replyBlockedMids = mids;
                 Get.back();
-                SmartDialog.showToast(uiTx('已屏蔽 $name'));
+                SmartDialog.showToast(uiTxP('已屏蔽 {0}', [name]));
               },
               minLeadingWidth: 0,
               leading: const Icon(Icons.person_off_outlined, size: 19),

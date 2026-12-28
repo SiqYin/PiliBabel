@@ -155,7 +155,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.12.1
+## 변경 기록: 2.6.x → 3.12.2
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -170,6 +170,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.11.5** — 긴급 핫픽스: `LoginAccountAdapter`의 Hive 필드 수 불일치(`writeByte(6)` → `writeByte(5)`)로 인한 콜드 스타트 흰 화면을 수정하고, 무손실 `account.hive` 자가 복구 및 엄격한 프리릴리즈 업데이트 필터를 추가(캐시 유지).
 - **3.12.0** — 대규모 Material You(M3 Expressive) 버블 UI 및 전역 모션 개편(기존 Material You 색상 체계·모든 기능 유지): 기본 켜짐 플로팅 버블 하단 바에 포물선 '보이지 않는 벽' 바운스 접기/펼치기, 단일 레이어 1:1 연속 모핑 및 정규화 인덱스 고정 인디케이터 적용. '설정 → 레이아웃 스타일 및 모션'(PiliBabel/PiliPlus 기본 스타일, 전체/간소화/끄기, 미리보기)과 첫 설치 저사양 자동 간소화 버블 팝업, `Pref.videoTitleFull` 연동 번역 텍스트 확장 및 잘림 수정, 모바일/태블릿/데스크톱 플로팅 사이드바·반응형 적응, `LoginAccountAdapter` 복구·홈 검색창 수정 포함(캐시 유지).
 - **3.12.1** — 업데이트 확인기 근본 수정: API에 `?per_page=10`(약 26 KB gzip) 및 `10s` 타임아웃 적용, 시작 10초 재확인 시 기존 업데이트 팝업이 닫히는 경쟁 상태 제거(중복 방지), `HTTP 403/429` 제한 시 즉시 중단 및 `/releases/latest` 리디렉션 폴백 추가, 포그라운드 재확인 간격 `15분` 단축 및 SemVer 프리릴리즈 비교 지원(캐시 유지).
+- **3.12.2** — UI 번역 스케줄러·처리량·캐시 위생·리치 텍스트 병합·탄막 파이프라인 전면 개편(P0–P3): 700ms 후행 디바운스를 `250ms` 주기 스로틀로 교체하고 4단계 유계 LIFO 큐(제목/UI > 닉네임 > 프리캐시 최대 3워커)와 연속 파이프라인 워커 풀을 도입했습니다. `auto` 실시간 UI는 빠른 `Index-Translate-2B`를 직접 사용(`10s` 타임아웃, `4s` 전체 문장 프로브, 첫 오류 즉시 `2B` 복구)하며 내장 마이크로배치 JSON(6/8건)과 자동 폴백을 추가했습니다. `RcmdController`/`HotController`에 하단 및 다음 페이지 제목 사전 번역을 연동하고, 전체 201곳의 동적 보간 `uiTx`를 `uiTxP`로 이전했으며 dirty 플래그 `4s` 디바운스 + 백그라운드 저장으로 전환했습니다. 댓글/동적 피드의 플레이스홀더 병합 번역(`RichTextTranslationMerger`), `interactive`(12)/`background`(6) HTTP 풀 분리, `AsyncSemaphore` 동시성 제한, `txCachedOnly` 실시간 탄막 조회, `3s` 간격 선행 번역, 증분 세그먼트 사전 번역을 추가했습니다(캐시 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

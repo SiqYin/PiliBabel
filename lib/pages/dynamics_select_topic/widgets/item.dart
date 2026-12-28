@@ -43,7 +43,7 @@ class DynTopicItem extends StatelessWidget {
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(left: 23),
-          child: Text(uiTx('${NumUtils.numFormat(item.view)}浏览 · ${NumUtils.numFormat(item.discuss)}讨论'),
+          child: Text(uiTxP('{0}浏览 · {1}讨论', [NumUtils.numFormat(item.view), NumUtils.numFormat(item.discuss)]),
             style: TextStyle(color: Theme.of(context).colorScheme.outline),
           ),
         ),
