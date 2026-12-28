@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.11.4
+## Breytingaskrá: 2.6.x → 3.12.0
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.11.2** — Lagfærir hægar og misheppnaðar innbyggðar þýðingar: líkanaval (`Auto / 2B / 9B / 35B`) með sjálfvirkri varaleið (`Index-Translate-2B` sjálfgefið, bakgrunnsprófun `35B/9B`, fall til baka við 504), aðskilin forhleðsluröð með litlum gluggum, raunveruleg `CancelToken`-stöðvun (`25s/75s`), endurtilraunir með bið (`2s→300s`), Keep-Alive tengisafn og 4-þráða textavaraleið (20 atriði heit `1.07s` / meðal `0.49s`, 20 línur `3.50s`, skyndiminni haldið).
 - **3.11.3** — Lagfærir þrjár `0 mín`-færslur í svefntíma (staðgengilaprófun, sjálfviðgerð skyndiminni, föst sniðmát) og klippta hnappa neðst (`Wrap`); bætir **Hljóðrás**-hnappinn neðst til hægri (tákn + merki, áhersla, haka, heldur staðsetningu) og setur 2 valkosti undir *Stillingar → Gervigreindarþýðing* (*Fylgja tungumáli apps* / *Upprunalegt hljóð*, skyndiminni haldið).
 - **3.11.4** — PiliNara/PiliPlus samstilling: hraðari danmaku-sameining (öfugur vísir, dálka-IPC, sameiginlegur Worker, ótengd afkóðun), hreinsun PiP-líftíma og tilvísanatalningar, AI-aðstoð fjöl-P samhengi og tímastökk, sjálfvirk táknendurnýjun og Geetest4, SponsorBlock AIGC/hnútalisti/ms-stökk, leitarval, takmörkun vinsælla, TCP-vörn/langt ýting/afritun í beinni, CDN-/hljóðstyrks- og skrifborðslagfæringar (skyndiminni haldið).
+- **3.11.5** — Neyðarlagfæring vegna hvíts ræsiskjás út af röngum Hive-reitafjölda í `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), með taplausri sjálfviðgerð á `account.hive` og strangri síun forútgáfna (skyndiminni haldið).
+- **3.12.0** — Stór Material You (M3 Expressive) kúluviðmóts- og hreyfingarendurbót (Material You litakerfi og allir eiginleikar haldast): sjálfgefin fljótandi kúlu-botnstika með fleygboga „ósýnilegur veggur“ hreyfingu, eins lags 1:1 umbreytingu og læstum flipavísi; *Stillingar → Útlit og hreyfingar* (PiliBabel/PiliPlus klassískt, Fullt/Skert/Af, forskoðun) og sjálfvirkur kúlu-gluggi á hægari tækjum; útvíkkun þýdds texta tengd `Pref.videoTitleFull`, lagfæringar á klippingu, aðlögun fyrir síma/spjaldtölvur/borðtölvur, endurheimt `LoginAccountAdapter` og lagfæring leitarstiku (skyndiminni haldið).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

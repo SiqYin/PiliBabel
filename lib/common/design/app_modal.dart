@@ -68,10 +68,12 @@ Future<T?> showExpressiveDialog<T>({
 
       if (useBlur) {
         final sigma = 6.0 * animation.value;
-        content = BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-          child: content,
-        );
+        if (sigma > 0.05) {
+          content = BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: content,
+          );
+        }
       }
       return content;
     },

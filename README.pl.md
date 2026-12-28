@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.11.4
+## Dziennik zmian: 2.6.x → 3.12.0
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.11.2** — Naprawia wolne i nieudane wbudowane tłumaczenia: wybór modelu (`Auto / 2B / 9B / 35B`) z automatycznym przełączaniem (domyślnie `Index-Translate-2B`, sonda `35B/9B` w tle, powrót przy 504), oddzielna kolejka precache z małymi oknami, prawdziwe anulowanie `CancelToken` (`25s/75s`), ponowienia z opóźnieniem (`2s→300s`), pula połączeń Keep-Alive i 4-wątkowy fallback napisów (20 pozycji `1.07s` / śr. `0.49s`, 20 linii `3.50s`, cache zachowany).
 - **3.11.3** — Naprawia trzy pozycje `0 min` w wyłączniku czasowym (walidacja znaczników, autokorekta pamięci podręcznej, stałe szablony) i ucięte dolne przyciski (`Wrap`); ulepsza przycisk **Ścieżka dźwiękowa** w prawym dolnym rogu odtwarzacza (ikona + etykieta, podświetlenie, zaznaczenie, zachowanie pozycji) i wprowadza wybór 2 opcji w *Ustawienia → Tłumaczenie AI* (*Język aplikacji* / *Oryginalny dźwięk*, cache zachowany).
 - **3.11.4** — Synchronizacja PiliNara/PiliPlus: przyspieszenie łączenia danmaku (indeks odwrócony, kolumnowe IPC, współdzielony Worker, dekodowanie offline), czyszczenie cyklu życia i referencji PiP, kontekst multi-P i skok po czasie AI, autoodświeżanie tokenu i Geetest4, SponsorBlock AIGC/lista węzłów/skok ms, wyszukiwalny wybór, limitowanie popularnych, ochrona TCP/ciągłe polubienie/kopiowanie na żywo, poprawki CDN/głośności i desktopu (cache zachowany).
+- **3.11.5** — Pilna poprawka białego ekranu przy starcie wywołanego błędną liczbą pól Hive w `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), z bezstratną samonaprawą `account.hive` i ścisłym filtrowaniem wersji wstępnych (cache zachowany).
+- **3.12.0** — Duża przebudowa interfejsu bąbelkowego Material You (M3 Expressive) i globalnych animacji (pełna paleta Material You i funkcje zachowane): domyślnie włączony pływający dolny pasek z parabolicznym zwijaniem/rozwijaniem „niewidzialnej ściany”, jednowarstwowym morfem 1:1 i zablokowanym wskaźnikiem karty; *Ustawienia → Styl układu i animacje* (PiliBabel/PiliPlus klasyczny, Pełne/Ograniczone/Wył., podgląd) oraz automatyczne powiadomienie na słabszych urządzeniach; rozszerzenie tłumaczeń powiązane z `Pref.videoTitleFull`, poprawki przycinania, dostosowanie do telefonów/tabletów/desktopu, naprawa `LoginAccountAdapter` i paska wyszukiwania (cache zachowany).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

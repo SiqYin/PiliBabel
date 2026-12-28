@@ -119,9 +119,10 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
           );
           final segmentWidth = innerWidth / count;
           final visualIndex = isRtl ? (count - 1 - activeIndex) : activeIndex;
-          final bubbleLeft = visualIndex * segmentWidth;
 
-          return GestureDetector(
+          return MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onHorizontalDragStart: (details) {
               final dx = details.localPosition.dx - widget.padding;
@@ -168,13 +169,20 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
               ),
               child: Stack(
                 children: [
-                  AnimatedPositioned(
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(end: visualIndex.toDouble()),
                     duration: duration,
                     curve: curve,
-                    left: bubbleLeft,
-                    top: 0,
-                    bottom: 0,
-                    width: segmentWidth,
+                    builder: (context, animatedIndex, child) {
+                      return Positioned(
+                        key: const ValueKey('bubble_segmented_active_pill'),
+                        left: animatedIndex * segmentWidth,
+                        top: 0,
+                        bottom: 0,
+                        width: segmentWidth,
+                        child: child!,
+                      );
+                    },
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: colorScheme.primary,
@@ -215,6 +223,7 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
                 ],
               ),
             ),
+          ),
           );
         },
       );

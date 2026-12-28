@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.11.4
+## Historial de cambios: 2.6.x → 3.12.0
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.11.2** — Corrige la lentitud y fallos de la traducción integrada: selector de modelo (`Auto / 2B / 9B / 35B`) con disyuntor automático (`Index-Translate-2B` por defecto, sondeo `35B/9B` en segundo plano y reserva ante 504), cola de precarga separada por ventanas, cancelación real `CancelToken` (`25s/75s`), reintentos con espera (`2s→300s`), grupo Keep-Alive y respaldo de subtítulos en 4 hilos (20 ítems en caliente `1.07s` / `0.49s` prom., 20 líneas `3.50s`, caché conservada).
 - **3.11.3** — Corrige tres entradas `0 min` en el temporizador (validación de marcadores, autorreparación de caché y plantillas fijas) y los botones inferiores recortados (`Wrap`); mejora el botón **Pista de audio** abajo a la derecha del reproductor (icono + texto, resaltado, marcas y conservación de posición) y añade selector doble en *Ajustes → Traducción IA* (*Seguir idioma* / *Audio original*, caché conservada).
 - **3.11.4** — Sincronización PiliNara/PiliPlus: rediseño de rendimiento al fusionar danmaku (índice invertido, IPC columnar, Worker compartido, decodificación sin conexión), limpieza de ciclo de vida y referencias PiP, contexto multi-P y salto de marcas de tiempo IA, renovación automática de token y Geetest4, SponsorBlock AIGC/lista de nodos/salto en ms, selector con búsqueda, control de paginación en populares, protección TCP/me gusta continuo/copia en directo, ajustes CDN/volumen y escritorio (caché conservada).
+- **3.11.5** — Corrección urgente de la pantalla en blanco al iniciar causada por el conteo de campos Hive en `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), con autorreparación sin pérdida de `account.hive` y filtrado estricto de versiones preliminares (caché conservada).
+- **3.12.0** — Gran rediseño de interfaz de burbujas Material You (M3 Expressive) y animaciones globales (conservando toda la paleta Material You y funciones): barra inferior flotante activada por defecto con plegado/despliegue parabólico de «muro invisible», morphing continuo 1:1 en una sola capa e indicador activo fijo por índice normalizado; *Ajustes → Estilo y animaciones* (PiliBabel/PiliPlus clásico, Completo/Reducido/Desactivado, vista previa) y aviso burbuja automático en dispositivos modestos; expansión de textos traducidos vinculada a `Pref.videoTitleFull`, correcciones de recorte, adaptación multiplataforma móvil/tableta/escritorio, recuperación de `LoginAccountAdapter` y barra de búsqueda (caché conservada).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

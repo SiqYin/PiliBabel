@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.11.4
+## Değişiklik günlüğü: 2.6.x → 3.12.0
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -167,6 +167,8 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.11.2** — Yavaş ve başarısız yerleşik çeviriler düzeltildi: model seçici (`Auto / 2B / 9B / 35B`) ve otomatik yedekleme (varsayılan `Index-Translate-2B`, arka planda `35B/9B` yoklaması, 504 durumunda geri dönüş), pencereli ayrı düşük öncelikli önbellek kuyruğu, gerçek `CancelToken` zamanlayıcısı (`25s/75s`), kademeli yeniden deneme (`2s→300s`), Keep-Alive bağlantı havuzu ve 4 yollu altyazı yedeği (20 öğe sıcak `1.07s` / ort. `0.49s`, 20 satır `3.50s`, önbellek korunur).
 - **3.11.3** — Uyku zamanlayıcısındaki üç `0 dk` satırı (yer tutucu doğrulama, önbellek onarımı, sabit şablonlar) ve kesilen alt düğmeler (`Wrap`) düzeltildi; oynatıcının sağ altındaki **Ses İzi** düğmesi geliştirildi (simge + etiket, vurgu, onay işareti, konumu koruma) ve *Ayarlar → Yapay Zeka Çevirisi* altına 2 seçenekli varsayılan eklendi (*Uygulama Dili* / *Orijinal Ses*, önbellek korunur).
 - **3.11.4** — PiliNara/PiliPlus üst akış eşitlemesi: danmaku birleştirme performans yenilemesi (ters indeks, sütunlu IPC, ortak Worker, çevrimdışı çözme), uygulama içi PiP yaşam döngüsü ve referans temizliği, yapay zeka çoklu-P bağlamı ve zaman damgası atlama, otomatik jeton yenileme ve Geetest4, SponsorBlock AIGC/sunucu listesi/ms atlama, aranabilir seçici, popüler sayfa sınırlaması, canlı oda TCP koruması/uzun basma beğeni/kopyalama, CDN/ses artırma ve masaüstü düzeltmeleri (önbellek korunur).
+- **3.11.5** — `LoginAccountAdapter` içindeki hatalı Hive alan sayısının (`writeByte(6)` → `writeByte(5)`) yol açtığı soğuk başlatma beyaz ekranı için acil düzeltme; kayıpsız `account.hive` kendi kendini onarma ve katı ön-sürüm güncelleme filtresi eklendi (önbellek korunur).
+- **3.12.0** — Büyük Material You (M3 Expressive) baloncuk arayüzü ve genel animasyon yenilemesi (Material You renk paleti ve tüm özellikler korundu): varsayılan açık yüzen baloncuk alt çubuk, parabolik "görünmez duvar" daralma/açılma fiziği, tek katmanlı 1:1 geçiş ve sabitlenen etkin sekme göstergesi; *Ayarlar → Düzen Stili ve Hareket* (PiliBabel/PiliPlus klasik, Tam/Azaltılmış/Kapalı, önizleme) ve düşük donanımda otomatik baloncuk uyarısı; `Pref.videoTitleFull` bağlı çeviri metni genişletmesi, kesilme düzeltmeleri, telefon/tablet/masaüstü çoklu platform uyumu, `LoginAccountAdapter` kurtarma ve ana sayfa arama çubuğu düzeltmesi (önbellek korunur).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

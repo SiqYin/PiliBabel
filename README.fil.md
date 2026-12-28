@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.11.4
+## Talaan ng pagbabago: 2.6.x → 3.12.0
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -167,6 +167,8 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.11.2** — Inayos ang mabagal at palyang built-in na salin: pumipili ng modelo (`Auto / 2B / 9B / 35B`) na may awtomatikong fallback (default `Index-Translate-2B`, sinusuri ang `35B/9B` sa background, bumabalik kapag 504), hiwalay na precache queue na may maliit na window, totoong `CancelToken` watchdog (`25s/75s`), backoff retry (`2s→300s`), Keep-Alive pool, at 4-daang fallback ng subtitle (20 item warm `1.07s` / avg `0.49s`, 20 linya `3.50s`, pinanatili ang cache).
 - **3.11.3** — Inayos ang sleep timer na nagpapakita ng tatlong `0 min` (placeholder validation, cache self-healing, at nakapirming template) at napuputol na button sa ibaba (`Wrap`); pinahusay ang **Audio Track** button sa ibabang-kanan ng player (icon + label, highlight, checkmarks, panatilihin ang posisyon) at ginawang 2 opsyon sa *Settings → AI Translation* (*Sundin ang Wika ng App* / *Orihinal na Audio*, pinanatili ang cache).
 - **3.11.4** — Pag-sync ng PiliNara/PiliPlus: pinabilis na pag-merge ng danmaku (inverted index, columnar IPC, shared Worker, offline decode), paglilinis ng PiP lifecycle at refcount, AI multi-P context at cross-P timestamp jump, auto token refresh at Geetest4, SponsorBlock AIGC/node list/ms skip, searchable picker, hot-page throttling, live-room TCP guard/long-press like/copy, mga ayos sa CDN/volume boost at desktop (pinanatili ang cache).
+- **3.11.5** — Agarang hotfix para sa puting screen sa cold start na dulot ng maling bilang ng Hive field sa `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), na may walang-bawas na self-healing ng `account.hive` at mahigpit na filter sa pre-release update (pinanatili ang cache).
+- **3.12.0** — Malaking pag-upgrade sa Material You (M3 Expressive) bubble UI at pandaigdigang motion (nananatili ang buong Material You palette at lahat ng feature): naka-on nang default ang floating bubble bottom bar na may parabolic "invisible wall" collapse/expand, single-layer 1:1 morph at nakakandadong active indicator; *Settings → Layout Style & Motion* (PiliBabel/PiliPlus classic, Full/Reduced/Off, preview) at auto-Reduced bubble prompt sa low-spec device; pagpapalawak ng translated text na nakaugnay sa `Pref.videoTitleFull`, pag-ayos ng clipping, cross-platform na adaptasyon sa phone/tablet/desktop, `LoginAccountAdapter` recovery at home search bar fix (pinanatili ang cache).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

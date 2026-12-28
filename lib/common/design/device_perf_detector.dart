@@ -22,11 +22,14 @@ abstract final class DevicePerfDetector {
     int? cpuCores,
     int? androidSdkInt,
     bool isLowRamFlag = false,
+    bool isDesktop = false,
   }) {
     if (isLowRamFlag) return true;
     if (totalRamMb != null && totalRamMb <= 4096) return true;
-    if (cpuCores != null && cpuCores <= 4) return true;
-    if (androidSdkInt != null && androidSdkInt <= 29) return true;
+    if (cpuCores != null && cpuCores <= (isDesktop ? 2 : 4)) return true;
+    if (!isDesktop && androidSdkInt != null && androidSdkInt <= 29) {
+      return true;
+    }
     return false;
   }
 
@@ -79,6 +82,7 @@ abstract final class DevicePerfDetector {
       cpuCores: cpuCores,
       androidSdkInt: androidSdkInt,
       isLowRamFlag: isLowRamFlag,
+      isDesktop: Platform.isWindows || Platform.isLinux || Platform.isMacOS,
     );
   }
 

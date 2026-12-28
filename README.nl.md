@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.11.4
+## Wijzigingslog: 2.6.x → 3.12.0
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.11.2** — Verhelpt trage en mislukkende ingebouwde vertalingen: modelkeuze (`Auto / 2B / 9B / 35B`) met automatische fallback (`Index-Translate-2B` standaard, achtergrondcheck `35B/9B`, terugval bij 504), aparte precache-wachtrij met kleine vensters, echte `CancelToken`-watchdog (`25s/75s`), backoff-herpogingen (`2s→300s`), Keep-Alive-verbindingspool en 4-voudige ondertitel-fallback (20 items warm `1.07s` / gem. `0.49s`, 20 regels `3.50s`, cache behouden).
 - **3.11.3** — Verhelpt drie `0 min`-items in de slaaptimer (placeholdercontrole, cache-herstel, vaste sjablonen) en afgesneden knoppen onderin (`Wrap`); verbetert de **Audiospoor**-knop rechtsonder in de speler (icoon + label, accent, vinkjes, positiebehoud) en vervangt de schakelaar in *Instellingen → AI-vertaling* door 2 opties (*App-taal volgen* / *Originele audio*, cache behouden).
 - **3.11.4** — Upstream-sync PiliNara/PiliPlus: snellere danmaku-samenvoeging (omgekeerde index, kolomgewijs IPC, gedeelde Worker, offline decodering), PiP-levenscyclus & referentietellers opgeschoond, AI-assistent multi-P-context & tijdsprong, automatische tokenvernieuwing & Geetest4, SponsorBlock AIGC/nodelijst/ms-overslaan, doorzoekbare kiezer, populaire paginabeperking, live TCP-controle/lang-drukken-like/kopie, CDN-/volume- & desktopfixes (cache behouden).
+- **3.11.5** — Nood-hotfix voor het witte opstartscherm door een verkeerd aantal Hive-velden in `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), met verliesvrij herstel van `account.hive` en strikte filtering van pre-releases (cache behouden).
+- **3.12.0** — Grote Material You (M3 Expressive) bubbel-UI- en animatierevisie (volledig Material You-kleurenpalet en functies behouden): standaard zwevende bubbel-onderbalk met parabolisch "onzichtbare muur"-inklap/uitklap-effect, enkelvoudige 1:1-morph en vastgezette actieve tabindicator; *Instellingen → Lay-outstijl & animaties* (PiliBabel/PiliPlus klassiek, Volledig/Beperkt/Uit, voorbeeld) en automatische bubbelmelding op lichtere apparaten; vertaalde tekstuitbreiding gekoppeld aan `Pref.videoTitleFull`, afkappingsfixes, aanpassing voor telefoon/tablet/desktop, `LoginAccountAdapter`-herstel en zoekbalkfix (cache behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.11.4
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.12.0
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.11.2** — Hurekebisha tafsiri ya ndani iliyo polepole na inayoshindwa: kiteuzi cha modeli (`Auto / 2B / 9B / 35B`) chenye mbadala wa kiotomatiki (chaguo-msingi `Index-Translate-2B`, hukagua `35B/9B` chinichini, hurudi ikitokea 504), foleni tofauti ya precache kwa madirisha madogo, kughairi halisi kwa `CancelToken` (`25s/75s`), majaribio tena kwa backoff (`2s→300s`), dimbwi la Keep-Alive na mbadala wa manukuu wa njia 4 (vipengee 20 `1.07s` / wastani `0.49s`, mistari 20 `3.50s`, kache huhifadhiwa).
 - **3.11.3** — Hurekebisha kipima muda kuonyesha `0 dak` mara tatu (uhakiki wa vishika nafasi, ukarabati wa kache, violezo thabiti) na vitufe vya chini vilivyokatwa (`Wrap`); inaboresha kitufe cha **Njia ya Sauti** chini kulia mwa kichezaji (ikoni + lebo, mwangaza, alama za uteuzi, kuhifadhi nafasi) na kuweka chaguo 2 katika *Mipangilio → Tafsiri ya AI* (*Lugha ya Programu* / *Sauti Asili*, kache huhifadhiwa).
 - **3.11.4** — Usawazishaji wa PiliNara/PiliPlus: kuboresha kasi ya kuunganisha danmaku (fahirisi geuzi, IPC ya safu, Worker ya pamoja, usimbaji nje ya mtandao), usafishaji wa mzunguko wa PiP na refcount, muktadha wa multi-P na kuruka muda wa AI, usasishaji otomatiki wa tokeni na Geetest4, makundi ya AIGC/orodha ya seva/kuruka ms ya SponsorBlock, kichaguzi cha kutafuta, udhibiti wa ukurasa maarufu, ulinzi wa TCP/penda mfululizo/nakili mubashara, marekebisho ya CDN/sauti na kompyuta (kache huhifadhiwa).
+- **3.11.5** — Marekebisho ya dharura ya skrini nyeupe wakati wa kuwasha yaliyosababishwa na idadi isiyolingana ya sehemu za Hive katika `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), pamoja na ukarabati wa `account.hive` bila kupoteza data na uchujaji mkali wa matoleo ya awali (kache huhifadhiwa).
+- **3.12.0** — Maboresho makubwa ya UI ya viputo vya Material You (M3 Expressive) na mwendo wa programu nzima (rangi za Material You na vipengele vyote vimehifadhiwa): upau wa chini unaoelea ukiwa umewashwa kwa chaguomsingi na mwendo wa "ukuta usioonekana", mabadiliko 1:1 ya tabaka moja na kiashiria cha kichupo kilichofungwa; *Mipangilio → Mtindo wa Mpangilio & Mwendo* (PiliBabel/PiliPlus ya zamani, Kamili/Punguza/Zima, hakikisho) na arifa ya kiputo kwa vifaa vya uwezo mdogo; upanuzi wa maandishi ya tafsiri unaoungana na `Pref.videoTitleFull`, marekebisho ya kukatwa, urekebishaji wa simu/kompyuta kibao/kompyuta, urejeshaji wa `LoginAccountAdapter` na upau wa utafutaji (kache huhifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

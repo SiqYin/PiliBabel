@@ -82,6 +82,12 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
         return ListView(
           padding: EdgeInsets.fromLTRB(16, 12, 16, bottomPad),
           children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
             // ── 卡片 1：界面风格 ──
             _SectionCard(
               colorScheme: colorScheme,
@@ -272,6 +278,10 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
                     ),
                   ),
                 ],
+              ),
+            ),
+                  ],
+                ),
               ),
             ),
           ],

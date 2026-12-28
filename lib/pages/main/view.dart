@@ -491,12 +491,13 @@ class _MainAppState extends PopScopeState<MainApp>
   /// 抽屉总宽：图标 24 + 两侧内边距 + 标签，再留一点余量；上限取屏宽的 45%，
   /// 免得超长语种把内容区挤没。
   double _drawerWidth(BuildContext context) {
+    final leftPad = AppDesignConfig.isExpressive ? 0.0 : _padding.left;
     if (_mainController.hideSideBarLabel) {
-      return (80 + _padding.left).clamp(80.0, 120.0);
+      return (80 + leftPad).clamp(80.0, 120.0);
     }
     final label = _sideBarLabelWidth(context);
     final screen = MediaQuery.sizeOf(context).width;
-    return (label + 72 + _padding.left).clamp(130.0, screen * 0.45);
+    return (label + 72 + leftPad).clamp(130.0, screen * 0.45);
   }
 
   /// 导航栏（图标在上、标签在下）总宽：标签宽度 + 内边距，下限保持 Flutter 默认 72。
@@ -517,28 +518,42 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   Widget _sideBar() {
-    if (_mainController.navigationBars.length > 1) {      if (context.isTablet && _mainController.optTabletNav) {
+    if (_mainController.navigationBars.length > 1) {
+      if (context.isTablet && _mainController.optTabletNav) {
         // 宽度必须随翻译到货重算（3.8.0）：_drawerWidth 依赖 txTight 的译文，
         // 首帧只有中文原文、量出来偏窄；译文落到缓存 bump revision 后，
         // 外层 Obx 重建才会把抽屉/指示框撑到译文的实际宽度。
         // 以前宽度在 Obx 外算死，译文比原文长时标签会溢出指示框（平板横屏）。
-        return Obx(
-          () => Padding(
-            padding: const .only(top: 25),
+        return Obx(() {
+          final isExpressive = AppDesignConfig.isExpressive;
+          return Padding(
+            padding: EdgeInsets.only(top: isExpressive ? 8 : 25),
             child: MediaQuery.removePadding(
               context: context,
+              removeLeft: isExpressive,
               removeRight: true,
+              removeTop: isExpressive,
+              removeBottom: isExpressive,
               child: DrawerTheme(
                 data: DrawerThemeData(width: _drawerWidth(context)),
                 child: NavigationDrawer(
                   /// apply `lib/scripts/navigation_drawer.patch`
                   flex: 5,
                   backgroundColor: Colors.transparent,
+                  indicatorColor: isExpressive
+                      ? _colorScheme.secondaryContainer
+                      : null,
                   onDestinationSelected: _mainController.setIndex,
                   selectedIndex: _mainController.selectedIndex.value,
-                  header: Expanded(flex: 4, child: userAndSearchVertical()),
+                  header: Expanded(
+                    flex: 4,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: userAndSearchVertical(),
+                    ),
+                  ),
                   tilePadding: const .symmetric(vertical: 5, horizontal: 12),
-                  indicatorShape: AppDesignConfig.isExpressive
+                  indicatorShape: isExpressive
                       ? const StadiumBorder()
                       : RoundedRectangleBorder(
                           borderRadius: .all(
@@ -566,43 +581,56 @@ class _MainAppState extends PopScopeState<MainApp>
                 ),
               ),
             ),
+          );
+        });
+      }
+      return Obx(() {
+        final isExpressive = AppDesignConfig.isExpressive;
+        return LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: NavigationRail(
+                  groupAlignment: 0.5,
+                  labelType: .selected,
+                  // 默认 minWidth 只有 72，标签会被裁；按当前语言的标签宽度放开
+                  minWidth: _railWidth(context),
+                  minExtendedWidth: _railWidth(context),
+                  leading: userAndSearchVertical(),
+                  backgroundColor: Colors.transparent,
+                  indicatorColor: isExpressive
+                      ? _colorScheme.secondaryContainer
+                      : null,
+                  indicatorShape: isExpressive ? const StadiumBorder() : null,
+                  onDestinationSelected: _mainController.setIndex,
+                  selectedIndex: _mainController.selectedIndex.value,
+                  trailing: _sideBarCloseButton(),
+                  destinations: _mainController.navigationBars
+                      .map(
+                        (e) => NavigationRailDestination(
+                          label: Text(
+                            UiTranslateService.txTight(e.label),
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                          ),
+                          icon: _buildIcon(type: e),
+                          selectedIcon: _buildIcon(type: e, selected: true),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
           ),
         );
-      }
-      return Obx(
-        () => NavigationRail(
-          groupAlignment: 0.5,
-          labelType: .selected,
-          // 默认 minWidth 只有 72，标签会被裁；按当前语言的标签宽度放开
-          minWidth: _railWidth(context),
-          minExtendedWidth: _railWidth(context),
-          leading: userAndSearchVertical(),
-          backgroundColor: Colors.transparent,
-          indicatorShape: AppDesignConfig.isExpressive
-              ? const StadiumBorder()
-              : null,
-          onDestinationSelected: _mainController.setIndex,
-          selectedIndex: _mainController.selectedIndex.value,
-          trailing: _sideBarCloseButton(),
-          destinations: _mainController.navigationBars
-              .map(
-                (e) => NavigationRailDestination(
-                  label: Text(
-                    UiTranslateService.txTight(e.label),
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                  ),
-                  icon: _buildIcon(type: e),
-                  selectedIcon: _buildIcon(type: e, selected: true),
-                ),
-              )
-              .toList(),
-        ),
-      );
+      });
     }
     return Container(
       width: 80,
-      margin: .only(top: 12 + _padding.top, left: _padding.left),
+      margin: AppDesignConfig.isExpressive
+          ? const EdgeInsets.only(top: 12)
+          : .only(top: 12 + _padding.top, left: _padding.left),
       child: Column(
         children: [
           Expanded(child: userAndSearchVertical()),
@@ -657,16 +685,63 @@ class _MainAppState extends PopScopeState<MainApp>
         right: _padding.right,
       );
     } else {
-      sideBar = DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            right: BorderSide(
-              color: _colorScheme.outline.withValues(alpha: 0.06),
+      sideBar = Obx(() {
+        final isExpressive = AppDesignConfig.isExpressive;
+        if (!isExpressive) {
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                right: BorderSide(
+                  color: _colorScheme.outline.withValues(alpha: 0.06),
+                ),
+              ),
+            ),
+            child: _sideBar(),
+          );
+        }
+        final isDark = _colorScheme.brightness == Brightness.dark;
+        final level = AppDesignConfig.effectiveMotion(context);
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            8 + _padding.left,
+            8 + _padding.top,
+            4,
+            8 + _padding.bottom,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: _colorScheme.surfaceContainerLow,
+              borderRadius: const BorderRadius.all(Radius.circular(24)),
+              border: Border.all(
+                color: _colorScheme.outlineVariant.withValues(
+                  alpha: isDark ? 0.22 : 0.34,
+                ),
+              ),
+              boxShadow: level == AppMotionLevel.off
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: _colorScheme.shadow.withValues(
+                          alpha: isDark ? 0.24 : 0.08,
+                        ),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+            ),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(24)),
+              child: MediaQuery.removePadding(
+                context: context,
+                removeLeft: true,
+                removeTop: true,
+                removeBottom: true,
+                child: _sideBar(),
+              ),
             ),
           ),
-        ),
-        child: _sideBar(),
-      );
+        );
+      });
       padding = .only(top: _padding.top, right: _padding.right);
     }
 

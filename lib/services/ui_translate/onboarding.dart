@@ -331,7 +331,7 @@ Future<void> showLowSpecMotionDialogIfNeeded() async {
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

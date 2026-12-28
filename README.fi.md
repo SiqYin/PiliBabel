@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.11.4
+## Muutoshistoria: 2.6.x → 3.12.0
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.11.2** — Korjaa hitaat ja epäonnistuvat sisäiset käännökset: mallivalitsin (`Auto / 2B / 9B / 35B`) ja automaattinen varajärjestelmä (oletuksena `Index-Translate-2B`, `35B/9B`-taustatarkistus, paluu 504-virheessä), erillinen precache-jono pienillä ikkunoilla, oikea `CancelToken`-vahti (`25s/75s`), viivästetyt uudelleenyritykset (`2s→300s`), Keep-Alive-yhteysvaranto ja 4-säikeinen tekstityksen varapolku (20 kohdetta lämpimänä `1.07s` / ka. `0.49s`, 20 riviä `3.50s`, välimuisti säilyy).
 - **3.11.3** — Korjaa uniajastimen kolme `0 min` -riviä (paikkamerkkitarkistus, välimuistin itsekorjaus, kiinteät mallit) ja leikatut alaosan painikkeet (`Wrap`); parantaa soittimen oikean alakulman **Ääniraita**-painiketta (kuvake + teksti, korostus, valintamerkit, sijainnin säilytys) ja korvaa *Asetukset → Tekoälykäännös* -kytkimen 2 vaihtoehdolla (*Sovelluksen kieli* / *Alkuperäinen ääni*, välimuisti säilyy).
 - **3.11.4** — PiliNara/PiliPlus-synkronointi: danmaku-yhdistämisen nopeutus (käänteinen indeksi, sarakepohjainen IPC, jaettu Worker, offline-purku), sovelluksen sisäisen PiP:n elinkaaren ja viitelaskennan siivous, AI-avustajan moni-P-konteksti ja aikaleimahypyt, automaattinen tunnisteen uusinta ja Geetest4, SponsorBlock AIGC/solmulista/ms-ohitus, haettava valitsin, suositun rajoitus, live-TCP-suoja/pitkä painallus/kopio, CDN-/äänenvoimakkuus- ja työpöytäkorjaukset (välimuisti säilyy).
+- **3.11.5** — Hätäkorjaus kylmäkäynnistyksen valkoiseen ruutuun, jonka aiheutti `LoginAccountAdapter`-luokan virheellinen Hive-kenttämäärä (`writeByte(6)` → `writeByte(5)`); mukana häviötön `account.hive`-itsekorjaus ja tiukka esijulkaisusuodatus (välimuisti säilyy).
+- **3.12.0** — Suuri Material You (M3 Expressive) -kuplakäyttöliittymän ja animaatioiden uudistus (Material You -väripaletti ja kaikki toiminnot säilyvät): oletuksena päällä oleva kelluva kupla-alapalkki parabolisella "näkymätön seinä" -animaatiolla, yksikerroksisella 1:1-muunnoksella ja lukitulla välilehti-ilmaisimella; *Asetukset → Asettelutyyli ja liike* (PiliBabel/PiliPlus klassinen, Täysi/Kevyt/Pois, esikatselu) sekä automaattinen kevytkuplailmoitus hitailla laitteilla; `Pref.videoTitleFull`-linkitetty käännöstekstien laajennus, katkaisukorjaukset, puhelin/tabletti/työpöytä-mukautus, `LoginAccountAdapter`-palautus ja hakupalkin korjaus (välimuisti säilyy).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

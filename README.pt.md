@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.11.4
+## Histórico de alterações: 2.6.x → 3.12.0
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.11.2** — Corrige lentidão e falhas na tradução integrada: seletor de modelo (`Auto / 2B / 9B / 35B`) com disjuntor automático (`Index-Translate-2B` padrão, sondagem `35B/9B` em segundo plano e recuo em 504), fila de pré-cache separada em janelas, cancelamento real `CancelToken` (`25s/75s`), novas tentativas com espera (`2s→300s`), pool Keep-Alive e fallback de legendas em 4 vias (20 itens quentes `1.07s` / `0.49s` méd., 20 linhas `3.50s`, cache mantido).
 - **3.11.3** — Corrige três entradas `0 min` no temporizador (validação de marcadores, autorreparo do cache e modelos fixos) e botões inferiores cortados (`Wrap`); aprimora o botão **Faixa de áudio** no canto inferior direito do player (ícone + rótulo, destaque, marcas e preservação da posição) e troca o alternador em *Configurações → Tradução IA* por 2 opções (*Seguir idioma* / *Áudio original*, cache mantido).
 - **3.11.4** — Sincronização PiliNara/PiliPlus: reformulação da fusão de danmaku (índice invertido, IPC colunar, Worker compartilhado, decodificação offline), limpeza do ciclo de vida e referências PiP, contexto multi-P e salto de tempo IA, renovação automática de token e Geetest4, SponsorBlock AIGC/lista de nós/pulo em ms, seletor pesquisável, controle de paginação em em alta, proteção TCP/curtida contínua/cópia ao vivo, correções CDN/volume e desktop (cache mantido).
+- **3.11.5** — Correção emergencial da tela branca na inicialização causada pela contagem de campos Hive em `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), com autorrecuperação sem perdas de `account.hive` e filtragem estrita de pré-lançamentos (cache mantido).
+- **3.12.0** — Grande reformulação Material You (M3 Expressive) em bolhas e animações globais (mantendo a paleta Material You e todas as funções): barra inferior flutuante ativada por padrão com recolhimento/expansão parabólica de «parede invisível», morphing contínuo 1:1 em camada única e indicador ativo travado por índice normalizado; *Configurações → Estilo e animações* (PiliBabel/PiliPlus clássico, Completo/Reduzido/Desativado, prévia) e aviso automático em aparelhos básicos; expansão de textos traduzidos ligada a `Pref.videoTitleFull`, correções de corte, adaptação multiplataforma celular/tablet/desktop, recuperação de `LoginAccountAdapter` e barra de busca (cache mantido).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

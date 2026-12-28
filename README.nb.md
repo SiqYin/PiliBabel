@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.11.4
+## Endringslogg: 2.6.x → 3.12.0
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.11.2** — Retter trege og feilende innebygde oversettelser: modellvelger (`Auto / 2B / 9B / 35B`) med automatisk reserve (`Index-Translate-2B` som standard, asynkron `35B/9B`-sjekk, tilbakegang ved 504), egen precache-kø med små vinduer, ekte `CancelToken`-watchdog (`25s/75s`), backoff-forsøk (`2s→300s`), Keep-Alive-tilkoblingspool og 4-spors undertekstreserve (20 elementer varm `1.07s` / snitt `0.49s`, 20 linjer `3.50s`, buffer beholdes).
 - **3.11.3** — Retter tre `0 min`-linjer i søvntimeren (plassholderkontroll, hurtigbufferreparasjon, faste maler) og avklipte knapper nederst (`Wrap`); forbedrer **Lydspor**-knappen nede til høyre i spilleren (ikon + etikett, utheving, haker, beholder posisjon) og erstatter bryteren i *Innstillinger → AI-oversettelse* med 2 valg (*Følg appspråk* / *Originallyd*, buffer beholdes).
 - **3.11.4** — PiliNara/PiliPlus-synk: raskere danmaku-sammenslåing (invertert indeks, kolonnebasert IPC, delt Worker, frakoblet dekoding), opprydding i PiP-livssyklus & referansetelling, AI-assistent multi-P-kontekst & tidshopp, automatisk tokenfornyelse & Geetest4, SponsorBlock AIGC/nodeliste/ms-hopp, søkbar velger, begrensning av populært, live TCP-vern/langtrykk-lik/kopi, CDN-/volum- & skrivebordsfikser (buffer beholdes).
+- **3.11.5** — Nød-hotfix mot hvit oppstartsskjerm forårsaket av feil Hive-feltantall i `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), med tapsfri selvreparasjon av `account.hive` og streng filtrering av forhåndsversjoner (buffer beholdes).
+- **3.12.0** — Stor Material You (M3 Expressive) boble-UI- og animasjonsoppgradering (full Material You-palett og alle funksjoner beholdes): flytende boble-bunnlinje som standard med parabolsk "usynlig vegg"-sammenslåing/utvidelse, ettlags 1:1-morph og låst faneindikator; *Innstillinger → Oppsettstil & bevegelse* (PiliBabel/PiliPlus klassisk, Full/Redusert/Av, forhåndsvisning) og automatisk bobledialog på svakere enheter; utvidelse av oversatt tekst koblet til `Pref.videoTitleFull`, kutt-fikser, telefon/nettbrett/desktop-tilpasning, `LoginAccountAdapter`-gjenoppretting og søkelinjefiks (buffer beholdes).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

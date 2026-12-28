@@ -1,3 +1,32 @@
+## 3.12.0（2026-12-28）
+
+**正式重大更新：全面重構 Material You（M3 Expressive）氣泡介面風格與全域動效系統，完整保留既有 Material You 色彩主題體系與全部功能；新增懸浮氣泡底欄拋物線物理變形、「佈局風格與動效」設定與首裝低配自適應調整、全站譯文版面擴展聯動，並納入冷啟動帳號適配器修復與嚴格預發佈更新隔離（保留既有快取，`3.12.0+6604`）。**
+
+- **Material You（M3 Expressive）氣泡介面與全域動效重構**：
+  - 建立統一設計與動效 Token 體系（`design_tokens.dart`、`motion_tokens.dart`），全面翻新膠囊搜尋列、`BubbleSegmentedControl`、膠囊分頁列 `BubbleTabBar`、大圓角彈窗／底抽屜與分組氣泡設定卡片。
+  - 全站導入觸覺微互動（`BouncyTap` 彈性按壓回饋、頁面／彈窗／清單過渡動畫），不改動既有 Material You 動態取色與自訂主題色彩系統。
+- **懸浮氣泡底欄（預設開啟）與拋物線物理變形**：
+  - 向下捲動時氣泡由兩側向中間收合並略微上揚至無形牆頂點，隨後加速下墜；向上捲動以精確鏡像回彈展開回全寬。
+  - 單層統一連續變形：圖示自第 0 幀起與氣泡 1:1 同步連續縮放（無突變、無雙影）；文字於收合起步立刻上收進圖示處，展開過半後再向下自然展開。
+  - 選中高亮改採歸一化分頁下標 `TweenAnimationBuilder<double>` 乘以當前幀 `slotWidth` 同步定位 `Positioned`，收合與展開全程 100% 鎖定目前分頁（零右移漂移、零左甩抖動），同時保留點擊切換分頁時的彈性滑移。
+  - 加快大氣泡階段節奏：`morphT` 混入線性起勢（`0.45 * rawMorph + 0.55 * easeInOutQuad`），完整模式 `360ms / 390ms`、精簡模式 `190ms / 210ms`。
+- **「佈局風格與動效」設定與首裝低配自適應**：
+  - 設定頁新增顯眼入口 **佈局風格與動效**：支援一鍵切換 **PiliBabel 風格**（預設）與 **PiliPlus 原風格**、動效等級（**完整 / 精簡 / 關閉**）、跟隨系統減少動態、毛玻璃模糊、懸浮底欄開關與互動觸覺預覽卡。
+  - 首次安裝非阻塞硬體探測（2 秒逾時）：偵測到低階裝置時自動設為「精簡」（絕不預設關閉），並在所有引導動畫播放完畢後彈出氣泡提示（「根據您目前的設定，已將介面動效調整為精簡」），內附「完整 / 精簡 / 關閉」三段滑動選擇器與直達設定頁按鈕。
+- **全站譯文版面擴展與窄螢幕防截斷修復**：
+  - 「我的」頁面快捷按鈕列（`离线缓存`、`观看记录`、`我的订阅`、`稍后再看`、`专栏投稿`）與數據列直接聯動「標題完全顯示」（`Pref.videoTitleFull`）：開啟時譯文顯示 2 行、關閉時 1 行，並以 `IntrinsicHeight` 維持等高對齊。
+  - 全面排查並修復 `BubbleSegmentedControl`、`BubbleTabBar`、`FloatingNavigationBar`（`FittedBox.scaleDown`）、UGC／PGC／音訊 `ActionItem` 列、直播分區網格、離線下載卡、動態內嵌卡、PGC 標題、彈幕合併／AI 翻譯／播放頁標頭 `SegmentedButton` 與搜尋篩選標頭等處的長譯文截斷與溢出問題。
+- **冷啟動穩定性、帳號自癒與更新隔離**：
+  - 修復 `LoginAccountAdapter` 二進位欄位數不符問題（`writeByte(6)` → `writeByte(5)`）並加入無損 `account.hive` 截斷自癒、重寫壓縮與保底重置，支援無損覆蓋升級。
+  - 修復首頁搜尋列 `Material` 祖先邊界問題；強化更新檢查嚴格過濾預發佈標籤，並將預發佈 CI 建置隔離為 Draft Pre-release。
+- **全平台響應式適配（Android 手機／平板與 Windows／Linux 桌面）**：
+  - 平板 `NavigationDrawer` 與桌面／平板 `NavigationRail` 在 PiliBabel 風格下統一納入懸浮圓角氣泡容器，消除重複內邊距並加入 `FittedBox` 標頭縮放與可捲動防溢出保護，適配短視窗與分割畫面。
+  - `MainController.useBottomNav` 改為響應式 `RxBool`，`HomePage` 頂部搜尋列改與 `useBottomNav` 直接聯動，避免手機橫屏、窄視窗缺漏或大螢幕平板豎屏重複顯示控制列。
+  - `BubbleSegmentedControl` 改採歸一化下標鎖定高亮並支援滑鼠指標游標；`LayoutMotionSettingPage` 寬螢幕限寬 `720px`；影片詳情頁 `BubbleTabBar` 移除人為 `maxWidth` 上限；`showExpressiveDialog` 加上零 sigma 模糊保護；首裝提示彈窗補齊 `SingleChildScrollView` 防橫屏溢出；`DevicePerfDetector` 區分桌面與行動端 CPU 門檻。
+- **升級與驗證**：
+  - `promptRevision` 維持 `11`，既有翻譯快取完整保留；`versionCode` 單調遞增（`3.12.0+6604`），支援由先前正式版或測試版無損覆蓋安裝。
+  - `flutter analyze --no-pub` 改動檔案 **0 issues**；全量 `flutter test --no-pub` **497/497** 通過（含手機／平板／桌面跨平台適配回歸測試）；45 語 `README*.md` 全量校驗通過。
+
 ## 3.12.0-beta.7（2026-12-28）
 
 **草稿隔離預發佈：修復懸浮氣泡收合／展開期間選中高亮右移與左甩抖動的根因問題，全程 100% 鎖定目前分頁；同時加快大氣泡段（收合前半／展開後半）變形節奏（保留既有快取）。**

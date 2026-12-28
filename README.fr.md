@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.11.4
+## Journal des modifications : 2.6.x → 3.12.0
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.11.2** — Corrige les lenteurs et échecs de la traduction intégrée : sélecteur de modèle (`Auto / 2B / 9B / 35B`) avec disjoncteur automatique (`Index-Translate-2B` par défaut, sonde `35B/9B` en arrière-plan, repli sur 504), file de préchargement basse priorité fenêtrée, vraie annulation `CancelToken` (`25s/75s`), reprises progressives (`2s→300s`), pool Keep-Alive et repli sous-titres sur 4 fils (20 éléments à chaud `1.07s` / `0.49s` moy., 20 lignes `3.50s`, cache conservé).
 - **3.11.3** — Corrige le minuteur de veille affichant trois `0 min` (validation des espaces réservés, auto-réparation du cache, modèles fixes) et les boutons du bas coupés (`Wrap`) ; améliore le bouton **Piste audio** en bas à droite du lecteur (icône + libellé, surbrillance, coches, reprise de position) et ajoute un choix binaire dans *Paramètres → Traduction IA* (*Suivre la langue* / *Audio d'origine*, cache conservé).
 - **3.11.4** — Synchro PiliNara/PiliPlus : refonte des perfs de fusion des danmakus (index inversé, IPC colonnaire, Worker partagé, décodage hors ligne), nettoyage du cycle de vie PiP et des compteurs de réf., contexte multi-P et saut d'horodatage IA, rafraîchissement auto des jetons et Geetest4, SponsorBlock AIGC/nœuds/saut en ms, sélecteur recherchable, limitation des tendances, garde TCP/like continu/copie en direct, correctifs CDN/volume et bureau (cache conservé).
+- **3.11.5** — Correctif d'urgence de l'écran blanc au démarrage dû au nombre de champs Hive incohérent dans `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), avec auto-réparation sans perte de `account.hive` et filtrage strict des préversions (cache conservé).
+- **3.12.0** — Refonte majeure Material You (M3 Expressive) à bulles et animations globales (palette Material You et fonctions conservées) : barre inférieure flottante par défaut avec repli/déploiement parabolique façon « mur invisible », morphing continu 1:1 monocouche et indicateur actif verrouillé par indice normalisé ; page *Paramètres → Style et animations* (PiliBabel / PiliPlus classique, Complet/Réduit/Désactivé, aperçu) et alerte bulle d'ajustement auto au premier lancement ; extension des libellés traduits liée à `Pref.videoTitleFull`, correctifs de troncature, adaptation multiplateforme mobile/tablette/bureau (barre latérale flottante), réparation `LoginAccountAdapter` et barre de recherche d'accueil (cache conservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

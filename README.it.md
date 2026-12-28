@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.11.4
+## Cronologia delle modifiche: 2.6.x → 3.12.0
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.11.2** — Risolve rallentamenti e errori della traduzione integrata: selettore modello (`Auto / 2B / 9B / 35B`) con fallback automatico (`Index-Translate-2B` predefinito, controllo `35B/9B` in background, ripiego su 504), coda precache separata a finestre, annullamento reale `CancelToken` (`25s/75s`), tentativi con backoff (`2s→300s`), pool Keep-Alive e fallback sottotitoli a 4 vie (20 voci a caldo `1.07s` / `0.49s` med., 20 righe `3.50s`, cache mantenuta).
 - **3.11.3** — Corregge tre voci `0 min` nel timer di spegnimento (verifica segnaposto, autoriparazione cache, modelli fissi) e i pulsanti inferiori tagliati (`Wrap`); migliora il pulsante **Traccia audio** in basso a destra nel lettore (icona + etichetta, evidenziazione, spunte, posizione mantenuta) e sostituisce l'interruttore in *Impostazioni → Traduzione IA* con 2 scelte (*Segui lingua* / *Audio originale*, cache mantenuta).
 - **3.11.4** — Sincronizzazione PiliNara/PiliPlus: rifacimento fusione danmaku (indice invertito, IPC colonnare, Worker condiviso, decodifica offline), pulizia ciclo di vita e riferimenti PiP, contesto multi-P e salto timestamp IA, rinnovo automatico token e Geetest4, SponsorBlock AIGC/nodi/salto ms, selettore con ricerca, limitazione popolari, guardia TCP/like continuo/copia live, correzioni CDN/volume e desktop (cache mantenuta).
+- **3.11.5** — Hotfix di emergenza per la schermata bianca all'avvio causata dal numero errato di campi Hive in `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), con autoriparazione senza perdita di `account.hive` e filtro rigoroso delle pre-release (cache mantenuta).
+- **3.12.0** — Grande rinnovamento UI a bolle Material You (M3 Expressive) e animazioni globali (palette Material You e funzioni preservate): barra inferiore flottante attiva di default con chiusura/apertura parabolica a «muro invisibile», morphing continuo 1:1 su singolo livello e indicatore attivo bloccato su indice normalizzato; *Impostazioni → Stile e animazioni* (PiliBabel/PiliPlus classico, Completo/Ridotto/Disattivato, anteprima) e avviso a bolla automatico su dispositivi modesti; espansione testi tradotti legata a `Pref.videoTitleFull`, correzioni troncamenti, adattamento multipiattaforma telefono/tablet/desktop, ripristino `LoginAccountAdapter` e barra di ricerca (cache mantenuta).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

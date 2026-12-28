@@ -174,7 +174,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.11.4
+## 更新記錄：2.6.x → 3.12.0
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -186,6 +186,8 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.11.2** —— 修復內置翻譯誠慢 kap 譯 bē 出：新增內置模型檔位（`自動 / 2B / 9B / 35B`）kap 自動熔斷降級（預設即用 `Index-Translate-2B`，後台探測 `35B/9B`，504／超時自動退回）、低優先預熱佇列分離 kap 小窗口分片、`CancelToken` 真取消看門狗（`25s/75s`）、冷卻退避重試（`2s→300s`）、Keep-Alive 連線池 kap 字幕 4 路併發回退（20 條熱波 `1.07s`／平均 `0.49s`、20 行字幕 `3.50s`，保留快取）。
 - **3.11.3** —— 修復定時關閉彈窗連出三個 `0分`（佔位符校驗、舊快取自癒 kap 時長模板固定）kap 底部按鈕 hō͘ 截斷（`Wrap` 換行）；強化播放器右下角「音軌」切換按鈕（語音圖示＋標籤、高亮、勾選 kap 保留進度），並 tī「設定 → AI 翻譯」改做預設音軌二選一（跟隨應用語言／原聲音軌，保留快取）。
 - **3.11.4** —— 同步上游 PiliNara／PiliPlus：彈幕合併效能重構（倒排索引、列式 IPC、共享 Worker、離線解碼）、應用內畫中畫生命週期 kap 引用計數清理、AI 助手多分 P 上下文 kap 跨 P 時間戳跳轉、自動更新權杖 kap Geetest4 驗證、SponsorBlock AIGC 分類／節點清單／毫秒跳過、可搜尋選擇器、熱門頁節流、直播間 TCP 防護／長按按讚／複製、CDN kap 音量增益修復 kap 桌面端修復（保留快取）。
+- **3.11.5** —— 緊急熱修冷啟動白畫面問題：修正 `LoginAccountAdapter` ê Hive 欄位數無合（`writeByte(6)` → `writeByte(5)`），加入無損 `account.hive` 自癒機制 kap 嚴格預發佈更新過濾（保留快取）。
+- **3.12.0** —— 重大 Material You（M3 Expressive）氣泡介面 kap 全域動效重構（完整保留既有 Material You 色彩主題 kap 全部功能）：預設開啟懸浮氣泡底欄並加入拋物線「無形牆」回彈收合／鏡像展開、單層統一 1:1 連續變形 kap 鎖定高亮指示器；新增「設定 → 佈局風格 kap 動效」（PiliBabel／PiliPlus 原風格、完整／精簡／關閉、觸覺預覽）kap 首裝低配自動精簡氣泡彈窗；全站譯文版面擴展聯動 `Pref.videoTitleFull` kap 修復截斷溢出、補齊手機／平板／桌面全平台氣泡側欄 kap 響應式適配，並納入 `LoginAccountAdapter` 自癒 kap 首頁搜尋列修復（保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

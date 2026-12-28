@@ -155,7 +155,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.11.4
+## Änderungsverlauf: 2.6.x → 3.12.0
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.11.2** — Behebt langsame und fehlschlagende integrierte Übersetzungen: Modellwahl (`Auto / 2B / 9B / 35B`) mit automatischem Fallback (`Index-Translate-2B` als Standard, asynchrone `35B/9B`-Prüfung, Umschalten bei 504), isolierte Precache-Warteschlange mit kleinen Fenstern, echter `CancelToken`-Watchdog (`25s/75s`), Backoff-Wiederholungen (`2s→300s`), Keep-Alive-Verbindungspool und 4-facher Untertitel-Fallback (20 Einträge warm `1.07s` / Ø `0.49s`, 20 Zeilen `3.50s`, Cache bleibt).
 - **3.11.3** — Behebt drei `0 Min`-Einträge im Sleep-Timer (Platzhalterprüfung, Cache-Selbstheilung, feste Zeitvorlagen) und abgeschnittene Buttons unten (`Wrap`); verbessert den **Audiospur**-Schalter unten rechts im Player (Icon + Text, Hervorhebung, Häkchen, Position bleibt erhalten) und ersetzt den Schalter unter *Einstellungen → KI-Übersetzung* durch eine 2-Optionen-Wahl (*App-Sprache folgen* / *Originalton*, Cache bleibt).
 - **3.11.4** — Upstream-Sync PiliNara/PiliPlus: Danmaku-Merge-Neubau (invertierter Index, spaltenweises IPC, gemeinsamer Worker, Offline-Decodierung), In-App-PiP-Lebenszyklus & Referenzzähler, KI-Assistent mit Multi-P-Kontext & Zeitstempelsprung, automatische Token-Erneuerung & Geetest4, SponsorBlock-AIGC/Serverliste/ms-Sprung, durchsuchbarer Picker, Hot-Drosselung, Live-TCP-Schutz/Dauer-Like/Kopieren, CDN-/Lautstärke- & Desktop-Fixes (Cache bleibt).
+- **3.11.5** — Notfall-Hotfix für den Kaltstart-Weißbildschirm durch falsche Hive-Feldanzahl in `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), inklusive verlustfreier `account.hive`-Selbstheilung und strikter Vorabversionsfilterung (Cache bleibt).
+- **3.12.0** — Großes Material-You-(M3 Expressive)-Bubble-UI- und Animations-Update (Farbschema & alle Funktionen bleiben erhalten): standardmäßig aktive schwebende Bubble-Navigationsleiste mit parabolischem „unsichtbare Wand“-Auf-/Zuklappen, einstufigem 1:1-Morph und pixelgenau fixiertem Tab-Indikator; *Einstellungen → Layoutstil & Animationen* (PiliBabel/PiliPlus-Klassik, Voll/Reduziert/Aus, Vorschau) samt automatischem Hinweis-Bubble bei schwächerer Hardware; an `Pref.videoTitleFull` gekoppelte Erweiterung übersetzter Texte, Kürzungsfixes, Multiplattform-Anpassung (Smartphone/Tablet/Desktop-Seitenleiste), `LoginAccountAdapter`-Reparatur & Suchleistenfix (Cache bleibt).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

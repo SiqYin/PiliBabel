@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.11.4
+## Senarai perubahan: 2.6.x → 3.12.0
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.11.2** — Membaiki terjemahan terbina dalam yang perlahan dan gagal: pemilih model (`Auto / 2B / 9B / 35B`) dengan sandaran automatik (lalai `Index-Translate-2B`, semakan `35B/9B` di latar, undur bila 504), barisan precache keutamaan rendah bertingkap, pembatalan sebenar `CancelToken` (`25s/75s`), cuba semula backoff (`2s→300s`), kolam Keep-Alive dan sandaran sari kata 4 laluan (20 item panas `1.07s` / purata `0.49s`, 20 baris `3.50s`, cache dikekalkan).
 - **3.11.3** — Membaiki pemasa tidur yang memaparkan tiga `0 min` (pengesahan pemegang tempat, pemulihan cache, templat tetap) dan butang bawah terpotong (`Wrap`); menambah baik butang **Trek Audio** di kanan bawah pemain (ikon + label, serlahan, tanda semak, kekalkan posisi) dan menukar suis di *Tetapan → Terjemahan AI* kepada 2 pilihan (*Ikut Bahasa Aplikasi* / *Audio Asal*, cache dikekalkan).
 - **3.11.4** — Segerak PiliNara/PiliPlus: rombakan prestasi gabungan danmaku (indeks terbalik, IPC berkolum, Worker kongsi, nyahkod luar talian), pembersihan kitaran hayat & kiraan rujukan PiP, konteks multi-P & lompat masa AI, segar token automatik & Geetest4, SponsorBlock AIGC/senarai nod/langkau ms, pemilih bercarian, had halaman popular, pengawal TCP/suka berterusan/salin siaran langsung, pembaikan CDN/penggalak bunyi & desktop (cache dikekalkan).
+- **3.11.5** — Pembaikan kecemasan skrin putih semasa mula sejuk akibat bilangan medan Hive tidak sepadan dalam `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), dengan pemulihan kendiri `account.hive` tanpa kehilangan data dan penapis pra-keluaran ketat (cache dikekalkan).
+- **3.12.0** — Rombakan besar UI buih Material You (M3 Expressive) & animasi global (palet Material You dan semua fungsi dikekalkan): bar bawah buih terapung aktif lalai dengan kuncup/kembang parabola "dinding halimunan", morph satu lapis 1:1 & penunjuk tab terkunci tepat; *Tetapan → Gaya Susun Atur & Gerakan* (PiliBabel/PiliPlus klasik, Penuh/Ringkas/Mati, pratonton) dan dialog automatik pada peranti rendah; peluasan teks terjemahan terikat `Pref.videoTitleFull`, pembaikan potongan teks, penyesuaian merentas platform telefon/tablet/desktop, pemulihan `LoginAccountAdapter` & bar carian utama (cache dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

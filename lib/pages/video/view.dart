@@ -2377,16 +2377,14 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 child: Align(
                   alignment: .centerLeft,
                   child: Obx(
-                    () => ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth:
-                            (AppDesignConfig.isExpressive && !flag
-                                ? 118.0
-                                : 96.0) *
-                            tabs.length,
-                      ),
-                      child: tabBar(),
-                    ),
+                    () => (AppDesignConfig.isExpressive && !flag)
+                        ? tabBar()
+                        : ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: 96.0 * tabs.length,
+                            ),
+                            child: tabBar(),
+                          ),
                   ),
                 ),
               ),

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.11.4
+## Ändringslogg: 2.6.x → 3.12.0
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -167,6 +167,8 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.11.2** — Åtgärdar långsamma och misslyckade inbyggda översättningar: modellväljare (`Auto / 2B / 9B / 35B`) med automatisk fallback (`Index-Translate-2B` som standard, bakgrundskoll av `35B/9B`, återgång vid 504), separat precache-kö med små fönster, riktig `CancelToken`-watchdog (`25s/75s`), backoff-omförsök (`2s→300s`), Keep-Alive-pool och 4-vägs undertextfallback (20 objekt varm `1.07s` / snitt `0.49s`, 20 rader `3.50s`, cachen bevaras).
 - **3.11.3** — Åtgärdar tre `0 min`-rader i sovtimern (platshållarkontroll, cache-självläkning, fasta mallar) och avklippta knappar längst ned (`Wrap`); förbättrar **Ljudspår**-knappen nere till höger i spelaren (ikon + etikett, markering, bockar, behåller position) och ersätter reglaget i *Inställningar → AI-översättning* med 2 val (*Följ appspråk* / *Originalljud*, cachen bevaras).
 - **3.11.4** — PiliNara/PiliPlus-synk: snabbare danmaku-sammanslagning (inverterat index, kolumnbaserad IPC, delad Worker, offline-avkodning), rensning av PiP-livscykel & referensräkning, AI-assistent multi-P-kontext & tidshopp, automatisk tokenförnyelse & Geetest4, SponsorBlock AIGC/nodlista/ms-hopp, sökbar väljare, begränsning av populärt, live TCP-skydd/långtryck-gilla/kopiera, CDN-/volym- & skrivbordsfixar (cachen bevaras).
+- **3.11.5** — Akut snabbkorrigering av vit skärm vid kallstart orsakad av felaktigt Hive-fältantal i `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), med förlustfri självläkning av `account.hive` och strikt filtrering av förhandsversioner (cachen bevaras).
+- **3.12.0** — Stor Material You (M3 Expressive) bubbel-UI- och animationsöversyn (hela Material You-paletten och alla funktioner bevaras): flytande bubbel-underfält som standard med parabolisk "osynlig vägg"-hopfällning/utfällning, enskikts 1:1-morph och låst flikindikator; *Inställningar → Layoutstil & rörelse* (PiliBabel/PiliPlus klassisk, Full/Reducerad/Av, förhandsvisning) samt automatisk bubbeldialog på svagare enheter; utökning av översatta texter kopplad till `Pref.videoTitleFull`, klippningsfixar, mobil/surfplatta/desktop-anpassning, `LoginAccountAdapter`-återställning och sökradsfix (cachen bevaras).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 
