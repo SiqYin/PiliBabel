@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/design/app_design_config.dart';
 import 'package:PiliPlus/common/design/app_motion.dart';
 import 'package:PiliPlus/common/design/app_shapes.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +58,14 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
     return idx >= 0 ? idx : 0;
   }
 
+  static bool _isExpandedText() {
+    try {
+      return Pref.videoTitleFull;
+    } catch (_) {
+      return false;
+    }
+  }
+
   int _indexForDx(double dx, double innerWidth, bool isRtl) {
     final count = widget.options.length;
     if (innerWidth <= 0 || count == 0) return 0;
@@ -94,6 +103,10 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
       final activeIndex = _dragging && _dragIndex >= 0
           ? _dragIndex
           : _selectedIndex;
+      final expanded = _isExpandedText();
+      final effectiveHeight = expanded && widget.height < 50.0
+          ? 50.0
+          : widget.height;
 
       return LayoutBuilder(
         builder: (context, constraints) {
@@ -142,7 +155,7 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
               });
             },
             child: Container(
-              height: widget.height,
+              height: effectiveHeight,
               padding: EdgeInsets.all(widget.padding),
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerHigh,
@@ -188,6 +201,7 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
                           child: _SegmentTapItem(
                             option: widget.options[i],
                             selected: i == activeIndex,
+                            maxLines: expanded ? 2 : 1,
                             duration: AppMotion.duration(
                               AppMotion.short,
                               context,
@@ -212,6 +226,7 @@ class _SegmentTapItem<T> extends StatelessWidget {
   const _SegmentTapItem({
     required this.option,
     required this.selected,
+    required this.maxLines,
     required this.duration,
     required this.curve,
     required this.onTap,
@@ -219,6 +234,7 @@ class _SegmentTapItem<T> extends StatelessWidget {
 
   final BubbleSegmentOption<T> option;
   final bool selected;
+  final int maxLines;
   final Duration duration;
   final Curve curve;
   final VoidCallback onTap;
@@ -239,7 +255,7 @@ class _SegmentTapItem<T> extends StatelessWidget {
         onTap: onTap,
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: EdgeInsets.symmetric(horizontal: maxLines > 1 ? 4 : 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -254,13 +270,14 @@ class _SegmentTapItem<T> extends StatelessWidget {
                     curve: curve,
                     style: TextStyle(
                       color: color,
-                      fontSize: 13,
+                      fontSize: maxLines > 1 ? 12 : 13,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      height: 1.2,
+                      height: 1.15,
                     ),
                     child: Text(
                       option.label,
-                      maxLines: 1,
+                      maxLines: maxLines,
+                      textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

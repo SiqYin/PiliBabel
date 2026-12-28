@@ -154,6 +154,7 @@ class _MediaPageState extends CommonPageState<MinePage>
   Widget _buildActions(Color primary) {
     return Obx(() {
       final isExpressive = AppDesignConfig.isExpressive;
+      final expandLabel = Pref.videoTitleFull;
       final items = controller.list;
       if (!isExpressive) {
         return Row(
@@ -164,26 +165,65 @@ class _MediaPageState extends CommonPageState<MinePage>
                   child: InkWell(
                     onTap: e.onTap,
                     borderRadius: Style.mdRadius,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 80),
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: Column(
-                          spacing: 6,
-                          mainAxisSize: .min,
-                          mainAxisAlignment: .center,
-                          children: [
-                            Icon(e.icon, color: primary),
-                            Obx(
-                              () => Text(
-                                uiTx(e.title),
-                                style: const TextStyle(fontSize: 13),
+                    child: expandLabel
+                        ? ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: 84,
+                              minHeight: 80,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8,
+                                horizontal: 4,
+                              ),
+                              child: Column(
+                                spacing: 6,
+                                mainAxisSize: .min,
+                                mainAxisAlignment: .center,
+                                children: [
+                                  Icon(e.icon, color: primary),
+                                  Obx(
+                                    () => Text(
+                                      uiTx(e.title),
+                                      maxLines: 2,
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        height: 1.2,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
+                          )
+                        : ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 80),
+                            child: AspectRatio(
+                              aspectRatio: 1,
+                              child: Column(
+                                spacing: 6,
+                                mainAxisSize: .min,
+                                mainAxisAlignment: .center,
+                                children: [
+                                  Icon(e.icon, color: primary),
+                                  Obx(
+                                    () => Text(
+                                      uiTx(e.title),
+                                      maxLines: 1,
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        height: 1.2,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                   ),
                 ),
               )
@@ -193,56 +233,63 @@ class _MediaPageState extends CommonPageState<MinePage>
       final colorScheme = ColorScheme.of(context);
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        child: Row(
-          spacing: 8,
-          children: items
-              .map(
-                (e) => Expanded(
-                  child: PressableScale(
-                    pressedScale: 0.92,
-                    enableHoverLift: false,
-                    child: Material(
-                      color: colorScheme.surfaceContainerLow,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppShapes.cardRadius,
-                        side: BorderSide(
-                          color: colorScheme.outlineVariant.withValues(
-                            alpha: 0.2,
+        child: IntrinsicHeight(
+          child: Row(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: items
+                .map(
+                  (e) => Expanded(
+                    child: PressableScale(
+                      pressedScale: 0.92,
+                      enableHoverLift: false,
+                      child: Material(
+                        color: colorScheme.surfaceContainerLow,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppShapes.cardRadius,
+                          side: BorderSide(
+                            color: colorScheme.outlineVariant.withValues(
+                              alpha: 0.2,
+                            ),
                           ),
                         ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: e.onTap,
-                        borderRadius: AppShapes.cardRadius,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 14,
-                            horizontal: 4,
-                          ),
-                          child: Column(
-                            spacing: 6,
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(e.icon, color: primary),
-                              Obx(
-                                () => Text(
-                                  uiTx(e.title),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12.5),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: e.onTap,
+                          borderRadius: AppShapes.cardRadius,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: expandLabel ? 10 : 14,
+                              horizontal: 4,
+                            ),
+                            child: Column(
+                              spacing: 6,
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(e.icon, color: primary),
+                                Obx(
+                                  () => Text(
+                                    uiTx(e.title),
+                                    maxLines: expandLabel ? 2 : 1,
+                                    textAlign: TextAlign.center,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: expandLabel ? 11.5 : 12.5,
+                                      height: 1.2,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              )
-              .toList(),
+                )
+                .toList(),
+          ),
         ),
       );
     });
@@ -528,6 +575,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     required TextStyle? labelStyle,
     required VoidCallback onTap,
   }) {
+    final expandLabel = Pref.videoTitleFull;
     return Flexible(
       child: PressableScale(
         pressedScale: 0.92,
@@ -536,9 +584,12 @@ class _MediaPageState extends CommonPageState<MinePage>
           onTap: onTap,
           borderRadius: Style.mdRadius,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 80),
-            child: AspectRatio(
-              aspectRatio: 1,
+            constraints: BoxConstraints(
+              maxWidth: expandLabel ? 104 : 80,
+              minHeight: 72,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               child: Column(
                 spacing: 4,
                 mainAxisSize: .min,
@@ -551,6 +602,9 @@ class _MediaPageState extends CommonPageState<MinePage>
                   Obx(
                     () => Text(
                       uiTx(name),
+                      maxLines: expandLabel ? 2 : 1,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
                       style: labelStyle,
                     ),
                   ),

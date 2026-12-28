@@ -398,7 +398,17 @@ class FloatingNavigationDestination extends StatelessWidget {
               padding: labelPadding,
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: _kMaxLabelTextScaleFactor,
-                child: Text(uiTx(label), style: textStyle),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    uiTx(label),
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: textStyle,
+                  ),
+                ),
               ),
             );
           },

@@ -488,7 +488,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     VideoStat? stat,
   ) {
     return SizedBox(
-      height: 48,
+      height: Pref.videoTitleFull ? 58 : 48,
       child: Row(
         crossAxisAlignment: .start,
         children: [

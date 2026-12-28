@@ -1,4 +1,5 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'dart:io';
 
@@ -370,7 +371,7 @@ CoverTranslateButton(cover: entry.cover),
                               Obx(
                                 () => Text(
                                   uiTx(part),
-                                  maxLines: 1,
+                                  maxLines: Pref.videoTitleFull ? 2 : 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 12,

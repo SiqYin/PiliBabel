@@ -1601,8 +1601,24 @@ class HeaderControlState extends State<HeaderControl>
                         visualDensity: VisualDensity.compact,
                       ),
                       segments: [
-                        ButtonSegment(value: 0, label: Text(uiTx('主字幕'))),
-                        ButtonSegment(value: 1, label: Text(uiTx('副字幕'))),
+                        ButtonSegment(
+                          value: 0,
+                          label: Text(
+                            uiTx('主字幕'),
+                            maxLines: Pref.videoTitleFull ? 2 : 1,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: 1,
+                          label: Text(
+                            uiTx('副字幕'),
+                            maxLines: Pref.videoTitleFull ? 2 : 1,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ],
                       selected: {segment},
                       onSelectionChanged: (val) =>

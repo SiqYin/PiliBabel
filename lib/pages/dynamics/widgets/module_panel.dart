@@ -1,4 +1,5 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'dart:ui' as ui;
@@ -226,7 +227,7 @@ CoverTranslateButton(cover: music.cover),
                         style: TextStyle(
                           color: theme.colorScheme.primary,
                         ),
-                        maxLines: 1,
+                        maxLines: Pref.videoTitleFull ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
@@ -449,7 +450,7 @@ Widget _sideCard({
                 Text(
                   uiTx(title!),
                   style: TextStyle(color: theme.colorScheme.primary),
-                  maxLines: 1,
+                  maxLines: Pref.videoTitleFull ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               if (subtitle?.isNotEmpty ?? false)
@@ -459,7 +460,7 @@ Widget _sideCard({
                     color: theme.colorScheme.outline,
                     fontSize: theme.textTheme.labelMedium!.fontSize,
                   ),
-                  maxLines: 1,
+                  maxLines: Pref.videoTitleFull ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               if (action?.isNotEmpty ?? false)

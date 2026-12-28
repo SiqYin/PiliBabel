@@ -862,7 +862,7 @@ class _AudioPageState extends State<AudioPage> {
 
   Widget _buildActions(DetailItem audioItem) {
     return SizedBox(
-      height: 48,
+      height: Pref.videoTitleFull ? 58 : 48,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

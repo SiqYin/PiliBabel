@@ -54,20 +54,28 @@ class _SearchUserPanelState
         padding: const .fromLTRB(25, 0, 12, 4),
         child: Row(
           children: [
-            Obx(
-              () => Text(uiTx('排序: ${controller.userOrderType!.value.label}'),
-                maxLines: 1,
-                style: TextStyle(color: theme.colorScheme.outline),
+            Expanded(
+              child: Obx(
+                () => Text(
+                  uiTx('排序: ${controller.userOrderType!.value.label}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: theme.colorScheme.outline),
+                ),
               ),
             ),
-            const Spacer(),
-            Obx(
-              () => Text(uiTx('用户类型: ${controller.userType!.value.label}'),
-                maxLines: 1,
-                style: TextStyle(color: theme.colorScheme.outline),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Obx(
+                () => Text(
+                  uiTx('用户类型: ${controller.userType!.value.label}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: theme.colorScheme.outline),
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 4),
             SizedBox(
               width: 32,
               height: 32,

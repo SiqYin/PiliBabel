@@ -56,20 +56,28 @@ class _SearchArticlePanelState
         padding: const .fromLTRB(25, 0, 12, 4),
         child: Row(
           children: [
-            Obx(
-              () => Text(uiTx('排序: ${controller.articleOrderType.value.label}'),
-                maxLines: 1,
-                style: TextStyle(color: theme.colorScheme.outline),
+            Expanded(
+              child: Obx(
+                () => Text(
+                  uiTx('排序: ${controller.articleOrderType.value.label}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: theme.colorScheme.outline),
+                ),
               ),
             ),
-            const Spacer(),
-            Obx(
-              () => Text(uiTx('分区: ${controller.articleZoneType!.value.label}'),
-                maxLines: 1,
-                style: TextStyle(color: theme.colorScheme.outline),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Obx(
+                () => Text(
+                  uiTx('分区: ${controller.articleZoneType!.value.label}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: theme.colorScheme.outline),
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 4),
             SizedBox(
               width: 32,
               height: 32,

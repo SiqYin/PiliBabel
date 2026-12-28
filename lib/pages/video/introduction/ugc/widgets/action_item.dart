@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/custom_arc.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -113,16 +114,32 @@ class ActionItem extends StatelessWidget {
     return expand ? Expanded(child: content) : content;
   }
 
+  static bool _isExpandedText() {
+    try {
+      return Pref.videoTitleFull;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Widget _buildText(ThemeData theme, BuildContext context, bool isExpressive) {
     final hasText = text != null;
-    final child = Text(
-      hasText ? text! : '-',
+    final expanded = _isExpandedText();
+    final child = Padding(
       key: hasText ? ValueKey(text!) : null,
-      style: TextStyle(
-        color: selectStatus
-            ? theme.colorScheme.primary
-            : theme.colorScheme.outline,
-        fontSize: theme.textTheme.labelSmall!.fontSize,
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Text(
+        hasText ? text! : '-',
+        maxLines: expanded ? 2 : 1,
+        textAlign: TextAlign.center,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: selectStatus
+              ? theme.colorScheme.primary
+              : theme.colorScheme.outline,
+          fontSize: theme.textTheme.labelSmall!.fontSize,
+          height: 1.15,
+        ),
       ),
     );
     if (hasText) {

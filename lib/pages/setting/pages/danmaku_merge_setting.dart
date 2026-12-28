@@ -171,26 +171,58 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           _SectionTitle('显示设置', theme),
           ListTile(
             title: Text(uiTx('数量标记位置')),
-            subtitle: Text(switch (_markPosition) {
-              0 => '始终隐藏数量标记',
-              2 => '显示在弹幕尾部',
-              _ => '显示在弹幕开头',
-            }),
-            trailing: SegmentedButton<int>(
-              segments: [
-                ButtonSegment<int>(value: 0, label: Text(uiTx('隐藏'))),
-                ButtonSegment<int>(value: 1, label: Text(uiTx('开头'))),
-                ButtonSegment<int>(value: 2, label: Text(uiTx('尾部'))),
-              ],
-              selected: {_markPosition},
-              onSelectionChanged: (selection) {
-                final value = selection.first;
-                _updateInt(
-                  () => _markPosition = value,
-                  SettingBoxKey.mergeDanmakuMarkPosition,
-                  value,
-                );
-              },
+            subtitle: Text(
+              uiTx(switch (_markPosition) {
+                0 => '始终隐藏数量标记',
+                2 => '显示在弹幕尾部',
+                _ => '显示在弹幕开头',
+              }),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<int>(
+                segments: [
+                  ButtonSegment<int>(
+                    value: 0,
+                    label: Text(
+                      uiTx('隐藏'),
+                      maxLines: Pref.videoTitleFull ? 2 : 1,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  ButtonSegment<int>(
+                    value: 1,
+                    label: Text(
+                      uiTx('开头'),
+                      maxLines: Pref.videoTitleFull ? 2 : 1,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  ButtonSegment<int>(
+                    value: 2,
+                    label: Text(
+                      uiTx('尾部'),
+                      maxLines: Pref.videoTitleFull ? 2 : 1,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+                selected: {_markPosition},
+                onSelectionChanged: (selection) {
+                  final value = selection.first;
+                  _updateInt(
+                    () => _markPosition = value,
+                    SettingBoxKey.mergeDanmakuMarkPosition,
+                    value,
+                  );
+                },
+              ),
             ),
           ),
           ListTile(

@@ -338,7 +338,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                 subtitle: Text(
                   uiTx(
                     enabled
-                        ? '首页与动态的视频方块会纵向拉长，搜索页的热搜条目会变成上下两行，尽量完整显示翻译后的标题'
+                        ? '首页与动态的视频标题、热搜条目、我的页快捷按钮、分区与分段按钮等将联动扩展显示行数，尽量完整展示翻译后的文字'
                         : '开启 AI 翻译后生效；当前翻译已关闭',
                   ),
                 ),
@@ -382,11 +382,21 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                         segments: [
                           ButtonSegment(
                             value: true,
-                            label: Text(uiTx('跟随应用语言')),
+                            label: Text(
+                              uiTx('跟随应用语言'),
+                              maxLines: Pref.videoTitleFull ? 2 : 1,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           ButtonSegment(
                             value: false,
-                            label: Text(uiTx('原声音轨')),
+                            label: Text(
+                              uiTx('原声音轨'),
+                              maxLines: Pref.videoTitleFull ? 2 : 1,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                         selected: {followUiLang},
@@ -581,11 +591,21 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                       segments: [
                         ButtonSegment(
                           value: 'follow',
-                          label: Text(uiTx('跟随系统语言')),
+                          label: Text(
+                            uiTx('跟随系统语言'),
+                            maxLines: Pref.videoTitleFull ? 2 : 1,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         ButtonSegment(
                           value: 'lock',
-                          label: Text(uiTx('锁定自选语言')),
+                          label: Text(
+                            uiTx('锁定自选语言'),
+                            maxLines: Pref.videoTitleFull ? 2 : 1,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                       selected: {_langFollowSystem ? 'follow' : 'lock'},

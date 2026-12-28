@@ -1,4 +1,5 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -174,9 +175,10 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
           const SizedBox(height: 4),
           Text(
             uiTx(item.name!),
-            maxLines: 1,
+            maxLines: Pref.videoTitleFull ? 2 : 1,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12),
+            style: const TextStyle(fontSize: 12, height: 1.2),
           ),
         ],
       ),
@@ -226,11 +228,11 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
                     ),
                     itemCount: list.length,
                     gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                        SliverGridDelegateWithMaxCrossAxisExtent(
                           maxCrossAxisExtent: 100,
                           mainAxisSpacing: 10,
                           crossAxisSpacing: 10,
-                          mainAxisExtent: 80,
+                          mainAxisExtent: Pref.videoTitleFull ? 96 : 80,
                         ),
                     itemBuilder: (_, index) {
                       return _tagItem(

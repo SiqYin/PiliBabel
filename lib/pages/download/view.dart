@@ -844,7 +844,7 @@ class _DownloadPageState extends State<DownloadPage>
                 children: [
                   Text(
                     uiTxTight(task.title),
-                    maxLines: 1,
+                    maxLines: Pref.videoTitleFull ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 14),
                   ),

@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/design/app_design_config.dart';
 import 'package:PiliPlus/common/design/app_shapes.dart';
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,11 +43,20 @@ class BubbleTabBar extends StatelessWidget {
   final bool compact;
   final Widget Function(BuildContext context)? classicTabBarBuilder;
 
+  static bool _isExpandedText() {
+    try {
+      return Pref.videoTitleFull;
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       final isExpressive = AppDesignConfig.isExpressive;
       final level = AppDesignConfig.effectiveMotion(context);
+      final expanded = _isExpandedText();
       if (!isExpressive) {
         if (classicTabBarBuilder != null) {
           return classicTabBarBuilder!(context);
@@ -108,7 +118,11 @@ class BubbleTabBar extends StatelessWidget {
           padding: EdgeInsets.zero,
           labelPadding:
               labelPadding ??
-              EdgeInsets.symmetric(horizontal: compact ? 10 : 14),
+              EdgeInsets.symmetric(
+                horizontal: !isScrollable && expanded
+                    ? 8
+                    : (compact ? 10 : 14),
+              ),
           labelColor: colorScheme.onPrimary,
           unselectedLabelColor: colorScheme.onSurfaceVariant,
           labelStyle: baseLabelStyle.copyWith(fontWeight: FontWeight.w600),

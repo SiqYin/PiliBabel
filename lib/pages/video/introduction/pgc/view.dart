@@ -271,7 +271,7 @@ CoverTranslateButton(cover: item.cover!),
             child: Text(
               uiTx(item.title!),
               style: const TextStyle(fontSize: 16),
-              maxLines: 1,
+              maxLines: Pref.videoTitleFull ? 2 : 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -407,7 +407,7 @@ CoverTranslateButton(cover: item.cover!),
 
   Widget actionGrid(PgcStat stat, PgcIntroController introController) {
     return SizedBox(
-      height: 48,
+      height: Pref.videoTitleFull ? 58 : 48,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

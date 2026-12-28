@@ -94,7 +94,7 @@ CoverTranslateButton(cover: ugc.cover),
                       children: [
                         Text(
                           uiTx(reserve.title!),
-                          maxLines: 1,
+                          maxLines: Pref.videoTitleFull ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 1),
@@ -355,7 +355,7 @@ CoverTranslateButton(cover: e.cover),
                           children: [
                             Text(
                               uiTx(e.name!),
-                              maxLines: 1,
+                              maxLines: Pref.videoTitleFull ? 2 : 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             if (e.price?.isNotEmpty == true)

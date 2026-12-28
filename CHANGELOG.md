@@ -1,3 +1,21 @@
+## 3.12.0-beta.3（2026-12-28）
+
+**草稿隔離預發佈：全面排查並最佳化全應用譯文變長截斷與溢出問題，「我的」頁快捷按鈕列、分段控制項、互動列、直播分區、下載卡片、動態嵌入卡與設定頁控制項全面聯動 `Pref.videoTitleFull`（「標題完全顯示」）開關，開時一起開、關時一起關（保留既有快取）。**
+
+- **全域 `Pref.videoTitleFull` 聯動（2 行／1 行同步切換）**：
+  - **「我的」頁快捷按鈕與統計列**（`lib/pages/mine/view.dart`）：`離線快取`／`觀看記錄`／`我的訂閱`／`稍後再看`／`專欄投稿` 開啟時設為 **2 行**、關閉時設為 **1 行**（PiliBabel 風格採 `IntrinsicHeight` 等高對齊，字號 `11.5`；PiliPlus 原風格展開改用 `minHeight: 80` 防裁切）；`動態`／`關注`／`粉絲` 同步支援 2 行／1 行且放寬最大寬度。
+  - **`BubbleSegmentedControl` 與 `BubbleTabBar`**（`lib/common/design/bubble_segmented.dart`、`bubble_tab_bar.dart`）：分段按鈕聯動 `2`/`1` 行並於展開時增高至 `50px`；固定寬度分頁標籤於展開時收緊水平內距至 `8px`。
+  - **播放器互動列**（`action_item.dart`、`ugc/view.dart`、`pgc/view.dart`、`audio/view.dart`）：`ActionItem` 標籤聯動 `2`/`1` 行，列高隨開關切換 `58px`/`48px`。
+  - **直播分區網格**（`live_area/view.dart`、`live_area_detail/view.dart`）：格子高度聯動 `96px`/`80px`，標籤聯動 `2`/`1` 行。
+  - **下載與快取卡片**（`download/view.dart`、`download/detail/widgets/item.dart`）：音訊快取標題與分 P 標籤聯動 `2`/`1` 行。
+  - **動態嵌入卡與番劇標題**（`module_panel.dart`、`additional_panel.dart`、`pgc/view.dart`）：音樂標題、嵌入卡標題／副標題、預約標題、商品名稱與番劇詳情標題聯動 `2`/`1` 行。
+  - **設定與字幕分段按鈕**（`ui_translate/view.dart`、`danmaku_merge_setting.dart`、`header_control.dart`）：`SegmentedButton` 標籤聯動 `2`/`1` 行；更新「標題完全顯示」副標題說明；將彈幕合併「數量標記位置」移出 `ListTile.trailing` 改為獨立全寬列並補包 `uiTx`。
+- **水平溢出與裁切防護**：
+  - **懸浮氣泡底欄**（`floating_navigation_bar.dart`）：標籤外包 `FittedBox(fit: BoxFit.scaleDown)`＋`maxLines: 1, softWrap: false`，超長譯文自動微縮不裁切。
+  - **搜尋篩選列**（`search_panel/article/view.dart`、`search_panel/user/view.dart`）：將 `Spacer()` 替換為 `Expanded`＋`TextOverflow.ellipsis`，防止窄螢幕水平溢出。
+- **快取保留**：`promptRevision` 維持 `11`，既有翻譯快取不受影響。
+- **驗證**：`flutter analyze --no-pub --no-fatal-infos` 20 項檔案 **0 errors / 0 warnings**（僅 1 條既有 `year2023` 棄用提示）；全量 `flutter test --no-pub` **485/485** 通過（新增 `translated_layout_expansion_test.dart` 4 例回歸測試）。
+
 ## 3.12.0-beta.2（2026-12-28）
 
 **緊急修復與草稿隔離預發佈：納入 `v3.11.4` 冷啟動白屏 P0 修復與 `account.hive` 無損自癒，並修復首頁搜尋列屬性衝突、新增硬體探測逾時保護及強化預發佈版本過濾；三端 CI 對含 `-` 的 Beta 標籤自動以草稿預發佈隔離，確保一般使用者穩定停留於 `v3.11.5`（保留既有快取）。**
