@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.12.0
+## Nhật ký thay đổi: 2.6.x → 3.12.1
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.11.4** — Đồng bộ PiliNara/PiliPlus: tối ưu gộp danmaku (chỉ mục đảo ngược, IPC theo cột, Worker dùng chung, giải mã ngoại tuyến), dọn vòng đời & đếm tham chiếu PiP, ngữ cảnh đa-P & nhảy mốc thời gian AI, tự làm mới token & Geetest4, SponsorBlock AIGC/danh sách nút/bỏ qua ms, bộ chọn có tìm kiếm, giới hạn trang thịnh hành, bảo vệ TCP/thích liên tục/sao chép trực tiếp, sửa lỗi CDN/tăng âm lượng & desktop (giữ cache).
 - **3.11.5** — Bản vá khẩn cấp lỗi màn hình trắng khi khởi động do `LoginAccountAdapter` ghi sai số trường Hive (`writeByte(6)` → `writeByte(5)`), bổ sung tự phục hồi `account.hive` không mất dữ liệu và lọc nghiêm ngặt bản thử nghiệm (giữ cache).
 - **3.12.0** — Đại tu giao diện bong bóng Material You (M3 Expressive) & chuyển động toàn cục (giữ nguyên bảng màu Material You và mọi tính năng): thanh dưới nổi bật mặc định với hiệu ứng thu gọn/mở rộng parabol "bức tường vô hình", biến hình đơn lớp 1:1 và chỉ báo tab khóa chặt theo chỉ số chuẩn hóa; *Cài đặt → Kiểu bố cục & Chuyển động* (PiliBabel/PiliPlus cổ điển, Đầy đủ/Rút gọn/Tắt, xem thử) cùng hộp thoại tự điều chỉnh trên máy yếu; mở rộng văn bản dịch gắn với `Pref.videoTitleFull`, sửa cắt chữ toàn app, thích ứng đa nền tảng điện thoại/máy tính bảng/desktop, tự phục hồi `LoginAccountAdapter` và sửa thanh tìm kiếm (giữ cache).
+- **3.12.1** — Sửa triệt để trình kiểm tra cập nhật: thêm `?per_page=10` (~26 KB gzip) và timeout Dio `10s`, ngăn lần thử lại sau 10s đóng hộp thoại cập nhật đang mở (chống trùng), dừng ngay khi `HTTP 403/429` kèm dự phòng chuyển hướng `/releases/latest`, giảm chu kỳ còn `15 phút` và hỗ trợ so sánh SemVer bản thử nghiệm (giữ cache).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.12.0
+## Cronologia delle modifiche: 2.6.x → 3.12.1
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.11.4** — Sincronizzazione PiliNara/PiliPlus: rifacimento fusione danmaku (indice invertito, IPC colonnare, Worker condiviso, decodifica offline), pulizia ciclo di vita e riferimenti PiP, contesto multi-P e salto timestamp IA, rinnovo automatico token e Geetest4, SponsorBlock AIGC/nodi/salto ms, selettore con ricerca, limitazione popolari, guardia TCP/like continuo/copia live, correzioni CDN/volume e desktop (cache mantenuta).
 - **3.11.5** — Hotfix di emergenza per la schermata bianca all'avvio causata dal numero errato di campi Hive in `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), con autoriparazione senza perdita di `account.hive` e filtro rigoroso delle pre-release (cache mantenuta).
 - **3.12.0** — Grande rinnovamento UI a bolle Material You (M3 Expressive) e animazioni globali (palette Material You e funzioni preservate): barra inferiore flottante attiva di default con chiusura/apertura parabolica a «muro invisibile», morphing continuo 1:1 su singolo livello e indicatore attivo bloccato su indice normalizzato; *Impostazioni → Stile e animazioni* (PiliBabel/PiliPlus classico, Completo/Ridotto/Disattivato, anteprima) e avviso a bolla automatico su dispositivi modesti; espansione testi tradotti legata a `Pref.videoTitleFull`, correzioni troncamenti, adattamento multipiattaforma telefono/tablet/desktop, ripristino `LoginAccountAdapter` e barra di ricerca (cache mantenuta).
+- **3.12.1** — Correzione alla radice del controllo aggiornamenti: `?per_page=10` (~26 KB gzip) e timeout Dio `10s`, impedisce al ritentativo da 10 s di chiudere il dialogo attivo (con deduplica), stop immediato su `HTTP 403/429` con fallback redirect `/releases/latest`, intervallo ridotto a `15 min` e confronto SemVer per le pre-release (cache mantenuta).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

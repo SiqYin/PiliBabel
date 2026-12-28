@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.12.0
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.12.1
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.11.4** — Usawazishaji wa PiliNara/PiliPlus: kuboresha kasi ya kuunganisha danmaku (fahirisi geuzi, IPC ya safu, Worker ya pamoja, usimbaji nje ya mtandao), usafishaji wa mzunguko wa PiP na refcount, muktadha wa multi-P na kuruka muda wa AI, usasishaji otomatiki wa tokeni na Geetest4, makundi ya AIGC/orodha ya seva/kuruka ms ya SponsorBlock, kichaguzi cha kutafuta, udhibiti wa ukurasa maarufu, ulinzi wa TCP/penda mfululizo/nakili mubashara, marekebisho ya CDN/sauti na kompyuta (kache huhifadhiwa).
 - **3.11.5** — Marekebisho ya dharura ya skrini nyeupe wakati wa kuwasha yaliyosababishwa na idadi isiyolingana ya sehemu za Hive katika `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), pamoja na ukarabati wa `account.hive` bila kupoteza data na uchujaji mkali wa matoleo ya awali (kache huhifadhiwa).
 - **3.12.0** — Maboresho makubwa ya UI ya viputo vya Material You (M3 Expressive) na mwendo wa programu nzima (rangi za Material You na vipengele vyote vimehifadhiwa): upau wa chini unaoelea ukiwa umewashwa kwa chaguomsingi na mwendo wa "ukuta usioonekana", mabadiliko 1:1 ya tabaka moja na kiashiria cha kichupo kilichofungwa; *Mipangilio → Mtindo wa Mpangilio & Mwendo* (PiliBabel/PiliPlus ya zamani, Kamili/Punguza/Zima, hakikisho) na arifa ya kiputo kwa vifaa vya uwezo mdogo; upanuzi wa maandishi ya tafsiri unaoungana na `Pref.videoTitleFull`, marekebisho ya kukatwa, urekebishaji wa simu/kompyuta kibao/kompyuta, urejeshaji wa `LoginAccountAdapter` na upau wa utafutaji (kache huhifadhiwa).
+- **3.12.1** — Marekebisho ya msingi ya kikagua masasisho: `?per_page=10` (~26 KB gzip) na muda wa Dio `10s`, kuzuia jaribio la sekunde 10 kufunga dirisha wazi, kusitisha mara moja kwa `HTTP 403/429` na mbadala wa `/releases/latest`, muda wa `dakika 15` na ulinganisho wa SemVer (kache huhifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

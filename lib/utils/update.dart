@@ -17,14 +17,14 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class Update {
   /// 自动检查的节流窗口：回前台/启动可能多次触发，避免频繁请求与重复弹窗。
-  static const Duration _autoCheckMinInterval = Duration(minutes: 30);
+  static const Duration _autoCheckMinInterval = Duration(minutes: 15);
   static DateTime? _lastAutoCheckAt;
 
   /// 本进程内已提示过（弹出更新对话框）的版本 tag，避免同版本重复弹。
@@ -33,12 +33,38 @@ abstract final class Update {
   /// 延迟二次检查仍失败时是否已轻提示过，避免每次启动刷屏。
   static bool _autoFailureToastShown = false;
 
+  /// 是否已有自动检查在途，避免并发重复请求与弹窗竞态。
+  static bool _isAutoChecking = false;
+
+  /// 本进程最近一次自动检查是否已成功取得有效响应。
+  static bool _lastAutoCheckSucceeded = false;
+
+  @visibleForTesting
+  static bool shouldSkipForcedAutoRetry({
+    required bool isAuto,
+    required bool force,
+  }) =>
+      isAuto &&
+      force &&
+      (_lastAutoCheckSucceeded || _lastNotifiedTag != null);
+
+  @visibleForTesting
+  static void resetStateForTest() {
+    _lastAutoCheckAt = null;
+    _lastNotifiedTag = null;
+    _autoFailureToastShown = false;
+    _isAutoChecking = false;
+    _lastAutoCheckSucceeded = false;
+  }
+
   // 检查更新
   static Future<void> checkUpdate([
     bool isAuto = true,
     bool force = false,
   ]) async {
     if (kDebugMode) return;
+    if (isAuto && _isAutoChecking) return;
+    if (shouldSkipForcedAutoRetry(isAuto: isAuto, force: force)) return;
     // 自动检查节流：非 force 时，距上次自动检查不足窗口则跳过。
     // 回前台(AppLifecycleState.resumed) 与启动二次重查都走这里，靠它去抖；
     // 延迟二次重查传 force=true 以绕过节流、覆盖「启动瞬间网络未就绪」。
@@ -49,34 +75,47 @@ abstract final class Update {
         return;
       }
     }
-    if (isAuto) _lastAutoCheckAt = DateTime.now();
-    SmartDialog.dismiss();
+    if (isAuto) {
+      _lastAutoCheckAt = DateTime.now();
+      _isAutoChecking = true;
+    } else {
+      SmartDialog.dismiss();
+    }
     try {
       // 有界退避重试：覆盖「启动瞬间网络/代理尚未就绪」的窗口。更新检查本是
       // fire-and-forget 的异步任务，这里多等几秒换来的是不再因为一次瞬时失败而
       // 丢掉整个版本的更新提示（连续多版「收不到弹窗」的根因之一）。
       final res = await _fetchReleasesWithRetry();
-      if (_isEmptyPayload(res)) {
-        if (!isAuto) {
-          SmartDialog.showToast(uiTx('检查更新失败，GitHub接口未返回数据，请检查网络'));
-        } else {
-          _logCheckFailed();
-          // 失败可见化：延迟二次(force)仍拉取失败时轻提示一次，不再完全静默；
-          // 首次(启动)失败保持静默，给网络/代理自愈留时间。
-          if (force && !_autoFailureToastShown) {
-            _autoFailureToastShown = true;
-            SmartDialog.showToast(
-              uiTx('检查更新失败，请检查网络；可在「设置 - 检查更新」中重试'),
-            );
-          }
-        }
-        return;
-      }
       final bool includePreRelease = Pref.preReleaseUpdate;
-      final data = selectLatestRelease(
-        res.data as List,
-        includePreRelease: includePreRelease,
-      );
+      dynamic data;
+      if (_isEmptyPayload(res)) {
+        // GitHub REST API 触发 403/429 限流或代理超时时，仅在稳定渠道尝试免配额网页 302 回退
+        if (!includePreRelease) {
+          data = await _fetchLatestReleaseViaWebRedirect();
+        }
+        if (data == null) {
+          if (!isAuto) {
+            SmartDialog.showToast(uiTx('检查更新失败，GitHub接口未返回数据，请检查网络'));
+          } else {
+            _logCheckFailed();
+            // 失败可见化：延迟二次(force)仍拉取失败时轻提示一次，不再完全静默；
+            // 首次(启动)失败保持静默，给网络/代理自愈留时间。
+            if (force && !_autoFailureToastShown) {
+              _autoFailureToastShown = true;
+              SmartDialog.showToast(
+                uiTx('检查更新失败，请检查网络；可在「设置 - 检查更新」中重试'),
+              );
+            }
+          }
+          return;
+        }
+      } else {
+        data = selectLatestRelease(
+          res.data as List,
+          includePreRelease: includePreRelease,
+        );
+      }
+      if (isAuto) _lastAutoCheckSucceeded = true;
       if (data == null) {
         if (!isAuto) {
           SmartDialog.showToast(uiTx('已是最新版本'));
@@ -152,7 +191,13 @@ abstract final class Update {
                         const SizedBox(height: 8),
                         // 走**高优先级**队列：这个弹窗是用户一进 App 就看到的，
                         // 不能和主界面几十条文案排队（见 txUrgent）。
-                        Text(uiTxUrgent(plainBody)),
+                        Text(
+                          uiTxUrgent(
+                            plainBody.isEmpty
+                                ? '检测到新版本，点击下方按钮前往 GitHub 下载更新。'
+                                : plainBody,
+                          ),
+                        ),
                         TextButton(
                           onPressed: () => PageUtils.launchURL(
                             '${Constants.sourceCodeUrl}/commits/main',
@@ -210,6 +255,8 @@ abstract final class Update {
       }
     } catch (e) {
       if (kDebugMode) debugPrint('failed to check update: $e');
+    } finally {
+      if (isAuto) _isAutoChecking = false;
     }
   }
 
@@ -245,7 +292,10 @@ abstract final class Update {
       }
     } catch (e) {
       if (kDebugMode) debugPrint('download error: $e');
-      PageUtils.launchURL('${Constants.sourceCodeUrl}/releases/latest');
+      PageUtils.launchURL(
+        (data['html_url'] as String?) ??
+            '${Constants.sourceCodeUrl}/releases/latest',
+      );
     }
   }
 
@@ -257,12 +307,23 @@ abstract final class Update {
   /// 显著提高收到更新提示的命中率；代价仅是多等最多约十几秒（后台异步，不影响 UI）。
   static const int _kMaxUpdateRetries = 3;
 
+  @visibleForTesting
+  static bool isRateLimitedResponse(Response? res) =>
+      res != null &&
+      (res.statusCode == HttpStatus.forbidden ||
+          res.statusCode == HttpStatus.tooManyRequests);
+
   static Future<Response> _fetchReleasesWithRetry() async {
     Response? last;
     for (var attempt = 0; attempt < _kMaxUpdateRetries; attempt++) {
       last = await _fetchReleases();
       if (!_isEmptyPayload(last)) {
         return last; // 非空即成功，第一时间返回
+      }
+      if (isRateLimitedResponse(last)) {
+        // 已被 GitHub 限流（403/429），立刻止损避免继续消耗配额
+        _logCheckFailed();
+        return last;
       }
       _logCheckFailed();
       if (attempt < _kMaxUpdateRetries - 1) {
@@ -342,16 +403,19 @@ abstract final class Update {
   }
 
   /// 路1：走 dio 主链路（HTTP/2 + 连接池）。任何异常都转为失败 Response，不抛出。
-  /// 显式加 4s 超时：更新检查不该被代理链路拖久，超时就放弃这条路，让路2 直连接管。
+  /// 显式加 10s 超时：兼容移动网络与代理链路。
   static Future<Response?> _safeFetchViaDio() async {
     try {
       final options = Options(
-        headers: {'user-agent': BrowserUa.mob},
+        headers: {
+          'user-agent': BrowserUa.mob,
+          'accept': 'application/vnd.github+json',
+        },
         extra: {'account': const NoAccount()},
       );
       final res = await Request()
           .get(Api.latestApp, options: options)
-          .timeout(const Duration(seconds: 4));
+          .timeout(const Duration(seconds: 10));
       return res;
     } catch (e) {
       // Request().get 通常已把 DioException 转成 Map Response，这里兜住其余异常
@@ -419,6 +483,103 @@ abstract final class Update {
     }
   }
 
+  /// 从 GitHub `/releases/latest` 的 302 Location 头解析稳定版标签。
+  @visibleForTesting
+  static String? parseTagFromRedirectLocation(String? location) {
+    if (location == null || location.isEmpty) return null;
+    final match = RegExp(r'/releases/tag/([^/?#]+)').firstMatch(location);
+    if (match == null) return null;
+    final raw = match.group(1);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return Uri.decodeComponent(raw);
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  /// 免 REST API 配额兜底：并发请求 `github.com/.../releases/latest`（不跟随重定向），
+  /// 从 `Location` 提取最新正式版 tag。
+  static Future<Map<String, dynamic>?> _fetchLatestReleaseViaWebRedirect() {
+    final completer = Completer<Map<String, dynamic>?>();
+    var done = false;
+    var settled = 0;
+    const total = 2;
+
+    void finishWithTag(String? tag) {
+      if (done) return;
+      if (tag != null && tag.isNotEmpty) {
+        done = true;
+        completer.complete(<String, dynamic>{
+          'tag_name': tag,
+          'draft': false,
+          'prerelease': tag.contains('-'),
+          'body': '',
+          'html_url': '${Constants.sourceCodeUrl}/releases/tag/$tag',
+          'assets': const <Map<String, dynamic>>[],
+        });
+        return;
+      }
+      settled++;
+      if (settled == total && !done) {
+        done = true;
+        completer.complete(null);
+      }
+    }
+
+    _fetchWebRedirectTagViaDio().then(
+      finishWithTag,
+      onError: (_) => finishWithTag(null),
+    );
+    _fetchWebRedirectTagDirect().then(
+      finishWithTag,
+      onError: (_) => finishWithTag(null),
+    );
+    return completer.future;
+  }
+
+  static Future<String?> _fetchWebRedirectTagViaDio() async {
+    try {
+      const url = '${Constants.sourceCodeUrl}/releases/latest';
+      final res = await Request.dio
+          .head(
+            url,
+            options: Options(
+              followRedirects: false,
+              validateStatus: (s) => s != null && s < 400,
+              headers: {'user-agent': BrowserUa.mob},
+              extra: {'account': const NoAccount()},
+            ),
+          )
+          .timeout(const Duration(seconds: 8));
+      return parseTagFromRedirectLocation(res.headers.value('location'));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String?> _fetchWebRedirectTagDirect() async {
+    final uri = Uri.parse('${Constants.sourceCodeUrl}/releases/latest');
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 8)
+      ..idleTimeout = const Duration(seconds: 5)
+      ..findProxy = ((_) => 'DIRECT');
+    try {
+      final req = await client.headUrl(uri).timeout(
+        const Duration(seconds: 8),
+      );
+      req
+        ..followRedirects = false
+        ..headers.set('user-agent', BrowserUa.mob);
+      final res = await req.close().timeout(const Duration(seconds: 8));
+      return parseTagFromRedirectLocation(res.headers.value('location'));
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   /// 从 GitHub Releases 列表中选出首个符合渠道策略的发布项。
   ///
   /// 除了 GitHub 的 `prerelease` / `draft` 标记外，只要 tag 含 `-`
@@ -448,12 +609,12 @@ abstract final class Update {
   /// 比较两个版本号字符串：返回 >0 表示 [a] 比 [b] 新，0 表示相同，<0 表示更旧；
   /// 任一侧解析不出数字段时返回 **null**（调用方据此退回时间戳判据）。
   ///
-  /// 只取数字段逐段比，前缀 `v`、后缀 `-commitHash` / `+buildNumber` 都不参与：
-  /// * `v3.3.6` vs `3.3.5` → 1
-  /// * `3.3.6` vs `3.3.6` → 0（装的就是最新，不弹窗）
-  /// * `3.3.6-abc123456`（CI 给 Android 的 versionName 会拼 commit 短哈希）
-  ///   vs `3.3.6` → 0，不会被当成新版本反复提示
-  static int? _compareVersion(String a, String b) {
+  /// - 先逐段比较数字部分（前缀 `v` 与 `+buildNumber` 不参与）；
+  /// - 数字相同时识别语义化预发布标识（`dev`/`alpha`/`beta`/`preview`/`pre`/`rc`）：
+  ///   正式版高于预发布（如 `v3.12.0` > `3.12.0-beta.7`），而 CI 给 Android 拼接的
+  ///   commit 短哈希（如 `3.12.0-abc123456`）仍视作与 `v3.12.0` 相等（返回 `0`）。
+  @visibleForTesting
+  static int? compareVersion(String a, String b) {
     final va = _parseVersion(a);
     final vb = _parseVersion(b);
     if (va == null || vb == null) return null;
@@ -463,7 +624,37 @@ abstract final class Update {
       final y = i < vb.length ? vb[i] : 0;
       if (x != y) return x.compareTo(y);
     }
-    return 0;
+    final pa = _parsePreReleaseQualifier(a);
+    final pb = _parsePreReleaseQualifier(b);
+    if (pa == null && pb == null) return 0;
+    if (pa == null) return 1;
+    if (pb == null) return -1;
+    if (pa.$1 != pb.$1) return pa.$1.compareTo(pb.$1);
+    return pa.$2.compareTo(pb.$2);
+  }
+
+  static int? _compareVersion(String a, String b) => compareVersion(a, b);
+
+  static const Map<String, int> _preReleaseRanks = {
+    'dev': 0,
+    'alpha': 1,
+    'beta': 2,
+    'preview': 3,
+    'pre': 4,
+    'rc': 5,
+  };
+
+  static (int, int)? _parsePreReleaseQualifier(String src) {
+    final match = RegExp(
+      r'-(dev|alpha|beta|preview|pre|rc)(?:[.\-]?(\d+))?(?=$|[+\-])',
+      caseSensitive: false,
+    ).firstMatch(src);
+    if (match == null) return null;
+    final label = match.group(1)!.toLowerCase();
+    final rank = _preReleaseRanks[label];
+    if (rank == null) return null;
+    final numPart = int.tryParse(match.group(2) ?? '') ?? 0;
+    return (rank, numPart);
   }
 
   /// 从 `v3.3.6` / `3.3.6-abc123` / `3.3.6+6307` 里取出数字段 [3, 3, 6]。

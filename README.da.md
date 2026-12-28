@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.12.0
+## Ændringslog: 2.6.x → 3.12.1
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.11.4** — Upstream-synk PiliNara/PiliPlus: hurtigere danmaku-fletning (omvendt indeks, kolonnebaseret IPC, delt Worker, offline-afkodning), oprydning i PiP-livscyklus & refcount, AI-assistent multi-P-kontekst & tidsspring, automatisk tokenfornyelse & Geetest4, SponsorBlock AIGC/nodeliste/ms-spring, søgbar vælger, drosling af populære, live TCP-beskyttelse/langtryk-like/kopi, CDN-/lydstyrke- & desktoprettelser (cache bevaret).
 - **3.11.5** — Nød-hotfix mod hvid opstartsskærm pga. forkert Hive-feltantal i `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), med tabsfri selvreparation af `account.hive` og streng filtrering af pre-releases (cache bevaret).
 - **3.12.0** — Stor Material You (M3 Expressive) boble-UI- og animationsopgradering (fuld Material You-farvepalet og alle funktioner bevaret): svævende boble-bundlinje som standard med parabolsk "usynlig væg"-sammenfoldning/udfoldning, enkeltlags 1:1-morph og fastlåst faneindikator; *Indstillinger → Layoutstil & bevægelse* (PiliBabel/PiliPlus klassisk, Fuld/Reduceret/Fra, forhåndsvisning) samt auto-boble på svagere enheder; udvidelse af oversatte tekster koblet til `Pref.videoTitleFull`, beskæringsrettelser, tilpasning til telefon/tablet/desktop, `LoginAccountAdapter`-gendannelse og søgelinjefix (cache bevaret).
+- **3.12.1** — Grundlæggende rettelser af opdateringstjekkeren: `?per_page=10` (~26 KB gzip) og `10s` Dio-timeout, forhindrer at 10s-genforsøg lukker en åben dialog (med deduplisering), stopper straks ved `HTTP 403/429` med `/releases/latest`-omdirigering, `15 min.` interval og SemVer-sammenligning (cache bevaret).
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

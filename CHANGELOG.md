@@ -1,3 +1,20 @@
+## 3.12.1（2026-12-28）
+
+**根因修復更新檢查器多項可靠性與競態缺陷：縮減請求體積、移除背景覆查誤關彈窗問題、新增免 REST 配額網頁重定向回退、縮短回前台節流，並補齊語意化預發佈版本比較（保留既有快取，`3.12.1+6605`）。**
+
+- **縮減包體並放寬逾時**（`lib/http/api.dart`、`lib/utils/update.dart`）：
+  - `Api.latestApp` 改為 `.../releases?per_page=10`，避免單次拉取 30 條完整說明（約 560 KB → 約 26 KB gzip）；補齊 `accept: application/vnd.github+json` 並將 Dio 逾時自 `4s` 放寬至 `10s`。
+- **根除啟動 10 秒二次覆查誤關彈窗競態**：
+  - 僅手動檢查更新時執行 `SmartDialog.dismiss()`，背景自動檢查絕不關閉已彈出對話框；新增在途去重（`_isAutoChecking`），並在首輪自動檢查成功或已提示後跳過多餘的 10 秒強制覆查。
+- **GitHub `403/429` 限流止損與免配額網頁回退**：
+  - 偵測到 `HTTP 403`／`429` 立即中止剩餘重試，避免繼續消耗出口 IP 配額；穩定版頻道於 API 無資料時改為併發探測 `/releases/latest` 的 `HEAD` 重定向 `Location` 提取最新正式版標籤。
+- **縮短節流並完善版本比較**：
+  - 回前台自動檢查冷卻窗口自 `30` 分鐘縮短至 `15` 分鐘。
+  - `Update.compareVersion` 支援語意化預發佈排序（`dev < alpha < beta < preview < pre < rc < 正式版`），同時保留 Android commit 短雜湊與同版號相等的既有規則。
+- **快取與驗證**：
+  - `promptRevision` 維持 `11`，既有翻譯快取完整保留。
+  - `flutter analyze --no-pub` 改動檔案 **0 issues**；全量 `flutter test --no-pub` **502/502** 通過（新增 `test/utils/update_check_test.dart`）；45 語 `README*.md` 全量校驗通過。
+
 ## 3.12.0（2026-12-28）
 
 **正式重大更新：全面重構 Material You（M3 Expressive）氣泡介面風格與全域動效系統，完整保留既有 Material You 色彩主題體系與全部功能；新增懸浮氣泡底欄拋物線物理變形、「佈局風格與動效」設定與首裝低配自適應調整、全站譯文版面擴展聯動，並納入冷啟動帳號適配器修復與嚴格預發佈更新隔離（保留既有快取，`3.12.0+6604`）。**

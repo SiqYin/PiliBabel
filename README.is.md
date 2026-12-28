@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.12.0
+## Breytingaskrá: 2.6.x → 3.12.1
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.11.4** — PiliNara/PiliPlus samstilling: hraðari danmaku-sameining (öfugur vísir, dálka-IPC, sameiginlegur Worker, ótengd afkóðun), hreinsun PiP-líftíma og tilvísanatalningar, AI-aðstoð fjöl-P samhengi og tímastökk, sjálfvirk táknendurnýjun og Geetest4, SponsorBlock AIGC/hnútalisti/ms-stökk, leitarval, takmörkun vinsælla, TCP-vörn/langt ýting/afritun í beinni, CDN-/hljóðstyrks- og skrifborðslagfæringar (skyndiminni haldið).
 - **3.11.5** — Neyðarlagfæring vegna hvíts ræsiskjás út af röngum Hive-reitafjölda í `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), með taplausri sjálfviðgerð á `account.hive` og strangri síun forútgáfna (skyndiminni haldið).
 - **3.12.0** — Stór Material You (M3 Expressive) kúluviðmóts- og hreyfingarendurbót (Material You litakerfi og allir eiginleikar haldast): sjálfgefin fljótandi kúlu-botnstika með fleygboga „ósýnilegur veggur“ hreyfingu, eins lags 1:1 umbreytingu og læstum flipavísi; *Stillingar → Útlit og hreyfingar* (PiliBabel/PiliPlus klassískt, Fullt/Skert/Af, forskoðun) og sjálfvirkur kúlu-gluggi á hægari tækjum; útvíkkun þýdds texta tengd `Pref.videoTitleFull`, lagfæringar á klippingu, aðlögun fyrir síma/spjaldtölvur/borðtölvur, endurheimt `LoginAccountAdapter` og lagfæring leitarstiku (skyndiminni haldið).
+- **3.12.1** — Róttækar lagfæringar á uppfærsluleit: `?per_page=10` (~26 KB gzip) og `10s` Dio-tímatakmörk, kemur í veg fyrir að 10s endurtaka loki opnum glugga (með afritunarvörn), stoppar strax við `HTTP 403/429` með `/releases/latest` tilvísun, `15 mín` bil og SemVer-samanburður (skyndiminni haldið).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

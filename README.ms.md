@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.12.0
+## Senarai perubahan: 2.6.x → 3.12.1
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.11.4** — Segerak PiliNara/PiliPlus: rombakan prestasi gabungan danmaku (indeks terbalik, IPC berkolum, Worker kongsi, nyahkod luar talian), pembersihan kitaran hayat & kiraan rujukan PiP, konteks multi-P & lompat masa AI, segar token automatik & Geetest4, SponsorBlock AIGC/senarai nod/langkau ms, pemilih bercarian, had halaman popular, pengawal TCP/suka berterusan/salin siaran langsung, pembaikan CDN/penggalak bunyi & desktop (cache dikekalkan).
 - **3.11.5** — Pembaikan kecemasan skrin putih semasa mula sejuk akibat bilangan medan Hive tidak sepadan dalam `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), dengan pemulihan kendiri `account.hive` tanpa kehilangan data dan penapis pra-keluaran ketat (cache dikekalkan).
 - **3.12.0** — Rombakan besar UI buih Material You (M3 Expressive) & animasi global (palet Material You dan semua fungsi dikekalkan): bar bawah buih terapung aktif lalai dengan kuncup/kembang parabola "dinding halimunan", morph satu lapis 1:1 & penunjuk tab terkunci tepat; *Tetapan → Gaya Susun Atur & Gerakan* (PiliBabel/PiliPlus klasik, Penuh/Ringkas/Mati, pratonton) dan dialog automatik pada peranti rendah; peluasan teks terjemahan terikat `Pref.videoTitleFull`, pembaikan potongan teks, penyesuaian merentas platform telefon/tablet/desktop, pemulihan `LoginAccountAdapter` & bar carian utama (cache dikekalkan).
+- **3.12.1** — Pembaikan punca penyemak kemas kini: tambah `?per_page=10` (~26 KB gzip) & tamat masa Dio `10s`, halang cubaan semula 10 saat menutup dialog aktif (deduplikasi), henti serta-merta pada `HTTP 403/429` dengan sandaran ubah hala `/releases/latest`, sela `15 min` & perbandingan pra-keluaran SemVer (cache dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

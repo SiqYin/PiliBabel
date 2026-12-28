@@ -427,9 +427,9 @@ abstract final class Api {
   // 黑名单
   static const String blackLst = '/x/relation/blacks';
 
-  // github 获取最新版
+  // github 获取最新版（仅拉取最近 10 条，避免单次拉取 30 条完整正文导致包体过大与超时）
   static const String latestApp =
-      'https://api.github.com/repos/SiqYin/PiliBabel/releases';
+      'https://api.github.com/repos/SiqYin/PiliBabel/releases?per_page=10';
 
   // 多少人在看
   // https://api.bilibili.com/x/player/online/total?aid=913663681&cid=1203559746&bvid=BV1MM4y1s7NZ&ts=56427838

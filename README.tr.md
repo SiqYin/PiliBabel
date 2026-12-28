@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.12.0
+## Değişiklik günlüğü: 2.6.x → 3.12.1
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -169,6 +169,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.11.4** — PiliNara/PiliPlus üst akış eşitlemesi: danmaku birleştirme performans yenilemesi (ters indeks, sütunlu IPC, ortak Worker, çevrimdışı çözme), uygulama içi PiP yaşam döngüsü ve referans temizliği, yapay zeka çoklu-P bağlamı ve zaman damgası atlama, otomatik jeton yenileme ve Geetest4, SponsorBlock AIGC/sunucu listesi/ms atlama, aranabilir seçici, popüler sayfa sınırlaması, canlı oda TCP koruması/uzun basma beğeni/kopyalama, CDN/ses artırma ve masaüstü düzeltmeleri (önbellek korunur).
 - **3.11.5** — `LoginAccountAdapter` içindeki hatalı Hive alan sayısının (`writeByte(6)` → `writeByte(5)`) yol açtığı soğuk başlatma beyaz ekranı için acil düzeltme; kayıpsız `account.hive` kendi kendini onarma ve katı ön-sürüm güncelleme filtresi eklendi (önbellek korunur).
 - **3.12.0** — Büyük Material You (M3 Expressive) baloncuk arayüzü ve genel animasyon yenilemesi (Material You renk paleti ve tüm özellikler korundu): varsayılan açık yüzen baloncuk alt çubuk, parabolik "görünmez duvar" daralma/açılma fiziği, tek katmanlı 1:1 geçiş ve sabitlenen etkin sekme göstergesi; *Ayarlar → Düzen Stili ve Hareket* (PiliBabel/PiliPlus klasik, Tam/Azaltılmış/Kapalı, önizleme) ve düşük donanımda otomatik baloncuk uyarısı; `Pref.videoTitleFull` bağlı çeviri metni genişletmesi, kesilme düzeltmeleri, telefon/tablet/masaüstü çoklu platform uyumu, `LoginAccountAdapter` kurtarma ve ana sayfa arama çubuğu düzeltmesi (önbellek korunur).
+- **3.12.1** — Güncelleme denetleyicisi kök düzeltmeleri: `?per_page=10` (~26 KB gzip) ve `10s` Dio zaman aşımı, 10 sn başlangıç tekrarının açık pencereyi kapatması engellendi (çift istek önleme), `HTTP 403/429` sınırında anında durdurma ve `/releases/latest` yönlendirme yedeği, `15 dk` aralık ve SemVer ön-sürüm karşılaştırması (önbellek korunur).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

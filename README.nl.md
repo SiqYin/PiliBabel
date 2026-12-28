@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.12.0
+## Wijzigingslog: 2.6.x → 3.12.1
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.11.4** — Upstream-sync PiliNara/PiliPlus: snellere danmaku-samenvoeging (omgekeerde index, kolomgewijs IPC, gedeelde Worker, offline decodering), PiP-levenscyclus & referentietellers opgeschoond, AI-assistent multi-P-context & tijdsprong, automatische tokenvernieuwing & Geetest4, SponsorBlock AIGC/nodelijst/ms-overslaan, doorzoekbare kiezer, populaire paginabeperking, live TCP-controle/lang-drukken-like/kopie, CDN-/volume- & desktopfixes (cache behouden).
 - **3.11.5** — Nood-hotfix voor het witte opstartscherm door een verkeerd aantal Hive-velden in `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), met verliesvrij herstel van `account.hive` en strikte filtering van pre-releases (cache behouden).
 - **3.12.0** — Grote Material You (M3 Expressive) bubbel-UI- en animatierevisie (volledig Material You-kleurenpalet en functies behouden): standaard zwevende bubbel-onderbalk met parabolisch "onzichtbare muur"-inklap/uitklap-effect, enkelvoudige 1:1-morph en vastgezette actieve tabindicator; *Instellingen → Lay-outstijl & animaties* (PiliBabel/PiliPlus klassiek, Volledig/Beperkt/Uit, voorbeeld) en automatische bubbelmelding op lichtere apparaten; vertaalde tekstuitbreiding gekoppeld aan `Pref.videoTitleFull`, afkappingsfixes, aanpassing voor telefoon/tablet/desktop, `LoginAccountAdapter`-herstel en zoekbalkfix (cache behouden).
+- **3.12.1** — Grondige reparatie van de updatecontrole: `?per_page=10` (~26 KB gzip) en `10s` Dio-time-out, voorkomt dat de 10s-herpoging het open dialoog sluit (met deduplicatie), directe stop bij `HTTP 403/429` met `/releases/latest`-redirect-fallback, `15 min`-interval en SemVer-vergelijking voor pre-releases (cache behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

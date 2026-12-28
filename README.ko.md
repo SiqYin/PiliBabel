@@ -155,7 +155,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.12.0
+## 변경 기록: 2.6.x → 3.12.1
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -169,6 +169,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.11.4** — 업스트림 PiliNara/PiliPlus 동기화: 탄막 병합 성능 개편(역색인·열 기반 IPC·공유 Worker·오프라인 디코딩), 앱 내 PiP 수명주기 및 참조 카운트 정리, AI 도우미 멀티 P 컨텍스트·교차 P 타임스탬프 이동, 토큰 자동 갱신·Geetest4 인증, SponsorBlock AIGC 분류/노드 목록/ms 스킵, 검색형 선택기, 인기 페이지 제한, 라이브룸 TCP 보호·길게 눌러 좋아요·복사, CDN·볼륨 부스트 및 데스크톱 수정(캐시 유지).
 - **3.11.5** — 긴급 핫픽스: `LoginAccountAdapter`의 Hive 필드 수 불일치(`writeByte(6)` → `writeByte(5)`)로 인한 콜드 스타트 흰 화면을 수정하고, 무손실 `account.hive` 자가 복구 및 엄격한 프리릴리즈 업데이트 필터를 추가(캐시 유지).
 - **3.12.0** — 대규모 Material You(M3 Expressive) 버블 UI 및 전역 모션 개편(기존 Material You 색상 체계·모든 기능 유지): 기본 켜짐 플로팅 버블 하단 바에 포물선 '보이지 않는 벽' 바운스 접기/펼치기, 단일 레이어 1:1 연속 모핑 및 정규화 인덱스 고정 인디케이터 적용. '설정 → 레이아웃 스타일 및 모션'(PiliBabel/PiliPlus 기본 스타일, 전체/간소화/끄기, 미리보기)과 첫 설치 저사양 자동 간소화 버블 팝업, `Pref.videoTitleFull` 연동 번역 텍스트 확장 및 잘림 수정, 모바일/태블릿/데스크톱 플로팅 사이드바·반응형 적응, `LoginAccountAdapter` 복구·홈 검색창 수정 포함(캐시 유지).
+- **3.12.1** — 업데이트 확인기 근본 수정: API에 `?per_page=10`(약 26 KB gzip) 및 `10s` 타임아웃 적용, 시작 10초 재확인 시 기존 업데이트 팝업이 닫히는 경쟁 상태 제거(중복 방지), `HTTP 403/429` 제한 시 즉시 중단 및 `/releases/latest` 리디렉션 폴백 추가, 포그라운드 재확인 간격 `15분` 단축 및 SemVer 프리릴리즈 비교 지원(캐시 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

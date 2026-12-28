@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.12.0
+## Muutoshistoria: 2.6.x → 3.12.1
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.11.4** — PiliNara/PiliPlus-synkronointi: danmaku-yhdistämisen nopeutus (käänteinen indeksi, sarakepohjainen IPC, jaettu Worker, offline-purku), sovelluksen sisäisen PiP:n elinkaaren ja viitelaskennan siivous, AI-avustajan moni-P-konteksti ja aikaleimahypyt, automaattinen tunnisteen uusinta ja Geetest4, SponsorBlock AIGC/solmulista/ms-ohitus, haettava valitsin, suositun rajoitus, live-TCP-suoja/pitkä painallus/kopio, CDN-/äänenvoimakkuus- ja työpöytäkorjaukset (välimuisti säilyy).
 - **3.11.5** — Hätäkorjaus kylmäkäynnistyksen valkoiseen ruutuun, jonka aiheutti `LoginAccountAdapter`-luokan virheellinen Hive-kenttämäärä (`writeByte(6)` → `writeByte(5)`); mukana häviötön `account.hive`-itsekorjaus ja tiukka esijulkaisusuodatus (välimuisti säilyy).
 - **3.12.0** — Suuri Material You (M3 Expressive) -kuplakäyttöliittymän ja animaatioiden uudistus (Material You -väripaletti ja kaikki toiminnot säilyvät): oletuksena päällä oleva kelluva kupla-alapalkki parabolisella "näkymätön seinä" -animaatiolla, yksikerroksisella 1:1-muunnoksella ja lukitulla välilehti-ilmaisimella; *Asetukset → Asettelutyyli ja liike* (PiliBabel/PiliPlus klassinen, Täysi/Kevyt/Pois, esikatselu) sekä automaattinen kevytkuplailmoitus hitailla laitteilla; `Pref.videoTitleFull`-linkitetty käännöstekstien laajennus, katkaisukorjaukset, puhelin/tabletti/työpöytä-mukautus, `LoginAccountAdapter`-palautus ja hakupalkin korjaus (välimuisti säilyy).
+- **3.12.1** — Päivitystarkistuksen peruskorjaukset: `?per_page=10` (~26 kt gzip) ja `10s` Dio-aikakatkaisu, estää 10 s uudelleenyritystä sulkemasta avointa valintaikkunaa (duplikaattisuoja), välitön pysäytys `HTTP 403/429`-rajalla ja `/releases/latest`-uudelleenohjausvaratie, `15 min` väli ja SemVer-esijulkaisuvertailu (välimuisti säilyy).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

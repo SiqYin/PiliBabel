@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.12.0
+## Journal des modifications : 2.6.x → 3.12.1
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.11.4** — Synchro PiliNara/PiliPlus : refonte des perfs de fusion des danmakus (index inversé, IPC colonnaire, Worker partagé, décodage hors ligne), nettoyage du cycle de vie PiP et des compteurs de réf., contexte multi-P et saut d'horodatage IA, rafraîchissement auto des jetons et Geetest4, SponsorBlock AIGC/nœuds/saut en ms, sélecteur recherchable, limitation des tendances, garde TCP/like continu/copie en direct, correctifs CDN/volume et bureau (cache conservé).
 - **3.11.5** — Correctif d'urgence de l'écran blanc au démarrage dû au nombre de champs Hive incohérent dans `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), avec auto-réparation sans perte de `account.hive` et filtrage strict des préversions (cache conservé).
 - **3.12.0** — Refonte majeure Material You (M3 Expressive) à bulles et animations globales (palette Material You et fonctions conservées) : barre inférieure flottante par défaut avec repli/déploiement parabolique façon « mur invisible », morphing continu 1:1 monocouche et indicateur actif verrouillé par indice normalisé ; page *Paramètres → Style et animations* (PiliBabel / PiliPlus classique, Complet/Réduit/Désactivé, aperçu) et alerte bulle d'ajustement auto au premier lancement ; extension des libellés traduits liée à `Pref.videoTitleFull`, correctifs de troncature, adaptation multiplateforme mobile/tablette/bureau (barre latérale flottante), réparation `LoginAccountAdapter` et barre de recherche d'accueil (cache conservé).
+- **3.12.1** — Correction de fond du vérificateur de mises à jour : ajout de `?per_page=10` (~26 Ko gzip) et délai Dio `10s`, suppression de la fermeture accidentelle de la fenêtre par la relance à 10 s (avec déduplication), arrêt immédiat sur `HTTP 403/429` et secours par redirection `/releases/latest`, délai ramené à `15 min` et tri SemVer des préversions (cache conservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 
 <br/>
 
-## 更新紀錄：2.6.x → 3.12.0
+## 更新紀錄：2.6.x → 3.12.1
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -169,6 +169,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 - **3.11.4** —— 同步上游 PiliNara／PiliPlus：彈幕合併效能重構（倒排索引、列式 IPC、共享 Worker、離線解碼）、應用內畫中畫生命週期同引用計數清理、AI 助手多分 P 上下文同跨 P 時間戳跳轉、自動刷新權杖同 Geetest4 驗證、SponsorBlock AIGC 分類／節點清單／毫秒跳過、可搜尋選擇器、熱門頁節流、直播間 TCP 防護／長按讚好／複製、CDN 同音量增益修復及桌面端修復（保留快取）。
 - **3.11.5** —— 緊急熱修冷啟動白畫面問題：修正 `LoginAccountAdapter` 嘅 Hive 欄位數不符（`writeByte(6)` → `writeByte(5)`），加入無損 `account.hive` 自癒機制同嚴格預發佈更新過濾（保留快取）。
 - **3.12.0** —— 重大 Material You（M3 Expressive）氣泡介面同全域動效重構（完整保留既有 Material You 色彩主題同全部功能）：預設開啟懸浮氣泡底欄並加入拋物線「無形牆」回彈收合／鏡像展開、單層統一 1:1 連續變形同鎖定高亮指示器；新增「設定 → 佈局風格同動效」（PiliBabel／PiliPlus 原風格、完整／精簡／關閉、觸覺預覽）同首裝低配自動精簡氣泡彈窗；全站譯文版面擴展聯動 `Pref.videoTitleFull` 同修復截斷溢出、補齊手機／平板／桌面全平台氣泡側欄同響應式適配，並納入 `LoginAccountAdapter` 自癒同首頁搜尋列修復（保留快取）。
+- **3.12.1** —— 根因修復更新檢查器問題：API 加 `?per_page=10`（約 26 KB gzip）並放寬逾時至 `10s`；移除背景覆查誤關彈窗同加在途去重；`HTTP 403/429` 限流即時止損並改走免配額 `/releases/latest` 重定向回退；回前台節流縮至 `15 分鐘`；補齊預發佈版本比較（保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.12.0
+## Ändringslogg: 2.6.x → 3.12.1
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.11.4** — PiliNara/PiliPlus-synk: snabbare danmaku-sammanslagning (inverterat index, kolumnbaserad IPC, delad Worker, offline-avkodning), rensning av PiP-livscykel & referensräkning, AI-assistent multi-P-kontext & tidshopp, automatisk tokenförnyelse & Geetest4, SponsorBlock AIGC/nodlista/ms-hopp, sökbar väljare, begränsning av populärt, live TCP-skydd/långtryck-gilla/kopiera, CDN-/volym- & skrivbordsfixar (cachen bevaras).
 - **3.11.5** — Akut snabbkorrigering av vit skärm vid kallstart orsakad av felaktigt Hive-fältantal i `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), med förlustfri självläkning av `account.hive` och strikt filtrering av förhandsversioner (cachen bevaras).
 - **3.12.0** — Stor Material You (M3 Expressive) bubbel-UI- och animationsöversyn (hela Material You-paletten och alla funktioner bevaras): flytande bubbel-underfält som standard med parabolisk "osynlig vägg"-hopfällning/utfällning, enskikts 1:1-morph och låst flikindikator; *Inställningar → Layoutstil & rörelse* (PiliBabel/PiliPlus klassisk, Full/Reducerad/Av, förhandsvisning) samt automatisk bubbeldialog på svagare enheter; utökning av översatta texter kopplad till `Pref.videoTitleFull`, klippningsfixar, mobil/surfplatta/desktop-anpassning, `LoginAccountAdapter`-återställning och sökradsfix (cachen bevaras).
+- **3.12.1** — Grundliga fixar av uppdateringskontrollen: `?per_page=10` (~26 KB gzip) och `10s` Dio-timeout, hindrar att 10s-omförsöket stänger en öppen dialog (med deduplicering), omedelbart stopp vid `HTTP 403/429` med `/releases/latest`-omdirigering, `15 min` intervall och SemVer-förhandsversionsjämförelse (cachen bevaras).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

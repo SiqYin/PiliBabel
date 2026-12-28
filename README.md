@@ -159,7 +159,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.12.0
+## Changelog: 2.6.x → 3.12.1
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -173,6 +173,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.11.4** — Upstream PiliNara/PiliPlus sync: danmaku merge perf overhaul (inverted index, columnar IPC, shared Worker, offline decode), in-app PiP lifecycle & refcount cleanup, AI assistant multi-P context & cross-P timestamp jump, auto token refresh & Geetest4 verification, SponsorBlock AIGC categories/node list/ms skip, searchable picker, hot-page throttling, live-room TCP guard/long-press like/copy, CDN & volume-boost fixes, and desktop build fixes (cache kept).
 - **3.11.5** — Emergency hotfix fixing a cold-start white screen caused by `LoginAccountAdapter` writing a mismatched Hive field count (`writeByte(6)` → `writeByte(5)`), adding lossless `account.hive` self-healing and strict pre-release update filtering (cache kept).
 - **3.12.0** — Major Material You (M3 Expressive) + Bubble UI & global motion overhaul (keeping full Material You palette & all features): default-on floating bubble bottom bar with parabolic "invisible wall" bounce collapse/expand, unified single-layer 1:1 morph & pixel-locked normalized-index active indicator, *Settings → Layout Style & Motion* (PiliBabel vs PiliPlus Classic, Full/Reduced/Off, live preview) + first-install low-spec auto-Reduced bubble prompt, full-app translated-text expansion linked to `Pref.videoTitleFull` & truncation fixes, cross-platform phone/tablet/desktop sidebar & responsive adaptation, and `LoginAccountAdapter` recovery + home search bar fix (cache kept).
+- **3.12.1** — Fixes update-checker reliability & race conditions: adds `?per_page=10` (cuts payload to ~26 KB gzip) and `10s` Dio timeout, prevents the 10s startup retry from dismissing an active update dialog (with in-flight dedupe), adds a zero-rate-limit `/releases/latest` redirect fallback on `HTTP 403/429`, lowers foreground throttle to `15 min`, and adds SemVer pre-release ordering (cache kept).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

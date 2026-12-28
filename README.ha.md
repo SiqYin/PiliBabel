@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.12.0
+## Tarihin canje-canje: 2.6.x → 3.12.1
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -169,6 +169,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.11.4** — Daidaita PiliNara/PiliPlus: gyaran saurin haɗa danmaku (fihirisar baya, IPC na ginshiƙi, Worker na gama gari, warwarewa ba tare da intanet ba), tsaftace PiP da refcount, mahallin multi-P da tsallaken lokaci na AI, sabunta token ta atomatik da Geetest4, rukunin AIGC/jerin uwar garke/tsallaken ms na SponsorBlock, mai zaɓi mai bincike, iyakar shafin shahararru, kariyar TCP/danna mai tsawo/kwafi a kai tsaye, gyaran CDN/ƙara ƙara da tebur (cache yana nan).
 - **3.11.5** — Gyaran gaggawa na farin allo lokacin buɗe manhaja saboda rashin daidaituwar adadin filayen Hive a `LoginAccountAdapter` (`writeByte(6)` → `writeByte(5)`), tare da gyaran `account.hive` ba tare da asarar bayanai ba da matakin tace sabuntawar gwaji mai tsauri (cache yana nan).
 - **3.12.0** — Babban gyaran UI na kumfa na Material You (M3 Expressive) da motsi a duk manhaja (tsarin launin Material You da duk fasaloli suna nan): sandar ƙasa mai yawo a buɗe ta tsoho tare da matsewa/faɗaɗawa mai siffar "bango marar ganuwa", sauyi 1:1 mai Layer ɗaya da mai nuna shafi mai kulle; *Saituna → Salon Tsari & Motsi* (PiliBabel/PiliPlus na gargajiya, Cikakke/Rage/Kashe, samfoti) da saƙon kumfa na atomatik a ƙananan na'urori; faɗaɗa fassarar rubutu da ke alaƙa da `Pref.videoTitleFull`, gyaran yankewar rubutu, daidaiton waya/allon kwamfuta/tebur, farfaɗo da `LoginAccountAdapter` da gyaran sandar bincike (cache yana nan).
+- **3.12.1** — Gyaran tushen mai duba sabuntawa: ƙara `?per_page=10` (~26 KB gzip) da `10s` Dio timeout, hana gwajin 10s rufe tagar da ke buɗe, dakatarwa nan take akan `HTTP 403/429` tare da `/releases/latest` redirect, tazarar `15 min` da kwatancen SemVer (cache yana nan).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 
