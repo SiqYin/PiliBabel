@@ -29,21 +29,31 @@ void main() {
       expect(f.contentScale, 1.0);
       expect(f.shellOpacity, 1.0);
       expect(f.glowOpacity, 0.0);
+      expect(f.miniIconsOpacity, 0.0);
+      expect(f.miniIconsScale, 1.0);
       expect(f.ignorePointer, isFalse);
     });
 
-    test('rises to invisible-wall apex, shrinks to capsule, then accelerates downward', () {
+    test('rises to invisible-wall apex, shrinks to capsule with mini-icons, then accelerates downward', () {
       const fullW = 328.0;
       final fMidRise = FloatingBubbleMotion.evaluate(0.18, fullWidth: fullW);
+      final fCrossFade = FloatingBubbleMotion.evaluate(0.25, fullWidth: fullW);
       final fApex = FloatingBubbleMotion.evaluate(0.36, fullWidth: fullW);
       final fPostApex = FloatingBubbleMotion.evaluate(0.42, fullWidth: fullW);
       final fCapsule = FloatingBubbleMotion.evaluate(0.58, fullWidth: fullW);
       final fTail = FloatingBubbleMotion.evaluate(0.78, fullWidth: fullW);
       final fEnd = FloatingBubbleMotion.evaluate(1.0, fullWidth: fullW);
 
+      // Faster cadence check (~23% brisker than Beta 4)
+      expect(FloatingBubbleMotion.collapseDurationFull.inMilliseconds, 400);
+      expect(FloatingBubbleMotion.expandDurationFull.inMilliseconds, 440);
+      expect(FloatingBubbleMotion.collapseDurationReduced.inMilliseconds, 210);
+      expect(FloatingBubbleMotion.expandDurationReduced.inMilliseconds, 240);
+
       // 1. First half lifts upward while shrinking inward
       expect(fMidRise.dy, lessThan(0.0));
       expect(fMidRise.width, lessThan(fullW));
+      expect(fCrossFade.miniIconsOpacity, greaterThan(0.0));
       expect(fApex.dy, closeTo(-16.0, 0.001));
       expect(fApex.ignorePointer, isTrue);
 
@@ -59,10 +69,12 @@ void main() {
       expect(fPostApex.dy, greaterThan(fApex.dy));
       expect(fPostApex.dy, lessThan(0.0));
 
-      // 3. Reaches minimal capsule and fully fades inner content by p=0.58
-      expect(fCapsule.width, lessThanOrEqualTo(66.5));
+      // 3. Reaches minimal capsule with full mini-icon visibility and zero label content by p=0.58
+      expect(fCapsule.width, lessThanOrEqualTo(86.5));
       expect(fCapsule.height, lessThanOrEqualTo(34.5));
       expect(fCapsule.contentOpacity, 0.0);
+      expect(fCapsule.miniIconsOpacity, 1.0);
+      expect(fCapsule.miniIconsScale, closeTo(1.0, 0.01));
       expect(fCapsule.glowOpacity, greaterThan(0.0));
 
       // 4. Gravity acceleration: late drop delta > early drop delta
@@ -113,6 +125,14 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull, reason: 'Failed at progress=$p');
+        if (p == 0.0) {
+          expect(find.byKey(const ValueKey('floating_nav_mini_icons')), findsNothing);
+        } else if (p == 0.58) {
+          final mini = find.byKey(const ValueKey('floating_nav_mini_icons'));
+          expect(mini, findsOneWidget);
+          expect(find.descendant(of: mini, matching: find.byType(Icon)), findsNWidgets(3));
+          expect(find.byType(Text), findsNothing);
+        }
       }
     });
 

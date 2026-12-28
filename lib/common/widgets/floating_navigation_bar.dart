@@ -75,6 +75,58 @@ class FloatingNavigationBar extends StatelessWidget {
         : null;
   }
 
+  Widget _buildMiniIconsStrip(
+    BuildContext context, {
+    required ColorScheme colorScheme,
+    required Color activeIndicatorColor,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 3,
+      children: [
+        for (int i = 0; i < destinations.length; i++)
+          Builder(
+            builder: (context) {
+              final isSelected = i == selectedIndex;
+              final dest = destinations[i];
+              final rawIcon = dest is FloatingNavigationDestination
+                  ? (isSelected ? (dest.selectedIcon ?? dest.icon) : dest.icon)
+                  : dest;
+              return Container(
+                width: 22,
+                height: 22,
+                decoration: isSelected
+                    ? BoxDecoration(
+                        color: activeIndicatorColor,
+                        shape: BoxShape.circle,
+                      )
+                    : null,
+                alignment: Alignment.center,
+                child: SizedBox.square(
+                  dimension: 14.5,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        size: 20,
+                        color: isSelected
+                            ? colorScheme.onSecondaryContainer
+                            : colorScheme.onSurfaceVariant.withValues(
+                                alpha: 0.82,
+                              ),
+                      ),
+                      child: rawIcon,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final defaults = _NavigationBarDefaultsM3(context);
@@ -193,6 +245,7 @@ class FloatingNavigationBar extends StatelessWidget {
               fullWidth: fullWidth,
               fullHeight: _kNavigationHeight,
               reduced: level == AppMotionLevel.reduced,
+              destinationCount: destinations.length,
             );
             if (frame.shellOpacity <= 0.001) {
               return SizedBox(height: _kNavigationHeight, width: fullWidth);
@@ -316,12 +369,29 @@ class FloatingNavigationBar extends StatelessWidget {
                           decoration: BoxDecoration(
                             borderRadius: dynamicRadius,
                             color: colorScheme.primary.withValues(
-                              alpha: (isDark ? 0.20 : 0.14) * frame.glowOpacity,
+                              alpha: (isDark ? 0.12 : 0.08) * frame.glowOpacity,
                             ),
                           ),
                         ),
                       ),
                     Center(child: innerDestinations),
+                    if (frame.miniIconsOpacity > 0.001)
+                      Center(
+                        child: Opacity(
+                          opacity: frame.miniIconsOpacity,
+                          child: Transform.scale(
+                            scale: frame.miniIconsScale,
+                            child: KeyedSubtree(
+                              key: const ValueKey('floating_nav_mini_icons'),
+                              child: _buildMiniIconsStrip(
+                                context,
+                                colorScheme: colorScheme,
+                                activeIndicatorColor: activeIndicatorColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

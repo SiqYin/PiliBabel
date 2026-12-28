@@ -16,6 +16,8 @@ class FloatingBubbleFrame {
     required this.contentScale,
     required this.shellOpacity,
     required this.glowOpacity,
+    required this.miniIconsOpacity,
+    required this.miniIconsScale,
     required this.ignorePointer,
   });
 
@@ -40,6 +42,12 @@ class FloatingBubbleFrame {
   /// 撞牆頂點與最小膠囊下落期間的微光層不透明度。
   final double glowOpacity;
 
+  /// 最小膠囊內縮略圖示列的不透明度（無文字）。
+  final double miniIconsOpacity;
+
+  /// 最小膠囊內縮略圖示列的縮放比例。
+  final double miniIconsScale;
+
   /// 開始收合後禁用點擊命中。
   final bool ignorePointer;
 }
@@ -58,16 +66,17 @@ abstract final class FloatingBubbleMotion {
   static const double morphEndProgress = 0.58;
   static const double minCapsuleHeight = 34.0;
 
-  static const Duration collapseDurationFull = Duration(milliseconds: 520);
-  static const Duration expandDurationFull = Duration(milliseconds: 580);
-  static const Duration collapseDurationReduced = Duration(milliseconds: 260);
-  static const Duration expandDurationReduced = Duration(milliseconds: 300);
+  static const Duration collapseDurationFull = Duration(milliseconds: 400);
+  static const Duration expandDurationFull = Duration(milliseconds: 440);
+  static const Duration collapseDurationReduced = Duration(milliseconds: 210);
+  static const Duration expandDurationReduced = Duration(milliseconds: 240);
 
   static FloatingBubbleFrame evaluate(
     double progress, {
     required double fullWidth,
     double fullHeight = 64.0,
     bool reduced = false,
+    int destinationCount = 3,
   }) {
     final p = progress.clamp(0.0, 1.0);
     if (p <= 0.0) {
@@ -79,13 +88,16 @@ abstract final class FloatingBubbleMotion {
         contentScale: 1.0,
         shellOpacity: 1.0,
         glowOpacity: 0.0,
+        miniIconsOpacity: 0.0,
+        miniIconsScale: 1.0,
         ignorePointer: false,
       );
     }
 
     final apexLift = reduced ? 8.0 : 16.0;
     final dropDistance = reduced ? 104.0 : 128.0;
-    final minWidth = fullWidth < 66.0 ? fullWidth : 66.0;
+    final targetMinWidth = 11.0 + destinationCount.clamp(2, 5) * 25.0;
+    final minWidth = fullWidth < targetMinWidth ? fullWidth : targetMinWidth;
 
     // C¹ 連續拋物線垂直位移：前半減速上浮至 -apexLift，後半失重轉向並加速下墜
     final double dy;
@@ -106,7 +118,7 @@ abstract final class FloatingBubbleMotion {
       1.0,
     );
     final baseWidth = ui.lerpDouble(fullWidth, minWidth, morphT)!;
-    final width = ui.lerpDouble(baseWidth, minWidth * 0.86, dropT * dropT)!;
+    final width = ui.lerpDouble(baseWidth, minWidth * 0.90, dropT * dropT)!;
     final height = ui.lerpDouble(fullHeight, minCapsuleHeight, morphT)!;
 
     // 內容在膠囊收窄至最小前率先輕柔內收淡出，零擁擠與零裁切
@@ -118,6 +130,18 @@ abstract final class FloatingBubbleMotion {
       0.84,
       Curves.easeInOutCubic.transform(contentT),
     )!;
+
+    // 縮略圖示列在文字淡出途中順滑接棒顯現（p ∈ [0.16, 0.40]），杜絕空白氣泡空窗
+    final miniInT = ((p - 0.16) / 0.24).clamp(0.0, 1.0);
+    final miniIconsOpacity = Curves.easeOutCubic
+        .transform(miniInT)
+        .clamp(0.0, 1.0);
+    final miniSettleScale = ui.lerpDouble(
+      1.12,
+      1.0,
+      Curves.easeOutCubic.transform(miniInT),
+    )!;
+    final miniIconsScale = ui.lerpDouble(miniSettleScale, 0.90, dropT * dropT)!;
 
     // 殼體尾段加速淡出，並在頂點附近泛起極淡的玻璃微光
     final tailT = ((p - 0.78) / 0.22).clamp(0.0, 1.0);
@@ -136,6 +160,8 @@ abstract final class FloatingBubbleMotion {
       contentScale: contentScale,
       shellOpacity: shellOpacity,
       glowOpacity: glowOpacity,
+      miniIconsOpacity: miniIconsOpacity,
+      miniIconsScale: miniIconsScale,
       ignorePointer: p > 0.15,
     );
   }
