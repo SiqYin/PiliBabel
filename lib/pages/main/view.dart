@@ -348,10 +348,11 @@ class _MainAppState extends PopScopeState<MainApp>
     Widget? bottomNav;
     if (_mainController.navigationBars.length > 1) {
       if (_mainController.floatingNavBar) {
-        bottomNav = Obx(
+        Widget buildFloatingNav(double collapseProgress) => Obx(
           () => FloatingNavigationBar(
             onDestinationSelected: _mainController.setIndex,
             selectedIndex: _mainController.selectedIndex.value,
+            collapseProgress: collapseProgress,
             destinations: _mainController.navigationBars
                 .map(
                   (e) => FloatingNavigationDestination(
@@ -363,6 +364,40 @@ class _MainAppState extends PopScopeState<MainApp>
                 .toList(),
           ),
         );
+        if (_mainController.hideBottomBar) {
+          return FloatingBubbleHideAnimator(
+            barOffset: _mainController.barOffset,
+            showBottomBar: _mainController.showBottomBar,
+            topBarHeight: Style.topBarHeight,
+            builder: (context, progress) => buildFloatingNav(progress),
+            classicBuilder: (context) {
+              final classicBar = buildFloatingNav(0.0);
+              if (_mainController.barOffset case final barOffset?) {
+                return Obx(
+                  () => FractionalTranslation(
+                    translation: Offset(
+                      0.0,
+                      barOffset.value / Style.topBarHeight,
+                    ),
+                    child: classicBar,
+                  ),
+                );
+              }
+              if (_mainController.showBottomBar case final showBottomBar?) {
+                return Obx(
+                  () => AnimatedSlide(
+                    curve: Curves.easeInOutCubicEmphasized,
+                    duration: const Duration(milliseconds: 500),
+                    offset: Offset(0, showBottomBar.value ? 0 : 1),
+                    child: classicBar,
+                  ),
+                );
+              }
+              return classicBar;
+            },
+          );
+        }
+        return buildFloatingNav(0.0);
       } else if (_mainController.enableMYBar) {
         bottomNav = Obx(
           () => NavigationBar(

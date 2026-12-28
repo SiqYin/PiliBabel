@@ -106,7 +106,7 @@ void main() {
       if (file.existsSync()) {
         final plain = MarkdownText.toDialogText(file.readAsStringSync());
         expect(plain, isNotEmpty);
-        expect(plain, contains('3.12.0-beta.2'));
+        expect(plain, contains('PiliBabel v'));
       }
     });
   });

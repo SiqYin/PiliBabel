@@ -1,3 +1,16 @@
+## 3.12.0-beta.4（2026-12-28）
+
+**草稿隔離預發佈：重構懸浮氣泡底欄的收起與展開動畫為「拋物線撞牆下落／鏡像回彈展開」物理軌跡，提升流暢感、高級感與夢幻感（保留既有快取）。**
+
+- **懸浮氣泡拋物線收合與鏡像展開**（`lib/common/design/floating_bubble_motion.dart`、`floating_navigation_bar.dart`、`main/view.dart`）：
+  - **上滑收起**：改為從兩側向中間收合變小並同時減速微幅上浮（彷彿撞上無形牆，`dy = -16px`，精簡模式 `-8px`），收合至最小膠囊（`66 × 34px`）時轉為緩慢下移，隨即受引力加速墜落並於尾段淡出消失。
+  - **下滑展開**：以完全相同的純函數從 `1.0 → 0.0` 鏡像反向播放，自底部疾升撞擊無形牆後由中心向兩側優雅綻放展開。
+  - **真實膠囊幾何與微光層**：直接動畫外層 `width`／`height` 與圓角半徑（杜絕 `scaleX` 變形），內部圖示標籤固定於 `OverflowBox` 內輕柔內收淡出；頂點與最小膠囊下落期間疊加柔和主色微光。
+  - **雙模式驅動與風格相容**：`FloatingBubbleHideAnimator` 統一相容 `BarHideType.sync` 方向感知觸發與 `BarHideType.instant` 模式，支援完整（`520/580ms`）／精簡（`260/300ms`）／關閉三檔動效層級，**PiliPlus 原風格**維持原有平移方式。
+- **測試維護**：將 `startup_smoke_test.dart` 的 Release Note 版本斷言調整為通用 `contains('PiliBabel v')`。
+- **快取保留**：`promptRevision` 維持 `11`，既有翻譯快取不受影響。
+- **驗證**：`flutter analyze --no-pub` 改動與新增檔案 **0 issues**；全量 `flutter test --no-pub` **491/491** 通過（新增 `floating_bubble_motion_test.dart` 6 例物理與元件測試）。
+
 ## 3.12.0-beta.3（2026-12-28）
 
 **草稿隔離預發佈：全面排查並最佳化全應用譯文變長截斷與溢出問題，「我的」頁快捷按鈕列、分段控制項、互動列、直播分區、下載卡片、動態嵌入卡與設定頁控制項全面聯動 `Pref.videoTitleFull`（「標題完全顯示」）開關，開時一起開、關時一起關（保留既有快取）。**

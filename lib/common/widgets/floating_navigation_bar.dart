@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/design/design.dart';
@@ -45,6 +46,7 @@ class FloatingNavigationBar extends StatelessWidget {
     this.labelTextStyle,
     this.labelPadding,
     this.bottomPadding = 8.0,
+    this.collapseProgress = 0.0,
   }) : assert(destinations.length >= 2),
        assert(0 <= selectedIndex && selectedIndex < destinations.length);
 
@@ -63,6 +65,9 @@ class FloatingNavigationBar extends StatelessWidget {
   final WidgetStateProperty<TextStyle?>? labelTextStyle;
   final EdgeInsetsGeometry? labelPadding;
   final double bottomPadding;
+
+  /// 收合進度 `[0.0, 1.0]`：`0.0` 為完整展開，`1.0` 為拋物線收合至最小膠囊後加速下落消失。
+  final double collapseProgress;
 
   VoidCallback? _handleTap(int index) {
     return onDestinationSelected != null
@@ -174,116 +179,201 @@ class FloatingNavigationBar extends StatelessWidget {
           );
         }
 
-        final pillBg = useBlur
-            ? colorScheme.surfaceContainerHigh.withValues(
-                alpha: isDark ? 0.80 : 0.86,
-              )
-            : colorScheme.surfaceContainerHigh;
-        final pillBorder = BorderSide(
-          color: colorScheme.outlineVariant.withValues(
-            alpha: isDark ? 0.24 : 0.36,
-          ),
-        );
-        final activeIndicatorColor =
-            indicatorColor ??
-            navigationBarTheme.indicatorColor ??
-            colorScheme.secondaryContainer;
+        final naturalWidth =
+            destinations.length * _kIndicatorWidth +
+            2 * _kIndicatorPaddingInt;
 
-        Widget barContent = DecoratedBox(
-          decoration: ShapeDecoration(
-            color: pillBg,
-            shape: RoundedSuperellipseBorder(
-              side: pillBorder,
-              borderRadius: _kBorderRadius,
-            ),
-          ),
-          child: Padding(
-            padding: _kIndicatorPadding,
-            child: Semantics(
-              role: .tabBar,
-              explicitChildNodes: true,
-              container: true,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final count = destinations.length;
-                  final slotWidth = constraints.maxWidth / count;
-                  final visualIndex = isRtl
-                      ? (count - 1 - selectedIndex)
-                      : selectedIndex;
-                  return Stack(
-                    children: [
-                      AnimatedPositioned(
-                        duration: AppMotion.duration(
-                          AppMotion.bubbleSlide,
-                          context,
-                        ),
-                        curve: AppMotion.curve(AppMotion.spring, context),
-                        left: visualIndex * slotWidth,
-                        top: 0,
-                        bottom: 0,
-                        width: slotWidth,
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            color: activeIndicatorColor,
-                            shape:
-                                indicatorShape ??
-                                navigationBarTheme.indicatorShape ??
-                                const RoundedSuperellipseBorder(
-                                  borderRadius: _kBorderRadius,
-                                ),
-                            shadows: level == AppMotionLevel.off
-                                ? null
-                                : [
-                                    BoxShadow(
-                                      color: colorScheme.primary.withValues(
-                                        alpha: isDark ? 0.22 : 0.14,
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final fullWidth = constraints.maxWidth.isFinite
+                ? math.min(naturalWidth, constraints.maxWidth)
+                : naturalWidth;
+            final frame = FloatingBubbleMotion.evaluate(
+              collapseProgress,
+              fullWidth: fullWidth,
+              fullHeight: _kNavigationHeight,
+              reduced: level == AppMotionLevel.reduced,
+            );
+            if (frame.shellOpacity <= 0.001) {
+              return SizedBox(height: _kNavigationHeight, width: fullWidth);
+            }
+
+            final dynamicRadius = BorderRadius.all(
+              Radius.circular(frame.height / 2),
+            );
+            final pillBg = useBlur
+                ? colorScheme.surfaceContainerHigh.withValues(
+                    alpha: isDark ? 0.80 : 0.86,
+                  )
+                : colorScheme.surfaceContainerHigh;
+            final pillBorder = BorderSide(
+              color: colorScheme.outlineVariant.withValues(
+                alpha: isDark ? 0.24 : 0.36,
+              ),
+            );
+            final activeIndicatorColor =
+                indicatorColor ??
+                navigationBarTheme.indicatorColor ??
+                colorScheme.secondaryContainer;
+
+            final Widget innerDestinations = frame.contentOpacity <= 0.001
+                ? const SizedBox.shrink()
+                : OverflowBox(
+                    alignment: Alignment.center,
+                    minWidth: fullWidth,
+                    maxWidth: fullWidth,
+                    minHeight: _kNavigationHeight,
+                    maxHeight: _kNavigationHeight,
+                    child: Opacity(
+                      opacity: frame.contentOpacity,
+                      child: Transform.scale(
+                        scale: frame.contentScale,
+                        child: Padding(
+                          padding: _kIndicatorPadding,
+                          child: Semantics(
+                            role: .tabBar,
+                            explicitChildNodes: true,
+                            container: true,
+                            child: LayoutBuilder(
+                              builder: (context, innerConstraints) {
+                                final count = destinations.length;
+                                final slotWidth =
+                                    innerConstraints.maxWidth / count;
+                                final visualIndex = isRtl
+                                    ? (count - 1 - selectedIndex)
+                                    : selectedIndex;
+                                return Stack(
+                                  children: [
+                                    AnimatedPositioned(
+                                      duration: AppMotion.duration(
+                                        AppMotion.bubbleSlide,
+                                        context,
                                       ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 2),
+                                      curve: AppMotion.curve(
+                                        AppMotion.spring,
+                                        context,
+                                      ),
+                                      left: visualIndex * slotWidth,
+                                      top: 0,
+                                      bottom: 0,
+                                      width: slotWidth,
+                                      child: DecoratedBox(
+                                        decoration: ShapeDecoration(
+                                          color: activeIndicatorColor,
+                                          shape:
+                                              indicatorShape ??
+                                              navigationBarTheme
+                                                  .indicatorShape ??
+                                              const RoundedSuperellipseBorder(
+                                                borderRadius: _kBorderRadius,
+                                              ),
+                                          shadows: level == AppMotionLevel.off
+                                              ? null
+                                              : [
+                                                  BoxShadow(
+                                                    color: colorScheme.primary
+                                                        .withValues(
+                                                          alpha: isDark
+                                                              ? 0.22
+                                                              : 0.14,
+                                                        ),
+                                                    blurRadius: 10,
+                                                    offset: const Offset(0, 2),
+                                                  ),
+                                                ],
+                                        ),
+                                      ),
+                                    ),
+                                    buildDestinationsRow(
+                                      useSlidingIndicator: true,
                                     ),
                                   ],
+                                );
+                              },
+                            ),
                           ),
                         ),
                       ),
-                      buildDestinationsRow(useSlidingIndicator: true),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        );
-
-        if (useBlur) {
-          barContent = ClipRRect(
-            borderRadius: _kBorderRadius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: barContent,
-            ),
-          );
-        }
-
-        return Container(
-          height: _kNavigationHeight,
-          width:
-              destinations.length * _kIndicatorWidth +
-              2 * _kIndicatorPaddingInt,
-          decoration: BoxDecoration(
-            borderRadius: _kBorderRadius,
-            boxShadow: level == AppMotionLevel.off
-                ? null
-                : [
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(
-                        alpha: isDark ? 0.34 : 0.12,
-                      ),
-                      blurRadius: 20,
-                      offset: const Offset(0, 6),
                     ),
+                  );
+
+            Widget barContent = ClipRRect(
+              borderRadius: dynamicRadius,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: pillBg,
+                  shape: RoundedSuperellipseBorder(
+                    side: pillBorder,
+                    borderRadius: dynamicRadius,
+                  ),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (frame.glowOpacity > 0.001)
+                      IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: dynamicRadius,
+                            color: colorScheme.primary.withValues(
+                              alpha: (isDark ? 0.20 : 0.14) * frame.glowOpacity,
+                            ),
+                          ),
+                        ),
+                      ),
+                    Center(child: innerDestinations),
                   ],
-          ),
-          child: barContent,
+                ),
+              ),
+            );
+
+            if (useBlur) {
+              barContent = ClipRRect(
+                borderRadius: dynamicRadius,
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: barContent,
+                ),
+              );
+            }
+
+            final capsule = Container(
+              height: frame.height,
+              width: frame.width,
+              decoration: BoxDecoration(
+                borderRadius: dynamicRadius,
+                boxShadow: level == AppMotionLevel.off
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: colorScheme.shadow.withValues(
+                            alpha: (isDark ? 0.34 : 0.12) * frame.shellOpacity,
+                          ),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+              ),
+              child: barContent,
+            );
+
+            return SizedBox(
+              height: _kNavigationHeight,
+              width: fullWidth,
+              child: Center(
+                child: IgnorePointer(
+                  ignoring: frame.ignorePointer,
+                  child: Transform.translate(
+                    offset: Offset(0, frame.dy),
+                    child: Opacity(
+                      opacity: frame.shellOpacity,
+                      child: capsule,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         );
       }),
     );
