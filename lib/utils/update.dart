@@ -73,9 +73,9 @@ abstract final class Update {
         return;
       }
       final bool includePreRelease = Pref.preReleaseUpdate;
-      final data = (res.data as List).firstWhere(
-        (e) => includePreRelease || e['prerelease'] != true,
-        orElse: () => null,
+      final data = selectLatestRelease(
+        res.data as List,
+        includePreRelease: includePreRelease,
       );
       if (data == null) {
         if (!isAuto) {
@@ -417,6 +417,32 @@ abstract final class Update {
     } finally {
       client.close(force: true);
     }
+  }
+
+  /// 从 GitHub Releases 列表中选出首个符合渠道策略的发布项。
+  ///
+  /// 除了 GitHub 的 `prerelease` / `draft` 标记外，只要 tag 含 `-`
+  ///（如 `-beta.1`、`-alpha`、`-rc`）也会被视为预发布：即使某次 CI 漏标
+  /// `prerelease: true`，稳定渠道用户也不会误收到测试版推送。
+  static bool isPreReleaseEntry(dynamic entry) {
+    if (entry is! Map) return true;
+    if (entry['draft'] == true || entry['prerelease'] == true) return true;
+    final tag = '${entry['tag_name'] ?? ''}';
+    return tag.contains('-');
+  }
+
+  static dynamic selectLatestRelease(
+    List releases, {
+    required bool includePreRelease,
+  }) {
+    for (final entry in releases) {
+      if (entry is! Map) continue;
+      if (entry['draft'] == true) continue;
+      if (includePreRelease || !isPreReleaseEntry(entry)) {
+        return entry;
+      }
+    }
+    return null;
   }
 
   /// 比较两个版本号字符串：返回 >0 表示 [a] 比 [b] 新，0 表示相同，<0 表示更旧；
