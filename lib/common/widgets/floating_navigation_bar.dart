@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' as ui show ImageFilter, lerpDouble;
 
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
@@ -19,7 +19,6 @@ const _kIndicatorHeight = _kNavigationHeight - 2 * _kIndicatorPaddingInt;
 const _kIndicatorWidth = 92.0;
 const _kIndicatorPaddingInt = 4.0;
 const _kIndicatorPadding = EdgeInsets.all(_kIndicatorPaddingInt);
-const _kContentPadding = EdgeInsets.symmetric(horizontal: 4);
 const _kHorizontalMargin = 16.0;
 const _kBorderRadius = BorderRadius.all(.circular(_kNavigationHeight / 2));
 const _kNavigationShape = RoundedSuperellipseBorder(
@@ -75,58 +74,6 @@ class FloatingNavigationBar extends StatelessWidget {
         : null;
   }
 
-  Widget _buildMiniIconsStrip(
-    BuildContext context, {
-    required ColorScheme colorScheme,
-    required Color activeIndicatorColor,
-  }) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 3,
-      children: [
-        for (int i = 0; i < destinations.length; i++)
-          Builder(
-            builder: (context) {
-              final isSelected = i == selectedIndex;
-              final dest = destinations[i];
-              final rawIcon = dest is FloatingNavigationDestination
-                  ? (isSelected ? (dest.selectedIcon ?? dest.icon) : dest.icon)
-                  : dest;
-              return Container(
-                width: 22,
-                height: 22,
-                decoration: isSelected
-                    ? BoxDecoration(
-                        color: activeIndicatorColor,
-                        shape: BoxShape.circle,
-                      )
-                    : null,
-                alignment: Alignment.center,
-                child: SizedBox.square(
-                  dimension: 14.5,
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: 20,
-                        color: isSelected
-                            ? colorScheme.onSecondaryContainer
-                            : colorScheme.onSurfaceVariant.withValues(
-                                alpha: 0.82,
-                              ),
-                      ),
-                      child: rawIcon,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final defaults = _NavigationBarDefaultsM3(context);
@@ -163,7 +110,11 @@ class FloatingNavigationBar extends StatelessWidget {
           elevation ?? navigationBarTheme.elevation ?? defaults.elevation!,
         );
 
-        Widget buildDestinationsRow({required bool useSlidingIndicator}) {
+        Widget buildDestinationsRow({
+          required bool useSlidingIndicator,
+          double labelReveal = 1.0,
+          double iconScale = 1.0,
+        }) {
           return Row(
             crossAxisAlignment: .stretch,
             children: <Widget>[
@@ -188,6 +139,8 @@ class FloatingNavigationBar extends StatelessWidget {
                         labelTextStyle: labelTextStyle,
                         labelPadding: labelPadding,
                         useSlidingIndicator: useSlidingIndicator,
+                        labelReveal: labelReveal,
+                        iconScale: iconScale,
                         child: destinations[i],
                       );
                       return useSlidingIndicator
@@ -269,86 +222,70 @@ class FloatingNavigationBar extends StatelessWidget {
                 navigationBarTheme.indicatorColor ??
                 colorScheme.secondaryContainer;
 
-            final Widget innerDestinations = frame.contentOpacity <= 0.001
-                ? const SizedBox.shrink()
-                : OverflowBox(
-                    alignment: Alignment.center,
-                    minWidth: fullWidth,
-                    maxWidth: fullWidth,
-                    minHeight: _kNavigationHeight,
-                    maxHeight: _kNavigationHeight,
-                    child: Opacity(
-                      opacity: frame.contentOpacity,
-                      child: Transform.scale(
-                        scale: frame.contentScale,
-                        child: Padding(
-                          padding: _kIndicatorPadding,
-                          child: Semantics(
-                            role: .tabBar,
-                            explicitChildNodes: true,
-                            container: true,
-                            child: LayoutBuilder(
-                              builder: (context, innerConstraints) {
-                                final count = destinations.length;
-                                final slotWidth =
-                                    innerConstraints.maxWidth / count;
-                                final visualIndex = isRtl
-                                    ? (count - 1 - selectedIndex)
-                                    : selectedIndex;
-                                return Stack(
-                                  children: [
-                                    AnimatedPositioned(
-                                      duration: AppMotion.duration(
-                                        AppMotion.bubbleSlide,
-                                        context,
-                                      ),
-                                      curve: AppMotion.curve(
-                                        AppMotion.spring,
-                                        context,
-                                      ),
-                                      left: visualIndex * slotWidth,
-                                      top: 0,
-                                      bottom: 0,
-                                      width: slotWidth,
-                                      child: DecoratedBox(
-                                        decoration: ShapeDecoration(
-                                          color: activeIndicatorColor,
-                                          shape:
-                                              indicatorShape ??
-                                              navigationBarTheme
-                                                  .indicatorShape ??
-                                              const RoundedSuperellipseBorder(
-                                                borderRadius: _kBorderRadius,
-                                              ),
-                                          shadows: level == AppMotionLevel.off
-                                              ? null
-                                              : [
-                                                  BoxShadow(
-                                                    color: colorScheme.primary
-                                                        .withValues(
-                                                          alpha: isDark
-                                                              ? 0.22
-                                                              : 0.14,
-                                                        ),
-                                                    blurRadius: 10,
-                                                    offset: const Offset(0, 2),
-                                                  ),
-                                                ],
+            final indicatorPad = ui.lerpDouble(
+              3.0,
+              4.0,
+              ((frame.height - 34.0) / 30.0).clamp(0.0, 1.0),
+            )!;
+            final Widget unifiedDestinations = Padding(
+              padding: EdgeInsets.all(indicatorPad),
+              child: Semantics(
+                role: .tabBar,
+                explicitChildNodes: true,
+                container: true,
+                child: LayoutBuilder(
+                  builder: (context, innerConstraints) {
+                    final count = destinations.length;
+                    final slotWidth = innerConstraints.maxWidth / count;
+                    final visualIndex = isRtl
+                        ? (count - 1 - selectedIndex)
+                        : selectedIndex;
+                    return Stack(
+                      children: [
+                        AnimatedPositioned(
+                          duration: AppMotion.duration(
+                            AppMotion.bubbleSlide,
+                            context,
+                          ),
+                          curve: AppMotion.curve(AppMotion.spring, context),
+                          left: visualIndex * slotWidth,
+                          top: 0,
+                          bottom: 0,
+                          width: slotWidth,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: activeIndicatorColor,
+                              shape:
+                                  indicatorShape ??
+                                  navigationBarTheme.indicatorShape ??
+                                  RoundedSuperellipseBorder(
+                                    borderRadius: dynamicRadius,
+                                  ),
+                              shadows: level == AppMotionLevel.off
+                                  ? null
+                                  : [
+                                      BoxShadow(
+                                        color: colorScheme.primary.withValues(
+                                          alpha: isDark ? 0.22 : 0.14,
                                         ),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 2),
                                       ),
-                                    ),
-                                    buildDestinationsRow(
-                                      useSlidingIndicator: true,
-                                    ),
-                                  ],
-                                );
-                              },
+                                    ],
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  );
+                        buildDestinationsRow(
+                          useSlidingIndicator: true,
+                          labelReveal: frame.labelReveal,
+                          iconScale: frame.iconScale,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            );
 
             Widget barContent = ClipRRect(
               borderRadius: dynamicRadius,
@@ -374,24 +311,7 @@ class FloatingNavigationBar extends StatelessWidget {
                           ),
                         ),
                       ),
-                    Center(child: innerDestinations),
-                    if (frame.miniIconsOpacity > 0.001)
-                      Center(
-                        child: Opacity(
-                          opacity: frame.miniIconsOpacity,
-                          child: Transform.scale(
-                            scale: frame.miniIconsScale,
-                            child: KeyedSubtree(
-                              key: const ValueKey('floating_nav_mini_icons'),
-                              child: _buildMiniIconsStrip(
-                                context,
-                                colorScheme: colorScheme,
-                                activeIndicatorColor: activeIndicatorColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    unifiedDestinations,
                   ],
                 ),
               ),
@@ -401,7 +321,7 @@ class FloatingNavigationBar extends StatelessWidget {
               barContent = ClipRRect(
                 borderRadius: dynamicRadius,
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                   child: barContent,
                 ),
               );
@@ -524,13 +444,25 @@ class FloatingNavigationDestination extends StatelessWidget {
             return _StatusTransitionWidgetBuilder(
               animation: animation,
               builder: (context, child) {
-                return animation.isForwardOrCompleted
+                final resolved = animation.isForwardOrCompleted
                     ? selectedIconWidget
                     : unselectedIconWidget;
+                if (info.iconScale >= 0.999) return resolved;
+                return Align(
+                  widthFactor: info.iconScale,
+                  heightFactor: info.iconScale,
+                  child: Transform.scale(
+                    scale: info.iconScale,
+                    child: resolved,
+                  ),
+                );
               },
             );
           },
           buildLabel: (context) {
+            if (info.labelReveal <= 0.001) {
+              return const SizedBox.shrink();
+            }
             final TextStyle? effectiveSelectedLabelTextStyle =
                 info.labelTextStyle?.resolve(selectedState) ??
                 navigationBarTheme.labelTextStyle?.resolve(selectedState) ??
@@ -554,7 +486,7 @@ class FloatingNavigationDestination extends StatelessWidget {
                       : effectiveUnselectedLabelTextStyle
                 : effectiveDisabledLabelTextStyle;
 
-            return Padding(
+            final labelWidget = Padding(
               padding: labelPadding,
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: _kMaxLabelTextScaleFactor,
@@ -569,6 +501,15 @@ class FloatingNavigationDestination extends StatelessWidget {
                     style: textStyle,
                   ),
                 ),
+              ),
+            );
+            if (info.labelReveal >= 0.999) return labelWidget;
+            return Opacity(
+              opacity: info.labelReveal,
+              child: Transform.scale(
+                scale: 0.78 + 0.22 * info.labelReveal,
+                alignment: Alignment.topCenter,
+                child: labelWidget,
               ),
             );
           },
@@ -642,11 +583,12 @@ class _NavigationDestinationBuilderState
         onTap: widget.enabled ? info.onTap : null,
         canRequestFocus: widget.enabled,
         child: Padding(
-          padding: _kContentPadding,
+          padding: EdgeInsets.symmetric(horizontal: 4.0 * info.labelReveal),
           child: _NavigationBarDestinationLayout(
             icon: widget.buildIcon(context),
             iconKey: iconKey,
             label: widget.buildLabel(context),
+            labelReveal: info.labelReveal,
           ),
         ),
       ),
@@ -692,6 +634,8 @@ class _NavigationDestinationInfo extends InheritedWidget {
     this.labelTextStyle,
     this.labelPadding,
     this.useSlidingIndicator = false,
+    this.labelReveal = 1.0,
+    this.iconScale = 1.0,
     required super.child,
   });
 
@@ -719,6 +663,10 @@ class _NavigationDestinationInfo extends InheritedWidget {
 
   final bool useSlidingIndicator;
 
+  final double labelReveal;
+
+  final double iconScale;
+
   static _NavigationDestinationInfo of(BuildContext context) {
     final _NavigationDestinationInfo? result = context
         .dependOnInheritedWidgetOfExactType<_NavigationDestinationInfo>();
@@ -743,6 +691,8 @@ class _NavigationDestinationInfo extends InheritedWidget {
         labelTextStyle != oldWidget.labelTextStyle ||
         labelPadding != oldWidget.labelPadding ||
         useSlidingIndicator != oldWidget.useSlidingIndicator ||
+        labelReveal != oldWidget.labelReveal ||
+        iconScale != oldWidget.iconScale ||
         onTap != oldWidget.onTap;
   }
 }
@@ -822,6 +772,7 @@ class _NavigationBarDestinationLayout extends StatelessWidget {
     required this.icon,
     required this.iconKey,
     required this.label,
+    required this.labelReveal,
   });
 
   final Widget icon;
@@ -830,12 +781,17 @@ class _NavigationBarDestinationLayout extends StatelessWidget {
 
   final Widget label;
 
+  final double labelReveal;
+
   @override
   Widget build(BuildContext context) {
     return _DestinationLayoutAnimationBuilder(
       builder: (context, animation) {
         return CustomMultiChildLayout(
-          delegate: _NavigationDestinationLayoutDelegate(animation: animation),
+          delegate: _NavigationDestinationLayoutDelegate(
+            animation: animation,
+            labelReveal: labelReveal,
+          ),
           children: <Widget>[
             LayoutId(
               id: _NavigationDestinationLayoutDelegate.iconId,
@@ -903,10 +859,13 @@ class _NavigationBarDestinationTooltip extends StatelessWidget {
 }
 
 class _NavigationDestinationLayoutDelegate extends MultiChildLayoutDelegate {
-  _NavigationDestinationLayoutDelegate({required this.animation})
-    : super(relayout: animation);
+  _NavigationDestinationLayoutDelegate({
+    required this.animation,
+    required this.labelReveal,
+  }) : super(relayout: animation);
 
   final Animation<double> animation;
+  final double labelReveal;
 
   static const int iconId = 1;
 
@@ -920,12 +879,11 @@ class _NavigationDestinationLayoutDelegate extends MultiChildLayoutDelegate {
     final Size iconSize = layoutChild(iconId, BoxConstraints.loose(size));
     final Size labelSize = layoutChild(labelId, BoxConstraints.loose(size));
 
-    final double yPositionOffset = Tween<double>(
-      begin: halfHeight(iconSize),
-
-      end: halfHeight(iconSize) + halfHeight(labelSize),
-    ).transform(animation.value);
+    final double effectiveReveal = animation.value * labelReveal;
+    final double yPositionOffset =
+        halfHeight(iconSize) + halfHeight(labelSize) * effectiveReveal;
     final double iconYPosition = halfHeight(size) - yPositionOffset;
+    final double labelTuckUp = (1.0 - labelReveal) * (labelSize.height * 0.75);
 
     positionChild(
       iconId,
@@ -939,15 +897,15 @@ class _NavigationDestinationLayoutDelegate extends MultiChildLayoutDelegate {
       labelId,
       Offset(
         halfWidth(size) - halfWidth(labelSize),
-
-        iconYPosition + iconSize.height,
+        iconYPosition + iconSize.height - labelTuckUp,
       ),
     );
   }
 
   @override
   bool shouldRelayout(_NavigationDestinationLayoutDelegate oldDelegate) {
-    return oldDelegate.animation != animation;
+    return oldDelegate.animation != animation ||
+        oldDelegate.labelReveal != labelReveal;
   }
 }
 

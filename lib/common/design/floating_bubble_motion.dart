@@ -12,12 +12,10 @@ class FloatingBubbleFrame {
     required this.dy,
     required this.width,
     required this.height,
-    required this.contentOpacity,
-    required this.contentScale,
+    required this.labelReveal,
+    required this.iconScale,
     required this.shellOpacity,
     required this.glowOpacity,
-    required this.miniIconsOpacity,
-    required this.miniIconsScale,
     required this.ignorePointer,
   });
 
@@ -30,11 +28,11 @@ class FloatingBubbleFrame {
   /// 外層膠囊真實高度。
   final double height;
 
-  /// 內部導覽圖示與標籤的不透明度。
-  final double contentOpacity;
+  /// 導覽文字展開度：`1.0` 完全展開、`0.0` 已同步收合進圖示處。
+  final double labelReveal;
 
-  /// 內部導覽圖示與標籤的縮放比例。
-  final double contentScale;
+  /// 單層統一導覽圖示的縮放比例，隨膠囊一併縮小。
+  final double iconScale;
 
   /// 外層膠囊殼體不透明度。
   final double shellOpacity;
@@ -42,26 +40,22 @@ class FloatingBubbleFrame {
   /// 撞牆頂點與最小膠囊下落期間的微光層不透明度。
   final double glowOpacity;
 
-  /// 最小膠囊內縮略圖示列的不透明度（無文字）。
-  final double miniIconsOpacity;
-
-  /// 最小膠囊內縮略圖示列的縮放比例。
-  final double miniIconsScale;
-
   /// 開始收合後禁用點擊命中。
   final bool ignorePointer;
 }
 
 /// 懸浮氣泡底欄拋物線引力收合／鏡像回彈展開的純數學物理曲線。
 ///
-/// 進度 `p ∈ [0.0, 1.0]`：
-/// - `0.0`：完整展開靜止態；
-/// - `0.0 → 0.36`：從兩側向中間收合變小，同時減速向上飄起至無形牆頂點；
-/// - `0.36 → 0.58`：碰壁後輕微失重轉向向下緩慢滑落，收合至最小膠囊狀態；
-/// - `0.58 → 1.0`：最小膠囊受重力加速墜落並於尾段淡出消失。
+/// 單層統一變形進度 `p ∈ [0.0, 1.0]`：
+/// - `0.0 → 0.26`：文字立即同步向上收合進圖示處並消失，圖示滑向膠囊垂直正中；
+/// - `0.16 → 0.58`：圖示隨膠囊一同縮小並伴隨拋物線減速微幅上浮至無形牆頂點（`0.36`），
+///   碰壁後轉為緩慢下移並於 `0.58` 收合至最小膠囊狀態；
+/// - `0.58 → 1.0`：最小膠囊（僅含縮略圖示、無文字）受重力加速墜落並於尾段淡出消失。
 ///
-/// 展開時以完全相同的純函數從 `1.0 → 0.0` 反向驅動，呈完美鏡像效果。
+/// 展開時以完全相同的純函數從 `1.0 → 0.0` 反向驅動：膠囊撞牆回彈展開至一半稍過（`p ≈ 0.26`）
+/// 後，文字才從圖示處向下方優雅展開出現，呈完美鏡像效果。
 abstract final class FloatingBubbleMotion {
+  static const double labelCollapseEndProgress = 0.26;
   static const double apexProgress = 0.36;
   static const double morphEndProgress = 0.58;
   static const double minCapsuleHeight = 34.0;
@@ -84,12 +78,10 @@ abstract final class FloatingBubbleMotion {
         dy: 0.0,
         width: fullWidth,
         height: fullHeight,
-        contentOpacity: 1.0,
-        contentScale: 1.0,
+        labelReveal: 1.0,
+        iconScale: 1.0,
         shellOpacity: 1.0,
         glowOpacity: 0.0,
-        miniIconsOpacity: 0.0,
-        miniIconsScale: 1.0,
         ignorePointer: false,
       );
     }
@@ -121,27 +113,15 @@ abstract final class FloatingBubbleMotion {
     final width = ui.lerpDouble(baseWidth, minWidth * 0.90, dropT * dropT)!;
     final height = ui.lerpDouble(fullHeight, minCapsuleHeight, morphT)!;
 
-    // 內容在膠囊收窄至最小前率先輕柔內收淡出，零擁擠與零裁切
-    final contentT = ((p - 0.05) / 0.34).clamp(0.0, 1.0);
-    final contentOpacity = (1.0 - Curves.easeOutCubic.transform(contentT))
-        .clamp(0.0, 1.0);
-    final contentScale = ui.lerpDouble(
-      1.0,
-      0.84,
-      Curves.easeInOutCubic.transform(contentT),
-    )!;
+    // 文字於 p ∈ [0.0, 0.26] 立刻同步向上收合進圖示處；展開時則於過半後自圖示處向下展開
+    final labelT = (p / labelCollapseEndProgress).clamp(0.0, 1.0);
+    final labelReveal = p >= labelCollapseEndProgress
+        ? 0.0
+        : (1.0 - Curves.easeInOutCubic.transform(labelT)).clamp(0.0, 1.0);
 
-    // 縮略圖示列在文字淡出途中順滑接棒顯現（p ∈ [0.16, 0.40]），杜絕空白氣泡空窗
-    final miniInT = ((p - 0.16) / 0.24).clamp(0.0, 1.0);
-    final miniIconsOpacity = Curves.easeOutCubic
-        .transform(miniInT)
-        .clamp(0.0, 1.0);
-    final miniSettleScale = ui.lerpDouble(
-      1.12,
-      1.0,
-      Curves.easeOutCubic.transform(miniInT),
-    )!;
-    final miniIconsScale = ui.lerpDouble(miniSettleScale, 0.90, dropT * dropT)!;
+    // 圖示與膠囊本體自 p = 0 起嚴格 1:1 同步縮放，始終緊貼氣泡尺寸（無延遲、無跳變）
+    final baseIconScale = ui.lerpDouble(1.0, 0.62, morphT)!;
+    final iconScale = ui.lerpDouble(baseIconScale, 0.56, dropT * dropT)!;
 
     // 殼體尾段加速淡出，並在頂點附近泛起極淡的玻璃微光
     final tailT = ((p - 0.78) / 0.22).clamp(0.0, 1.0);
@@ -149,19 +129,17 @@ abstract final class FloatingBubbleMotion {
         ? 0.0
         : (1.0 - Curves.easeInQuad.transform(tailT)).clamp(0.0, 1.0);
     final glowOpacity =
-        (math.sin(p * math.pi) * (1.0 - contentOpacity * 0.7) * shellOpacity)
+        (math.sin(p * math.pi) * (1.0 - labelReveal * 0.85) * shellOpacity)
             .clamp(0.0, 1.0);
 
     return FloatingBubbleFrame(
       dy: dy,
       width: width,
       height: height,
-      contentOpacity: contentOpacity,
-      contentScale: contentScale,
+      labelReveal: labelReveal,
+      iconScale: iconScale,
       shellOpacity: shellOpacity,
       glowOpacity: glowOpacity,
-      miniIconsOpacity: miniIconsOpacity,
-      miniIconsScale: miniIconsScale,
       ignorePointer: p > 0.15,
     );
   }

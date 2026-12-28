@@ -19,65 +19,70 @@ void main() {
 
   setUp(AppDesignConfig.resetForTest);
 
-  group('FloatingBubbleMotion physics', () {
+  group('FloatingBubbleMotion unified single-layer physics', () {
     test('resting frame at p=0.0 is exact identity', () {
       final f = FloatingBubbleMotion.evaluate(0.0, fullWidth: 328.0);
       expect(f.dy, 0.0);
       expect(f.width, 328.0);
       expect(f.height, 64.0);
-      expect(f.contentOpacity, 1.0);
-      expect(f.contentScale, 1.0);
+      expect(f.labelReveal, 1.0);
+      expect(f.iconScale, 1.0);
       expect(f.shellOpacity, 1.0);
       expect(f.glowOpacity, 0.0);
-      expect(f.miniIconsOpacity, 0.0);
-      expect(f.miniIconsScale, 1.0);
       expect(f.ignorePointer, isFalse);
     });
 
-    test('rises to invisible-wall apex, shrinks to capsule with mini-icons, then accelerates downward', () {
+    test('tucks labels immediately, then shrinks icons with capsule on parabolic arc', () {
       const fullW = 328.0;
-      final fMidRise = FloatingBubbleMotion.evaluate(0.18, fullWidth: fullW);
-      final fCrossFade = FloatingBubbleMotion.evaluate(0.25, fullWidth: fullW);
+      final fMidLabel = FloatingBubbleMotion.evaluate(0.13, fullWidth: fullW);
+      final fLabelGone = FloatingBubbleMotion.evaluate(0.26, fullWidth: fullW);
       final fApex = FloatingBubbleMotion.evaluate(0.36, fullWidth: fullW);
       final fPostApex = FloatingBubbleMotion.evaluate(0.42, fullWidth: fullW);
       final fCapsule = FloatingBubbleMotion.evaluate(0.58, fullWidth: fullW);
       final fTail = FloatingBubbleMotion.evaluate(0.78, fullWidth: fullW);
       final fEnd = FloatingBubbleMotion.evaluate(1.0, fullWidth: fullW);
 
-      // Faster cadence check (~23% brisker than Beta 4)
+      // Brisker cadence (~23% faster than Beta 4)
       expect(FloatingBubbleMotion.collapseDurationFull.inMilliseconds, 400);
       expect(FloatingBubbleMotion.expandDurationFull.inMilliseconds, 440);
       expect(FloatingBubbleMotion.collapseDurationReduced.inMilliseconds, 210);
       expect(FloatingBubbleMotion.expandDurationReduced.inMilliseconds, 240);
 
-      // 1. First half lifts upward while shrinking inward
-      expect(fMidRise.dy, lessThan(0.0));
-      expect(fMidRise.width, lessThan(fullW));
-      expect(fCrossFade.miniIconsOpacity, greaterThan(0.0));
+      // 1. Labels tuck up immediately AND icons scale 1:1 with the bubble right from p=0.0
+      expect(fMidLabel.labelReveal, greaterThan(0.0));
+      expect(fMidLabel.labelReveal, lessThan(1.0));
+      expect(fMidLabel.iconScale, lessThan(1.0));
+      expect(fMidLabel.iconScale, greaterThan(fLabelGone.iconScale));
+      expect(fMidLabel.dy, lessThan(0.0));
+      expect(fMidLabel.width, lessThan(fullW));
+
+      // 2. By p=0.26 labels are completely tucked away while bubble has shrunk slightly,
+      //    and icons continue shrinking monotonically in lockstep with the capsule
+      expect(fLabelGone.labelReveal, 0.0);
+      expect(fLabelGone.iconScale, greaterThan(fCapsule.iconScale));
+      expect(fLabelGone.width, greaterThan(86.5));
+
+      // 3. Invisible-wall apex
       expect(fApex.dy, closeTo(-16.0, 0.001));
       expect(fApex.ignorePointer, isTrue);
-
-      // Reduced mode halves apex lift
       final fApexReduced = FloatingBubbleMotion.evaluate(
         0.36,
         fullWidth: fullW,
         reduced: true,
       );
       expect(fApexReduced.dy, closeTo(-8.0, 0.001));
-
-      // 2. Right after apex: slow downward turn while still near top
       expect(fPostApex.dy, greaterThan(fApex.dy));
       expect(fPostApex.dy, lessThan(0.0));
 
-      // 3. Reaches minimal capsule with full mini-icon visibility and zero label content by p=0.58
+      // 4. Mini-capsule state: shrunken icons (no labels) + dreamy sheen
       expect(fCapsule.width, lessThanOrEqualTo(86.5));
       expect(fCapsule.height, lessThanOrEqualTo(34.5));
-      expect(fCapsule.contentOpacity, 0.0);
-      expect(fCapsule.miniIconsOpacity, 1.0);
-      expect(fCapsule.miniIconsScale, closeTo(1.0, 0.01));
+      expect(fCapsule.labelReveal, 0.0);
+      expect(fCapsule.iconScale, closeTo(0.62, 0.01));
+      expect(fCapsule.iconScale, greaterThan(fEnd.iconScale));
       expect(fCapsule.glowOpacity, greaterThan(0.0));
 
-      // 4. Gravity acceleration: late drop delta > early drop delta
+      // 5. Gravity acceleration on drop tail
       final earlyDrop = fCapsule.dy - fApex.dy;
       final lateDrop = fEnd.dy - fTail.dy;
       expect(lateDrop, greaterThan(earlyDrop));
@@ -86,21 +91,22 @@ void main() {
     });
 
     test('trajectory is exact mirror between collapse and expand', () {
-      for (final p in [0.0, 0.15, 0.36, 0.58, 0.82, 1.0]) {
+      for (final p in [0.0, 0.13, 0.26, 0.36, 0.58, 0.82, 1.0]) {
         final a = FloatingBubbleMotion.evaluate(p, fullWidth: 320.0);
         final b = FloatingBubbleMotion.evaluate(p, fullWidth: 320.0);
         expect(a.dy, b.dy);
         expect(a.width, b.width);
         expect(a.height, b.height);
-        expect(a.contentOpacity, b.contentOpacity);
+        expect(a.labelReveal, b.labelReveal);
+        expect(a.iconScale, b.iconScale);
         expect(a.shellOpacity, b.shellOpacity);
       }
     });
   });
 
   group('FloatingNavigationBar & FloatingBubbleHideAnimator widgets', () {
-    testWidgets('renders all key collapse frames cleanly at 360px width', (tester) async {
-      for (final p in [0.0, 0.2, 0.36, 0.58, 0.85, 1.0]) {
+    testWidgets('single-layer unified morph renders cleanly with no double icons', (tester) async {
+      for (final p in [0.0, 0.13, 0.26, 0.36, 0.58, 0.85, 1.0]) {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
@@ -125,13 +131,15 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull, reason: 'Failed at progress=$p');
-        if (p == 0.0) {
-          expect(find.byKey(const ValueKey('floating_nav_mini_icons')), findsNothing);
-        } else if (p == 0.58) {
-          final mini = find.byKey(const ValueKey('floating_nav_mini_icons'));
-          expect(mini, findsOneWidget);
-          expect(find.descendant(of: mini, matching: find.byType(Icon)), findsNWidgets(3));
-          expect(find.byType(Text), findsNothing);
+
+        if (p < 1.0) {
+          // Single unified row: always strictly 3 icons, never duplicated
+          expect(find.byType(Icon), findsNWidgets(3), reason: 'Icon count at p=$p');
+        }
+        if (p == 0.0 || p == 0.13) {
+          expect(find.byType(Text), findsNWidgets(3), reason: 'Text count at p=$p');
+        } else if (p == 0.26 || p == 0.58) {
+          expect(find.byType(Text), findsNothing, reason: 'Expected no text at p=$p');
         }
       }
     });
@@ -158,26 +166,23 @@ void main() {
       await tester.pump();
       expect(latestProgress, 0.0);
 
-      // Scroll down past threshold -> triggers full collapse to 1.0
       barOffset.value = 24.0;
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 500));
       expect(latestProgress, closeTo(1.0, 0.001));
 
-      // Scroll up -> triggers full mirrored expand back to 0.0
       barOffset.value = 18.0;
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 650));
+      await tester.pump(const Duration(milliseconds: 520));
       expect(latestProgress, closeTo(0.0, 0.001));
 
-      // Return to top always guarantees expand
       barOffset.value = 56.0;
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 500));
       expect(latestProgress, closeTo(1.0, 0.001));
       barOffset.value = 0.0;
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 650));
+      await tester.pump(const Duration(milliseconds: 520));
       expect(latestProgress, closeTo(0.0, 0.001));
     });
 
@@ -202,7 +207,6 @@ void main() {
       expect(find.byKey(const ValueKey('expressive')), findsOneWidget);
       expect(latestProgress, 0.0);
 
-      // Motion OFF jumps immediately
       AppDesignConfig.resetForTest(motionLevel: AppMotionLevel.off);
       showBottomBar.value = false;
       await tester.pump();
@@ -212,7 +216,6 @@ void main() {
       await tester.pump();
       expect(latestProgress, 0.0);
 
-      // PiliPlus Classic style switches to classicBuilder
       AppDesignConfig.resetForTest(style: AppUiStyle.piliplus);
       await tester.pump();
       expect(find.byKey(const ValueKey('classic')), findsOneWidget);
