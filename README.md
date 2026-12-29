@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: an abstract, avant-garde spiraling Tower of Babel — five razor-tapered white crescents twisting upward in rhythm, symbolizing diverse languages converging beyond barriers.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>A third-party Bilibili client with AI-powered translation.</b></p>
     <p>Babel — tearing down the language barrier, so everyone can enjoy bilibili in their own language.</p>

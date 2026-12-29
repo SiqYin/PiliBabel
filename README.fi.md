@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: abstrakti, avantgardistinen spiraalimainen Baabelin torni — viisi teräväkärkistä valkoista sirppiä kohoaa rytmikkäästi ylöspäin symboloiden kielten yhdistymistä rajojen yli.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Kolmannen osapuolen bilibili-asiakasohjelma tekoälykäännöksillä.</b></p>
     <p>Babel — purkaa kieliesteet, jotta jokainen voisi nauttia bilibilistä omalla kielellään.</p>

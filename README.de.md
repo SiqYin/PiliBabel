@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: ein abstrakter, avantgardistischer Spiralturm von Babel — fünf messerscharf verjüngte weiße Sicheln winden sich rhythmisch empor als Symbol für Sprachen, die Grenzen überwinden.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Ein Bilibili-Client von Drittanbietern mit KI-Übersetzung.</b></p>
     <p>Babel — die Sprachbarriere einreißen, damit jede und jeder bilibili in der eigenen Sprache genießen kann.</p>

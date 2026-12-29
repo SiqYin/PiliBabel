@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>標誌寓意：用抽象前衛 ê 銳鋒刃尖起五層螺旋起去 ê 巴別塔，象徵多元語言做伙匯聚、拍破隔膜。</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>有 AI 翻譯功能的第三方嗶哩嗶哩（Bilibili）客戶端。</b></p>
     <p>巴別塔 —— 拍破言語的高牆，予逐家用家己的言語享受 bilibili。</p>

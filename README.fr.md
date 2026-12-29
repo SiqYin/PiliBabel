@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo : une tour de Babel en spirale abstraite et avant-gardiste — cinq croissants blancs effilés s’élevant en rythme, symbole des langues qui convergent au-delà des frontières.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Un client Bilibili tiers avec traduction par IA.</b></p>
     <p>Babel — abattre la barrière de la langue, pour que chacun profite de bilibili dans la sienne.</p>

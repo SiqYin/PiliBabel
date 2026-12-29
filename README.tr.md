@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: soyut ve avangart bir sarmal Babil Kulesi — ritimle yukarı yükselen beş keskin beyaz hilal, sınırları aşarak buluşan dilleri simgeler.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Yapay zekâ destekli çeviri sunan üçüncü taraf bir Bilibili istemcisi.</b></p>
     <p>Babel — dil engelini yıkmak için; herkes bilibili'nin tadını kendi dilinde çıkarabilsin diye.</p>

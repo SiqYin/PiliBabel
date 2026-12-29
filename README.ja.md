@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>ロゴの由来：抽象的かつ前衛的な鋭い刃先で描いた五層の螺旋バベルの塔。多様な言語が壁を越えて上昇し、ひとつに響き合う姿を象徴しています。</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>AI 翻訳機能を備えたサードパーティ製 Bilibili クライアント。</b></p>
     <p>Babel（バベル）—— 言語の壁を取り払い、誰もが自分の言語で bilibili を楽しめるように。</p>

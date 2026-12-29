@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: Menara Babel spiral abstrak dan avant-garde — lima sabit putih berujung tajam yang naik berirama, melambangkan beragam bahasa yang bertemu melampaui batas.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Klien Bilibili pihak ketiga dengan terjemahan AI.</b></p>
     <p>Babel — meruntuhkan dinding bahasa, agar setiap orang dapat menikmati bilibili dalam bahasanya sendiri.</p>

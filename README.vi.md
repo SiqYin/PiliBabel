@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Biểu trưng: Tháp Babel xoắn ốc trừu tượng và tiên phong — năm vầng lưỡi liềm trắng vót sắc vươn lên theo nhịp điệu, tượng trưng cho đa ngôn ngữ hội tụ vượt qua mọi rào cản.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Ứng dụng khách Bilibili của bên thứ ba, có dịch bằng AI.</b></p>
     <p>Babel — phá bỏ bức tường ngôn ngữ, để ai cũng được thưởng thức bilibili bằng tiếng của mình.</p>

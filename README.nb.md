@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: et abstrakt, avantgardistisk spiralformet Babel-tårn — fem knivskarpe hvite sigder som snor seg rytmisk oppover, et symbol på språk som møtes på tvers av barrierer.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>En tredjepartsklient for bilibili med AI-drevet oversettelse.</b></p>
     <p>Babel — river ned språkbarrieren, så alle kan nyte bilibili på sitt eget språk.</p>

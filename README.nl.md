@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: een abstracte, avant-gardistische spiraaltoren van Babel — vijf scherp toelopende witte sikkels die ritmisch omhoog draaien als symbool voor talen die grenzen overstijgen.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Een Bilibili-client van derden met AI-aangedreven vertaling.</b></p>
     <p>Babel — de taalbarrière afbreken, zodat iedereen van bilibili kan genieten in de eigen taal.</p>

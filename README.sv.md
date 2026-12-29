@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logotyp: ett abstrakt, avantgardistiskt spiralformat Babelstorn — fem skarpt avsmalnande vita skäror som vrider sig rytmiskt uppåt, en symbol för språk som möts bortom barriärer.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>En tredjepartsklient för bilibili med AI-driven översättning.</b></p>
     <p>Babel — river ner språkbarriären, så att alla kan njuta av bilibili på sitt eget språk.</p>

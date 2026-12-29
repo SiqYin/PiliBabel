@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: una Torre di Babele a spirale astratta e d’avanguardia — cinque mezzelune bianche affilate che salgono con ritmo, simbolo delle lingue che convergono oltre ogni barriera.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Un client Bilibili di terze parti con traduzione basata su IA.</b></p>
     <p>Babel — abbattere la barriera linguistica, così che chiunque possa godersi bilibili nella propria lingua.</p>

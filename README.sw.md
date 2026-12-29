@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Nembo: Mnara wa Babeli wa mzingo wa kidhahania na wa kisasa — mwezi mwandamo mitano myeupe yenye ncha kali ikipanda juu kwa mpangilio, ikiashiria lugha mbalimbali kuungana bila mipaka.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Mteja wa Bilibili wa mtu wa tatu, wenye tafsiri inayotumia AI.</b></p>
     <p>Babel — kuvunja kikwazo cha lugha, ili kila mtu aweze kufurahia bilibili kwa lugha yake mwenyewe.</p>

@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logotipo: una torre de Babel en espiral abstracta y vanguardista — cinco crecientes blancos afilados que ascienden con ritmo, simbolizando lenguas diversas uniéndose sin barreras.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Un cliente de Bilibili de terceros con traducción por IA.</b></p>
     <p>Babel — derribar la barrera del idioma, para que cada persona disfrute de bilibili en el suyo.</p>

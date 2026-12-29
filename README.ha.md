@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Alama: Hasumiyar Babila mai lanƙwasa ta fasahar zamani — fararen jinjirin wata biyar masu kaifi suna hawa sama cikin daidaito, alamar harsuna daban-daban da ke haɗuwa ba tare da shamaki ba.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>App ɗin Bilibili na ɓangare na uku mai fassara ta AI.</b></p>
     <p>Babel — rushe ganuwar harshe, domin kowa ya iya jin daɗin bilibili a cikin harshensa.</p>

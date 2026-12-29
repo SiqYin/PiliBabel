@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>로고 의미: 추상적이고 전위적인 예리한 칼날 곡선으로 빚은 오층 나선형 바벨탑으로, 다양한 언어가 장벽을 넘어 위로 모이고 소통하는 모습을 상징합니다.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>AI 번역을 갖춘 서드파티 Bilibili 클라이언트.</b></p>
     <p>Babel — 언어의 벽을 허물어, 누구나 자기 언어로 bilibili를 즐길 수 있도록.</p>

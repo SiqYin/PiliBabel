@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: abstrakcyjna, awangardowa spiralna Wieża Babel — pięć ostro zakończonych białych półksiężyców wznoszących się rytmicznie jako symbol języków przekraczających bariery.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Klient Bilibili osób trzecich z tłumaczeniem napędzanym przez AI.</b></p>
     <p>Babel — zburzenie bariery językowej, aby każdy mógł korzystać z bilibili we własnym języku.</p>

@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Merki: abstrakt, framsækinn spíral Babýlonturn — fimm hvassir hvítir mánafitar sem snúast taktfast upp á við og tákna tungumál sem mætast þvert á hindranir.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Þriðja aðila-biðlari fyrir bilibili með gervigreindarþýðingu.</b></p>
     <p>Babel — rífur niður tungmálamúrinn, svo allir geti njótt bilibili á sínu eigin tungmáli.</p>

@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: et abstrakt, avantgardistisk spiralformet Babelstårn — fem skarpt tilspidsede hvide segl, der snor sig rytmisk opad som symbol på sprog, der mødes på tværs af barrierer.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>En tredjepartsklient til bilibili med AI-drevet oversættelse.</b></p>
     <p>Babel — river sprogbarrieren ned, så alle kan nyde bilibili på deres eget sprog.</p>

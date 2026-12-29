@@ -2,6 +2,7 @@
 
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
+    <p><sub><i>Logo: isang abstrakto at avant-garde na paikut-ikot na Tore ng Babel — limang matulis na puting gasuklay na umaakyat nang may ritmo, sumisimbolo sa pagkakaisa ng mga wika lampas sa hadlang.</i></sub></p>
     <h1>PiliBabel</h1>
     <p><b>Isang third-party na Bilibili client na may pagsasaling pinapagana ng AI.</b></p>
     <p>Babel — binabasag ang hadlang ng wika, upang matamasa ng lahat ang bilibili sa sariling wika.</p>
