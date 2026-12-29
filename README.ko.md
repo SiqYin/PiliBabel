@@ -155,7 +155,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.12.4
+## 변경 기록: 2.6.x → 3.12.5
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -173,6 +173,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.12.2** — UI 번역 스케줄러·처리량·캐시 위생·리치 텍스트 병합·탄막 파이프라인 전면 개편(P0–P3): 700ms 후행 디바운스를 `250ms` 주기 스로틀로 교체하고 4단계 유계 LIFO 큐(제목/UI > 닉네임 > 프리캐시 최대 3워커)와 연속 파이프라인 워커 풀을 도입했습니다. `auto` 실시간 UI는 빠른 `Index-Translate-2B`를 직접 사용(`10s` 타임아웃, `4s` 전체 문장 프로브, 첫 오류 즉시 `2B` 복구)하며 내장 마이크로배치 JSON(6/8건)과 자동 폴백을 추가했습니다. `RcmdController`/`HotController`에 하단 및 다음 페이지 제목 사전 번역을 연동하고, 전체 201곳의 동적 보간 `uiTx`를 `uiTxP`로 이전했으며 dirty 플래그 `4s` 디바운스 + 백그라운드 저장으로 전환했습니다. 댓글/동적 피드의 플레이스홀더 병합 번역(`RichTextTranslationMerger`), `interactive`(12)/`background`(6) HTTP 풀 분리, `AsyncSemaphore` 동시성 제한, `txCachedOnly` 실시간 탄막 조회, `3s` 간격 선행 번역, 증분 세그먼트 사전 번역을 추가했습니다(캐시 유지).
 - **3.12.3** — 잔여 마무리 및 보조 화면 확장 완료: 남은 여러 줄 동적 보간 `uiTx` 3곳을 `uiTxP`로 이전(`lib/` 내 0건), `_pumpWorkers()` 예열 배치 제수를 `_effectivePrecacheBatchSize`로 수정, 검색(전체/영상/아티클)·업로더 영상·관련 영상·동적 피드에 저우선순위 제목 예열 추가, 리포스트 목록과 아티클 본문(코드/LaTeX 제외)에 `RichTextTranslationMerger` 확장 및 45개 언어 README 기술 아키텍처 설명 동기화(`promptRevision = 11` 유지).
 - **3.12.4** — UI 다듬기, 전환 애니메이션 개선 및 무화이트리스트 이중 레이어 Android 라이브 업데이트 지원: '테마와 색상' 하단의 구버전 `NavigationBar` 제거, `PiliBabel ⇄ PiliPlus` 양방향 전환 부드럽게 개선(`alwaysAnimate`+테마 지연 적용+카드 모핑), '레이아웃 및 모션' 아이콘을 `Icons.dashboard_customize_outlined`로 교체, 홈 당겨서 새로고침 고속 버블 팝 및 기존 카드 하강 애니메이션(추가 지연 없음) 추가, 네트워크 저하 화질 하향 팝업을 통합 Material You 플로팅 버블로 개편, `MediaSession` 메타데이터/JPG 커버/배속 동기화 및 Android 16+ 네이티브 `Notification.ProgressStyle`(다운로드/자막 진행률, 토글 지원, 구버전 자동 폴백) 구현(`promptRevision = 11` 유지).
+- **3.12.5** — AI 영상 요약 통합(방안 A): Bilibili 공식 무료 AI 요약과 사용자 지정 OpenAI 호환 AI 대화를 기본 활성화 단일 `AI` 버튼으로 통합하고 `BubbleSegmentedControl`(공식 요약/AI 대화) 전환을 추가. 미설정 시 무료 공식 요약을 자동 표시하며 `summary`/`title`/`content`의 `uiTx` 다국어 번역, 타임스탬프 이동, 복사/새로고침, 로그인·설정 안내 카드를 제공하고 설정 항목을 하나로 정리(`promptRevision = 11` 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:PiliPlus/common/design/app_motion.dart';
+import 'package:PiliPlus/common/design/bubble_segmented.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/controller.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/text_field.dart';
@@ -8,6 +10,7 @@ import 'package:PiliPlus/pages/ai_chat/controller.dart';
 import 'package:PiliPlus/pages/ai_chat/models.dart';
 import 'package:PiliPlus/pages/ai_chat/timestamp_parser.dart';
 import 'package:PiliPlus/pages/common/slide/common_slide_page.dart';
+import 'package:PiliPlus/pages/video/ai_conclusion/view.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/controller.dart';
 import 'package:PiliPlus/services/ai_chat/ai_chat_service.dart';
@@ -75,10 +78,30 @@ class _AiChatPageState extends State<AiChatPage>
   void initState() {
     super.initState();
     chatCtl = Get.find<AiChatController>(tag: widget.heroTag);
+    chatCtl.prepareOnOpen();
     _templates = AiChatService.getTemplates();
     _scrollCtl.addListener(_onScroll);
     _ribbonScrollCtl.addListener(_updateRibbonFadeMask);
     _lastLoadedPartCount = chatCtl.loadedParts.length;
+  }
+
+  Widget _wrapTx(Widget Function() builder) {
+    if (Get.isRegistered<UiTranslateService>()) {
+      return Obx(() {
+        UiTranslateService.to.revision.value;
+        return builder();
+      });
+    }
+    return builder();
+  }
+
+  Future<void> _openAiSetting() async {
+    await Get.toNamed('/aiSetting');
+    if (mounted) {
+      setState(() {
+        _templates = AiChatService.getTemplates();
+      });
+    }
   }
 
   @override
@@ -218,9 +241,9 @@ class _AiChatPageState extends State<AiChatPage>
                     size: _isCompact ? 18 : 22,
                   ),
                   const SizedBox(width: 8),
-                  Obx(
+                  _wrapTx(
                     () => Text(
-                      uiTx('AI 视频助手'),
+                      uiTx('AI 视频总结'),
                       style: (_isCompact
                               ? theme.textTheme.titleSmall
                               : theme.textTheme.titleMedium)
@@ -231,68 +254,185 @@ class _AiChatPageState extends State<AiChatPage>
                   ),
                   const Spacer(),
                   Obx(() {
-                    if (chatCtl.messages.isNotEmpty) {
-                      return TextButton.icon(
-                        onPressed: chatCtl.clearMessages,
-                        style: _isCompact
-                            ? TextButton.styleFrom(
-                                visualDensity: VisualDensity.compact,
-                              )
-                            : null,
-                        icon: const Icon(Icons.refresh, size: 18),
-                        label: Text(uiTx('重置')),
+                    final mode = chatCtl.activeMode.value;
+                    final officialState = chatCtl.officialState.value;
+                    final officialRes = chatCtl.officialResult.value;
+                    if (mode == AiSummaryMode.official) {
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (officialState == AiOfficialSummaryState.success &&
+                              officialRes != null) ...[
+                            IconButton(
+                              onPressed: () {
+                                final text = AiConclusionPanel.formatPlainText(
+                                  officialRes,
+                                );
+                                if (text.isEmpty) return;
+                                Clipboard.setData(ClipboardData(text: text));
+                                SmartDialog.showToast(uiTx('已复制到剪贴板'));
+                              },
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(Icons.copy_rounded, size: 18),
+                              tooltip: uiTx('复制总结'),
+                            ),
+                            IconButton(
+                              onPressed: () =>
+                                  chatCtl.fetchOfficialSummary(force: true),
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(Icons.refresh, size: 18),
+                              tooltip: uiTx('重新获取'),
+                            ),
+                          ],
+                          IconButton(
+                            onPressed: _openAiSetting,
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.tune_rounded, size: 18),
+                            tooltip: uiTx('AI 总结设置'),
+                          ),
+                        ],
                       );
                     }
-                    return const SizedBox.shrink();
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (chatCtl.messages.isNotEmpty)
+                          TextButton.icon(
+                            onPressed: chatCtl.clearChatMessagesOnly,
+                            style: _isCompact
+                                ? TextButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                  )
+                                : null,
+                            icon: const Icon(Icons.refresh, size: 18),
+                            label: Text(uiTx('重置')),
+                          ),
+                        IconButton(
+                          onPressed: _openAiSetting,
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.tune_rounded, size: 18),
+                          tooltip: uiTx('AI 总结设置'),
+                        ),
+                      ],
+                    );
                   }),
                 ],
               ),
             ),
-            SizedBox(height: _isCompact ? 4 : 8),
+            SizedBox(height: _isCompact ? 4 : 6),
 
-            // Prompt selector + analyze button
-            _buildPromptBar(theme),
-            Obx(
-              () => chatCtl.isMultiPart
-                  ? _buildPartContextRibbon(theme)
-                  : const SizedBox.shrink(),
-            ),
-            Divider(height: 1, color: colorScheme.outlineVariant),
-
-            // Warning banner (auto-collapses after 4s)
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
+            // Mode switcher: Official free summary / Custom AI Chat
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Obx(() {
-                if (!chatCtl.subtitleWarning.value) {
-                  return const SizedBox.shrink();
+                if (Get.isRegistered<UiTranslateService>()) {
+                  UiTranslateService.to.revision.value;
                 }
-                return Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  color: colorScheme.errorContainer,
-                  child: Text(
-                    uiTx('提示：当前视频文本较长，AI 首次阅读需要几秒钟，请耐心等待'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colorScheme.onErrorContainer,
+                return BubbleSegmentedControl<AiSummaryMode>(
+                  height: _isCompact ? 34.0 : 38.0,
+                  selectedValue: chatCtl.activeMode.value,
+                  onChanged: chatCtl.switchMode,
+                  options: [
+                    BubbleSegmentOption(
+                      value: AiSummaryMode.official,
+                      label: uiTx('官方总结'),
+                      icon: Icons.bolt_rounded,
                     ),
-                  ),
+                    BubbleSegmentOption(
+                      value: AiSummaryMode.custom,
+                      label: uiTx('AI 对话'),
+                      icon: Icons.forum_outlined,
+                    ),
+                  ],
                 );
               }),
             ),
+            SizedBox(height: _isCompact ? 4 : 8),
 
-            // Content area (slideable)
+            // Mode body with smooth transition
             Expanded(
-              child: enableSlide ? slideList(theme) : buildList(theme),
+              child: Obx(() {
+                final mode = chatCtl.activeMode.value;
+                final showCustomChat =
+                    chatCtl.isCustomApiConfigured ||
+                    chatCtl.messages.isNotEmpty;
+                final Widget body = switch (mode) {
+                  AiSummaryMode.official => Column(
+                    key: const ValueKey('mode_official'),
+                    children: [
+                      Divider(height: 1, color: colorScheme.outlineVariant),
+                      Expanded(
+                        child: enableSlide
+                            ? slideList(theme)
+                            : buildList(theme),
+                      ),
+                      _buildOfficialBottomBar(theme),
+                    ],
+                  ),
+                  AiSummaryMode.custom => showCustomChat
+                      ? Column(
+                          key: const ValueKey('mode_custom_chat'),
+                          children: [
+                            _buildPromptBar(theme),
+                            Obx(
+                              () => chatCtl.isMultiPart
+                                  ? _buildPartContextRibbon(theme)
+                                  : const SizedBox.shrink(),
+                            ),
+                            Divider(
+                              height: 1,
+                              color: colorScheme.outlineVariant,
+                            ),
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 220),
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.topCenter,
+                              child: Obx(() {
+                                if (!chatCtl.subtitleWarning.value) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 6,
+                                  ),
+                                  color: colorScheme.errorContainer,
+                                  child: Text(
+                                    uiTx('提示：当前视频文本较长，AI 首次阅读需要几秒钟，请耐心等待'),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colorScheme.onErrorContainer,
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
+                            Expanded(
+                              child: enableSlide
+                                  ? slideList(theme)
+                                  : buildList(theme),
+                            ),
+                            _buildInputBar(theme),
+                          ],
+                        )
+                      : _buildCustomOnboarding(theme),
+                };
+                final switchDuration = AppMotion.duration(
+                  AppMotion.short,
+                  context,
+                );
+                if (switchDuration == Duration.zero) {
+                  return body;
+                }
+                return AnimatedSwitcher(
+                  duration: switchDuration,
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: body,
+                );
+              }),
             ),
-
-            // Input bar
-            _buildInputBar(theme),
           ],
         ),
       ),
@@ -301,7 +441,339 @@ class _AiChatPageState extends State<AiChatPage>
 
   @override
   Widget buildList(ThemeData theme) {
-    return _buildContent(theme);
+    return Obx(
+      () => chatCtl.activeMode.value == AiSummaryMode.official
+          ? _buildOfficialSummaryArea(theme)
+          : _buildContent(theme),
+    );
+  }
+
+  Widget _buildOfficialSummaryArea(ThemeData theme) {
+    final colorScheme = theme.colorScheme;
+    return Obx(() {
+      final state = chatCtl.officialState.value;
+      final res = chatCtl.officialResult.value;
+      switch (state) {
+        case AiOfficialSummaryState.idle:
+        case AiOfficialSummaryState.loading:
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  ),
+                  const SizedBox(height: 14),
+                  _wrapTx(
+                    () => Text(
+                      uiTx('正在获取 B 站官方 AI 总结…'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        case AiOfficialSummaryState.success:
+          if (res != null) {
+            return Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: AiConclusionPanel.buildContent(
+                context,
+                theme,
+                res,
+                heroTag: widget.heroTag,
+                bottomPadding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+              ),
+            );
+          }
+          return _buildOfficialStatusCard(
+            theme: theme,
+            icon: Icons.info_outline_rounded,
+            message: uiTx('当前视频暂不支持 B 站官方 AI 总结'),
+            primaryLabel: chatCtl.isCustomApiConfigured
+                ? uiTx('切换到 AI 对话')
+                : uiTx('配置自定义 AI 接口'),
+            onPrimary: chatCtl.isCustomApiConfigured
+                ? () => chatCtl.switchMode(AiSummaryMode.custom)
+                : _openAiSetting,
+            secondaryLabel: uiTx('重试'),
+            onSecondary: () => chatCtl.fetchOfficialSummary(force: true),
+          );
+        case AiOfficialSummaryState.notLoggedIn:
+          return _buildOfficialStatusCard(
+            theme: theme,
+            icon: Icons.login_rounded,
+            message: uiTx('登录 B 站账号后即可免费使用官方 AI 视频总结'),
+            primaryLabel: uiTx('前往登录'),
+            onPrimary: () async {
+              await Get.toNamed('/loginPage');
+              if (mounted) {
+                chatCtl.fetchOfficialSummary(force: true);
+              }
+            },
+            secondaryLabel: uiTx('配置自定义 AI 接口'),
+            onSecondary: _openAiSetting,
+          );
+        case AiOfficialSummaryState.processing:
+          return _buildOfficialStatusCard(
+            theme: theme,
+            icon: Icons.hourglass_top_rounded,
+            message: uiTx('B 站官方 AI 正在生成总结，请稍后重试'),
+            primaryLabel: uiTx('重新获取'),
+            onPrimary: () => chatCtl.fetchOfficialSummary(force: true),
+          );
+        case AiOfficialSummaryState.unsupported:
+          return _buildOfficialStatusCard(
+            theme: theme,
+            icon: Icons.info_outline_rounded,
+            message: uiTx('当前视频暂不支持 B 站官方 AI 总结'),
+            primaryLabel: chatCtl.isCustomApiConfigured
+                ? uiTx('切换到 AI 对话')
+                : uiTx('配置自定义 AI 接口'),
+            onPrimary: chatCtl.isCustomApiConfigured
+                ? () => chatCtl.switchMode(AiSummaryMode.custom)
+                : _openAiSetting,
+            secondaryLabel: uiTx('重试'),
+            onSecondary: () => chatCtl.fetchOfficialSummary(force: true),
+          );
+        case AiOfficialSummaryState.error:
+          final err = chatCtl.officialErrorMsg.value;
+          return _buildOfficialStatusCard(
+            theme: theme,
+            icon: Icons.cloud_off_rounded,
+            message: uiTx('获取官方 AI 总结失败'),
+            detail: err.isNotEmpty ? err : null,
+            primaryLabel: uiTx('重试'),
+            onPrimary: () => chatCtl.fetchOfficialSummary(force: true),
+            secondaryLabel: uiTx('切换到 AI 对话'),
+            onSecondary: () => chatCtl.switchMode(AiSummaryMode.custom),
+          );
+      }
+    });
+  }
+
+  Widget _buildOfficialStatusCard({
+    required ThemeData theme,
+    required IconData icon,
+    required String message,
+    String? detail,
+    required String primaryLabel,
+    required VoidCallback onPrimary,
+    String? secondaryLabel,
+    VoidCallback? onSecondary,
+  }) {
+    final colorScheme = theme.colorScheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 420),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: colorScheme.secondaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 24,
+                  color: colorScheme.onSecondaryContainer,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w500,
+                  height: 1.5,
+                ),
+              ),
+              if (detail != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  detail,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton.tonal(
+                    onPressed: onPrimary,
+                    child: Text(primaryLabel),
+                  ),
+                  if (secondaryLabel != null && onSecondary != null)
+                    TextButton(
+                      onPressed: onSecondary,
+                      child: Text(secondaryLabel),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOfficialBottomBar(ThemeData theme) {
+    final colorScheme = theme.colorScheme;
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final configured = chatCtl.isCustomApiConfigured;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        12,
+        8,
+        12,
+        bottomInset > 0 ? bottomInset : 10,
+      ),
+      child: configured
+          ? SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                onPressed: () => chatCtl.switchMode(AiSummaryMode.custom),
+                icon: const Icon(Icons.forum_outlined, size: 18),
+                label: _wrapTx(() => Text(uiTx('切换到 AI 对话继续追问'))),
+              ),
+            )
+          : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.auto_awesome,
+                    size: 18,
+                    color: colorScheme.primary,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _wrapTx(
+                      () => Text(
+                        uiTx('配置自定义 AI 接口，解锁深度问答与多P分析'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.tonal(
+                    onPressed: _openAiSetting,
+                    style: FilledButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                    child: _wrapTx(() => Text(uiTx('去配置'))),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  Widget _buildCustomOnboarding(ThemeData theme) {
+    final colorScheme = theme.colorScheme;
+    return Center(
+      key: const ValueKey('mode_custom_onboarding'),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 420),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.key_outlined,
+                  size: 26,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _wrapTx(
+                () => Text(
+                  uiTx('配置自定义 AI 接口'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _wrapTx(
+                () => Text(
+                  uiTx('填写 OpenAI 兼容 API 与模型后，即可解锁深度视频总结、多轮互动追问、自定义提示词模板与多P联合分析'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: _openAiSetting,
+                icon: const Icon(Icons.settings_outlined, size: 18),
+                label: _wrapTx(() => Text(uiTx('前往配置'))),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => chatCtl.switchMode(AiSummaryMode.official),
+                child: _wrapTx(() => Text(uiTx('先使用 B 站官方免费总结'))),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildPromptBar(ThemeData theme) {

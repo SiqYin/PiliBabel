@@ -1,18 +1,14 @@
-### PiliBabel v3.12.4
+### PiliBabel v3.12.5
 
-UI polish, silky bidirectional style switching, instant home-refresh bubble transitions, redesigned network quality prompt, and zero-whitelist dual-layer Android Dynamic Island / Live Updates support.
+Unified AI Video Summary (Option A): combines Bilibili's official free AI summary with custom OpenAI-compatible AI Chat under a single default-on entry, adds full multi-language translation for official summaries, and consolidates Settings.
 
-#### UI & Motion Improvements
-- **Removed legacy bottom bar remnant** in *Settings → Theme & Color* (`color_select.dart`).
-- **Silky `PiliBabel ⇄ PiliPlus` style switching**: `BubbleSegmentedControl` gains `alwaysAnimate` so the pill slides cleanly even when entering classic mode; `LayoutMotionSettingPage` morphs card corners/borders via `AnimatedContainer` and defers the heavy full-app theme rebuild by `300ms` (flushing automatically on page exit).
-- **Clearer Layout & Motion icon**: replaced `Icons.auto_awesome_motion_outlined` with `Icons.dashboard_customize_outlined` in Settings and Settings Search (and `Icons.animation_rounded` on the motion-level section header).
-- **Zero-latency home pull-to-refresh bubble transition**: old cards and the "last seen here" divider glide downward smoothly (`EntranceStyle.shiftDown`), while newly fetched top cards pop in like fast bubbles (`EntranceStyle.bubblePop`, mounted on frame 0 with no timer so cover loading starts immediately).
-- **Redesigned poor-network quality-downgrade prompt**: replaced the legacy strip with a unified Material You floating bubble (`QualityDowngradeBubble`) featuring 24px corners, optional blur, spring enter/exit, pill CTAs with `PressableScale`, a 10s bottom countdown bar, live translation updates, and classic fallback.
-
-#### Zero-Whitelist Dual-Layer Android Live Updates
-- **Layer A — Enhanced `MediaSession`**: populates `album` / `displayTitle` / `displaySubtitle`, uses cached translated titles (`txCachedOnly`), converts Bilibili CDN `.webp` cover suffixes to `.jpg` on Android/Windows for OEM capsule decoders, and syncs playback speed (`onSpeedChange`) from both video player and Listen-to-Video mode.
-- **Layer B — Native Android 16+ `Notification.ProgressStyle`**: adds `POST_PROMOTED_NOTIFICATIONS`, `LiveUpdateHelper.kt`, and throttled `LiveUpdateService` (`500ms`) for offline/local downloads and background AI subtitle translation, with automatic fallback to standard progress notifications on Android 7–15 and a new Android toggle (*Dynamic Island & Live Updates*) in *Settings → Layout & Motion*.
+#### What's New
+- **Unified default-on `AI` entry**: `Pref.enableAiChat` now defaults to `true`; the video action bar `AI` button opens one unified panel with a smooth `BubbleSegmentedControl` switcher (`Official Summary` / `AI Chat`). Duplicate header icons are hidden when the unified entry is enabled, and the card long-press menu supports the unified setting.
+- **Zero-config Bilibili official free summary default**: when no custom API is configured (and no chat history exists), the panel opens directly on Bilibili's official free AI summary (`/x/web-interface/view/conclusion/get`) with full state handling (loading, success, login prompt, processing, unsupported, and error retry).
+- **Full multi-language translation & safer seeking**: `AiConclusionPanel` now translates `summary`, `title`, and `content` via `uiTx(...)` with live reactive refresh, adds safe timestamp seeking (`heroTag` / `onSeek`), and provides one-tap copy (`formatPlainText`) and refresh actions.
+- **Custom AI onboarding & seamless switching**: switching to `AI Chat` without a custom API shows a Material You onboarding card leading to Settings; when configured, users can switch freely between the free official summary and multi-turn AI Q&A / multi-part analysis. Clearing chat history (`clearChatMessagesOnly`) preserves the cached official summary.
+- **Consolidated Settings**: removed the duplicate legacy `Enable AI Summary` toggle from *Settings → Extra Settings*, keeping one clear `AI Video Summary` entry with dynamic status text and an API status card inside `AiSettingPage`.
 
 #### Upgrade & Verification Notes
 - **Translation cache preserved**: `promptRevision` remains `11`; existing caches carry over untouched.
-- **Docs**: All 45 language READMEs updated with `3.12.4`.
+- **Docs**: All 45 language READMEs updated with `3.12.5`.

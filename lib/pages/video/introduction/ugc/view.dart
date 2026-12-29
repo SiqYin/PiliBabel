@@ -135,7 +135,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                     clipBehavior: .none,
                     children: [
                       _buildInfo(videoDetail.stat, videoDetail.pubdate),
-                      if (introController.enableAi) _aiBtn,
+                      if (!Pref.enableAiChat && introController.enableAi) _aiBtn,
                     ],
                   ),
                   if (introController.showArgueMsg)

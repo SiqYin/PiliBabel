@@ -18,15 +18,77 @@ class AiConclusionPanel extends CommonSlidePage {
   @override
   State<AiConclusionPanel> createState() => _AiDetailState();
 
+  static String formatPlainText(AiConclusionResult res) {
+    final buf = StringBuffer();
+    if (res.summary?.isNotEmpty == true) {
+      buf.writeln(uiTx(res.summary!));
+    }
+    final outline = res.outline;
+    if (outline != null && outline.isNotEmpty) {
+      for (final section in outline) {
+        if (buf.isNotEmpty) buf.writeln();
+        if (section.title?.isNotEmpty == true) {
+          buf.writeln(uiTx(section.title!));
+        }
+        final parts = section.partOutline;
+        if (parts != null) {
+          for (final part in parts) {
+            final ts = DurationUtils.formatDuration(part.timestamp);
+            final content = part.content != null ? uiTx(part.content!) : '';
+            buf.writeln('$ts $content'.trim());
+          }
+        }
+      }
+    }
+    return buf.toString().trim();
+  }
+
   static Widget buildContent(
     BuildContext context,
     ThemeData theme,
     AiConclusionResult res, {
     Key? key,
     bool tap = true,
+    String? heroTag,
+    ValueChanged<Duration>? onSeek,
+    EdgeInsetsGeometry? bottomPadding,
   }) {
     final outline = res.outline;
     final hasOutline = outline != null && outline.isNotEmpty;
+    Widget wrapTx(Widget Function() builder) {
+      if (Get.isRegistered<UiTranslateService>()) {
+        return Obx(() {
+          UiTranslateService.to.revision.value;
+          return builder();
+        });
+      }
+      return builder();
+    }
+
+    void handleSeek(int seconds) {
+      final target = Duration(seconds: seconds);
+      if (onSeek != null) {
+        onSeek(target);
+        return;
+      }
+      try {
+        final resolvedTag =
+            heroTag ??
+            (Get.arguments is Map ? Get.arguments['heroTag'] as String? : null);
+        Get.find<VideoDetailController>(
+          tag: resolvedTag,
+        ).plPlayerController.seekTo(target, isSeek: false);
+      } catch (_) {}
+    }
+
+    final resolvedPadding =
+        bottomPadding ??
+        EdgeInsets.only(
+          left: 14,
+          right: 14,
+          bottom: !tap ? 0 : MediaQuery.viewPaddingOf(context).bottom + 100,
+        );
+
     return SelectionArea(
       child: CustomScrollView(
         key: key,
@@ -37,9 +99,11 @@ class AiConclusionPanel extends CommonSlidePage {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Text(
-                  res.summary!,
-                  style: const TextStyle(fontSize: 15, height: 1.5),
+                child: wrapTx(
+                  () => Text(
+                    uiTx(res.summary!),
+                    style: const TextStyle(fontSize: 15, height: 1.5),
+                  ),
                 ),
               ),
             ),
@@ -54,13 +118,7 @@ class AiConclusionPanel extends CommonSlidePage {
           ],
           if (hasOutline)
             SliverPadding(
-              padding: EdgeInsets.only(
-                left: 14,
-                right: 14,
-                bottom: !tap
-                    ? 0
-                    : MediaQuery.viewPaddingOf(context).bottom + 100,
-              ),
+              padding: resolvedPadding,
               sliver: SliverList.builder(
                 itemCount: outline.length,
                 itemBuilder: (context, index) {
@@ -69,54 +127,53 @@ class AiConclusionPanel extends CommonSlidePage {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (index != 0) const SizedBox(height: 10),
-                      Text(
-                        uiTx(item.title!),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          height: 1.5,
+                      if (item.title?.isNotEmpty == true)
+                        wrapTx(
+                          () => Text(
+                            uiTx(item.title!),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              height: 1.5,
+                            ),
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 6),
                       ...?item.partOutline?.map(
-                        (item) => Wrap(
+                        (part) => Wrap(
                           children: [
-                            Text.rich(
-                              TextSpan(
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: theme.colorScheme.onSurface,
-                                  height: 1.5,
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: DurationUtils.formatDuration(
-                                      item.timestamp,
-                                    ),
-                                    style: tap
-                                        ? TextStyle(
-                                            color: theme.colorScheme.primary,
-                                          )
-                                        : null,
-                                    recognizer: tap
-                                        ? (NoDeadlineTapGestureRecognizer()
-                                            ..onTap = () {
-                                              try {
-                                                Get.find<VideoDetailController>(
-                                                  tag: Get.arguments['heroTag'],
-                                                ).plPlayerController.seekTo(
-                                                  Duration(
-                                                    seconds: item.timestamp!,
-                                                  ),
-                                                  isSeek: false,
-                                                );
-                                              } catch (_) {}
-                                            })
-                                        : null,
+                            wrapTx(
+                              () => Text.rich(
+                                TextSpan(
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: theme.colorScheme.onSurface,
+                                    height: 1.5,
                                   ),
-                                  const TextSpan(text: ' '),
-                                  TextSpan(text: item.content!),
-                                ],
+                                  children: [
+                                    TextSpan(
+                                      text: DurationUtils.formatDuration(
+                                        part.timestamp,
+                                      ),
+                                      style: tap
+                                          ? TextStyle(
+                                              color: theme.colorScheme.primary,
+                                            )
+                                          : null,
+                                      recognizer: tap && part.timestamp != null
+                                          ? (NoDeadlineTapGestureRecognizer()
+                                              ..onTap = () =>
+                                                  handleSeek(part.timestamp!))
+                                          : null,
+                                    ),
+                                    const TextSpan(text: ' '),
+                                    TextSpan(
+                                      text: part.content != null
+                                          ? uiTx(part.content!)
+                                          : '',
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],

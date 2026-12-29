@@ -1,3 +1,19 @@
+## 3.12.5（2026-12-29）
+
+**統一 AI 影片總結入口（方案 A）：預設啟用 B 站官方免費 AI 總結，整合自訂 OpenAI 相容 AI 對話於同一面板，補齊多語翻譯與引導，並合併收斂設定頁（保留既有快取，`promptRevision = 11`）。**
+
+- **預設開啟統一 AI 入口並整合雙模式切換**：
+  - `Pref.enableAiChat` 預設改為 `true`；影片詳情頁操作欄 `AI` 按鈕成為唯一預設入口（啟用時隱藏重複的 `_aiBtn` 小圖示，長按卡片選單同步放寬支援 `Pref.enableAiChat || Pref.enableAi`）。
+  - `AiChatPage` 標題列下方新增 `BubbleSegmentedControl<AiSummaryMode>`（`官方總結`／`AI 對話`），未設定自訂 API 且無對話記錄時預設進入免費官方總結；已設定自訂 API 或已有對話時進入 `AI 對話` 並支援一鍵切換。
+- **補齊 B 站官方免費總結狀態機與多語翻譯**：
+  - `AiChatController` 整合 `AiOfficialSummaryState` 狀態機（`idle`／`loading`／`success`／`notLoggedIn`／`processing`／`unsupported`／`error`），複用 `UgcIntroController.aiConclusionResult` 快取，並新增 `clearChatMessagesOnly()` 確保重置對話不誤清官方總結快取。
+  - `AiConclusionPanel` 將 `res.summary`、`item.title`、`part.content` 全數接入 `uiTx(...)` 並響應 `UiTranslateService.to.revision` 即時重繪；補強安全時間戳跳轉（`heroTag`／`onSeek`）與純文字格式化 `formatPlainText` 供一鍵複製。
+  - 官方模式提供複製、重新整理、登入引導、底部「去配置」／「切換到 AI 對話繼續追問」操作列；未配置自訂 API 切至 `AI 對話` 時顯示 Material You 引導卡片。
+- **設定頁合併與文案優化**：
+  - 移除 `extra_settings.dart` 中重複易混淆的「啟用AI總結」開關，僅保留單一「AI 影片總結」入口並依狀態動態顯示副標題；
+  - `AiSettingPage` 總開關更名為「啟用 AI 影片總結」，並新增目前接口狀態卡片（預設 B 站官方免費總結／自訂接口狀態）；同步補齊 `PrewarmStrings`。
+- **驗證與發版**：`dart analyze --fatal-infos` 零新增問題、全量測試通過、45 語 README 與 `.github/release-notes.md` 同步完成（`promptRevision = 11` 不變）。
+
 ## 3.12.4（2026-12-29）
 
 **介面細節翻新、切換動效最佳化與零白名單雙層安卓靈動島／即時活動適配：移除主題頁遺留底欄、修復風格切換卡頓閃現、更換更直觀的設定圖示、新增首頁下拉刷新極速氣泡動畫、徹底重構降畫質彈窗，並實作雙層零白名單 Android 即時活動（保留既有快取，`promptRevision = 11`）。**

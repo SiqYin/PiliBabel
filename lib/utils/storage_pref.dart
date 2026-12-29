@@ -2005,7 +2005,7 @@ abstract final class Pref {
 
   // AI 视频分析设置
   static bool get enableAiChat =>
-      _setting.get(SettingBoxKey.enableAiChat, defaultValue: false);
+      _setting.get(SettingBoxKey.enableAiChat, defaultValue: true);
 
   static set enableAiChat(bool value) =>
       _setting.put(SettingBoxKey.enableAiChat, value);

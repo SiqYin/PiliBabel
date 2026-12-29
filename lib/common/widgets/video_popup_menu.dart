@@ -265,7 +265,7 @@ class VideoPopupMenu extends StatelessWidget {
             const Icon(MdiIcons.clockTimeEightOutline, size: 16),
             () => UserHttp.toViewLater(bvid: videoItem.bvid),
           ),
-        if (videoItem.cid != null && Pref.enableAi)
+        if (videoItem.cid != null && (Pref.enableAiChat || Pref.enableAi))
           _VideoCustomAction(
             uiTx('AI总结'),
             const Icon(CustomIcons.ai_circle, size: 16),

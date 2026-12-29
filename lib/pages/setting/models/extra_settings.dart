@@ -32,6 +32,7 @@ import 'package:PiliPlus/pages/setting/reply_setting.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:PiliPlus/services/ai_chat/ai_chat_service.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
 import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
@@ -137,7 +138,13 @@ List<SettingsModel> get extraSettings => [
   NormalModel(
     title: uiTx('AI 视频总结'),
     leading: const Icon(Icons.auto_awesome),
-    getSubtitle: () => uiTx('配置 OpenAI 兼容 API 和提示词模板'),
+    getSubtitle: () {
+      if (!Pref.enableAiChat) return uiTx('已关闭');
+      if (AiChatService.isCustomApiConfigured) {
+        return uiTx('内置 B 站官方免费总结 · 已配置自定义 AI 接口');
+      }
+      return uiTx('默认内置 B 站官方免费总结 · 可选配置自定义 AI 接口');
+    },
     onTap: (context, _) => Get.toNamed('/aiSetting'),
   ),
   SplitModel(
@@ -616,13 +623,6 @@ List<SettingsModel> get extraSettings => [
     setKey: SettingBoxKey.enableWordRe,
     defaultVal: false,
     onChanged: (value) => ReplyItemGrpc.enableWordRe = value,
-  ),
-  SwitchModel(
-    title: uiTx('启用AI总结'),
-    subtitle: uiTx('视频详情页开启AI总结'),
-    leading: const Icon(Icons.engineering_outlined),
-    setKey: SettingBoxKey.enableAi,
-    defaultVal: false,
   ),
   SwitchModel(
     title: uiTx('消息页禁用"收到的赞"功能'),

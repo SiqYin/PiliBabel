@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.12.4
+## Wijzigingslog: 2.6.x → 3.12.5
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -173,6 +173,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.12.2** — Uitgebreide herziening van UI-vertaalplanner, doorvoer, cache-hygiëne, rich-text-samenvoeging en danmaku-pijplijn (P0–P3): `250ms` periodieke throttle, continue worker-pool met 4-laags begrensde LIFO-wachtrijen (titels/UI > bijnamen > precache max. 3), snelle `Index-Translate-2B` voor live UI in `auto` (`10s` time-out, `4s` volledige-zin-probe, directe `2B`-redding), micro-batch JSON (6/8) met fallback, voorvertaling van titels in `RcmdController` en `HotController`, migratie van alle 201 dynamische `uiTx`-aanroepen naar `uiTxP`, dirty-flagged `4s` + achtergrondopslag, `RichTextTranslationMerger` voor reacties/dynamiek, gescheiden HTTP-pools `interactive` (12) en `background` (6), `AsyncSemaphore`, `txCachedOnly` danmaku-opzoek, `3s`-vooruitblik en incrementele segmentvoorvertaling (cache behouden).
 - **3.12.3** — Laatste puntjes afgerond en uitgebreid naar secundaire pagina's: de laatste 3 meerregelige dynamische `uiTx`-aanroepen gemigreerd naar `uiTxP` (0 over in `lib/`), `_effectivePrecacheBatchSize` in `_pumpWorkers()` hersteld, titel-voorvertaling toegevoegd aan zoeken, maker-video's, gerelateerde video's en dynamiek, `RichTextTranslationMerger` uitgebreid naar reposts en opus-artikelen (code/LaTeX ongemoeid), en alle 45 README's bijgewerkt (`promptRevision = 11` behouden).
 - **3.12.4** — UI-afwerking, vloeiendere overgangen en tweelaagse Android Live Updates zonder whitelist: oude `NavigationBar`-rest in Thema & kleur verwijderd; `PiliBabel ⇄ PiliPlus`-wissel soepel gemaakt (`alwaysAnimate`, uitgestelde thema-toepassing, kaart-morphing); pictogram voor Indeling & beweging vervangen door `Icons.dashboard_customize_outlined`; snelle bubbel-pop en omlaagschuif-animatie bij startscherm vernieuwen (nul vertraging); waarschuwing voor lagere kwaliteit herbouwd als Material You-bubbel (optionele vervaging, veer, 10s-balk); `MediaSession` verbeterd (vertaalde titels, JPG-cover, snelheid) plus Android 16+ `Notification.ProgressStyle` voor downloads en ondertitels met fallback en schakelaar (`promptRevision = 11` behouden).
+- **3.12.5** — Verenigde AI-videosamenvatting (Optie A): voegt de gratis officiële Bilibili-samenvatting en aangepaste OpenAI-compatibele AI-chat samen onder één standaard actieve `AI`-knop met `BubbleSegmentedControl`, opent automatisch de gratis samenvatting zonder eigen API, vertaalt `summary`/`title`/`content` via `uiTx`, voegt tijdstempel-sprongen, kopiëren/vernieuwen, hulpkaarten toe en bundelt de instellingen (`promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

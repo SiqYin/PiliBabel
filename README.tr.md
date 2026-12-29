@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.12.4
+## Değişiklik günlüğü: 2.6.x → 3.12.5
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -173,6 +173,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.12.2** — UI çeviri zamanlayıcısı, aktarım hızı, önbellek hijyeni, zengin metin birleştirme ve danmaku hattında kapsamlı yenileme (P0–P3): `250ms` periyodik throttle, 4 katmanlı sınırlı LIFO kuyruklarıyla (başlıklar/UI > takma adlar > precache maks. 3) sürekli worker havuzu, `auto` canlı UI için hızlı `Index-Translate-2B` (`10s` zaman aşımı, `4s` tam cümle testi, anında `2B` kurtarma), geri dönüşlü mikro-toplu JSON (6/8), akış başlıklarını ön çevirme, 201 dinamik `uiTx` çağrısının tümünün `uiTxP`ye taşınması, dirty bayraklı `4s` + arka plan kaydı, `RichTextTranslationMerger`, ayrılmış `interactive` (12) ve `background` (6) HTTP havuzları, `AsyncSemaphore`, `txCachedOnly`, `3s` ileri bakış ve artımlı bölüm ön çevirisi (önbellek korunur).
 - **3.12.3** — Kalan iyileştirmeler tamamlandı ve ikincil sayfalara yayıldı: son 3 çok satırlı dinamik `uiTx` çağrısı `uiTxP`'ye taşındı (`lib/` içinde 0 kaldı), `_pumpWorkers()` içindeki `_effectivePrecacheBatchSize` düzeltildi, arama, üretici videoları, ilgili videolar ve dinamik akışa başlık ön çevirisi eklendi, `RichTextTranslationMerger` repost ve opus yazılarına (kod/LaTeX hariç) genişletildi ve 45 README güncellendi (`promptRevision = 11` korundu).
 - **3.12.4** — Arayüz ince ayarları, akıcı geçişler ve beyaz listesiz çift katmanlı Android Live Updates: Tema ve Renk altındaki eski `NavigationBar` kalıntısı kaldırıldı; `PiliBabel ⇄ PiliPlus` geçişi pürüzsüzleştirildi (`alwaysAnimate`, gecikmeli tema, kart dönüşümü); Düzen ve Hareket simgesi `Icons.dashboard_customize_outlined` yapıldı; ana sayfa yenilemede gecikmesiz hızlı balon çıkışı ve eski kart kayması eklendi; kalite düşürme uyarısı Material You yüzen balonuna dönüştürüldü (isteğe bağlı bulanıklık, yay, 10sn çubuk); `MediaSession` (çevrilmiş başlık, JPG kapak, hız) ve Android 16+ `Notification.ProgressStyle` (indirme/altyazı ilerlemesi, yedek ve anahtar) eklendi (`promptRevision = 11` korundu).
+- **3.12.5** — Birleşik Yapay Zeka Video Özeti (Seçenek A): Bilibili'nin ücretsiz resmi özetini ve özel OpenAI uyumlu AI sohbetini varsayılan olarak açık tek bir `AI` düğmesinde `BubbleSegmentedControl` anahtarıyla birleştirir; özel API yoksa ücretsiz özeti açar, `summary`/`title`/`content` metinlerini `uiTx` ile çevirir, zaman atlama, kopyalama/yenileme, yönlendirme kartları ekler ve ayarları tek başlıkta toplar (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

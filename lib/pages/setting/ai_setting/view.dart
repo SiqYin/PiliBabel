@@ -25,14 +25,75 @@ class AiSettingPage extends StatelessWidget {
         children: [
           // 总开关
           Obx(() => SwitchListTile(
-                title: Text(uiTx('启用 AI 视频助手')),
-                subtitle: Text(uiTx('关闭后视频详情页不再显示 AI 按钮')),
+                title: Text(uiTx('启用 AI 视频总结')),
+                subtitle: Text(
+                  uiTx('默认内置 B 站官方免费总结；配置下方自定义接口后可解锁深度问答与多P分析'),
+                ),
                 value: controller.enableAiChat.value,
                 onChanged: (value) {
                   controller.enableAiChat.value = value;
                   Pref.enableAiChat = value;
                 },
               )),
+          const SizedBox(height: 8),
+
+          // 当前接口状态卡片
+          Obx(() {
+            final customReady =
+                controller.apiUrl.value.trim().isNotEmpty &&
+                controller.model.value.trim().isNotEmpty;
+            return Card(
+              color: colorScheme.surfaceContainerHigh,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: colorScheme.secondaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.bolt_rounded,
+                        size: 20,
+                        color: colorScheme.onSecondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            uiTx('默认接口：B 站官方免费 AI 总结（登录即用，免配置）'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            customReady
+                                ? uiTx('自定义接口：已就绪，可在视频 AI 面板中一键切换深度对话')
+                                : uiTx(
+                                    '自定义接口：未配置（可选，配置后解锁多轮追问、自定义模板与多P分析）',
+                                  ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
           const SizedBox(height: 8),
 
           // API 配置

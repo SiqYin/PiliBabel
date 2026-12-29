@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:PiliPlus/grpc/dm.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/video.dart';
+import 'package:PiliPlus/models_new/video/video_ai_conclusion/data.dart';
+import 'package:PiliPlus/models_new/video/video_ai_conclusion/model_result.dart';
 import 'package:PiliPlus/models_new/video/video_detail/page.dart';
 import 'package:PiliPlus/pages/ai_chat/models.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
@@ -15,11 +17,41 @@ import 'package:dio/dio.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
+enum AiSummaryMode { official, custom }
+
+enum AiOfficialSummaryState {
+  idle,
+  loading,
+  success,
+  notLoggedIn,
+  processing,
+  unsupported,
+  error,
+}
+
+typedef OfficialSummaryFetcher = Future<LoadingState<AiConclusionData>> Function({
+  required String bvid,
+  required int cid,
+  int? upMid,
+});
+
+typedef OfficialVideoMeta = ({String bvid, int cid, int? upMid});
+
 class AiChatController extends GetxController {
   final messages = <ChatMessage>[].obs;
   final isAnalyzing = false.obs;
   final subtitleWarning = false.obs;
   final hasVideoContext = false.obs;
+
+  /// 统一面板当前模式（官方免费总结 / 自定义 API 对话）。
+  final activeMode = AiSummaryMode.official.obs;
+
+  /// B 站官方免费 AI 总结状态机。
+  final officialState = AiOfficialSummaryState.idle.obs;
+  final officialResult = Rxn<AiConclusionResult>();
+  final officialErrorMsg = ''.obs;
+  String? _officialFetchedKey;
+  bool _modeInitialized = false;
 
   /// 多P场景下已载入上下文的分P列表（按分P序号升序，只增不减，重置时清空）。
   final loadedParts = <LoadedPartContext>[].obs;
@@ -31,9 +63,29 @@ class AiChatController extends GetxController {
   final newlyAddedPartPages = <int>{}.obs;
 
   final String heroTag;
-  late final VideoDetailController _videoCtl;
+  final OfficialSummaryFetcher? officialFetcher;
+  final bool Function()? isLoggedInChecker;
+  final bool Function()? customApiChecker;
+  final OfficialVideoMeta Function()? videoMetaProvider;
+  VideoDetailController? _videoCtl;
 
-  AiChatController({required this.heroTag});
+  AiChatController({
+    required this.heroTag,
+    this.officialFetcher,
+    this.isLoggedInChecker,
+    this.customApiChecker,
+    this.videoMetaProvider,
+  });
+
+  bool get isCustomApiConfigured =>
+      customApiChecker?.call() ?? AiChatService.isCustomApiConfigured;
+
+  static AiSummaryMode resolveInitialMode({
+    required bool isCustomConfigured,
+    required bool hasChatMessages,
+  }) => (isCustomConfigured || hasChatMessages)
+      ? AiSummaryMode.custom
+      : AiSummaryMode.official;
 
   // --- Dynamic system prompts (LLM instructions, intentionally unwrapped) ---
   static const _systemPromptA =
@@ -91,7 +143,9 @@ class AiChatController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _videoCtl = Get.find<VideoDetailController>(tag: heroTag);
+    if (Get.isRegistered<VideoDetailController>(tag: heroTag)) {
+      _videoCtl = Get.find<VideoDetailController>(tag: heroTag);
+    }
   }
 
   @override
@@ -120,7 +174,7 @@ class AiChatController extends GetxController {
       ? Get.find<UgcIntroController>(tag: heroTag)
       : null;
 
-  bool get hasSubtitles => _videoCtl.subtitles.isNotEmpty;
+  bool get hasSubtitles => _videoCtl?.subtitles.isNotEmpty ?? false;
 
   /// 当前视频的全部分P列表（响应式读取 `videoDetail.value.pages`）。
   List<Part> get videoParts => _ugcIntroCtl?.videoDetail.value.pages ?? const [];
@@ -129,7 +183,7 @@ class AiChatController extends GetxController {
   bool get isMultiPart => videoParts.length > 1;
 
   /// 当前正在播放的 cid（响应式）。
-  int get currentCid => _videoCtl.cid.value;
+  int get currentCid => _videoCtl?.cid.value ?? 0;
 
   /// 当前正在播放的分P对象。
   Part? get currentPart {
@@ -291,8 +345,8 @@ class AiChatController extends GetxController {
     final hasSubs = hasSubtitles;
     String? subtitleText;
 
-    if (hasSubs) {
-      final subtitle = _videoCtl.subtitles.first;
+    if (hasSubs && _videoCtl != null) {
+      final subtitle = _videoCtl!.subtitles.first;
       final body = await VideoHttp.fetchSubtitleBodyFor(
         subtitle,
         cancelToken: token,
@@ -360,11 +414,23 @@ class AiChatController extends GetxController {
 
     try {
       String? subtitleUrl;
-      if (cid == _videoCtl.cid.value && _videoCtl.subtitles.isNotEmpty) {
-        subtitleUrl = _videoCtl.subtitles.first.subtitleUrl;
+      final videoCtl = _videoCtl;
+      if (videoCtl == null) {
+        return (
+          part: part,
+          page: page,
+          title: title,
+          failed: true,
+          hasSubtitle: false,
+          subtitleText: null,
+          charCount: 0,
+        );
+      }
+      if (cid == videoCtl.cid.value && videoCtl.subtitles.isNotEmpty) {
+        subtitleUrl = videoCtl.subtitles.first.subtitleUrl;
       } else {
         final playInfoRes = await VideoHttp.playInfo(
-          bvid: _videoCtl.bvid,
+          bvid: videoCtl.bvid,
           cid: cid,
           cancelToken: token,
         );
@@ -384,7 +450,7 @@ class AiChatController extends GetxController {
           if (subs != null && subs.isNotEmpty) {
             subtitleUrl = subs.first.subtitleUrl;
           } else if (!Accounts.heartbeat.isLogin) {
-            final dmRes = await DmGrpc.dmView(_videoCtl.aid, cid);
+            final dmRes = await DmGrpc.dmView(videoCtl.aid, cid);
             if (!_isCurrentRequest(token)) {
               return (
                 part: part,
@@ -948,7 +1014,125 @@ class AiChatController extends GetxController {
     }
   }
 
-  void clearMessages() {
+  void prepareOnOpen() {
+    if (!_modeInitialized) {
+      activeMode.value = resolveInitialMode(
+        isCustomConfigured: isCustomApiConfigured,
+        hasChatMessages: messages.isNotEmpty,
+      );
+      _modeInitialized = true;
+    }
+    if (activeMode.value == AiSummaryMode.official) {
+      fetchOfficialSummary();
+    }
+  }
+
+  void switchMode(AiSummaryMode mode) {
+    activeMode.value = mode;
+    _modeInitialized = true;
+    if (mode == AiSummaryMode.official) {
+      fetchOfficialSummary();
+    }
+  }
+
+  Future<void> fetchOfficialSummary({bool force = false}) async {
+    final meta =
+        videoMetaProvider?.call() ??
+        (
+          bvid: _videoCtl?.bvid ?? '',
+          cid: _videoCtl?.cid.value ?? 0,
+          upMid: _ugcIntroCtl?.videoDetail.value.owner?.mid,
+        );
+    if (meta.bvid.isEmpty || meta.cid <= 0) {
+      officialResult.value = null;
+      officialErrorMsg.value = '';
+      officialState.value = AiOfficialSummaryState.unsupported;
+      return;
+    }
+    final key = '${meta.bvid}:${meta.cid}';
+    if (!force &&
+        _officialFetchedKey == key &&
+        (officialState.value == AiOfficialSummaryState.success ||
+            officialState.value == AiOfficialSummaryState.loading)) {
+      return;
+    }
+    if (!force && _officialFetchedKey != key) {
+      final intro = _ugcIntroCtl;
+      if (intro != null &&
+          intro.bvid == meta.bvid &&
+          intro.cid.value == meta.cid) {
+        final cached = intro.aiConclusionResult;
+        if (cached != null &&
+            (cached.summary?.isNotEmpty == true ||
+                cached.outline?.isNotEmpty == true)) {
+          officialResult.value = cached;
+          officialErrorMsg.value = '';
+          officialState.value = AiOfficialSummaryState.success;
+          _officialFetchedKey = key;
+          return;
+        }
+      }
+    }
+
+    final loggedIn = isLoggedInChecker?.call() ?? Accounts.heartbeat.isLogin;
+    if (!loggedIn) {
+      officialResult.value = null;
+      officialErrorMsg.value = '';
+      officialState.value = AiOfficialSummaryState.notLoggedIn;
+      _officialFetchedKey = key;
+      return;
+    }
+
+    officialErrorMsg.value = '';
+    officialState.value = AiOfficialSummaryState.loading;
+    _officialFetchedKey = key;
+
+    try {
+      final fetcher = officialFetcher ?? VideoHttp.aiConclusion;
+      final res = await fetcher(
+        bvid: meta.bvid,
+        cid: meta.cid,
+        upMid: meta.upMid,
+      );
+      if (isClosed || _officialFetchedKey != key) return;
+      if (res case Success(:final response)) {
+        final mr = response.modelResult;
+        if (mr != null &&
+            (mr.summary?.isNotEmpty == true ||
+                mr.outline?.isNotEmpty == true)) {
+          officialResult.value = mr;
+          _ugcIntroCtl?.aiConclusionResult = mr;
+          officialState.value = AiOfficialSummaryState.success;
+        } else {
+          officialResult.value = null;
+          officialState.value = AiOfficialSummaryState.unsupported;
+        }
+      } else if (res case Error(:final code, :final errMsg)) {
+        officialResult.value = null;
+        if (code == 1) {
+          officialState.value = AiOfficialSummaryState.processing;
+        } else if (code != null && code != 0) {
+          officialState.value = AiOfficialSummaryState.unsupported;
+        } else if (errMsg?.isNotEmpty == true) {
+          officialErrorMsg.value = errMsg!;
+          officialState.value = AiOfficialSummaryState.error;
+        } else {
+          officialState.value = AiOfficialSummaryState.unsupported;
+        }
+      } else {
+        officialResult.value = null;
+        officialState.value = AiOfficialSummaryState.unsupported;
+      }
+    } catch (e) {
+      if (isClosed || _officialFetchedKey != key) return;
+      officialResult.value = null;
+      officialErrorMsg.value = e.toString();
+      officialState.value = AiOfficialSummaryState.error;
+    }
+  }
+
+  /// 仅清空自定义 AI 对话记录（保留已缓存的官方免费总结结果）。
+  void clearChatMessagesOnly() {
     cancelRequest();
     _hideSubtitleWarning();
     messages.clear();
@@ -960,5 +1144,14 @@ class AiChatController extends GetxController {
     _cachedVideoContext = null;
     _cachedMultiPartBaseContext = null;
     _contextLoadIndex = -1;
+  }
+
+  void clearMessages() {
+    clearChatMessagesOnly();
+    officialState.value = AiOfficialSummaryState.idle;
+    officialResult.value = null;
+    officialErrorMsg.value = '';
+    _officialFetchedKey = null;
+    _modeInitialized = false;
   }
 }

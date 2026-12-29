@@ -161,6 +161,15 @@ class AiChatService {
     return u;
   }
 
+  /// 是否已配置可用的自定义 OpenAI 兼容 API（接口地址与模型均非空）。
+  static bool get isCustomApiConfigured {
+    try {
+      return Pref.aiApiUrl.trim().isNotEmpty && Pref.aiModel.trim().isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static String _snippet(String s, [int max = 300]) {
     s = s.trim();
     return s.length <= max ? s : '${s.substring(0, max)}…';

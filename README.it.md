@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.12.4
+## Cronologia delle modifiche: 2.6.x → 3.12.5
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -173,6 +173,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.12.2** — Rinnovamento completo di scheduler traduzioni UI, throughput, cache, fusione rich-text e isolamento pipeline danmaku (P0–P3): throttle periodico `250ms`, worker pool continuo con code LIFO limitate a 4 livelli (titoli/UI > nickname > precache max 3), `Index-Translate-2B` rapido per UI live in `auto` (timeout `10s`, sonda frase intera `4s`, fallback immediato `2B`), micro-batch JSON (6/8) con fallback, pretraduzione titoli in `RcmdController` e `HotController`, migrazione di tutte le 201 chiamate dinamiche `uiTx` a `uiTxP`, salvataggio `4s` con dirty flag e flush in background, `RichTextTranslationMerger` per commenti/dinamiche, pool HTTP separati `interactive` (12) e `background` (6), `AsyncSemaphore`, lookup `txCachedOnly` per danmaku, anticipo `3s` e pretraduzione incrementale (cache mantenuta).
 - **3.12.3** — Completati gli ultimi ritocchi ed estensione alle schermate secondarie: migrate le ultime 3 chiamate `uiTx` multilinea dinamiche a `uiTxP` (0 rimaste in `lib/`), corretto `_effectivePrecacheBatchSize` in `_pumpWorkers()`, aggiunta la pre-traduzione dei titoli in ricerca, video autore, correlati e feed dinamico, esteso `RichTextTranslationMerger` a repost e articoli opus (codice/LaTeX invariati), e aggiornata l'architettura tecnica in tutti i 45 README (`promptRevision = 11` preservato).
 - **3.12.4** — Rifiniture UI, transizioni fluide e Android Live Updates a doppio livello senza whitelist: rimossa la vecchia `NavigationBar` in Tema e colore; passaggio `PiliBabel ⇄ PiliPlus` fluido (`alwaysAnimate`, tema differito, morphing delle schede); icona Layout e animazioni sostituita con `Icons.dashboard_customize_outlined`; aggiunta animazione rapida a bolla e scorrimento schede vecchie al pull-to-refresh home (latenza zero); avviso di riduzione qualità ridisegnato come bolla flottante Material You (sfocatura opzionale, molla, barra 10s); migliorato `MediaSession` (titoli tradotti, copertina JPG, velocità) e `Notification.ProgressStyle` Android 16+ per download e sottotitoli con fallback e interruttore (`promptRevision = 11` preservato).
+- **3.12.5** — Riepilogo video IA unificato (Opzione A): unisce il riepilogo ufficiale gratuito di Bilibili e la chat IA compatibile OpenAI in un unico pulsante `AI` attivo di default con selettore `BubbleSegmentedControl`, apre il riepilogo gratuito senza API personalizzata, traduce `summary`/`title`/`content` via `uiTx`, aggiunge salto temporale, copia/aggiorna, schede guida e unifica le impostazioni (`promptRevision = 11` preservato).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

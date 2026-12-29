@@ -159,7 +159,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.12.4
+## 更新記錄：2.6.x → 3.12.5
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -177,6 +177,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.12.2** — 全面最佳化介面翻譯排程與吞吐（P0–P3）：將 700ms 尾隨防抖改為 `250ms` 真節流，並以連續流水線 Worker 池與四級有界 LIFO 佇列（標題／UI > 暱稱 > 預熱上限 3 路）取代整窗鎖；`auto` 實時介面直連高速 `Index-Translate-2B`（`10s` 逾時、`4s` 完整句探活、首錯即刻 `2B` 救援），新增內建微批 JSON（可見 6／預熱 8 條）與自動回退；推薦流與熱門流接入尾部及下一頁標題預譯；全站 201 處動態插值 `uiTx` 遷移至 `uiTxP` 並改為髒標記 `4s` 防抖與切後台落盤；新增評論／動態富文本合段佔位符翻譯、獨立 `interactive`（12）與 `background`（6）連線池、`AsyncSemaphore` 限流、`txCachedOnly` 唯讀彈幕查表、`3s` 步長預譯與增量分段入譯（快取保留）。
 - **3.12.3** — 收尾翻譯最佳化並擴展二級頁面覆蓋：遷移最後 3 處跨行寫法的動態插值 `uiTx` 至 `uiTxP`（全站 `lib/` 清零）；修正 `_pumpWorkers()` 純預熱分支改用 `_effectivePrecacheBatchSize`；將低優先級尾部標題預譯擴展至搜尋結果（綜合／影片／專欄）、UP 主投稿、相關推薦與動態資訊流（保留中文搜尋不翻譯守衛與精確快取鍵）；將 `RichTextTranslationMerger` 擴展至動態轉發列表與專欄／圖文正文（保留程式碼區塊與 LaTeX 不翻譯）；同步更新 45 語 README 舊版技術架構段落與校驗腳本（`promptRevision = 11` 保留既有快取）。
 - **3.12.4** — 介面細節翻新、切換動效最佳化與零白名單雙層安卓靈動島／即時活動適配：移除「主題與色彩」底部遺留舊版 `NavigationBar`；修復 `PiliBabel ⇄ PiliPlus` 雙向切換閃現卡頓（`BubbleSegmentedControl(alwaysAnimate: true)`＋延遲套用全域主題＋卡片圓角平滑變形）；將「佈局風格與動效」圖示更換為更直觀的 `Icons.dashboard_customize_outlined`（子項改用 `Icons.animation_rounded`）；新增首頁下拉刷新極速氣泡彈出與舊卡片下滑讓位動畫（第 0 幀即掛載不增耗時）；徹底重構網路不佳降畫質彈窗為統一 Material You 懸浮氣泡（可選毛玻璃、彈性進出、膠囊按鈕、10 秒進度條）；實作零白名單雙層安卓即時活動（Layer A 強化 `MediaSession` 譯文標題／`.jpg` 封面相容／倍速同步；Layer B 接入 Android 16+ 原生 `Notification.ProgressStyle` 顯示下載與後台字幕進度，舊版自動回退並於設定頁提供開關；`promptRevision = 11` 保留既有快取）。
+- **3.12.5** — 統一 AI 影片總結入口（方案 A）：將 B 站官方免費 AI 總結（`/x/web-interface/view/conclusion/get`）與自訂 OpenAI 相容 AI 對話整合為預設開啟的影片 `AI` 統一入口，提供流暢 `BubbleSegmentedControl` 雙模式切換（`官方總結`／`AI 對話`）；未設定自訂 API 時自動預設顯示免費官方總結，全面補齊 `summary`／`title`／`content` 的 `uiTx` 多語翻譯、安全時間戳跳轉、複製與重新整理、登入及自訂接口引導卡片，並將設定頁合併收斂為單一「AI 影片總結」入口（`promptRevision = 11` 保留既有快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 
