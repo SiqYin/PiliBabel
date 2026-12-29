@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.0
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.1
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.12.4** — Maboresho ya UI, mipito laini na Android Live Updates ya tabaka mbili bila orodha nyeupe: imeondoa `NavigationBar` ya zamani kwenye Mandhari & Rangi; kubadilisha `PiliBabel ⇄ PiliPlus` sasa ni laini; aikoni ya Mpangilio & Mwendo imebadilishwa kuwa `Icons.dashboard_customize_outlined`; uhuishaji wa haraka wa viputo na kuteleza kwenye usasishaji wa mwanzo (bila kuchelewa); onyo la kushusha ubora limeundwa upya kama kiputo cha Material You; `MediaSession` imeimarishwa na Android 16+ `Notification.ProgressStyle` imeongezwa kwa upakuaji/manukuu (`promptRevision = 11` imehifadhiwa).
 - **3.12.5** — Muhtasari wa Video wa AI Uliojumuishwa (Chaguo A): inaunganisha muhtasari rasmi wa bure wa Bilibili na gumzo maalum la AI chini ya kitufe kimoja cha `AI` kilichowashwa kwa chaguo-msingi na `BubbleSegmentedControl`, hufungua muhtasari wa bure bila API, hutafsiri `summary`/`title`/`content` kupitia `uiTx`, huongeza kuruka kwa muda, kunakili/kusasisha, kadi za mwongozo na mipangilio iliyounganishwa (`promptRevision = 11` imehifadhiwa).
 - **3.13.0** — Uboreshaji kamili wa nembo kwenye mifumo yote (`C5-5D`): inachukua nafasi ya mnara wa zamani na `P` ya kijani kwa Mnara mpya wa Babeli wa tabaka 5 nyeupe kwenye `#000000 → #3A6DA2` — ikoni za programu, vekta ya Android na ikoni ya arifa/Live Updates, skrini za kuanzia za Android/iOS, Windows `.ico`, ikoni za macOS/Linux, picha ya «Zote» kwenye Dynamics, ukurasa wa Kuhusu, beji ya kuhifadhi na README zote 45 (`promptRevision = 11` imehifadhiwa).
+- **3.13.1** — Inabadilisha nafasi ya ukubwa wa kadi “Uliishia hapa mara ya mwisho” kwenye ukurasa wa mwanzo kuwa kitenganishi chembamba cha kiputo cha mlalo (`RcmdLastSeenDivider` kupitia `SliverMainAxisGroup`) chenye tafsiri ya papo kwa papo ya `uiTx`, na inasasisha picha zote 9 za onyesho za EN/ZH/JA (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

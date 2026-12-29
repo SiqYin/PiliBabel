@@ -1,3 +1,17 @@
+## 3.13.1（2026-12-29）
+
+**首頁推薦流「上次看到這裡，點擊刷新」改為橫向細氣泡分隔條並接入響應式翻譯，同時換新全部 45 語 README 頂部示範截圖（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **首頁下拉刷新分隔條改版**（`RcmdLastSeenDivider`、`rcmd/view.dart`）：
+  - 將原本佔據一整張影片卡片網格位的空白提示卡片，改為透過 `SliverMainAxisGroup` + `SliverToBoxAdapter` 橫跨影片流的**橫向細膠囊氣泡分隔條**（兩側配細線），不再佔用影片網格位並消除奇數新影片時的舊影片錯位；
+  - 兼容 `PiliBabel`／`PiliPlus` 雙風格、彈性按壓回饋、平滑下滑讓位動畫與窄屏超長譯文自動省略。
+- **補齊響應式 UI 翻譯與預熱**（`rcmd/controller.dart`、`prewarm_strings.dart`）：
+  - 文案統一為單行 `「上次看到這裡，點擊刷新」`（源鍵 `'上次看到这里，点击刷新'`），以 `Obx` 訂閱 `UiTranslateService.to.revision`，非同步譯文到位或切換語言時即時重新整理；
+  - 加入 `PrewarmStrings` 預熱清單並於推薦流首屏開啟 `savedRcmdTip` 時提前 `precache`。
+- **更新 45 語 README 頂部示範截圖**：
+  - 以新版英文／中文／日文三組共 9 張截圖替換 `assets/screenshots/readme_{en,zh,ja}_{home,dynamics,mine}.jpg`（`600×1333` RGB JPEG），各語種 README 所對應的截圖語言版本維持完全一致。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.0（2026-12-29）
 
 **全平台品牌圖示全面換新（`C5-5D` 銳鋒五層新月螺旋巴別塔）：保留標誌性 `#000000 → #3A6DA2` 黑藍漸層與既有居中比例，徹底取代舊版橋洞塔與歷史綠色 `P` 圖示（保留既有翻譯快取，`promptRevision = 11`）。**

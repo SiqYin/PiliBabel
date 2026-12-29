@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.0
+## Tarihin canje-canje: 2.6.x → 3.13.1
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.12.4** — Inganta UI, sauyi mai laushi da Android Live Updates mai matakai biyu ba tare da whitelist ba: an cire tsohon `NavigationBar` a Jigo da Launi; sauyin `PiliBabel ⇄ PiliPlus` ya yi laushi; gunkin Tsari da Motsi ya koma `Icons.dashboard_customize_outlined`; an ƙara animasyon kumfa mai sauri a sabunta shafin gida (ba jinkiri); an sake gina sanarwar rage inganci a matsayin kumfa Material You; an ƙarfafa `MediaSession` kuma an ƙara Android 16+ `Notification.ProgressStyle` don saukewa da subtitles (`promptRevision = 11` yana nan).
 - **3.12.5** — Haɗaɗɗen Taƙaitaccen Bidiyon AI (Zaɓi A): ya haɗa taƙaitaccen Bilibili na kyauta da tattaunawar AI ta musamman a maɓallin `AI` guda ɗaya mai aiki da `BubbleSegmentedControl`, yana buɗe taƙaitaccen kyauta ba tare da API ba, yana fassara `summary`/`title`/`content` ta `uiTx`, ya ƙara tsalle da lokaci, kwafi/sabuntawa, katunan jagora da haɗaɗɗen saituna (`promptRevision = 11` yana nan).
 - **3.13.0** — Sabunta alamar tambari gaba ɗaya a kowane dandamali (`C5-5D`): an maye gurbin tsohon hasumiya da koren `P` da sabuwar hasumiyar Babila mai lanƙwasa 5 fari ƙal kan `#000000 → #3A6DA2` — alamomin launcher, Android adaptive vector da alamar sanarwa/Live Updates, allon farawa na Android/iOS, Windows `.ico`, tray da fakitin macOS/Linux, hoton «Duka» a Dynamics, shafin Game da, alamar ajiyewa da duka README 45 (`promptRevision = 11` an kiyaye).
+- **3.13.1** — Ya maye gurbin sararin katin “An daina gani a nan” a shafin farko da ɗan siririn layin raba kumfa a kwance (`RcmdLastSeenDivider` ta `SliverMainAxisGroup`) mai fassarar `uiTx` kai-tsaye da shirye-shirye, kuma ya sabunta hotunan nuni guda 9 na EN/ZH/JA (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

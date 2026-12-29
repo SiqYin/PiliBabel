@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.0
+## Değişiklik günlüğü: 2.6.x → 3.13.1
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -176,6 +176,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.12.4** — Arayüz ince ayarları, akıcı geçişler ve beyaz listesiz çift katmanlı Android Live Updates: Tema ve Renk altındaki eski `NavigationBar` kalıntısı kaldırıldı; `PiliBabel ⇄ PiliPlus` geçişi pürüzsüzleştirildi (`alwaysAnimate`, gecikmeli tema, kart dönüşümü); Düzen ve Hareket simgesi `Icons.dashboard_customize_outlined` yapıldı; ana sayfa yenilemede gecikmesiz hızlı balon çıkışı ve eski kart kayması eklendi; kalite düşürme uyarısı Material You yüzen balonuna dönüştürüldü (isteğe bağlı bulanıklık, yay, 10sn çubuk); `MediaSession` (çevrilmiş başlık, JPG kapak, hız) ve Android 16+ `Notification.ProgressStyle` (indirme/altyazı ilerlemesi, yedek ve anahtar) eklendi (`promptRevision = 11` korundu).
 - **3.12.5** — Birleşik Yapay Zeka Video Özeti (Seçenek A): Bilibili'nin ücretsiz resmi özetini ve özel OpenAI uyumlu AI sohbetini varsayılan olarak açık tek bir `AI` düğmesinde `BubbleSegmentedControl` anahtarıyla birleştirir; özel API yoksa ücretsiz özeti açar, `summary`/`title`/`content` metinlerini `uiTx` ile çevirir, zaman atlama, kopyalama/yenileme, yönlendirme kartları ekler ve ayarları tek başlıkta toplar (`promptRevision = 11` korundu).
 - **3.13.0** — Tüm platformlarda marka simgesi tamamen yenilendi (`C5-5D`): eski kule ve yeşil `P` simgeleri `#000000 → #3A6DA2` geçişi üzerinde saf beyaz 5 katmanlı sarmal Babil Kulesi ile değiştirildi — başlatıcı simgeleri, Android uyarlanabilir vektör ve bildirim/Live Updates simgesi, Android/iOS açılış ekranları, Windows `.ico`, macOS/Linux tepsi ve paketleri, Dinamik «Tümü» avatarı, Hakkında sayfası, kaydetme rozeti ve 45 README (`promptRevision = 11` korundu).
+- **3.13.1** — Ana akıştaki kart boyutundaki “En son burada kaldınız” boşluğunu, reaktif `uiTx` çevirisi ve ön yükleme destekli ince yatay baloncuk ayırıcıyla (`RcmdLastSeenDivider` / `SliverMainAxisGroup`) değiştirir ve EN/ZH/JA için 9 tanıtım ekran görüntüsünü günceller (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

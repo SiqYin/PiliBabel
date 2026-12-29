@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.0
+## Endringslogg: 2.6.x → 3.13.1
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.12.4** — UI-puss, mykere overganger og tolags Android Live Updates uten hviteliste: fjernet gammel `NavigationBar` i Tema og farge; gjorde `PiliBabel ⇄ PiliPlus`-bytte glatt (`alwaysAnimate`, utsatt tema, kortmorfing); byttet ikon for Oppsett og bevegelse til `Icons.dashboard_customize_outlined`; la til rask boble- og glideanimasjon ved oppdatering av forsiden (null forsinkelse); bygde om kvalitetsvarselet til en Material You-boble (valgfri uskarphet, fjær, 10s-linje); styrket `MediaSession` (oversatte titler, JPG-omslag, fart) og la til Android 16+ `Notification.ProgressStyle` for nedlastinger/undertekster (`promptRevision = 11` bevart).
 - **3.12.5** — Samlet AI-videosammendrag (Alternativ A): samler Bilibilis gratis offisielle sammendrag og tilpasset OpenAI-kompatibel AI-chat under én standard aktiv `AI`-knapp med `BubbleSegmentedControl`, viser gratis sammendrag uten eget API, oversetter `summary`/`title`/`content` via `uiTx`, legger til tidshopp, kopi/oppdater, veiledningskort og samlede innstillinger (`promptRevision = 11` bevart).
 - **3.13.0** — Fullstendig fornyelse av merkeikonet på alle plattformer (`C5-5D`): erstatter det gamle tårnet og grønne `P` med et rent hvitt 5-lags spiralformet Babel-tårn på `#000000 → #3A6DA2`-gradient — oppstartsikoner, adaptiv Android-vektor og varslings-/Live Updates-ikon, Android-/iOS-startskjermer, Windows `.ico`, macOS-/Linux-systemkurv og pakker, «Alle»-avatar i Dynamikk, Om-siden, lagringsmerke og alle 45 README-ene (`promptRevision = 11` bevart).
+- **3.13.1** — Erstatter det kortstore mellomrommet «Sist sett her» i startstrømmen med en tynn horisontal bobleskillelinje (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) med reaktiv `uiTx`-oversettelse og forhåndslasting, og oppdaterer alle 9 demoskjermbilder for EN/ZH/JA (`promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

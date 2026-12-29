@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.0
+## Changelog: 2.6.x → 3.13.1
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -180,6 +180,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.12.4** — UI polish, smoother transitions, and zero-whitelist dual-layer Android Dynamic Island / Live Updates: removes the legacy bottom `NavigationBar` remnant in Theme & Color; keeps `PiliBabel ↔ PiliPlus` style switching silky smooth with `BubbleSegmentedControl(alwaysAnimate: true)`, deferred full-app theme apply, and `AnimatedContainer` card morphing; replaces the confusing Layout & Motion icon with `Icons.dashboard_customize_outlined` (and `Icons.animation_rounded` inside); adds zero-latency home pull-to-refresh bubble-pop & old-cards-glide-down animations (`EntranceStyle.bubblePop` / `shiftDown`); completely refactors the poor-network quality-downgrade prompt into a unified Material You floating bubble with optional blur, spring enter/exit, pill CTAs, and 10s countdown bar; adds zero-whitelist dual-layer Android Live Updates (`MediaSession` metadata/WebP-to-JPG cover/speed sync across Samsung Now Bar, OPPO Fluid Cloud, Xiaomi Super Island, Honor Magic Capsule & Pixel + Android 16+ native `Notification.ProgressStyle` for downloads and background subtitle translation with automatic fallback and a new Android toggle; `promptRevision = 11` preserved).
 - **3.12.5** — Unified AI Video Summary (Option A): merges Bilibili's official free AI summary (`/x/web-interface/view/conclusion/get`) and custom OpenAI-compatible AI Chat into one default-on video `AI` entry with a smooth `BubbleSegmentedControl` mode switcher (`Official Summary` / `AI Chat`), auto-defaults to the free official summary when no custom API is configured, translates `summary`/`title`/`content` via `uiTx`, adds safe timestamp seeking, copy/refresh actions, onboarding cards for login and optional custom API setup, and consolidates Settings into one clear `AI Video Summary` entry (`promptRevision = 11` preserved).
 - **3.13.0** — Full brand icon overhaul (`C5-5D`): replaces the legacy tower and green `P` icons across every platform with a new pure-white, 5-tier sharp crescent-spiral Tower of Babel on the signature `#000000 → #3A6DA2` gradient — covering desktop/mobile launcher icons, Android adaptive vector & monochrome status-bar/Live Updates icon, Android/iOS splash screens, Windows `.ico`, macOS/Linux tray & package icons, in-app Dynamics "All" avatar, About page, Save/Share badge, and all 45 READMEs (`promptRevision = 11` preserved).
+- **3.13.1** — Replaces the home-feed full-card "Last seen here, tap to refresh" gap with a slim horizontal bubble divider (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) with reactive `uiTx` translation and prewarming, and updates all 9 showcase screenshots across EN/ZH/JA (`promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.0
+## Journal des modifications : 2.6.x → 3.13.1
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.12.4** — Finitions UI, transitions fluides et prise en charge Android Live Updates double couche sans liste blanche : suppression de l'ancienne `NavigationBar` en bas de Thème et couleur ; bascule `PiliBabel ⇄ PiliPlus` fluide (`alwaysAnimate`, thème différé, morphing des cartes) ; icône Mise en page & animations remplacée par `Icons.dashboard_customize_outlined` ; animation rapide en bulle lors du tirage pour actualiser l'accueil (latence nulle) ; refonte complète de l'invite de baisse de qualité en bulle flottante Material You (flou optionnel, ressort, barre 10s) ; renforcement `MediaSession` (titres traduits, pochette JPG, vitesse) et `Notification.ProgressStyle` Android 16+ pour téléchargements et sous-titres avec repli automatique et interrupteur (`promptRevision = 11` conservé).
 - **3.12.5** — Résumé vidéo IA unifié (Option A) : regroupe le résumé officiel gratuit de Bilibili et le chat IA OpenAI compatible sous un seul bouton `AI` actif par défaut avec sélecteur `BubbleSegmentedControl` (`Résumé officiel` / `Chat IA`), bascule automatiquement vers le résumé gratuit si aucune API personnalisée n'est configurée, traduit `summary`/`title`/`content` via `uiTx`, ajoute le saut par horodatage, la copie/actualisation, les cartes d'aide et unifie les paramètres (`promptRevision = 11` conservé).
 - **3.13.0** — Refonte complète de l'icône de marque (`C5-5D`) : remplace les anciennes icônes tour et `P` vert par une nouvelle tour de Babel spirale à 5 croissants blancs effilés sur le dégradé `#000000 → #3A6DA2` sur toutes les plateformes — lanceurs, vecteur adaptatif Android et icône monochrome de notification/Live Updates, écrans de démarrage Android/iOS, `.ico` Windows, icônes macOS/Linux, avatar « Tous » dans Dynamiques, page À propos, badge d'enregistrement et les 45 README (`promptRevision = 11` conservé).
+- **3.13.1** — Remplace l'espace d'une carte complète « Vu ici la dernière fois » du flux d'accueil par un fin séparateur bulle horizontal (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) avec traduction réactive `uiTx` et préchargement, et actualise les 9 captures de démonstration EN/ZH/JA (`promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

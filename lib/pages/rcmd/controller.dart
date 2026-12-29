@@ -8,6 +8,7 @@ import 'package:PiliPlus/models/common/account_type.dart';
 import 'package:PiliPlus/models/common/rcmd_mode.dart';
 import 'package:PiliPlus/models/model_rec_video_item.dart';
 import 'package:PiliPlus/pages/common/common_list_controller.dart';
+import 'package:PiliPlus/pages/rcmd/widgets/rcmd_last_seen_divider.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
@@ -200,6 +201,9 @@ class RcmdController extends CommonListController<
     int skip = 6,
   }) {
     try {
+      if (savedRcmdTip) {
+        UiTranslateService.precache(const [kRcmdLastSeenRefreshTip]);
+      }
       if (list.length <= skip) return;
       UiTranslateService.precache(
         list.skip(skip).map((e) => e.title).where((t) => t.isNotEmpty),

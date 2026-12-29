@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.0
+## Ändringslogg: 2.6.x → 3.13.1
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.12.4** — UI-puts, mjukare växlingar och tvålagers Android Live Updates utan vitlista: tog bort gamla `NavigationBar` i Tema & färg; gjorde `PiliBabel ⇄ PiliPlus`-växling mjuk (`alwaysAnimate`, fördröjt tema, kortmorfning); bytte ikon för Layout & rörelse till `Icons.dashboard_customize_outlined`; lade till snabb bubbel- och glidanimering vid uppdatering på startsidan (noll fördröjning); byggde om kvalitetsvarningen som Material You-bubbla (valfri oskärpa, fjäder, 10s-stapel); stärkte `MediaSession` (översatta titlar, JPG-omslag, hastighet) och lade till Android 16+ `Notification.ProgressStyle` för nedladdningar/undertexter (`promptRevision = 11` bevarad).
 - **3.12.5** — Enhetlig AI-videosammanfattning (Alternativ A): samlar Bilibilis kostnadsfria officiella sammanfattning och anpassad OpenAI-kompatibel AI-chatt under en standardaktiverad `AI`-knapp med `BubbleSegmentedControl`, visar gratis sammanfattning utan eget API, översätter `summary`/`title`/`content` via `uiTx`, lägger till tidshopp, kopiera/uppdatera, hjälpkort och samlade inställningar (`promptRevision = 11` bevarad).
 - **3.13.0** — Heltäckande förnyelse av varumärkesikonen på alla plattformar (`C5-5D`): ersätter det gamla tornet och gröna `P` med ett kritvitt 5-lagers spiralformat Babelstorn på `#000000 → #3A6DA2`-gradient — startikoner, adaptiv Android-vektor och aviserings-/Live Updates-ikon, Android-/iOS-startskärmar, Windows `.ico`, macOS-/Linux-fält och paket, «Alla»-avatar i Dynamik, Om-sidan, sparbricka och alla 45 README-filer (`promptRevision = 11` bevarad).
+- **3.13.1** — Ersätter det kortstora mellanrummet ”Senast sedd här” i startflödet med en tunn horisontell bubbelavgränsare (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) med reaktiv `uiTx`-översättning och förladdning, och uppdaterar alla 9 demoskärmdumpar för EN/ZH/JA (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

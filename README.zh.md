@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.0
+## 更新記錄：2.6.x → 3.13.1
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -180,6 +180,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.12.4** — 介面細節翻新、切換動效最佳化與零白名單雙層安卓靈動島／即時活動適配：移除「主題與色彩」底部遺留舊版 `NavigationBar`；修復 `PiliBabel ⇄ PiliPlus` 雙向切換閃現卡頓（`BubbleSegmentedControl(alwaysAnimate: true)`＋延遲套用全域主題＋卡片圓角平滑變形）；將「佈局風格與動效」圖示更換為更直觀的 `Icons.dashboard_customize_outlined`（子項改用 `Icons.animation_rounded`）；新增首頁下拉刷新極速氣泡彈出與舊卡片下滑讓位動畫（第 0 幀即掛載不增耗時）；徹底重構網路不佳降畫質彈窗為統一 Material You 懸浮氣泡（可選毛玻璃、彈性進出、膠囊按鈕、10 秒進度條）；實作零白名單雙層安卓即時活動（Layer A 強化 `MediaSession` 譯文標題／`.jpg` 封面相容／倍速同步；Layer B 接入 Android 16+ 原生 `Notification.ProgressStyle` 顯示下載與後台字幕進度，舊版自動回退並於設定頁提供開關；`promptRevision = 11` 保留既有快取）。
 - **3.12.5** — 統一 AI 影片總結入口（方案 A）：將 B 站官方免費 AI 總結（`/x/web-interface/view/conclusion/get`）與自訂 OpenAI 相容 AI 對話整合為預設開啟的影片 `AI` 統一入口，提供流暢 `BubbleSegmentedControl` 雙模式切換（`官方總結`／`AI 對話`）；未設定自訂 API 時自動預設顯示免費官方總結，全面補齊 `summary`／`title`／`content` 的 `uiTx` 多語翻譯、安全時間戳跳轉、複製與重新整理、登入及自訂接口引導卡片，並將設定頁合併收斂為單一「AI 影片總結」入口（`promptRevision = 11` 保留既有快取）。
 - **3.13.0** — 全平台品牌圖示全面換新（`C5-5D`）：採用全新純白五層銳鋒新月螺旋巴別塔圖示，保留標誌性 `#000000 → #3A6DA2` 黑藍漸層，全面取代舊版橋洞塔與綠色 `P` 舊圖——涵蓋各端桌面封面圖示、Android 自適應向量與狀態列／靈動島通知圖示、Android／iOS 啟動頁、Windows `.ico`、macOS／Linux 托盤與安裝包圖示、動態頁左上角「全部」頭像、關於頁、分享儲存角標及全部 45 語 README（`promptRevision = 11` 保留既有快取）。
+- **3.13.1** — 首頁推薦流「上次看到這裡，點擊刷新」改為橫向細膠囊氣泡分隔條（`RcmdLastSeenDivider`／`SliverMainAxisGroup`），並接入響應式 `uiTx` 翻譯與預熱；同步換新全部 9 張英文／中文／日文示範截圖（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

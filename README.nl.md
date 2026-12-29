@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.0
+## Wijzigingslog: 2.6.x → 3.13.1
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.12.4** — UI-afwerking, vloeiendere overgangen en tweelaagse Android Live Updates zonder whitelist: oude `NavigationBar`-rest in Thema & kleur verwijderd; `PiliBabel ⇄ PiliPlus`-wissel soepel gemaakt (`alwaysAnimate`, uitgestelde thema-toepassing, kaart-morphing); pictogram voor Indeling & beweging vervangen door `Icons.dashboard_customize_outlined`; snelle bubbel-pop en omlaagschuif-animatie bij startscherm vernieuwen (nul vertraging); waarschuwing voor lagere kwaliteit herbouwd als Material You-bubbel (optionele vervaging, veer, 10s-balk); `MediaSession` verbeterd (vertaalde titels, JPG-cover, snelheid) plus Android 16+ `Notification.ProgressStyle` voor downloads en ondertitels met fallback en schakelaar (`promptRevision = 11` behouden).
 - **3.12.5** — Verenigde AI-videosamenvatting (Optie A): voegt de gratis officiële Bilibili-samenvatting en aangepaste OpenAI-compatibele AI-chat samen onder één standaard actieve `AI`-knop met `BubbleSegmentedControl`, opent automatisch de gratis samenvatting zonder eigen API, vertaalt `summary`/`title`/`content` via `uiTx`, voegt tijdstempel-sprongen, kopiëren/vernieuwen, hulpkaarten toe en bundelt de instellingen (`promptRevision = 11` behouden).
 - **3.13.0** — Volledige vernieuwing van het merkicoon (`C5-5D`): vervangt de oude toren en groene `P` op alle platforms door een spierwitte 5-laagse spiraaltoren van Babel op het `#000000 → #3A6DA2`-verloop — launcher-icons, adaptieve Android-vector en meldings-/Live Updates-icoon, Android-/iOS-splashschermen, Windows `.ico`, macOS-/Linux-tray en pakketten, avatar 'Alle' in Dynamiek, Over-pagina, opslagbadge en alle 45 README's (`promptRevision = 11` behouden).
+- **3.13.1** — Vervangt de kaartgrote tussenruimte 'Laatst hier gezien' in de homefeed door een dunne horizontale bubbelscheiding (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) met reactieve `uiTx`-vertaling en vooraf laden, en vernieuwt alle 9 demosschermafbeeldingen voor EN/ZH/JA (`promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

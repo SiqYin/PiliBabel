@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.0
+## Senarai perubahan: 2.6.x → 3.13.1
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.12.4** — Kemasan UI, peralihan lancar dan sokongan Android Live Updates dwilapis tanpa senarai putih: membuang baki `NavigationBar` lama di Tema & Warna; melancarkan pertukaran `PiliBabel ⇄ PiliPlus` (`alwaysAnimate`, tunda tema, morph kad); menukar ikon Susun Atur & Gerakan kepada `Icons.dashboard_customize_outlined`; menambah animasi buih pantas & gelongsor kad lama semasa tarik-segar halaman utama (tiada kelewatan); merombak pop timbul turun kualiti kepada buih terapung Material You (kabur pilihan, spring, bar 10s); memperkukuh `MediaSession` (tajuk terjemahan, kulit JPG, kelajuan) dan `Notification.ProgressStyle` Android 16+ untuk muat turun & sari kata dengan sandaran automatik dan suis (`promptRevision = 11` dikekalkan).
 - **3.12.5** — Ringkasan Video AI Bersepadu (Pilihan A): menggabungkan ringkasan rasmi percuma Bilibili dan sembang AI tersuai dalam satu butang `AI` aktif secara lalai dengan penukar `BubbleSegmentedControl`, memaparkan ringkasan percuma secara automatik tanpa API tersuai, menterjemah `summary`/`title`/`content` melalui `uiTx`, menambah lompat cap masa, salin/muat semula, kad panduan serta menyatukan tetapan (`promptRevision = 11` dikekalkan).
 - **3.13.0** — Penjenamaan semula ikon penuh merentas platform (`C5-5D`): menggantikan ikon menara lama dan `P` hijau dengan menara Babel lingkaran 5 lapisan sabit putih tulen di atas kecerunan `#000000 → #3A6DA2` — ikon pelancar, vektor adaptif Android dan ikon pemberitahuan/Live Updates, skrin mula Android/iOS, Windows `.ico`, ikon dulang dan pakej macOS/Linux, avatar «Semua» dalam Dinamik, halaman Perihal, lencana simpan dan kesemua 45 README (`promptRevision = 11` dikekalkan).
+- **3.13.1** — Menggantikan ruang bersaiz kad “Kali terakhir dilihat di sini, ketik untuk muat semula” di suapan utama kepada pemisah gelembung mendatar nipis (`RcmdLastSeenDivider` melalui `SliverMainAxisGroup`) dengan terjemahan `uiTx` reaktif dan prapemanasan, serta mengemas kini 9 tangkapan skrin demo EN/ZH/JA (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

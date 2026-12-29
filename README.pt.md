@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.0
+## Histórico de alterações: 2.6.x → 3.13.1
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -176,6 +176,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.12.4** — Acabamento visual, transições fluidas e suporte a Android Live Updates em camada dupla sem lista branca: remove a `NavigationBar` antiga em Tema e cor; suaviza a troca `PiliBabel ⇄ PiliPlus` (`alwaysAnimate`, tema adiado, morph de cartões); troca o ícone de Layout e movimento para `Icons.dashboard_customize_outlined`; adiciona animação rápida de bolha e descida ao atualizar o início (sem atraso); refatora o aviso de redução de qualidade em bolha flutuante Material You (desfoque opcional, mola, barra 10s); reforça `MediaSession` (títulos traduzidos, capa JPG, velocidade) e adiciona `Notification.ProgressStyle` nativo do Android 16+ para downloads e legendas com fallback automático e botão (`promptRevision = 11` preservado).
 - **3.12.5** — Resumo de vídeo IA unificado (Opção A): reúne o resumo oficial gratuito do Bilibili e o chat IA compatível com OpenAI em um único botão `AI` ativo por padrão com alternador `BubbleSegmentedControl` (`Resumo oficial` / `Chat IA`), usa o resumo gratuito quando não há API personalizada, traduz `summary`/`title`/`content` via `uiTx`, adiciona salto por tempo, copiar/atualizar, cartões de guia e unifica as configurações (`promptRevision = 11` preservado).
 - **3.13.0** — Renovação completa do ícone da marca (`C5-5D`): substitui os ícones antigos da torre e do `P` verde por uma nova Torre de Babel em espiral de 5 crescentes brancos sobre o gradiente `#000000 → #3A6DA2` em todas as plataformas — inicializadores, vetor adaptativo Android e ícone de notificações/Live Updates, telas de abertura Android/iOS, `.ico` Windows, ícones macOS/Linux, avatar «Todos» em Dinâmicas, Sobre, selo de salvamento e todos os 45 READMEs (`promptRevision = 11` preservado).
+- **3.13.1** — Substitui o espaço do tamanho de um cartão de «Visto aqui pela última vez» no feed inicial por um fino separador em bolha horizontal (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) com tradução reativa `uiTx` e pré-carregamento, e atualiza as 9 capturas de demonstração EN/ZH/JA (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 
