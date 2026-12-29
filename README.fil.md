@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.1
+## Talaan ng pagbabago: 2.6.x → 3.13.2
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -177,6 +177,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.12.5** — Pinag-isang AI Video Summary (Opsyon A): pinagsasama ang libreng opisyal na buod ng Bilibili at custom na AI chat sa isang default-on na `AI` button na may `BubbleSegmentedControl` switcher, awtomatikong bumubukas sa libreng buod kung walang API, nagsasalin ng `summary`/`title`/`content` gamit ang `uiTx`, may timestamp jump, copy/refresh, onboarding cards at pinag-isang Settings (`promptRevision = 11` napanatili).
 - **3.13.0** — Kumpletong pag-update ng brand icon sa lahat ng platform (`C5-5D`): pinapalitan ang lumang tore at berdeng `P` ng bagong purong-puting 5-palapag na spiral na Tore ng Babel sa `#000000 → #3A6DA2` gradient — launcher icons, Android adaptive vector at notification/Live Updates icon, Android/iOS splash screens, Windows `.ico`, macOS/Linux tray at packages, avatar na «Lahat» sa Dynamics, About page, save badge, at lahat ng 45 README (`promptRevision = 11` napanatili).
 - **3.13.1** — Pinapalitan ang puwang na kasing-laki ng card na “Huling nakita rito, i-tap para mag-refresh” sa home feed ng manipis na pahalang na bubble divider (`RcmdLastSeenDivider` gamit ang `SliverMainAxisGroup`) na may reactive na `uiTx` translation at prewarming, at ina-update ang 9 na demo screenshot para sa EN/ZH/JA (`promptRevision = 11` panatili).
+- **3.13.2** — Nagdaragdag ng awtomatikong pag-ikot ng kulay ayon sa spectrum (naka-on bilang default, nagpapalit sa pagbukas at pagbalik, 1–100 hakbang, mode na Hindi Nauulit at pag-reset ng pinagmulan sa muling pag-tap), at pinag-iisa ang PiliBabel bubble UI sa Android tablet, Windows at Linux (pabilog na button sa itaas-kaliwa, gitnang lumulutang na bar na umaangkop ang lapad, 6 na column at parabolic na pagtiklop/pagbuka sa mouse wheel; `promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
@@ -77,6 +78,26 @@ class _MainAppState extends PopScopeState<MainApp>
     }
   }
 
+  bool _shouldUseBottomNav(Size size) {
+    if (_mainController.useSideBar) return false;
+    // Plan B：PiliBabel 風格且啟用懸浮底欄時，全平台（手機直/橫屏、平板、Windows/Linux）
+    // 統一採用底部居中懸浮氣泡導航，釋放左側欄寬度讓視頻流擴展至 6 列。
+    if (AppDesignConfig.isExpressive && _mainController.floatingNavBar) {
+      return true;
+    }
+    if (Pref.autoSideBar) {
+      // 竖栏还要求高度放得下：手机横屏常常只有 360~420 逻辑像素高，
+      // 一排导航项加头部会直接溢出，此时仍走底部导航。
+      final tooShort = PlatformUtils.isMobile && size.height < 480;
+      return size.width < Pref.sideBarThreshold || tooShort;
+    }
+    return size.isPortrait;
+  }
+
+  void _syncNavMode(Size size) {
+    _mainController.useBottomNav = _shouldUseBottomNav(size);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -91,18 +112,7 @@ class _MainAppState extends PopScopeState<MainApp>
         windowManager.setBrightness(brightness);
       }
     }
-    if (!_mainController.useSideBar) {
-      final size = MediaQuery.sizeOf(context);
-      if (Pref.autoSideBar) {
-        // 竖栏还要求高度放得下：手机横屏常常只有 360~420 逻辑像素高，
-        // 一排导航项加头部会直接溢出，此时仍走底部导航。
-        final tooShort = PlatformUtils.isMobile && size.height < 480;
-        _mainController.useBottomNav =
-            size.width < Pref.sideBarThreshold || tooShort;
-      } else {
-        _mainController.useBottomNav = size.isPortrait;
-      }
-    }
+    _syncNavMode(MediaQuery.sizeOf(context));
   }
 
   @override
@@ -495,23 +505,11 @@ class _MainAppState extends PopScopeState<MainApp>
     return maxWidth;
   }
 
-  /// 抽屉总宽：图标 24 + 两侧内边距 + 标签，再留一点余量；上限取屏宽的 45%，
-  /// 免得超长语种把内容区挤没。
-  double _drawerWidth(BuildContext context) {
-    final leftPad = AppDesignConfig.isExpressive ? 0.0 : _padding.left;
-    if (_mainController.hideSideBarLabel) {
-      return (80 + leftPad).clamp(80.0, 120.0);
-    }
-    final label = _sideBarLabelWidth(context);
-    final screen = MediaQuery.sizeOf(context).width;
-    return (label + 72 + leftPad).clamp(130.0, screen * 0.45);
-  }
-
   /// 导航栏（图标在上、标签在下）总宽：标签宽度 + 内边距，下限保持 Flutter 默认 72。
   double _railWidth(BuildContext context) {
     if (_mainController.hideSideBarLabel) return 56;
     final label = _sideBarLabelWidth(context);
-    return (label + 40).clamp(72.0, 220.0);
+    return (label + 40).clamp(72.0, 148.0);
   }
 
   /// 隐藏系统标题栏后，左侧导航栏底部提供一个「关闭窗口」按钮（issue #13）。
@@ -526,71 +524,9 @@ class _MainAppState extends PopScopeState<MainApp>
 
   Widget _sideBar() {
     if (_mainController.navigationBars.length > 1) {
-      if (context.isTablet && _mainController.optTabletNav) {
-        // 宽度必须随翻译到货重算（3.8.0）：_drawerWidth 依赖 txTight 的译文，
-        // 首帧只有中文原文、量出来偏窄；译文落到缓存 bump revision 后，
-        // 外层 Obx 重建才会把抽屉/指示框撑到译文的实际宽度。
-        // 以前宽度在 Obx 外算死，译文比原文长时标签会溢出指示框（平板横屏）。
-        return Obx(() {
-          final isExpressive = AppDesignConfig.isExpressive;
-          return Padding(
-            padding: EdgeInsets.only(top: isExpressive ? 8 : 25),
-            child: MediaQuery.removePadding(
-              context: context,
-              removeLeft: isExpressive,
-              removeRight: true,
-              removeTop: isExpressive,
-              removeBottom: isExpressive,
-              child: DrawerTheme(
-                data: DrawerThemeData(width: _drawerWidth(context)),
-                child: NavigationDrawer(
-                  /// apply `lib/scripts/navigation_drawer.patch`
-                  flex: 5,
-                  backgroundColor: Colors.transparent,
-                  indicatorColor: isExpressive
-                      ? _colorScheme.secondaryContainer
-                      : null,
-                  onDestinationSelected: _mainController.setIndex,
-                  selectedIndex: _mainController.selectedIndex.value,
-                  header: Expanded(
-                    flex: 4,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: userAndSearchVertical(),
-                    ),
-                  ),
-                  tilePadding: const .symmetric(vertical: 5, horizontal: 12),
-                  indicatorShape: isExpressive
-                      ? const StadiumBorder()
-                      : RoundedRectangleBorder(
-                          borderRadius: .all(
-                            .circular(
-                              _mainController.hideSideBarLabel ? 12 : 16,
-                            ),
-                          ),
-                        ),
-                  children: _mainController.navigationBars
-                      .map(
-                        (e) => NavigationDrawerDestination(
-                          label: Text(
-                            UiTranslateService.txTight(e.label),
-                            maxLines: 1,
-                            overflow: .ellipsis,
-                          ),
-                          icon: _buildIcon(type: e),
-                          selectedIcon: _buildIcon(
-                            type: e,
-                            selected: true,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            ),
-          );
-        });
-      }
+      final showAllLabels =
+          (context.isTablet && _mainController.optTabletNav) &&
+          !_mainController.hideSideBarLabel;
       return Obx(() {
         final isExpressive = AppDesignConfig.isExpressive;
         return LayoutBuilder(
@@ -600,8 +536,11 @@ class _MainAppState extends PopScopeState<MainApp>
               child: IntrinsicHeight(
                 child: NavigationRail(
                   groupAlignment: 0.5,
-                  labelType: .selected,
-                  // 默认 minWidth 只有 72，标签会被裁；按当前语言的标签宽度放开
+                  // 平板回退模式統一改為「圖標在上、文字在下」，並收窄側欄寬度，
+                  // 避免翻譯變長（如 トップページ）時氣泡指示框裁切文字。
+                  labelType: _mainController.hideSideBarLabel
+                      ? .none
+                      : (showAllLabels ? .all : .selected),
                   minWidth: _railWidth(context),
                   minExtendedWidth: _railWidth(context),
                   leading: userAndSearchVertical(),
@@ -653,49 +592,65 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   Widget build(BuildContext context) {
-    Widget child;
-    if (_mainController.mainTabBarView) {
-      child = TabBarView(
-        controller: _mainController.controller,
-        physics: const NeverScrollableScrollPhysics(),
-        scrollDirection: _mainController.useBottomNav ? .horizontal : .vertical,
-        children: _mainController.navigationBars.map((i) => i.page).toList(),
-      );
-    } else {
-      child = PageView(
-        controller: _mainController.controller,
-        physics: const NeverScrollableScrollPhysics(),
-        children: _mainController.navigationBars.map((i) => i.page).toList(),
-      );
-    }
+    final screenSize = MediaQuery.sizeOf(context);
+    Widget child = Obx(() {
+      // 監聽介面風格切換，讓 PiliBabel ↔ PiliPlus 即時切換氣泡底欄 / 側欄。
+      AppDesignConfig.style.value;
+      final useBottomNav = _shouldUseBottomNav(screenSize);
+      if (_mainController.useBottomNav != useBottomNav) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _mainController.useBottomNav = useBottomNav;
+          }
+        });
+      }
 
-    child = _MainJumpTransition(
-      jumpTick: _mainController.pageJumpTick,
-      child: child,
-    );
-
-    Widget? sideBar;
-    Widget? bottomNav;
-    final EdgeInsets padding;
-    if (_mainController.useBottomNav) {
-      bottomNav = _bottomNav;
-      if (bottomNav != null) {
-        bottomNav = MediaQuery.removePadding(
-          context: context,
-          removeTop: true,
-          child: bottomNav,
+      Widget pages;
+      if (_mainController.mainTabBarView) {
+        pages = TabBarView(
+          controller: _mainController.controller,
+          physics: const NeverScrollableScrollPhysics(),
+          scrollDirection: useBottomNav ? .horizontal : .vertical,
+          children: _mainController.navigationBars.map((i) => i.page).toList(),
+        );
+      } else {
+        pages = PageView(
+          controller: _mainController.controller,
+          physics: const NeverScrollableScrollPhysics(),
+          children: _mainController.navigationBars.map((i) => i.page).toList(),
         );
       }
-      padding = .only(
-        top: _padding.top,
-        left: _padding.left,
-        right: _padding.right,
+
+      pages = _MainJumpTransition(
+        jumpTick: _mainController.pageJumpTick,
+        child: pages,
       );
-    } else {
-      sideBar = Obx(() {
+
+      Widget? sideBar;
+      Widget? bottomNav;
+      final EdgeInsets padding;
+      if (useBottomNav) {
+        bottomNav = _bottomNav;
+        if (bottomNav != null) {
+          bottomNav = MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: bottomNav,
+          );
+        }
+        final topInset =
+            (PlatformUtils.isDesktop && !Pref.showWindowTitleBar)
+            ? math.max(_padding.top, 24.0)
+            : _padding.top;
+        padding = .only(
+          top: topInset,
+          left: _padding.left,
+          right: _padding.right,
+        );
+      } else {
         final isExpressive = AppDesignConfig.isExpressive;
         if (!isExpressive) {
-          return DecoratedBox(
+          sideBar = DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
                 right: BorderSide(
@@ -705,64 +660,65 @@ class _MainAppState extends PopScopeState<MainApp>
             ),
             child: _sideBar(),
           );
-        }
-        final isDark = _colorScheme.brightness == Brightness.dark;
-        final level = AppDesignConfig.effectiveMotion(context);
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            8 + _padding.left,
-            8 + _padding.top,
-            4,
-            8 + _padding.bottom,
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: _colorScheme.surfaceContainerLow,
-              borderRadius: const BorderRadius.all(Radius.circular(24)),
-              border: Border.all(
-                color: _colorScheme.outlineVariant.withValues(
-                  alpha: isDark ? 0.22 : 0.34,
+        } else {
+          final isDark = _colorScheme.brightness == Brightness.dark;
+          final level = AppDesignConfig.effectiveMotion(context);
+          sideBar = Padding(
+            padding: EdgeInsets.fromLTRB(
+              8 + _padding.left,
+              8 + _padding.top,
+              4,
+              8 + _padding.bottom,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: _colorScheme.surfaceContainerLow,
+                borderRadius: const BorderRadius.all(Radius.circular(24)),
+                border: Border.all(
+                  color: _colorScheme.outlineVariant.withValues(
+                    alpha: isDark ? 0.22 : 0.34,
+                  ),
+                ),
+                boxShadow: level == AppMotionLevel.off
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: _colorScheme.shadow.withValues(
+                            alpha: isDark ? 0.24 : 0.08,
+                          ),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+              ),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(24)),
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeLeft: true,
+                  removeTop: true,
+                  removeBottom: true,
+                  child: _sideBar(),
                 ),
               ),
-              boxShadow: level == AppMotionLevel.off
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: _colorScheme.shadow.withValues(
-                          alpha: isDark ? 0.24 : 0.08,
-                        ),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
             ),
-            child: ClipRRect(
-              borderRadius: const BorderRadius.all(Radius.circular(24)),
-              child: MediaQuery.removePadding(
-                context: context,
-                removeLeft: true,
-                removeTop: true,
-                removeBottom: true,
-                child: _sideBar(),
-              ),
-            ),
-          ),
-        );
-      });
-      padding = .only(top: _padding.top, right: _padding.right);
-    }
+          );
+        }
+        padding = .only(top: _padding.top, right: _padding.right);
+      }
 
-    final mainLayout = MainLayout(
-      sideBar: sideBar,
-      bottomNav: bottomNav,
-      body: Padding(padding: padding, child: child),
-    );
+      return MainLayout(
+        sideBar: sideBar,
+        bottomNav: bottomNav,
+        body: Padding(padding: padding, child: pages),
+      );
+    });
     child = Material(
       child: Pref.enableGradientBg
           ? Stack(
-              children: [Positioned.fill(child: _gradientBg()), mainLayout],
+              children: [Positioned.fill(child: _gradientBg()), child],
             )
-          : mainLayout,
+          : child,
     );
 
     if (PlatformUtils.isMobile) {

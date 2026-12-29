@@ -74,9 +74,39 @@ class FloatingNavigationBar extends StatelessWidget {
         : null;
   }
 
+  double _computeSlotWidth(BuildContext context, ThemeData theme) {
+    final baseStyle =
+        labelTextStyle?.resolve({WidgetState.selected}) ??
+        theme.textTheme.labelMedium?.copyWith(fontSize: 12) ??
+        const TextStyle(fontSize: 12);
+    final textScaler = MediaQuery.textScalerOf(context).clamp(
+      maxScaleFactor: _kMaxLabelTextScaleFactor,
+    );
+    var maxLabelWidth = 0.0;
+    for (final dest in destinations) {
+      if (dest is FloatingNavigationDestination) {
+        final painter = TextPainter(
+          text: TextSpan(text: dest.label, style: baseStyle),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: textScaler,
+        )..layout();
+        if (painter.width > maxLabelWidth) {
+          maxLabelWidth = painter.width;
+        }
+      }
+    }
+    return math.max(_kIndicatorWidth, maxLabelWidth + 24.0).clamp(
+      _kIndicatorWidth,
+      136.0,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final defaults = _NavigationBarDefaultsM3(context);
+    final effectiveSlotWidth = _computeSlotWidth(context, theme);
 
     final navigationBarTheme = NavigationBarTheme.of(context);
     final effectiveLabelBehavior =
@@ -161,7 +191,7 @@ class FloatingNavigationBar extends StatelessWidget {
           return SizedBox(
             height: _kNavigationHeight,
             width:
-                destinations.length * _kIndicatorWidth +
+                destinations.length * effectiveSlotWidth +
                 2 * _kIndicatorPaddingInt,
             child: DecoratedBox(
               decoration: ShapeDecoration(
@@ -185,7 +215,7 @@ class FloatingNavigationBar extends StatelessWidget {
         }
 
         final naturalWidth =
-            destinations.length * _kIndicatorWidth +
+            destinations.length * effectiveSlotWidth +
             2 * _kIndicatorPaddingInt;
 
         return LayoutBuilder(

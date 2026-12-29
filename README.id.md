@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.1
+## Catatan perubahan: 2.6.x → 3.13.2
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -177,6 +177,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.12.5** — Ringkasan Video AI Terpadu (Opsi A): menggabungkan ringkasan resmi gratis Bilibili dan obrolan AI kustom ke satu tombol `AI` aktif secara bawaan dengan pengalih `BubbleSegmentedControl`, otomatis memakai ringkasan gratis jika API kustom belum diatur, menerjemahkan `summary`/`title`/`content` via `uiTx`, menambah lompat stempel waktu, salin/muat ulang, kartu panduan, serta menyatukan pengaturan (`promptRevision = 11` tetap).
 - **3.13.0** — Pembaruan ikon merek menyeluruh lintas platform (`C5-5D`): mengganti ikon menara lama dan `P` hijau dengan menara Babel spiral 5 lapis sabit putih murni di atas gradasi `#000000 → #3A6DA2` — ikon peluncur, vektor adaptif Android dan ikon notifikasi/Live Updates, layar splash Android/iOS, Windows `.ico`, ikon baki dan paket macOS/Linux, avatar «Semua» di Dinamika, halaman Tentang, lencana simpan, serta seluruh 45 README (`promptRevision = 11` dipertahankan).
 - **3.13.1** — Mengganti celah seukuran kartu “Terakhir dilihat di sini, ketuk untuk menyegarkan” di beranda menjadi pemisah gelembung horizontal tipis (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) dengan terjemahan `uiTx` reaktif dan pra-pemanasan, serta memperbarui 9 tangkapan layar demo EN/ZH/JA (`promptRevision = 11` dipertahankan).
+- **3.13.2** — Menambahkan rotasi warna otomatis berbasis spektrum (aktif default, berganti saat buka & kembali ke aplikasi, siklus 1–100 langkah, mode Tidak Pernah Berulang, dan reset titik awal dengan mengetuk ulang warna) serta menyatukan UI gelembung PiliBabel di tablet Android, Windows, dan Linux (tombol bulat kiri atas, bilah mengambang tengah berlebar dinamis, kisi 6 kolom, dan lipat/buka parabola dengan roda mouse; `promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

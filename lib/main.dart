@@ -21,6 +21,7 @@ import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
+import 'package:PiliPlus/services/theme_color_rotation_service.dart';
 import 'package:PiliPlus/services/ui_translate/glossary_update_service.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/calc_window_position.dart';
@@ -142,6 +143,9 @@ void main() async {
   // 调色板删过重复色，下标表变了：先把老用户存的下标迁移到新表，
   // 否则他们的主题色会静默变成另一个颜色（详见 migrateColorPalette 注释）。
   migrateColorPalette();
+  ThemeColorRotationService.instance
+    ..initOnColdStart()
+    ..attachLifecycleObserver();
   AppDesignConfig.initFromPref();
   await DevicePerfDetector.runFirstInstallCheckIfNeeded();
   ScaledWidgetsFlutterBinding.instance.scaleFactor = Pref.uiScale;
@@ -349,8 +353,13 @@ class MyApp extends StatelessWidget {
       (_light, _dark);
 
   static (ThemeData, ThemeData) getAllTheme() {
-    final dynamicColor = _light != null && _dark != null && Pref.dynamicColor;
-    late final brandColor = colorThemeTypes[Pref.customColor].color;
+    final dynamicColor =
+        _light != null &&
+        _dark != null &&
+        Pref.dynamicColor &&
+        !Pref.autoColorRotation;
+    late final brandColor = ThemeColorRotationService.instance
+        .effectiveSeedColor();
     late final variant = Pref.schemeVariant;
     return (
       ThemeUtils.lightTheme = ThemeUtils.getThemeData(
@@ -479,7 +488,7 @@ class MyApp extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              height: 30,
+              height: 24,
               child: DragToMoveArea(child: SizedBox.expand()),
             ),
           ],

@@ -1384,7 +1384,7 @@ abstract final class Pref {
 
   static bool get hideBottomBar => _setting.get(
     SettingBoxKey.hideBottomBar,
-    defaultValue: PlatformUtils.isMobile,
+    defaultValue: true,
   );
 
   static BarHideType get barHideType =>
@@ -1438,7 +1438,55 @@ abstract final class Pref {
 
   static bool get dynamicColor =>
       !Platform.isIOS &&
-      _setting.get(SettingBoxKey.dynamicColor, defaultValue: true);
+      _setting.get(SettingBoxKey.dynamicColor, defaultValue: false);
+
+  /// 色彩自動輪換：默認開啟（若舊用戶已顯式開啟了動態取色且未手動設置過
+  /// 本開關，則保持關閉以免覆蓋其既有選擇）。
+  static bool get autoColorRotation {
+    if (_setting.containsKey(SettingBoxKey.autoColorRotation)) {
+      return _setting.get(SettingBoxKey.autoColorRotation, defaultValue: true)
+          as bool;
+    }
+    if (!Platform.isIOS &&
+        _setting.get(SettingBoxKey.dynamicColor, defaultValue: false) == true) {
+      return false;
+    }
+    return true;
+  }
+
+  static int get autoColorRotationSteps {
+    final v = _setting.get(
+      SettingBoxKey.autoColorRotationSteps,
+      defaultValue: 50,
+    );
+    if (v is! int) return 50;
+    return v.clamp(1, 100);
+  }
+
+  static bool get autoColorRotationNeverRepeat => _setting.get(
+    SettingBoxKey.autoColorRotationNeverRepeat,
+    defaultValue: false,
+  );
+
+  static double? get autoColorRotationBaseHue {
+    final v = _setting.get(SettingBoxKey.autoColorRotationBaseHue);
+    if (v is num && v.isFinite) return v.toDouble();
+    return null;
+  }
+
+  static int get autoColorRotationStepIndex {
+    final v = _setting.get(
+      SettingBoxKey.autoColorRotationStepIndex,
+      defaultValue: 0,
+    );
+    if (v is! int || v < 0) return 0;
+    return v;
+  }
+
+  static bool get autoColorRotationInitialized => _setting.get(
+    SettingBoxKey.autoColorRotationInitialized,
+    defaultValue: false,
+  );
 
   static bool get enableSystemProxy =>
       _setting.get(SettingBoxKey.enableSystemProxy, defaultValue: false);

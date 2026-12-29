@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.1
+## Journal des modifications : 2.6.x → 3.13.2
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -177,6 +177,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.12.5** — Résumé vidéo IA unifié (Option A) : regroupe le résumé officiel gratuit de Bilibili et le chat IA OpenAI compatible sous un seul bouton `AI` actif par défaut avec sélecteur `BubbleSegmentedControl` (`Résumé officiel` / `Chat IA`), bascule automatiquement vers le résumé gratuit si aucune API personnalisée n'est configurée, traduit `summary`/`title`/`content` via `uiTx`, ajoute le saut par horodatage, la copie/actualisation, les cartes d'aide et unifie les paramètres (`promptRevision = 11` conservé).
 - **3.13.0** — Refonte complète de l'icône de marque (`C5-5D`) : remplace les anciennes icônes tour et `P` vert par une nouvelle tour de Babel spirale à 5 croissants blancs effilés sur le dégradé `#000000 → #3A6DA2` sur toutes les plateformes — lanceurs, vecteur adaptatif Android et icône monochrome de notification/Live Updates, écrans de démarrage Android/iOS, `.ico` Windows, icônes macOS/Linux, avatar « Tous » dans Dynamiques, page À propos, badge d'enregistrement et les 45 README (`promptRevision = 11` conservé).
 - **3.13.1** — Remplace l'espace d'une carte complète « Vu ici la dernière fois » du flux d'accueil par un fin séparateur bulle horizontal (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) avec traduction réactive `uiTx` et préchargement, et actualise les 9 captures de démonstration EN/ZH/JA (`promptRevision = 11` préservé).
+- **3.13.2** — Ajoute la rotation automatique des couleurs selon le spectre (activée par défaut, au démarrage et à la reprise, cycle de 1 à 100 pas, mode Sans répétition et réinitialisation par re-tap) et unifie l'interface bulle PiliBabel sur tablettes Android, Windows et Linux (bulles circulaires en haut à gauche, barre flottante centrée à largeur dynamique, grille 6 colonnes et pliage/dépliage parabolique à la molette; `promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

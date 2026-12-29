@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.1
+## Cronologia delle modifiche: 2.6.x → 3.13.2
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -177,6 +177,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.12.5** — Riepilogo video IA unificato (Opzione A): unisce il riepilogo ufficiale gratuito di Bilibili e la chat IA compatibile OpenAI in un unico pulsante `AI` attivo di default con selettore `BubbleSegmentedControl`, apre il riepilogo gratuito senza API personalizzata, traduce `summary`/`title`/`content` via `uiTx`, aggiunge salto temporale, copia/aggiorna, schede guida e unifica le impostazioni (`promptRevision = 11` preservato).
 - **3.13.0** — Rinnovamento completo dell'icona (`C5-5D`): sostituisce la vecchia torre e la `P` verde su tutte le piattaforme con una nuova Torre di Babele a spirale di 5 mezzelune bianche sul gradiente `#000000 → #3A6DA2` — icone launcher, vettore adattivo Android e icona notifiche/Live Updates, splash screen Android/iOS, `.ico` Windows, icone macOS/Linux, avatar «Tutti» in Dinamiche, pagina Info, badge di salvataggio e tutti i 45 README (`promptRevision = 11` preservato).
 - **3.13.1** — Sostituisce lo spazio grande quanto una scheda «Visto qui l'ultima volta» nella home con un sottile divisore a bolla orizzontale (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) con traduzione reattiva `uiTx` e precaricamento, e aggiorna tutti i 9 screenshot dimostrativi EN/ZH/JA (`promptRevision = 11` mantenuto).
+- **3.13.2** — Aggiunge la rotazione automatica del colore sullo spettro (attiva per impostazione predefinita, all'avvio e alla ripresa, ciclo di 1–100 passi, modalità Mai ripetere e reset dell'origine toccando di nuovo il colore) e unifica l'UI a bolle PiliBabel su tablet Android, Windows e Linux (pulsanti circolari in alto a sinistra, barra fluttuante centrale a larghezza dinamica, griglia a 6 colonne e chiusura/apertura parabolica con la rotella del mouse; `promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

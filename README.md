@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.1
+## Changelog: 2.6.x → 3.13.2
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.12.5** — Unified AI Video Summary (Option A): merges Bilibili's official free AI summary (`/x/web-interface/view/conclusion/get`) and custom OpenAI-compatible AI Chat into one default-on video `AI` entry with a smooth `BubbleSegmentedControl` mode switcher (`Official Summary` / `AI Chat`), auto-defaults to the free official summary when no custom API is configured, translates `summary`/`title`/`content` via `uiTx`, adds safe timestamp seeking, copy/refresh actions, onboarding cards for login and optional custom API setup, and consolidates Settings into one clear `AI Video Summary` entry (`promptRevision = 11` preserved).
 - **3.13.0** — Full brand icon overhaul (`C5-5D`): replaces the legacy tower and green `P` icons across every platform with a new pure-white, 5-tier sharp crescent-spiral Tower of Babel on the signature `#000000 → #3A6DA2` gradient — covering desktop/mobile launcher icons, Android adaptive vector & monochrome status-bar/Live Updates icon, Android/iOS splash screens, Windows `.ico`, macOS/Linux tray & package icons, in-app Dynamics "All" avatar, About page, Save/Share badge, and all 45 READMEs (`promptRevision = 11` preserved).
 - **3.13.1** — Replaces the home-feed full-card "Last seen here, tap to refresh" gap with a slim horizontal bubble divider (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) with reactive `uiTx` translation and prewarming, and updates all 9 showcase screenshots across EN/ZH/JA (`promptRevision = 11` preserved).
+- **3.13.2** — Adds spectrum-based Auto Color Rotation (default ON, cold launch & resume, 1–100 cycle steps, optional Never Repeat loop, and swatch re-tap origin reset) and unifies the wide-screen PiliBabel UI across Android tablets, Windows, and Linux with top-row circular action bubbles, a centered dynamic-width bottom floating bubble bar, 6-column feeds, and desktop mouse-wheel parabolic hide/expand (`promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

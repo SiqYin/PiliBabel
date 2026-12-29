@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:PiliPlus/common/design/design.dart';
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/services/ui_translate/onboarding.dart';
 import 'package:PiliPlus/services/ui_translate/outage_guard.dart';
@@ -317,8 +318,37 @@ class MainController extends GetxController
     }
   }
 
+  static const Duration desktopScrollIdleDuration = Duration(milliseconds: 350);
+  Timer? _desktopScrollIdleTimer;
+
+  /// 桌面端滑鼠滾輪活動（上滑或下滑均觸發）：
+  /// 立即沿拋物線收起懸浮底欄，停止滾動 `desktopScrollIdleDuration` 後再沿拋物線展開。
+  void onDesktopScrollActivity() {
+    if (!hideBottomBar || !useBottomNav) return;
+    showBottomBar?.value = false;
+    barOffset?.value = Style.topBarHeight;
+    _desktopScrollIdleTimer?.cancel();
+    _desktopScrollIdleTimer = Timer(
+      desktopScrollIdleDuration,
+      _expandBottomBarAfterDesktopIdle,
+    );
+  }
+
+  void _expandBottomBarAfterDesktopIdle() {
+    _desktopScrollIdleTimer = null;
+    if (isClosed) return;
+    showBottomBar?.value = true;
+    barOffset?.value = 0.0;
+  }
+
   void setIndex(int value) {
     feedBack();
+    _desktopScrollIdleTimer?.cancel();
+    _desktopScrollIdleTimer = null;
+    if (hideBottomBar) {
+      showBottomBar?.value = true;
+      barOffset?.value = 0.0;
+    }
 
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
@@ -433,6 +463,8 @@ class MainController extends GetxController
 
   @override
   void onClose() {
+    _desktopScrollIdleTimer?.cancel();
+    _desktopScrollIdleTimer = null;
     barOffset?.close();
     controller.dispose();
     super.onClose();

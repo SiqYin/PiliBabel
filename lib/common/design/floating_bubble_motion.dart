@@ -246,8 +246,7 @@ class _FloatingBubbleHideAnimatorState extends State<FloatingBubbleHideAnimator>
     if (!mounted) return;
     final target = hidden ? 1.0 : 0.0;
     if (_targetHidden == hidden &&
-        (_controller.value - target).abs() < 0.001 &&
-        !_controller.isAnimating) {
+        (_controller.isAnimating || (_controller.value - target).abs() < 0.001)) {
       return;
     }
     _targetHidden = hidden;

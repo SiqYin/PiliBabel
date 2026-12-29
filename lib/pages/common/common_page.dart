@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
+import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,12 @@ abstract class CommonPageState<T extends StatefulWidget> extends State<T> {
   }
 
   Widget onBuild(Widget child) {
+    if (PlatformUtils.isDesktop && (_barOffset != null || _showBottomBar != null)) {
+      return NotificationListener<ScrollNotification>(
+        onNotification: onNotificationDesktop,
+        child: child,
+      );
+    }
     if (_barOffset != null) {
       return NotificationListener<ScrollNotification>(
         onNotification: onNotificationType2,
@@ -37,6 +44,20 @@ abstract class CommonPageState<T extends StatefulWidget> extends State<T> {
       );
     }
     return child;
+  }
+
+  /// 桌面端滑鼠滾輪監聽：無論上滑或下滑，只要產生縱向滾動位移即通知底欄拋物線收合，
+  /// 停止滾動後再由 `MainController` 定時展開；不更動頂欄偏移以避免跳動。
+  bool onNotificationDesktop(ScrollNotification notification) {
+    if (!_mainController.useBottomNav) return false;
+    if (notification.metrics.axis == .horizontal) return false;
+    if (notification is ScrollUpdateNotification) {
+      final delta = notification.scrollDelta?.abs() ?? 0.0;
+      if (delta > 0.5) {
+        _mainController.onDesktopScrollActivity();
+      }
+    }
+    return false;
   }
 
   bool onNotificationType1(UserScrollNotification notification) {
@@ -67,6 +88,10 @@ abstract class CommonPageState<T extends StatefulWidget> extends State<T> {
 
     final metrics = notification.metrics;
     if (metrics.axis == .horizontal) return false;
+
+    if (PlatformUtils.isDesktop) {
+      return onNotificationDesktop(notification);
+    }
 
     if (notification is ScrollUpdateNotification) {
       if (notification.dragDetails == null) return false;

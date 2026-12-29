@@ -11,10 +11,12 @@ import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
+import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:window_manager/window_manager.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.preview = false});
@@ -31,8 +33,13 @@ class _HomePageState extends CommonPageState<HomePage>
   final _homeController = Get.putOrFind(HomeController.new);
   final _mainController = Get.find<MainController>();
 
+  bool get _useWideUnifiedTopBar =>
+      AppDesignConfig.isExpressive &&
+      _mainController.useBottomNav &&
+      MediaQuery.sizeOf(context).width >= 600;
+
   @override
-  bool get needsCorrection => _homeController.hideTopBar;
+  bool get needsCorrection => _homeController.hideTopBar && !_useWideUnifiedTopBar;
 
   @override
   bool get wantKeepAlive => true;
@@ -43,49 +50,189 @@ class _HomePageState extends CommonPageState<HomePage>
     _colorScheme = ColorScheme.of(context);
   }
 
+  Widget _buildBubbleTabBar({EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(12, 4, 12, 4)}) {
+    if (_homeController.tabs.length <= 1) {
+      return const SizedBox(height: 6);
+    }
+    return BubbleTabBar(
+      controller: _homeController.tabController,
+      height: 38,
+      margin: margin,
+      isScrollable: true,
+      tabAlignment: TabAlignment.center,
+      tabs: _homeController.tabs
+          .map(
+            (e) => Obx(() {
+              UiTranslateService.to.revision.value;
+              return Tab(text: UiTranslateService.txTight(e.label));
+            }),
+          )
+          .toList(),
+      onTap: (_) {
+        feedBack();
+        if (!_homeController.tabController.indexIsChanging) {
+          if (Pref.enableCurrentPageRefresh) {
+            _homeController.toTopAndRefresh();
+          } else {
+            _homeController.animateToTop();
+          }
+        }
+      },
+    );
+  }
+
+  Widget _circleBubbleShell({required Widget child}) {
+    final isDark = _colorScheme.brightness == Brightness.dark;
+    return PressableScale(
+      pressedScale: 0.92,
+      enableHoverLift: false,
+      child: Container(
+        width: 38,
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: _colorScheme.surfaceContainerHigh,
+          border: Border.all(
+            color: _colorScheme.outlineVariant.withValues(
+              alpha: isDark ? 0.24 : 0.36,
+            ),
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+
+  Widget _wideUnifiedTopRow() {
+    final useHero =
+        !widget.preview &&
+        AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off;
+    final showCloseBtn = PlatformUtils.isDesktop && !Pref.showWindowTitleBar;
+    final searchBtn = _circleBubbleShell(
+      child: IconButton(
+        key: const ValueKey('wide_home_search_button'),
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+        tooltip: uiTx('搜索'),
+        onPressed: () => Get.toNamed(
+          '/search',
+          parameters: _homeController.enableSearchWord
+              ? {'hintText': _homeController.defaultSearch.value}
+              : null,
+          arguments: useHero ? const {'heroSearchBar': true} : null,
+        ),
+        icon: Icon(
+          Icons.search_outlined,
+          size: 20,
+          color: _colorScheme.onSurface,
+        ),
+      ),
+    );
+
+    final row = Row(
+      children: [
+        // 左側三個獨立圓形氣泡小按鈕：頭像 / 消息 / 搜索
+        KeyedSubtree(
+          key: const ValueKey('wide_home_avatar_button'),
+          child: _circleBubbleShell(
+            child: userAvatar(
+              colorScheme: _colorScheme,
+              mainController: _mainController,
+            ),
+          ),
+        ),
+        Obx(() {
+          if (!_mainController.accountService.isLogin.value) {
+            return const SizedBox.shrink();
+          }
+          return Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: KeyedSubtree(
+              key: const ValueKey('wide_home_msg_button'),
+              child: _circleBubbleShell(
+                child: msgBadge(_mainController),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(width: 8),
+        useHero
+            ? Hero(
+                tag: AppShapes.homeSearchBarHeroTag,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: searchBtn,
+                ),
+              )
+            : searchBtn,
+        const SizedBox(width: 12),
+        Expanded(
+          child: showCloseBtn
+              ? Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    const Positioned.fill(
+                      child: DragToMoveArea(child: SizedBox.expand()),
+                    ),
+                    Align(
+                      alignment: Alignment.center,
+                      child: _buildBubbleTabBar(margin: EdgeInsets.zero),
+                    ),
+                  ],
+                )
+              : Align(
+                  alignment: Alignment.center,
+                  child: _buildBubbleTabBar(margin: EdgeInsets.zero),
+                ),
+        ),
+        if (showCloseBtn) ...[
+          const SizedBox(width: 12),
+          _circleBubbleShell(
+            child: IconButton(
+              key: const ValueKey('wide_home_close_button'),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+              tooltip: uiTx('关闭窗口'),
+              onPressed: windowManager.close,
+              icon: Icon(
+                Icons.close_rounded,
+                size: 19,
+                color: _colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+
+    return Padding(
+      key: const ValueKey('wide_unified_top_row'),
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+      child: SizedBox(height: 38, child: row),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    Widget tabBar;
-    if (_homeController.tabs.length > 1) {
-      tabBar = BubbleTabBar(
-        controller: _homeController.tabController,
-        height: 38,
-        margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-        isScrollable: true,
-        tabAlignment: TabAlignment.center,
-        tabs: _homeController.tabs
-            .map(
-              (e) => Obx(() {
-                UiTranslateService.to.revision.value;
-                return Tab(text: UiTranslateService.txTight(e.label));
-              }),
-            )
-            .toList(),
-        onTap: (_) {
-          feedBack();
-          if (!_homeController.tabController.indexIsChanging) {
-            if (Pref.enableCurrentPageRefresh) {
-              _homeController.toTopAndRefresh();
-            } else {
-              _homeController.animateToTop();
-            }
-          }
-        },
-      );
-    } else {
-      tabBar = const SizedBox(height: 6);
-    }
     return HomePreviewScope(
       enabled: widget.preview,
       child: Column(
         children: [
-          Obx(
-            () => _mainController.useBottomNav
-                ? customAppBar()
-                : const SizedBox.shrink(),
-          ),
-          tabBar,
+          Obx(() {
+            AppDesignConfig.style.value;
+            if (_useWideUnifiedTopBar) {
+              return _wideUnifiedTopRow();
+            }
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_mainController.useBottomNav) customAppBar(),
+                _buildBubbleTabBar(),
+              ],
+            );
+          }),
           Expanded(
             child: onBuild(
               tabBarView(

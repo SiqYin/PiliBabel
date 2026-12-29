@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.1
+## Historial de cambios: 2.6.x → 3.13.2
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -177,6 +177,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.12.5** — Resumen de vídeo IA unificado (Opción A): une el resumen oficial gratuito de Bilibili y el chat IA compatible con OpenAI en una sola entrada `AI` activa por defecto con selector `BubbleSegmentedControl` (`Resumen oficial` / `Chat IA`), usa por defecto el resumen gratuito si no hay API propia, traduce `summary`/`title`/`content` con `uiTx`, añade salto por marcas de tiempo, copiar/actualizar, tarjetas de ayuda y unifica Ajustes (`promptRevision = 11` preservado).
 - **3.13.0** — Renovación total del icono de marca (`C5-5D`): sustituye la torre clásica y la `P` verde por una nueva torre de Babel en espiral de 5 crecientes blancos sobre el degradado `#000000 → #3A6DA2` en todas las plataformas: lanzadores, vector adaptativo de Android e icono de notificaciones/Live Updates, pantallas de inicio Android/iOS, `.ico` de Windows, iconos de bandeja y paquete macOS/Linux, avatar «Todos» en Dinámica, Acerca de, insignia de guardado y los 45 README (`promptRevision = 11` conservado).
 - **3.13.1** — Sustituye el hueco de tamaño de tarjeta «Visto aquí la última vez» en la portada por un fino separador de burbuja horizontal (`RcmdLastSeenDivider` con `SliverMainAxisGroup`) con traducción reactiva `uiTx` y precarga, y actualiza las 9 capturas de muestra EN/ZH/JA (`promptRevision = 11` preservado).
+- **3.13.2** — Añade rotación automática de color según el espectro (activada por defecto, al iniciar y reanudar, ciclo de 1 a 100 pasos, modo Sin repetir y reinicio de origen al volver a pulsar) y unifica la interfaz de burbujas PiliBabel en tabletas Android, Windows y Linux (botones circulares arriba a la izquierda, barra flotante centrada de ancho dinámico, cuadrícula de 6 columnas y plegado/desplegado parabólico con la rueda del ratón; `promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

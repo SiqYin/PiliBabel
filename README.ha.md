@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.1
+## Tarihin canje-canje: 2.6.x → 3.13.2
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -177,6 +177,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.12.5** — Haɗaɗɗen Taƙaitaccen Bidiyon AI (Zaɓi A): ya haɗa taƙaitaccen Bilibili na kyauta da tattaunawar AI ta musamman a maɓallin `AI` guda ɗaya mai aiki da `BubbleSegmentedControl`, yana buɗe taƙaitaccen kyauta ba tare da API ba, yana fassara `summary`/`title`/`content` ta `uiTx`, ya ƙara tsalle da lokaci, kwafi/sabuntawa, katunan jagora da haɗaɗɗen saituna (`promptRevision = 11` yana nan).
 - **3.13.0** — Sabunta alamar tambari gaba ɗaya a kowane dandamali (`C5-5D`): an maye gurbin tsohon hasumiya da koren `P` da sabuwar hasumiyar Babila mai lanƙwasa 5 fari ƙal kan `#000000 → #3A6DA2` — alamomin launcher, Android adaptive vector da alamar sanarwa/Live Updates, allon farawa na Android/iOS, Windows `.ico`, tray da fakitin macOS/Linux, hoton «Duka» a Dynamics, shafin Game da, alamar ajiyewa da duka README 45 (`promptRevision = 11` an kiyaye).
 - **3.13.1** — Ya maye gurbin sararin katin “An daina gani a nan” a shafin farko da ɗan siririn layin raba kumfa a kwance (`RcmdLastSeenDivider` ta `SliverMainAxisGroup`) mai fassarar `uiTx` kai-tsaye da shirye-shirye, kuma ya sabunta hotunan nuni guda 9 na EN/ZH/JA (`promptRevision = 11` an kiyaye).
+- **3.13.2** — An ƙara juyawar launi ta atomatik bisa bakan launi (a kunne tun farko, lokacin buɗewa da dawowa, matakai 1–100, yanayin Rashin Maimaitawa da sake saita asali ta sake danna launi) kuma an haɗa tsarin UI kumfa na PiliBabel a allunan Android, Windows da Linux (maɓallan zagaye a saman hagu, mashigin kumfa na tsakiya mai faɗi mai daidaitawa, ginshiƙai 6 da naɗewa/buɗewa da wheel ɗin linzamin kwamfuta; `promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

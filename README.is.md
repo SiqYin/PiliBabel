@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.1
+## Breytingaskrá: 2.6.x → 3.13.2
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -177,6 +177,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.12.5** — Sameinuð AI-myndbandssamantekt (Valkostur A): sameinar ókeypis opinbera Bilibili-samantekt og sérsniðið OpenAI-samhæft AI-spjall undir einum sjálfgefnum `AI`-hnappi með `BubbleSegmentedControl`, opnar ókeypis samantekt án API, þýðir `summary`/`title`/`content` með `uiTx`, bætir við tímastimpilshoppi, afritun/endurnýjun, leiðbeiningakortum og sameinar stillingar (`promptRevision = 11` varðveitt).
 - **3.13.0** — Heildarendurnýjun merkis á öllum kerfum (`C5-5D`): skiptir gamla turninum og græna `P` út fyrir hreinan hvítan 5-laga spíral Babýlonturn á `#000000 → #3A6DA2` litastiguli — forritatákn, Android aðlögunarvigur og tilkynninga-/Live Updates-tákn, ræsiskjáir Android/iOS, Windows `.ico`, macOS/Linux bakka- og pakkatákn, „Allt“-mynd í Dynamics, Um-síða, vistunarmerki og öll 45 README (`promptRevision = 11` varðveitt).
 - **3.13.1** — Skiptir kortastóra bilinu „Síðast séð hér“ á forsíðunni út fyrir þunnan láréttan kúlu-aðskilnað (`RcmdLastSeenDivider` með `SliverMainAxisGroup`) með viðbragðshraðri `uiTx`-þýðingu og forhitun, auk þess að uppfæra allar 9 skjámyndir fyrir EN/ZH/JA (`promptRevision = 11` varðveitt).
+- **3.13.2** — Bætir við sjálfvirkum litabreytingum á litrófi (sjálfgefið á, við ræsingu og endurkomu, 1–100 skref, „Endurtaka aldrei“ stilling og endurstilling upphafslits) og sameinar PiliBabel-kúluviðmót á Android spjaldtölvum, Windows og Linux (hringlaga hnappar efst til vinstri, miðjuð fljótandi stikla með breytilegri breidd, 6 dálkar og fleygboga samdráttur/opnun við músarhjól; `promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 
