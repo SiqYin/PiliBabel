@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.2
+## Senarai perubahan: 2.6.x → 3.13.3
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.0** — Penjenamaan semula ikon penuh merentas platform (`C5-5D`): menggantikan ikon menara lama dan `P` hijau dengan menara Babel lingkaran 5 lapisan sabit putih tulen di atas kecerunan `#000000 → #3A6DA2` — ikon pelancar, vektor adaptif Android dan ikon pemberitahuan/Live Updates, skrin mula Android/iOS, Windows `.ico`, ikon dulang dan pakej macOS/Linux, avatar «Semua» dalam Dinamik, halaman Perihal, lencana simpan dan kesemua 45 README (`promptRevision = 11` dikekalkan).
 - **3.13.1** — Menggantikan ruang bersaiz kad “Kali terakhir dilihat di sini, ketik untuk muat semula” di suapan utama kepada pemisah gelembung mendatar nipis (`RcmdLastSeenDivider` melalui `SliverMainAxisGroup`) dengan terjemahan `uiTx` reaktif dan prapemanasan, serta mengemas kini 9 tangkapan skrin demo EN/ZH/JA (`promptRevision = 11` dikekalkan).
 - **3.13.2** — Menambah putaran warna automatik berasaskan spektrum (aktif lalai, bertukar semasa mula & kembali, kitaran 1–100 langkah, mod Tidak Berulang dan tetapan semula titik mula dengan menekan semula warna) serta menyatukan UI gelembung PiliBabel pada tablet Android, Windows dan Linux (butang bulat atas kiri, bar terapung tengah berlebar dinamik, grid 6 lajur dan tutup/buka parabola dengan roda tetikus; `promptRevision = 11` dikekalkan).
+- **3.13.3** — Membetulkan kedudukan butang bulat atas kiri dan menengahkan loceng pemberitahuan pada tablet Android, Windows dan Linux; mempercepat muatan awal utama melalui guna semula prefetch, muatan selari skrin lebar dan permulaan WebView2 tertunda; melancarkan animasi serentak serta pertukaran warna dinamik/putaran (`AppTransitionScheduler`, `RepaintBoundary`); dan mempercepat terjemahan sari kata serta danmaku dengan lorong pantas `2B`, mikro-blok 8 baris, pemulihan JSON separa dan kolam interaktif (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

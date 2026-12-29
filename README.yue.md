@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 
 <br/>
 
-## 更新紀錄：2.6.x → 3.13.2
+## 更新紀錄：2.6.x → 3.13.3
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -178,6 +178,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 - **3.13.0** — 全平台品牌圖示全面換新（`C5-5D`）：用全新純白五層銳鋒新月螺旋巴別塔，保留 `#000000 → #3A6DA2` 黑藍漸層，全面替換舊版塔仔同綠色 `P` 舊標——涵蓋各端桌面圖示、Android 自適應矢量同狀態列／靈動島通知圖示、Android／iOS 啟動頁、Windows `.ico`、macOS／Linux 托盤同安裝包、動態頁左上角「全部」頭像、關於頁、分享角標同埋全部 45 語 README（`promptRevision = 11` 保留快取）。
 - **3.13.1** — 首頁推薦流「上次看到這裡，點擊刷新」改成橫向幼細膠囊氣泡分隔條（`RcmdLastSeenDivider`／`SliverMainAxisGroup`），並接入即時響應 `uiTx` 翻譯同預熱；同時換新全部 9 張英文／中文／日文示範截圖（`promptRevision = 11` 保留快取）。
 - **3.13.2** — 新增光譜「色彩自動輪換」（預設開啟、冷啟動同背景返嚟自動換色、1–100 步循環、「永不重複」開關同色塊重按重設起點），並統一 Android 平板、Windows 同 Linux 寬螢幕 PiliBabel 新版氣泡介面（頂列左邊圓形按鈕組、底部置中動態闊度懸浮氣泡、6 列影片流，以及桌面滑鼠滾輪拋物線收埋／停滾展開；`promptRevision = 11` 保留快取）。
+- **3.13.3** — 修正 Android 平板、Windows 同 Linux 寬螢幕左上角圓形按鈕組位置同消息鐘仔置中；加速平板同桌面冷啟動首頁載入（預取接續、寬螢幕首頁並行拉取、Windows WebView2 延遲初始化）；優化「動態取色／色彩自動輪換」切換同全 App 多動畫聯動流暢度（`AppTransitionScheduler`、`RepaintBoundary`）；並為字幕同彈幕加入 5 項翻譯提速（`2B` 快車道、8 句微塊、局部 JSON 救援同互動連接池，`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

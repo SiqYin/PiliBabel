@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
@@ -61,24 +63,27 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   }
 
   Future<void> switchChange([bool? value]) async {
-    val = value ?? !val;
+    var next = value ?? !val;
 
-    if (widget.setKey == SettingBoxKey.badCertificateCallback && val) {
-      val = await showConfirmDialog(
+    if (widget.setKey == SettingBoxKey.badCertificateCallback && next) {
+      next = await showConfirmDialog(
         context: context,
         title: Text(uiTx('确定禁用 SSL 证书验证？')),
         content: Text(uiTx('禁用容易受到中间人攻击')),
       );
     }
 
-    await GStorage.setting.put(widget.setKey, val);
+    val = next;
+    // 樂觀更新：首幀立即切換開關視覺態，不讓磁碟寫入或外層回調阻塞滑動動畫。
+    if (mounted) {
+      setState(() {});
+    }
+
+    unawaited(GStorage.setting.put(widget.setKey, val));
 
     widget.onChanged?.call(val);
     if (widget.needReboot) {
       SmartDialog.showToast(uiTx('重启生效'));
-    }
-    if (mounted) {
-      setState(() {});
     }
   }
 
@@ -96,12 +101,14 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
       color: theme.colorScheme.outline,
     );
 
-    final switchBtn = Transform.scale(
-      scale: 0.8,
-      alignment: .centerRight,
-      child: Switch(
-        value: val,
-        onChanged: switchChange,
+    final switchBtn = RepaintBoundary(
+      child: Transform.scale(
+        scale: 0.8,
+        alignment: .centerRight,
+        child: Switch(
+          value: val,
+          onChanged: switchChange,
+        ),
       ),
     );
 

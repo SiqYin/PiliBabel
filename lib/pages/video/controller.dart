@@ -3166,6 +3166,7 @@ class VideoDetailController extends GetxController
         createJob: (onUpdate, priority) => SubtitleTranslationJob(
           cues: cues,
           chunkSize: _subtitleChunkSizeForVideo,
+          initialChunkSize: 8,
           concurrency: proxyPool.workerCount,
           contextOverlap: _subtitleContextOverlapForVideo,
           targetLanguage: target,
@@ -3179,9 +3180,19 @@ class VideoDetailController extends GetxController
             if (Pref.uiTranslateLang != target) {
               throw StateError('Subtitle language changed');
             }
+            final isPlayback =
+                priority.value == SubtitleTranslationPriority.playback;
+            final isMicroFirst = isPlayback && lines.length <= 8;
             final translated = await SubtitleTranslateService.translateChunk(
               lines,
               contextHint: _currentVideoTitle(),
+              fastLane: isPlayback,
+              pool: isMicroFirst
+                  ? AiStreamPool.interactive
+                  : AiStreamPool.background,
+              receiveTimeout: isMicroFirst
+                  ? const Duration(seconds: 12)
+                  : const Duration(seconds: 15),
             );
             if (Pref.uiTranslateLang != target) {
               throw StateError('Subtitle language changed');
@@ -3192,6 +3203,9 @@ class VideoDetailController extends GetxController
             if (Pref.uiTranslateLang != target) {
               throw StateError('Subtitle language changed');
             }
+            final isPlayback =
+                priority.value == SubtitleTranslationPriority.playback;
+            final isMicroFirst = isPlayback && lines.length <= 8;
             final translated = await proxyPool.run(
               (proxy) async {
                 try {
@@ -3200,6 +3214,13 @@ class VideoDetailController extends GetxController
                     contextLines: context,
                     contextHint: _currentVideoTitle(),
                     proxy: proxy,
+                    fastLane: isPlayback,
+                    pool: isMicroFirst
+                        ? AiStreamPool.interactive
+                        : AiStreamPool.background,
+                    receiveTimeout: isMicroFirst
+                        ? const Duration(seconds: 12)
+                        : const Duration(seconds: 15),
                   );
                 } on AiApiException catch (error) {
                   if (proxy != null &&

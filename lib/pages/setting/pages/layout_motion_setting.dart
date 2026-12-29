@@ -1,4 +1,4 @@
-import 'dart:async' show Timer, unawaited;
+import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/design/design.dart';
@@ -34,27 +34,17 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
   bool _enableLiveUpdates = true;
   int _previewTab = 0;
   int _previewTapCount = 0;
-  Timer? _themeApplyTimer;
-  bool _pendingThemeApply = false;
-
   @override
   void dispose() {
-    _themeApplyTimer?.cancel();
-    if (_pendingThemeApply) {
-      _pendingThemeApply = false;
-      AppDesignConfig.applyTheme();
-    }
+    AppTransitionScheduler.flushAll();
     super.dispose();
   }
 
   void _onStyleChanged(AppUiStyle value) {
     unawaited(AppDesignConfig.setStyle(value, notifyTheme: false));
-    _themeApplyTimer?.cancel();
-    _pendingThemeApply = true;
-    _themeApplyTimer = Timer(const Duration(milliseconds: 300), () {
-      _pendingThemeApply = false;
-      AppDesignConfig.applyTheme();
-    });
+    AppTransitionScheduler.scheduleThemeUpdate(
+      delay: const Duration(milliseconds: 300),
+    );
   }
 
   @override
@@ -206,8 +196,9 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
               opacity: isExpressive ? 1.0 : 0.55,
               duration: const Duration(milliseconds: 220),
               curve: AppMotion.emphasized,
-              child: IgnorePointer(
-                ignoring: !isExpressive,
+              child: RepaintBoundary(
+                child: IgnorePointer(
+                  ignoring: !isExpressive,
                 child: _SectionCard(
                   colorScheme: colorScheme,
                   isDark: isDark,
@@ -301,6 +292,7 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
                   ),
                 ),
               ),
+              ),
             ),
             const SizedBox(height: 14),
 
@@ -382,20 +374,24 @@ class _SectionCard extends StatelessWidget {
         : BorderSide.none;
     final radius = AppDesignConfig.isExpressive ? 24.0 : 12.0;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 240),
-      curve: AppMotion.emphasized,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.all(Radius.circular(radius)),
-        border: Border.fromBorderSide(side),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: child,
+    return RepaintBoundary(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 240),
+        curve: AppMotion.emphasized,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.all(Radius.circular(radius)),
+          border: Border.fromBorderSide(side),
+        ),
+        child: RepaintBoundary(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: child,
+            ),
+          ),
         ),
       ),
     );

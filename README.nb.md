@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.2
+## Endringslogg: 2.6.x → 3.13.3
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.13.0** — Fullstendig fornyelse av merkeikonet på alle plattformer (`C5-5D`): erstatter det gamle tårnet og grønne `P` med et rent hvitt 5-lags spiralformet Babel-tårn på `#000000 → #3A6DA2`-gradient — oppstartsikoner, adaptiv Android-vektor og varslings-/Live Updates-ikon, Android-/iOS-startskjermer, Windows `.ico`, macOS-/Linux-systemkurv og pakker, «Alle»-avatar i Dynamikk, Om-siden, lagringsmerke og alle 45 README-ene (`promptRevision = 11` bevart).
 - **3.13.1** — Erstatter det kortstore mellomrommet «Sist sett her» i startstrømmen med en tynn horisontal bobleskillelinje (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) med reaktiv `uiTx`-oversettelse og forhåndslasting, og oppdaterer alle 9 demoskjermbilder for EN/ZH/JA (`promptRevision = 11` bevart).
 - **3.13.2** — Legger til spektrumbasert automatisk fargerotasjon (på som standard, ved oppstart og gjenopptakelse, 1–100 trinn, modus «Gjenta aldri» og tilbakestilling ved å trykke på nytt) og forener PiliBabel-boble-UI på Android-nettbrett, Windows og Linux (runde knapper øverst til venstre, sentrert flytende linje med dynamisk bredde, 6 kolonner og parabolsk skjul/utvidelse med musehjulet; `promptRevision = 11` bevart).
+- **3.13.3** — Retter plasseringen av de runde knappene øverst til venstre og sentrerer varslingsbjellen på Android-nettbrett, Windows og Linux; gir raskere kaldstart av feeden (gjenbruk av forhåndshenting, parallell bredskjermlasting, utsatt WebView2-init); jevner ut samtidige animasjoner og veksling mellom dynamisk farge/rotasjon (`AppTransitionScheduler`, `RepaintBoundary`); og øker hastigheten på teksting og danmaku (`2B`-hurtigfelt, 8-linjers mikroblokker, delvis JSON-redning og interaktiv pool; `promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

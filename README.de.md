@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.2
+## Änderungsverlauf: 2.6.x → 3.13.3
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.0** — Vollständige Erneuerung des Markenicons (`C5-5D`): Ersetzt den alten Turm und das grüne `P` plattformübergreifend durch einen reinweißen, 5-stufigen Spiralturm von Babel auf dem `#000000 → #3A6DA2`-Verlauf — inklusive App-Launcher-Icons, adaptivem Android-Vektor und Benachrichtigungs-/Live-Updates-Icon, Android-/iOS-Startbildschirmen, Windows-`.ico`, macOS-/Linux-Tray- und Paketicons, „Alle“-Avatar in Dynamik, Über-Seite, Speicher-Badge und allen 45 READMEs (`promptRevision = 11` bleibt erhalten).
 - **3.13.1** — Ersetzt die kartenfüllende „Zuletzt hier gesehen“-Lücke im Startseiten-Feed durch eine schmale horizontale Blasen-Trennlinie (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) mit reaktiver `uiTx`-Übersetzung und Vorab-Cache sowie aktualisiert alle 9 Demo-Screenshots für EN/ZH/JA (`promptRevision = 11` erhalten).
 - **3.13.2** — Fügt die spektrumbasierte automatische Farbrotation hinzu (standardmäßig aktiv, bei Kaltstart & Rückkehr, 1–100 Schritte, optional „Nie wiederholen“, Ursprung per erneutem Tippen zurücksetzen) und vereinheitlicht die PiliBabel-Blasenoberfläche auf Android-Tablets, Windows und Linux (runde Aktionsblasen oben links, zentrierte schwebende Leiste mit dynamischer Breite, 6 Spalten, parabolisches Ein-/Ausklappen per Mausrad; `promptRevision = 11` erhalten).
+- **3.13.3** — Korrigiert die Position der runden Buttons oben links und zentriert die Benachrichtigungsglocke auf Android-Tablets, Windows und Linux; beschleunigt den Kaltstart-Feed (Prefetch-Wiederverwendung, paralleler Breitbild-Abruf, verzögertes WebView2-Init); glättet gleichzeitige Mehrfach-Animationen und Farbwechsel (`AppTransitionScheduler`, `RepaintBoundary`); und beschleunigt Untertitel- & Danmaku-Übersetzung per `2B`-Fast-Lane, 8-Zeilen-Mikroblöcken, partieller JSON-Rettung und interaktivem Verbindungspool (`promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

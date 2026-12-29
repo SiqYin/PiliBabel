@@ -203,19 +203,20 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
                 _dragIndex = -1;
               });
             },
-            child: Container(
-              height: effectiveHeight,
-              padding: EdgeInsets.all(widget.padding),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHigh,
-                borderRadius: AppShapes.pillBorderRadius,
-                border: Border.all(
-                  color: colorScheme.outlineVariant.withValues(
-                    alpha: isDark ? 0.2 : 0.35,
+            child: RepaintBoundary(
+              child: Container(
+                height: effectiveHeight,
+                padding: EdgeInsets.all(widget.padding),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHigh,
+                  borderRadius: AppShapes.pillBorderRadius,
+                  border: Border.all(
+                    color: colorScheme.outlineVariant.withValues(
+                      alpha: isDark ? 0.2 : 0.35,
+                    ),
                   ),
                 ),
-              ),
-              child: Stack(
+                child: Stack(
                 children: [
                   TweenAnimationBuilder<double>(
                     tween: Tween<double>(end: visualIndex.toDouble()),
@@ -266,6 +267,7 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
                     ],
                   ),
                 ],
+              ),
               ),
             ),
           ),

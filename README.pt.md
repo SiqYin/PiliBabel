@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.2
+## Histórico de alterações: 2.6.x → 3.13.3
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.0** — Renovação completa do ícone da marca (`C5-5D`): substitui os ícones antigos da torre e do `P` verde por uma nova Torre de Babel em espiral de 5 crescentes brancos sobre o gradiente `#000000 → #3A6DA2` em todas as plataformas — inicializadores, vetor adaptativo Android e ícone de notificações/Live Updates, telas de abertura Android/iOS, `.ico` Windows, ícones macOS/Linux, avatar «Todos» em Dinâmicas, Sobre, selo de salvamento e todos os 45 READMEs (`promptRevision = 11` preservado).
 - **3.13.1** — Substitui o espaço do tamanho de um cartão de «Visto aqui pela última vez» no feed inicial por um fino separador em bolha horizontal (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) com tradução reativa `uiTx` e pré-carregamento, e atualiza as 9 capturas de demonstração EN/ZH/JA (`promptRevision = 11` preservado).
 - **3.13.2** — Adiciona rotação automática de cor pelo espectro (ativa por padrão, ao abrir e retomar, ciclo de 1 a 100 passos, modo Nunca repetir e redefinição da origem ao tocar novamente) e unifica a UI de bolhas PiliBabel em tablets Android, Windows e Linux (botões circulares no topo à esquerda, barra flutuante centralizada com largura dinâmica, grade de 6 colunas e recolhimento/expansão parabólica com a roda do mouse; `promptRevision = 11` preservado).
+- **3.13.3** — Corrige a posição dos botões circulares no topo à esquerda e centraliza o sino de notificações em tablets Android, Windows e Linux; acelera o carregamento inicial do feed (reúso de pré-busca, carregamento paralelo em tela larga, inicialização adiada do WebView2); suaviza animações simultâneas e a alternância entre cor dinâmica e rotação (`AppTransitionScheduler`, `RepaintBoundary`); e acelera legendas e danmaku com via rápida `2B`, microblocos de 8 falas, resgate JSON parcial e pool interativo (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

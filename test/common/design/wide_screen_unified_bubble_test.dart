@@ -2,11 +2,18 @@ import 'dart:typed_data';
 
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
+import 'package:PiliPlus/pages/home/view.dart';
+import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/setting/pages/color_select.dart';
+import 'package:PiliPlus/pages/setting/widgets/switch_item.dart';
+import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/services/theme_color_rotation_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:dynamic_color/dynamic_color.dart' show DynamicColorPlugin;
+import 'package:flutter/services.dart' show MethodCall;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
@@ -160,4 +167,151 @@ void main() {
     await tester.pumpAndSettle();
     expect(Pref.autoColorRotationSteps, 100);
   });
+
+  testWidgets('ColorSelectPage toggles dynamic color and auto rotation mutually without dangling timers', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(DynamicColorPlugin.channel, (MethodCall call) async {
+      return Int64List.fromList(List<int>.filled(65, 0xFF4CAF50));
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(DynamicColorPlugin.channel, null);
+    });
+    ThemeColorRotationService.instance.initOnColdStart();
+
+    await tester.pumpWidget(
+      const GetMaterialApp(home: ColorSelectPage()),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final dynamicFinder = find.byKey(const ValueKey('dynamic_color_switch'));
+    final autoFinder = find.byKey(const ValueKey('auto_color_rotation_switch'));
+    expect(dynamicFinder, findsOneWidget);
+    expect(autoFinder, findsOneWidget);
+    expect(Pref.autoColorRotation, isTrue);
+    expect(Pref.dynamicColor, isFalse);
+
+    // Rapidly toggle dynamic color ON -> auto rotation collapses immediately
+    await tester.tap(dynamicFinder);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(Pref.dynamicColor, isTrue);
+    expect(Pref.autoColorRotation, isFalse);
+
+    // Toggle auto rotation back ON before debounced global theme flush
+    await tester.tap(autoFinder);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(Pref.autoColorRotation, isTrue);
+    expect(Pref.dynamicColor, isFalse);
+
+    // Dispose page early to confirm pending theme timer flushes cleanly
+    await tester.pumpWidget(const GetMaterialApp(home: SizedBox.shrink()));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    AppTransitionScheduler.resetForTest();
+  });
+
+  testWidgets('compact msgBadge is strictly centered inside 38x38 circular bubble shell', (tester) async {
+    final account = _FakeAccountService()..isLogin.value = true;
+    Get
+      ..put<AccountService>(account)
+      ..put<MainController>(_FakeMainController(account));
+    addTearDown(() {
+      Get
+        ..delete<MainController>(force: true)
+        ..delete<AccountService>(force: true);
+    });
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Container(
+              key: const ValueKey('bubble_shell'),
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(width: 1),
+              ),
+              child: msgBadge(Get.find<MainController>(), compact: true),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final shellRect = tester.getRect(find.byKey(const ValueKey('bubble_shell')));
+    final bellRect = tester.getRect(find.byIcon(Icons.notifications_none));
+    expect(bellRect.size, const Size(20, 20));
+    expect((bellRect.center.dx - shellRect.center.dx).abs(), lessThanOrEqualTo(0.5));
+    expect((bellRect.center.dy - shellRect.center.dy).abs(), lessThanOrEqualTo(0.5));
+  });
+
+  testWidgets('AppTransitionScheduler debounces rapid updates and flushes cleanly', (tester) async {
+    AppTransitionScheduler.resetForTest();
+    var calls = 0;
+    AppTransitionScheduler.scheduleAppUpdate(
+      delay: const Duration(milliseconds: 260),
+      beforeUpdate: () => calls++,
+    );
+    AppTransitionScheduler.scheduleAppUpdate(
+      delay: const Duration(milliseconds: 260),
+      beforeUpdate: () => calls++,
+    );
+    expect(AppTransitionScheduler.hasPendingUpdates, isTrue);
+    expect(calls, 0);
+
+    AppTransitionScheduler.flushAll();
+    expect(AppTransitionScheduler.hasPendingUpdates, isFalse);
+    expect(calls, 1);
+    await tester.pump();
+  });
+
+  testWidgets('SetSwitchItem flips visual state immediately on tap', (tester) async {
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        home: Scaffold(
+          body: SetSwitchItem(
+            title: '测试开关',
+            setKey: SettingBoxKey.isPureBlackTheme,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+  });
+}
+
+class _FakeAccountService extends AccountService {
+  @override
+  // ignore: must_call_super
+  void onInit() {}
+}
+
+class _FakeMainController extends MainController {
+  _FakeMainController(this._fakeAccount);
+  final AccountService _fakeAccount;
+
+  @override
+  AccountService get accountService => _fakeAccount;
+
+  @override
+  // ignore: must_call_super
+  void onInit() {}
+
+  @override
+  void onReady() {}
+
+  @override
+  // ignore: must_call_super
+  void onClose() {}
 }

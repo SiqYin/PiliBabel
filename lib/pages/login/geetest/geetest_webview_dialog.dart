@@ -5,7 +5,7 @@ import 'dart:io' show Platform;
 import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
-import 'package:PiliPlus/main.dart' show webViewEnvironment;
+import 'package:PiliPlus/main.dart' show ensureWebViewEnvironment, webViewEnvironment;
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:desktop_webview_window/desktop_webview_window.dart';
@@ -77,12 +77,19 @@ class _GeetestWebviewDialogState extends State<GeetestWebviewDialog> {
 
   Webview? _linuxWebview;
   bool _linuxWebviewLoading = true;
+  bool _windowsEnvReady = !Platform.isWindows || webViewEnvironment != null;
 
   @override
   void initState() {
     super.initState();
     if (Platform.isLinux) {
       _initLinuxWebview();
+    } else if (!_windowsEnvReady) {
+      ensureWebViewEnvironment().whenComplete(() {
+        if (mounted) {
+          setState(() => _windowsEnvReady = true);
+        }
+      });
     }
   }
 
@@ -422,6 +429,9 @@ class _GeetestWebviewDialogState extends State<GeetestWebviewDialog> {
           ),
         ],
       );
+    }
+    if (!_windowsEnvReady) {
+      return const Center(child: CircularProgressIndicator());
     }
     return Stack(
       children: [

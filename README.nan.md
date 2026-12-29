@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.2
+## 更新記錄：2.6.x → 3.13.3
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -197,6 +197,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.0** — 全平台品牌圖示全面換新（`C5-5D`）：用全新純白五層銳鋒新月螺旋巴別塔，保留 `#000000 → #3A6DA2` 黑藍漸層，全面取代舊版塔仔 kap 綠色 `P` 舊圖——涵蓋各平台封面圖示、Android 自適應向量 kap 狀態列／靈動島通知圖示、Android／iOS 啟動頁、Windows `.ico`、macOS／Linux 托盤 kap 安裝包、動態頁倒手頂「全部」頭像、關於頁、分享角標 kap 全部 45 語 README（`promptRevision = 11` 保留快取）。
 - **3.13.1** — 首頁推薦流「上次看到這裡，點擊刷新」改成橫向幼細膠囊氣泡分隔條（`RcmdLastSeenDivider`／`SliverMainAxisGroup`），kap 接入即時響應 `uiTx` 翻譯 kap 預熱；同時換新全部 9 張英文／中文／日文示範截圖（`promptRevision = 11` 保留快取）。
 - **3.13.2** — 新增光譜「色彩自動輪換」（預設開啟、冷啟動 kap 後台轉來自動換色、1–100 步循環、「永不重複」開關 kap 色塊重按重設起點），並統一 Android 平板、Windows kap Linux 寬螢幕 PiliBabel 新版氣泡介面（頂列倒手爿圓形按鈕組、底部置中動態闊度懸浮氣泡、6 列影片流，kap 桌面滑鼠滾輪拋物線收起／停滾展開；`promptRevision = 11` 保留快取）。
+- **3.13.3** — 修正 Android 平板、Windows kap Linux 寬螢幕頂列倒手爿圓形按鈕組位置 kap 消息鐘仔置中；加速平板 kap 桌面冷啟動首頁載入（預取接續、寬螢幕首頁並行、Windows WebView2 延遲初始化）；最佳化「動態取色／色彩自動輪換」切換 kap 全 App 多動畫聯動流暢度（`AppTransitionScheduler`、`RepaintBoundary`）；kap 為字幕 kap 彈幕加入 5 項翻譯提速（`2B` 快車道、8 句微塊、局部 JSON 救援 kap 互動連接池，`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

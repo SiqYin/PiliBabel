@@ -1,3 +1,28 @@
+## 3.13.3（2026-12-29）
+
+**修正寬螢幕左上角圓形按鈕位置與消息鈴鐺置中、加速平板與桌面冷啟動首頁載入、最佳化「動態取色／色彩自動輪換」切換及全應用多動畫聯動流暢度，並導入字幕與彈幕 5 項翻譯提速（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **寬螢幕頂列圓形按鈕對齊與鈴鐺置中修正**（`home/view.dart`）：
+  - 為 Android 平板、Windows 與 Linux 統一氣泡頂列加上響應式左側留白（`width >= 900` → `left: 28`、`right: 24`；否則 `left: 20`、`right: 16`），並將三顆按鈕間距從 `8` 調整為 `10`；
+  - `msgBadge(..., compact: true)` 收緊為 `padding: EdgeInsets.zero`、`36×36`、`iconSize: 20` 與微調紅點錨點，徹底修正消息鈴鐺在各平台寬螢幕上的偏心問題；
+  - 統一搜尋、關閉與未登入頭像按鈕尺寸為 `36×36`／`20px`，移除未登入頭像多餘的內層底色。
+- **平板與桌面冷啟動首頁載入提速**（`feed_cold_start.dart`、`feed_next_page.dart`、`rcmd/controller.dart`、`main.dart`、`login_utils.dart`、`webview/view.dart`、`geetest_webview_dialog.dart`）：
+  - `FeedColdStart` 與 `FeedNextPage` 支援在飛預取請求追蹤與接續（`takeOrAwait`），避免首頁與預取重複發包；
+  - 寬螢幕 `RcmdMode.app` 首屏依欄數並行拉取第 `0+1` 頁並按 `aid` 去重（`RcmdMode.web` 自動提升至 `ps: 30`），封面預取數量隨欄數動態擴展（`10..28`）；
+  - Windows 端移除 `runApp()` 前阻塞的 `WebViewEnvironment.getAvailableVersion()`／`create(...)`，改為 `addPostFrameCallback` 延遲單例初始化並在呼叫處按需等待。
+- **「動態取色／色彩自動輪換」切換流暢度專門最佳化**（`color_select.dart`、`switch_item.dart`）：
+  - 預熱 `MyApp.initPlatformState()`、加入防連點鎖 `_checkingDynamicColor`、快取 15 色塊與頂部 3 預覽 `ColorScheme`，並以 `RepaintBoundary` 隔離展開子面板與色塊群組；
+  - `SetSwitchItem` 改為第 0 幀樂觀翻轉 `setState` 再非同步寫入儲存，消除點擊卡頓。
+- **全應用多動畫聯動流暢度統一治理**（`smooth_transition_scheduler.dart`、`style_settings.dart`、`font_setting.dart`、`ai_setting/controller.dart`、`ui_translate/view.dart`、`layout_motion_setting.dart`、`bubble_segmented.dart`、`pressable_scale.dart`）：
+  - 新增 `AppTransitionScheduler` 統一合幀／防抖 `Get.updateMyAppTheme()`、`Get.changeThemeMode()` 與 `Get.forceAppUpdate()`（頁面 `dispose()` 自動 `flushAll()`），避免開關動畫進行中同時觸發整棵應用重建；
+  - 介面翻譯設定頁改用局部 `StatefulBuilder` + `RepaintBoundary` 取代整頁 `setState`，並為 `BubbleSegmented`、`_SectionCard` 與 `Switch` 補齊繪製邊界隔離；行動端跳過 `PressableScale` 閒置的 `AnimatedContainer` 矩陣配置。
+- **字幕與彈幕翻譯 5 項提速**（`ui_translate_service.dart`、`subtitle_translate_service.dart`、`subtitle_translation_job.dart`、`video/controller.dart`）：
+  - 播放期字幕與彈幕預翻譯啟用 `fastLane: true`（`auto` 檔直達實測最快的 `Index-Translate-2B`），避免靜默升檔至 `9B`/`35B` 拖慢開播；
+  - 新增 `initialChunkSize: 8` 起播微塊策略：僅將播放位置所在分塊拆分為 `<= 8` 句的微塊（其餘維持 `20` 句），兼顧起播覆蓋與背景吞吐，並完整相容無 `chunkRanges` 的舊版檢查點；
+  - `_translateBuiltinSubtitleBatch` 改用 `parseBuiltinBatchJson` 局部 JSON 救援，僅重翻無效／空缺槽位，不再因單行異常丟棄整批；
+  - 播放期首個微塊改走 `AiStreamPool.interactive`（12 條連線池）與 `12s` 超時，彈幕預翻譯同步收緊為 `fastLane: true` + `12s` 超時。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.2（2026-12-29）
 
 **新增光譜「色彩自動輪換」（預設開啟、冷啟動／熱返回換色、1–100 步循環、「永不重複」與色塊重按重置起點），並統一 Android 平板、Windows 與 Linux 寬螢幕 PiliBabel 新版氣泡介面與桌面滑鼠滾輪拋物線動效（保留既有翻譯快取，`promptRevision = 11`）。**

@@ -4,21 +4,22 @@ import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/home/rcmd/result.dart';
 import 'package:PiliPlus/utils/accounts.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 /// B4 首页冷启动首屏 + feed 事件参数（对标官方 /x/v2/feed/coldstart、
 /// login_event / open_event / banner_hash 这套参数）。
 ///
 /// 官方在 App 冷启动时就把首屏 feed 先取回来，用户点开首页直接渲染。这里做等价
-/// 处理：启动阶段（账号就绪后）预取一次，首页第一屏命中就直接用，省一次完整往返。
-///
-/// 纪律：只缓存 90 秒（首屏内容要新鲜，过期就正常请求）；未登录不预取（匿名 feed
-/// 与登录态内容不同）；解析不出条目、请求失败一律静默放弃——绝不影响首页正常加载。
+/// 处理：启动阶段（账号就绪后）预取一次，首页第一屏命中就直接用，省一次完整往返；
+/// 若首页先发起取数而预取仍在飞，则通过 [takeOrAwait] 复用同一个在飞 Future，
+/// 消除「刚发出预取就被首页判 Miss 再发一次重复请求」的竞态。
 class FeedColdStart {
   FeedColdStart._();
 
   static const Duration _ttl = Duration(seconds: 90);
   static List<RcmdVideoItemAppModel>? _items;
   static DateTime? _at;
+  static Future<List<RcmdVideoItemAppModel>?>? _inFlight;
 
   static int issued = 0;
   static int hit = 0;
@@ -56,46 +57,128 @@ class FeedColdStart {
 
   /// 启动阶段调用，不 await、不抛错。
   static void warm() {
-    unawaited(_warm());
+    if (_inFlight != null || _items != null) return;
+    final future = _warm();
+    _inFlight = future;
+    unawaited(
+      future.whenComplete(() {
+        if (identical(_inFlight, future)) {
+          _inFlight = null;
+        }
+      }),
+    );
   }
 
-  static Future<void> _warm() async {
+  static Future<List<RcmdVideoItemAppModel>?> _warm() async {
     try {
       if (!Accounts.main.isLogin) {
-        return;
+        return null;
       }
       issued++;
-      final res = await VideoHttp.rcmdVideoListApp(freshIdx: 0, coldStart: true);
+      final res = await VideoHttp.rcmdVideoListApp(
+        freshIdx: 0,
+        coldStart: true,
+      );
       if (res case Success(:final response)) {
         if (response.isNotEmpty) {
           _items = response;
           _at = DateTime.now();
+          return response;
         }
       }
     } catch (_) {
       // 冷启动预取失败不影响首页
     }
+    return null;
   }
 
-  /// 首页第一屏请求前调用：命中返回预取结果，没命中返回 null（照常请求）。
-  static List<RcmdVideoItemAppModel>? take() {
+  static List<RcmdVideoItemAppModel>? _consumeCached() {
     final items = _items;
     final at = _at;
     if (items == null || at == null) {
-      miss++;
       return null;
     }
+    _items = null;
+    _at = null;
     if (DateTime.now().difference(at) > _ttl) {
-      miss++;
       return null;
     }
     // 冷启动接口返回的条目若一个封面都解析不出来，首屏会整屏没有封面。
     // 这种结果按未命中处理，退回正常首页请求：多一次往返，也不能让首屏缺封面。
     if (!items.any((e) => (e.cover ?? '').isNotEmpty)) {
-      miss++;
       return null;
     }
-    hit++;
     return items;
+  }
+
+  /// 首页第一屏请求前调用：命中返回并消费预取结果，没命中返回 null（照常请求）。
+  static List<RcmdVideoItemAppModel>? take() {
+    final cached = _consumeCached();
+    if (cached != null) {
+      hit++;
+      return cached;
+    }
+    miss++;
+    return null;
+  }
+
+  /// 异步版：若冷启动预取结果已就绪则立即返回；若仍在飞则复用并等待同一请求，
+  /// 避免在启动瞬间重复发起两路相同的首页推荐请求。
+  static Future<List<RcmdVideoItemAppModel>?> takeOrAwait({
+    Duration timeout = const Duration(seconds: 4),
+  }) async {
+    final immediate = _consumeCached();
+    if (immediate != null) {
+      hit++;
+      return immediate;
+    }
+    final inFlight = _inFlight;
+    if (inFlight != null) {
+      final res = await inFlight.timeout(timeout, onTimeout: () => null);
+      final cachedAfterWait = _consumeCached();
+      if (cachedAfterWait != null) {
+        hit++;
+        return cachedAfterWait;
+      }
+      if (res != null &&
+          res.isNotEmpty &&
+          res.any((e) => (e.cover ?? '').isNotEmpty)) {
+        hit++;
+        return res;
+      }
+    }
+    miss++;
+    return null;
+  }
+
+  @visibleForTesting
+  static void registerInFlightForTest(
+    Future<List<RcmdVideoItemAppModel>?> future,
+  ) {
+    _inFlight = future;
+    unawaited(
+      future.then((items) {
+        if (items != null && items.isNotEmpty) {
+          _items = items;
+          _at = DateTime.now();
+        }
+      }).whenComplete(() {
+        if (identical(_inFlight, future)) {
+          _inFlight = null;
+        }
+      }),
+    );
+  }
+
+  @visibleForTesting
+  static void resetForTest() {
+    _items = null;
+    _at = null;
+    _inFlight = null;
+    issued = 0;
+    hit = 0;
+    miss = 0;
+    _openEventPending = true;
+    _loginPending = false;
   }
 }

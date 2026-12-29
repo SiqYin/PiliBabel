@@ -4,7 +4,7 @@ import 'dart:io' show Platform;
 
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/user.dart';
-import 'package:PiliPlus/main.dart' show webViewEnvironment;
+import 'package:PiliPlus/main.dart' show ensureWebViewEnvironment, webViewEnvironment;
 import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
@@ -24,24 +24,29 @@ abstract final class LoginUtils {
   static FutureOr setWebCookie([Account? account]) {
     if (Platform.isLinux) return null;
     final cookies = (account ?? Accounts.main).cookieJar.toList();
-    final webManager = web.CookieManager.instance(
-      webViewEnvironment: webViewEnvironment,
-    );
-    return Future.wait(
-      cookies.map(
-        (cookie) => webManager.setCookie(
-          url: web.WebUri(
-            '${Platform.isWindows ? 'https://' : ''}${cookie.domain}',
+    Future<void> apply(web.WebViewEnvironment? env) async {
+      final webManager = web.CookieManager.instance(webViewEnvironment: env);
+      await Future.wait(
+        cookies.map(
+          (cookie) => webManager.setCookie(
+            url: web.WebUri(
+              '${Platform.isWindows ? 'https://' : ''}${cookie.domain}',
+            ),
+            name: cookie.name,
+            value: cookie.value,
+            path: cookie.path ?? '/',
+            domain: cookie.domain,
+            isSecure: cookie.secure,
+            isHttpOnly: cookie.httpOnly,
           ),
-          name: cookie.name,
-          value: cookie.value,
-          path: cookie.path ?? '/',
-          domain: cookie.domain,
-          isSecure: cookie.secure,
-          isHttpOnly: cookie.httpOnly,
         ),
-      ),
-    );
+      );
+    }
+
+    if (Platform.isWindows && webViewEnvironment == null) {
+      return ensureWebViewEnvironment().then(apply);
+    }
+    return apply(webViewEnvironment);
   }
 
   static Future<void> onLoginMain() async {
@@ -91,9 +96,14 @@ abstract final class LoginUtils {
       if (Platform.isLinux)
         LinuxCookieManager.deleteAllCookies()
       else
-        web.CookieManager.instance(
-          webViewEnvironment: webViewEnvironment,
-        ).deleteAllCookies(),
+        (Platform.isWindows && webViewEnvironment == null
+                ? ensureWebViewEnvironment()
+                : Future.value(webViewEnvironment))
+            .then(
+              (env) => web.CookieManager.instance(
+                webViewEnvironment: env,
+              ).deleteAllCookies(),
+            ),
       GStorage.userInfo.delete('userInfoCache'),
     ]);
   }

@@ -6,7 +6,6 @@ import 'dart:math' show max, min;
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_text_quality.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
-import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as path;
 
@@ -805,6 +804,7 @@ class SubtitleTranslationJob {
     required this.onUpdate,
     this.translateWithContext,
     this.positionSeconds = 0,
+    this.initialChunkSize,
     this.cacheDirectory,
     this.retryDelay = const Duration(milliseconds: 250),
     this.attemptTimeout = const Duration(seconds: 60),
@@ -812,10 +812,22 @@ class SubtitleTranslationJob {
     this.contextOverlap = 4,
     this.targetLanguage,
     this.resumeAheadSeconds = 60,
-  }) : _texts = cues.map((cue) => cue.text).toList();
+  }) : _texts = cues.map((cue) => cue.text).toList() {
+    final anchorCue = _cueIndexAtOrAfter(positionSeconds.toDouble()) ?? 0;
+    _chunkRanges = _buildChunkRanges(
+      cueCount: cues.length,
+      chunkSize: chunkSize,
+      initialChunkSize: initialChunkSize,
+      anchorCue: anchorCue,
+    );
+  }
 
   final List<SubtitleCue> cues;
   final int chunkSize;
+
+  /// 起播微块大小：仅将播放位置所在的单个 [chunkSize] 块拆分为不超过此长度的
+  /// 首屏微块（如 8 条），其余后续分块维持 [chunkSize] 以兼顾吞吐。
+  final int? initialChunkSize;
   final int concurrency;
   final SubtitleChunkTranslator translate;
   final SubtitleChunkTranslatorWithContext? translateWithContext;
@@ -834,6 +846,7 @@ class SubtitleTranslationJob {
   /// 缺省 60 以兼容既有单测。
   final double resumeAheadSeconds;
   final List<String> _texts;
+  late List<({int start, int end})> _chunkRanges;
   final Set<int> _pending = {};
   final Set<int> _completedChunks = {};
   final Map<int, List<String>> _provisionalChunks = {};
@@ -852,7 +865,99 @@ class SubtitleTranslationJob {
   int _renderRevision = 0;
   Future<void> _checkpointTail = Future.value();
 
-  int get total => (cues.length + chunkSize - 1) ~/ chunkSize;
+  int get total => _chunkRanges.length;
+
+  /// 当前分块边界列表（只读），供测试断言微块划分。
+  List<({int start, int end})> get chunkRanges =>
+      List.unmodifiable(_chunkRanges);
+
+  int _chunkStart(int index) => _chunkRanges[index].start;
+  int _chunkEnd(int index) => _chunkRanges[index].end;
+
+  int _chunkIndexOfCue(int cueIndex) {
+    var low = 0;
+    var high = _chunkRanges.length - 1;
+    while (low <= high) {
+      final mid = (low + high) >> 1;
+      final range = _chunkRanges[mid];
+      if (cueIndex < range.start) {
+        high = mid - 1;
+      } else if (cueIndex >= range.end) {
+        low = mid + 1;
+      } else {
+        return mid;
+      }
+    }
+    return cueIndex < 0 ? 0 : _chunkRanges.length - 1;
+  }
+
+  static List<({int start, int end})> _buildUniformRanges(
+    int cueCount,
+    int chunkSize,
+  ) {
+    if (cueCount <= 0) return const [];
+    final ranges = <({int start, int end})>[];
+    for (var start = 0; start < cueCount; start += chunkSize) {
+      ranges.add((start: start, end: min(start + chunkSize, cueCount)));
+    }
+    return ranges;
+  }
+
+  static List<({int start, int end})> _buildChunkRanges({
+    required int cueCount,
+    required int chunkSize,
+    required int? initialChunkSize,
+    required int anchorCue,
+  }) {
+    if (cueCount <= 0) return const [];
+    if (initialChunkSize == null ||
+        initialChunkSize <= 0 ||
+        initialChunkSize >= chunkSize ||
+        cueCount <= initialChunkSize) {
+      return _buildUniformRanges(cueCount, chunkSize);
+    }
+    final clampedAnchor = anchorCue.clamp(0, cueCount - 1);
+    final anchorBlock = clampedAnchor ~/ chunkSize;
+    final ranges = <({int start, int end})>[];
+    for (var blockStart = 0; blockStart < cueCount; blockStart += chunkSize) {
+      final blockEnd = min(blockStart + chunkSize, cueCount);
+      if (blockStart ~/ chunkSize != anchorBlock) {
+        ranges.add((start: blockStart, end: blockEnd));
+        continue;
+      }
+      final microStart = clampedAnchor.clamp(blockStart, blockEnd);
+      final microEnd = min(microStart + initialChunkSize, blockEnd);
+      if (microStart > blockStart) {
+        ranges.add((start: blockStart, end: microStart));
+      }
+      ranges.add((start: microStart, end: microEnd));
+      if (microEnd < blockEnd) {
+        ranges.add((start: microEnd, end: blockEnd));
+      }
+    }
+    return ranges;
+  }
+
+  static List<({int start, int end})>? _parseChunkRanges(
+    Object? raw,
+    int cueCount,
+  ) {
+    if (raw is! List || raw.isEmpty || cueCount <= 0) return null;
+    final parsed = <({int start, int end})>[];
+    var expectedStart = 0;
+    for (final entry in raw) {
+      if (entry is! List || entry.length != 2) return null;
+      final a = entry[0];
+      final b = entry[1];
+      if (a is! num || b is! num) return null;
+      final start = a.toInt();
+      final end = b.toInt();
+      if (start != expectedStart || end <= start || end > cueCount) return null;
+      parsed.add((start: start, end: end));
+      expectedStart = end;
+    }
+    return expectedStart == cueCount ? parsed : null;
+  }
 
   /// 最近一次分块翻译失败的真实原因（接口错误、校验不通过等）。
   ///
@@ -932,6 +1037,11 @@ class SubtitleTranslationJob {
       // and then saved back without forcing a new translation request.
       final lines = List<String>.from((data['texts'] as List).cast<String>());
       if (lines.length != cues.length || _cancelled) return false;
+      final savedRanges = _parseChunkRanges(data['chunkRanges'], cues.length);
+      // 兼容旧版无 chunkRanges 的检查点：沿用统一 chunkSize 边界，避免既有
+      // completedChunks / provisionalChunks 索引错位。
+      _chunkRanges =
+          savedRanges ?? _buildUniformRanges(cues.length, chunkSize);
       final completed = data['completedChunks'] is List
           ? (data['completedChunks'] as List)
                 .whereType<num>()
@@ -968,8 +1078,8 @@ class SubtitleTranslationJob {
       _completedChunks.clear();
       _provisionalChunks.clear();
       for (final index in candidates) {
-        final start = index * chunkSize;
-        final end = min(start + chunkSize, cues.length);
+        final start = _chunkStart(index);
+        final end = _chunkEnd(index);
         final candidate = lines.sublist(start, end);
         final contextStart = max(0, start - contextOverlap);
         final source = cues.sublist(start, end).map((cue) => cue.text).toList();
@@ -1091,8 +1201,8 @@ class SubtitleTranslationJob {
     while (!_cancelled && _pending.isNotEmpty) {
       final next = _nearestPending();
       _pending.remove(next);
-      final start = next * chunkSize;
-      final end = min(start + chunkSize, cues.length);
+      final start = _chunkStart(next);
+      final end = _chunkEnd(next);
       final source = cues.sublist(start, end).map((e) => e.text).toList();
       final contextStart = max(0, start - contextOverlap);
       final context = cues
@@ -1170,14 +1280,14 @@ class SubtitleTranslationJob {
   List<String>? _completeTranslatedContext(int start, int end) {
     if (start >= end) return const <String>[];
     for (var index = start; index < end; index++) {
-      if (!_completedChunks.contains(index ~/ chunkSize)) return null;
+      if (!_completedChunks.contains(_chunkIndexOfCue(index))) return null;
     }
     return _texts.sublist(start, end);
   }
 
   void _acceptChunk(int index, List<String> translated) {
-    final start = index * chunkSize;
-    final end = min(start + chunkSize, cues.length);
+    final start = _chunkStart(index);
+    final end = _chunkEnd(index);
     _texts.setRange(start, end, translated);
     _provisionalChunks.remove(index);
     _completedChunks.add(index);
@@ -1190,8 +1300,8 @@ class SubtitleTranslationJob {
       changed = false;
       final candidates = _provisionalChunks.keys.toList()..sort();
       for (final chunk in candidates) {
-        final start = chunk * chunkSize;
-        final end = min(start + chunkSize, cues.length);
+        final start = _chunkStart(chunk);
+        final end = _chunkEnd(chunk);
         final contextStart = max(0, start - contextOverlap);
         final translatedContext = _completeTranslatedContext(
           contextStart,
@@ -1235,8 +1345,8 @@ class SubtitleTranslationJob {
     // chunks, in order, while their clean preceding translations are known.
     for (var chunk = 1; chunk < total && !_cancelled; chunk++) {
       if (!_completedChunks.contains(chunk)) continue;
-      final start = chunk * chunkSize;
-      final end = min(start + chunkSize, cues.length);
+      final start = _chunkStart(chunk);
+      final end = _chunkEnd(chunk);
       final contextStart = max(0, start - contextOverlap);
       final source = cues.sublist(start, end).map((cue) => cue.text).toList();
       final context = cues
@@ -1303,13 +1413,14 @@ class SubtitleTranslationJob {
     var bestBand = 5;
     var bestDistance = double.infinity;
     final playbackCue = _cueIndexAtOrAfter(positionSeconds.toDouble());
-    final playbackChunk = playbackCue == null ? null : playbackCue ~/ chunkSize;
+    final playbackChunk =
+        playbackCue == null ? null : _chunkIndexOfCue(playbackCue);
     final contextStartChunk = playbackChunk == null
         ? null
-        : max(0, playbackChunk * chunkSize - contextOverlap) ~/ chunkSize;
+        : _chunkIndexOfCue(max(0, _chunkStart(playbackChunk) - contextOverlap));
     for (final index in _pending) {
-      final startIndex = index * chunkSize;
-      final endIndex = min(startIndex + chunkSize, cues.length) - 1;
+      final startIndex = _chunkStart(index);
+      final endIndex = _chunkEnd(index) - 1;
       final start = _seconds(cues[startIndex].start);
       final end = _seconds(cues[endIndex].end);
       final lookaheadEnd = positionSeconds + resumeAheadSeconds;
@@ -1373,11 +1484,7 @@ class SubtitleTranslationJob {
     final renderedChunks = _completedChunks.toList()..sort();
     final cueIndexes = <int>[
       for (final chunk in renderedChunks)
-        for (
-          var index = chunk * chunkSize;
-          index < min((chunk + 1) * chunkSize, cues.length);
-          index++
-        )
+        for (var index = _chunkStart(chunk); index < _chunkEnd(chunk); index++)
           index,
     ];
     final renderedVtt = SubtitleCues.toVttSubset(cues, _texts, cueIndexes);
@@ -1434,7 +1541,7 @@ class SubtitleTranslationJob {
         currentChunkFailed: false,
       );
     }
-    final currentChunk = cueIndex ~/ chunkSize;
+    final currentChunk = _chunkIndexOfCue(cueIndex);
     if (!_completedChunks.contains(currentChunk)) {
       return (
         currentPositionCovered: false,
@@ -1447,7 +1554,7 @@ class SubtitleTranslationJob {
     while (lastChunk + 1 < total && _completedChunks.contains(lastChunk + 1)) {
       lastChunk++;
     }
-    final endCueIndex = min((lastChunk + 1) * chunkSize, cues.length) - 1;
+    final endCueIndex = _chunkEnd(lastChunk) - 1;
     final coverageEnd = _seconds(cues[endCueIndex].end);
     return (
       currentPositionCovered: true,
@@ -1470,8 +1577,8 @@ class SubtitleTranslationJob {
   }
 
   List<String>? _normalizedCachedChunk(int index, List<String> texts) {
-    final start = index * chunkSize;
-    final end = min(start + chunkSize, cues.length);
+    final start = _chunkStart(index);
+    final end = _chunkEnd(index);
     final source = cues.sublist(start, end).map((cue) => cue.text).toList();
     final cached = texts.sublist(start, end);
     final contextStart = max(0, start - contextOverlap);
@@ -1495,7 +1602,7 @@ class SubtitleTranslationJob {
 
   int _cueCount(Iterable<int> indexes) => indexes.fold(
     0,
-    (count, index) => count + min(chunkSize, cues.length - index * chunkSize),
+    (count, index) => count + (_chunkEnd(index) - _chunkStart(index)),
   );
 
   Future<bool> _verifyAndFinalize() async {
@@ -1567,8 +1674,8 @@ class SubtitleTranslationJob {
 
   void _reopenInvalidChunks(Set<int> invalid) {
     for (final index in invalid) {
-      final start = index * chunkSize;
-      final end = min(start + chunkSize, cues.length);
+      final start = _chunkStart(index);
+      final end = _chunkEnd(index);
       _texts.setRange(
         start,
         end,
@@ -1601,6 +1708,9 @@ class SubtitleTranslationJob {
           'version': 4,
           'verifierVersion': SubtitleTextQuality.verifierVersion,
           'complete': complete,
+          'chunkRanges': [
+            for (final range in _chunkRanges) [range.start, range.end],
+          ],
           'texts': List<String>.from(_texts),
           'completedChunks': _completedChunks.toList()..sort(),
           'provisionalChunks': _provisionalChunks.keys.toList()..sort(),

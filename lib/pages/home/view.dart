@@ -105,15 +105,25 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget _wideUnifiedTopRow() {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final rowPadding = screenWidth >= 900
+        ? const EdgeInsets.fromLTRB(28, 6, 24, 4)
+        : const EdgeInsets.fromLTRB(20, 6, 16, 4);
     final useHero =
         !widget.preview &&
         AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off;
     final showCloseBtn = PlatformUtils.isDesktop && !Pref.showWindowTitleBar;
+    final compactBtnStyle = IconButton.styleFrom(
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(36, 36),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
     final searchBtn = _circleBubbleShell(
       child: IconButton(
         key: const ValueKey('wide_home_search_button'),
         padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+        style: compactBtnStyle,
         tooltip: uiTx('搜索'),
         onPressed: () => Get.toNamed(
           '/search',
@@ -139,6 +149,7 @@ class _HomePageState extends CommonPageState<HomePage>
             child: userAvatar(
               colorScheme: _colorScheme,
               mainController: _mainController,
+              compact: true,
             ),
           ),
         ),
@@ -147,16 +158,16 @@ class _HomePageState extends CommonPageState<HomePage>
             return const SizedBox.shrink();
           }
           return Padding(
-            padding: const EdgeInsets.only(left: 8),
+            padding: const EdgeInsets.only(left: 10),
             child: KeyedSubtree(
               key: const ValueKey('wide_home_msg_button'),
               child: _circleBubbleShell(
-                child: msgBadge(_mainController),
+                child: msgBadge(_mainController, compact: true),
               ),
             ),
           );
         }),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         useHero
             ? Hero(
                 tag: AppShapes.homeSearchBarHeroTag,
@@ -192,7 +203,8 @@ class _HomePageState extends CommonPageState<HomePage>
             child: IconButton(
               key: const ValueKey('wide_home_close_button'),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+              style: compactBtnStyle,
               tooltip: uiTx('关闭窗口'),
               onPressed: windowManager.close,
               icon: Icon(
@@ -208,7 +220,7 @@ class _HomePageState extends CommonPageState<HomePage>
 
     return Padding(
       key: const ValueKey('wide_unified_top_row'),
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+      padding: rowPadding,
       child: SizedBox(height: 38, child: row),
     );
   }
@@ -405,6 +417,7 @@ class _HomePageState extends CommonPageState<HomePage>
 Widget userAvatar({
   required ColorScheme colorScheme,
   required MainController mainController,
+  bool compact = false,
 }) {
   return Semantics(
     label: "我的",
@@ -458,18 +471,24 @@ Widget userAvatar({
           );
         }
         return SizedBox(
-          width: 38,
-          height: 38,
+          width: compact ? 36 : 38,
+          height: compact ? 36 : 38,
           child: IconButton(
             tooltip: uiTx('点击登录'),
+            padding: compact ? EdgeInsets.zero : null,
+            constraints: compact
+                ? const BoxConstraints.tightFor(width: 36, height: 36)
+                : null,
             style: IconButton.styleFrom(
               padding: .zero,
-              backgroundColor: colorScheme.onInverseSurface,
+              minimumSize: compact ? const Size(36, 36) : null,
+              tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
+              backgroundColor: compact ? null : colorScheme.onInverseSurface,
             ),
             onPressed: mainController.toMinePage,
             icon: Icon(
               Icons.person_rounded,
-              size: 22,
+              size: compact ? 20 : 22,
               color: colorScheme.primary,
             ),
           ),
@@ -479,7 +498,7 @@ Widget userAvatar({
   );
 }
 
-Widget msgBadge(MainController mainController) {
+Widget msgBadge(MainController mainController, {bool compact = false}) {
   return Obx(
     () {
       if (mainController.accountService.isLogin.value) {
@@ -487,6 +506,17 @@ Widget msgBadge(MainController mainController) {
         final isNumBadge = mainController.msgBadgeMode == .number;
         return IconButton(
           tooltip: uiTx('消息'),
+          padding: compact ? EdgeInsets.zero : null,
+          constraints: compact
+              ? const BoxConstraints.tightFor(width: 36, height: 36)
+              : null,
+          style: compact
+              ? IconButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(36, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                )
+              : null,
           onPressed: () {
             mainController
               ..clearUnreadMsg()
@@ -496,11 +526,18 @@ Widget msgBadge(MainController mainController) {
           icon: Badge(
             isLabelVisible:
                 mainController.msgBadgeMode != .hidden && count != null,
-            alignment: isNumBadge
-                ? const Alignment(0.0, -0.85)
-                : const Alignment(1.0, -0.85),
+            alignment: compact
+                ? (isNumBadge
+                      ? const Alignment(0.55, -0.85)
+                      : const Alignment(0.85, -0.85))
+                : (isNumBadge
+                      ? const Alignment(0.0, -0.85)
+                      : const Alignment(1.0, -0.85)),
             label: isNumBadge && count != null ? Text(count) : null,
-            child: const Icon(Icons.notifications_none),
+            child: Icon(
+              Icons.notifications_none,
+              size: compact ? 20 : null,
+            ),
           ),
         );
       }

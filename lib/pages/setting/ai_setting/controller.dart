@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:PiliPlus/services/ai_chat/ai_chat_service.dart';
 import 'package:PiliPlus/services/ui_translate/translate_provider.dart';
@@ -19,6 +20,7 @@ class AiSettingController extends GetxController {
 
   // --- AI 界面翻译（使用独立 API）---
   final uiTranslateEnabled = false.obs;
+  final videoTitleFull = Pref.videoTitleFull.obs;
   final uiTranslateProvider = TranslateProvider.builtin.obs;
   final uiTranslateBuiltinModel = BuiltinTranslateModel.auto.obs;
   final uiTranslateLang = 'zh-CN'.obs;
@@ -48,6 +50,7 @@ class AiSettingController extends GetxController {
     modelCtl = TextEditingController(text: model.value);
     templates.value = AiChatService.getTemplates();
     uiTranslateEnabled.value = Pref.uiTranslateEnabled;
+    videoTitleFull.value = Pref.videoTitleFull;
     uiTranslateProvider.value = Pref.uiTranslateProvider;
     uiTranslateBuiltinModel.value = Pref.uiTranslateBuiltinModel;
     uiTranslateLang.value = Pref.uiTranslateLang;
@@ -136,22 +139,37 @@ class AiSettingController extends GetxController {
   void saveUiTranslateEnabled(bool value) {
     // 打开翻译后按目标语言给「标题完全显示」一个默认值：中文/方言类默认关（2 行），
     // 其余语言默认开（多行留余量）；用户之后仍可手动调整，按钮始终生效。
-    Pref.videoTitleFull = value && !_compactTitleLangs.contains(uiTranslateLang.value);
+    final nextTitleFull =
+        value && !_compactTitleLangs.contains(uiTranslateLang.value);
+    Pref.videoTitleFull = nextTitleFull;
+    videoTitleFull.value = nextTitleFull;
     if (uiTranslateEnabled.value == value) return;
     uiTranslateEnabled.value = value;
     Pref.uiTranslateEnabled = value;
-    if (Get.isRegistered<UiTranslateService>()) {
-      final service = UiTranslateService.to;
-      if (value) {
-        Future<void>.microtask(UiTranslateService.ensureGlossaryReady);
-        service.prewarm();
-      } else {
-        // 关闭时立即刷新：所有 Obx 重新求值 → uiTx 直接返回原文，
-        // 界面马上回到简体中文（否则旧译文会留在已渲染的组件上）。
-        service.revision.value++;
-      }
-    }
-    Get.forceAppUpdate();
+    // 延後重型術語索引建立、預熱與整樹刷新，讓兩個開關的滑動動畫在同一幀流暢完成。
+    AppTransitionScheduler.scheduleAppUpdate(
+      delay: const Duration(milliseconds: 260),
+      beforeUpdate: () {
+        if (Get.isRegistered<UiTranslateService>()) {
+          final service = UiTranslateService.to;
+          if (value) {
+            Future<void>.microtask(UiTranslateService.ensureGlossaryReady);
+            service.prewarm();
+          } else {
+            service.revision.value++;
+          }
+        }
+      },
+    );
+  }
+
+  void saveVideoTitleFull(bool value) {
+    if (videoTitleFull.value == value) return;
+    videoTitleFull.value = value;
+    Pref.videoTitleFull = value;
+    AppTransitionScheduler.scheduleAppUpdate(
+      delay: const Duration(milliseconds: 220),
+    );
   }
 
   void saveTranslateModel(String value) {
@@ -232,7 +250,9 @@ class AiSettingController extends GetxController {
     uiTranslateLang.value = value;
     Pref.uiTranslateLang = value;
     // 切换目标语言时重算「标题完全显示」的默认值（用户之后仍可手动调整）。
-    Pref.videoTitleFull = _defaultVideoTitleFull;
+    final nextTitleFull = _defaultVideoTitleFull;
+    Pref.videoTitleFull = nextTitleFull;
+    videoTitleFull.value = nextTitleFull;
     // 系统默认字体下，主题回退字体列表按是否使用 mn-Mong 决定是否附加。
     if (Pref.appFontFamily == null && (prev == 'mn-Mong' || value == 'mn-Mong')) {
       Get.updateMyAppTheme();

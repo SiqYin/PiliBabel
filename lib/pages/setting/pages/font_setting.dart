@@ -1,13 +1,13 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:io';
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/models/common/danmaku/danmaku_font_sync_mode.dart';
 import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/pages/setting/widgets/searchable_picker.dart';
 import 'package:PiliPlus/utils/extension/box_ext.dart';
-import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -138,7 +138,9 @@ class _FontSettingPageState extends State<FontSettingPage> {
     if (widget.showAppBar) {
       Get.back();
     }
-    Get.updateMyAppTheme();
+    AppTransitionScheduler.scheduleThemeUpdate(
+      delay: const Duration(milliseconds: 180),
+    );
   }
 
   /// 选中后再按需装载。必须先反馈选中态再装载：

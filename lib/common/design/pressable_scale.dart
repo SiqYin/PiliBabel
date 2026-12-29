@@ -70,12 +70,14 @@ class _PressableScaleState extends State<PressableScale> {
         context,
       );
 
+      final useHoverContainer =
+          PlatformUtils.isDesktop && isFull && widget.enableHoverLift;
       Widget content = AnimatedScale(
         scale: targetScale,
         duration: duration,
         curve: curve,
         alignment: widget.alignment,
-        child: (!isFull || !widget.enableHoverLift)
+        child: !useHoverContainer
             ? widget.child
             : AnimatedContainer(
                 duration: AppMotion.duration(AppMotion.short, context),

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.2
+## Muutoshistoria: 2.6.x → 3.13.3
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.0** — Täydellinen brändikuvakkeen uudistus kaikille alustoille (`C5-5D`): korvaa vanhan tornin ja vihreän `P`:n puhtaanvalkoisella 5-kerroksisella spiraali-Baabelin tornilla `#000000 → #3A6DA2`-liukuvärissä — sovelluskuvakkeet, Androidin mukautuva vektori ja ilmoitus-/Live Updates-kuvake, Android-/iOS-aloitusnäytöt, Windows `.ico`, macOS-/Linux-ilmaisinalue ja paketit, «Kaikki»-avatar Dynamiikassa, Tietoja-sivu, tallennusmerkki sekä kaikki 45 README:tä (`promptRevision = 11` säilytetty).
 - **3.13.1** — Korvaa kotisyötteen kortin kokoisen ”Viimeksi nähty täällä” -välin ohuella vaakasuoralla kuplaerottimella (`RcmdLastSeenDivider` / `SliverMainAxisGroup`) reaktiivisella `uiTx`-käännöksellä ja esilämmityksellä sekä päivittää kaikki 9 EN/ZH/JA-demokuvakaappausta (`promptRevision = 11` säilytetty).
 - **3.13.2** — Lisää spektripohjaisen automaattisen värikierron (oletuksena päällä, kylmäkäynnistyksessä ja palatessa, 1–100 askelta, ”Älä toista koskaan” -tila ja aloituksen palautus uudelleen napauttamalla) sekä yhtenäistää PiliBabel-kuplakäyttöliittymän Android-tableteilla, Windowsissa ja Linuxissa (pyöreät painikkeet vasemmassa yläkulmassa, keskitetty dynaamisesti levenevä kelluva palkki, 6 saraketta ja hiiren rullan parabolinen piilotus/avaus; `promptRevision = 11` säilytetty).
+- **3.13.3** — Korjaa vasemman yläkulman pyöreiden painikkeiden asettelun ja keskittää ilmoituskellon Android-tableteilla, Windowsissa ja Linuxissa; nopeuttaa syötteen kylmäkäynnistystä (esihaun uudelleenkäyttö, rinnakkainen laajakuvan lataus, viivästetty WebView2-alustus); tasoittaa samanaikaisia animaatioita ja väritilan vaihtoa (`AppTransitionScheduler`, `RepaintBoundary`); ja nopeuttaa tekstitysten sekä danmakun käännöstä (`2B`-pikakaista, 8 rivin mikrolohkot, osittainen JSON-pelastus ja interaktiivinen yhteysallas; `promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

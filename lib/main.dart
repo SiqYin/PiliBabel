@@ -62,6 +62,28 @@ import 'package:PiliPlus/services/download/audio_cache_service.dart';
 import 'package:PiliPlus/services/download/local_download_service.dart';
 
 WebViewEnvironment? webViewEnvironment;
+Future<WebViewEnvironment?>? _webViewEnvFuture;
+
+/// 延遲初始化 Windows Edge WebView2 環境，避免在冷啟動 `runApp()` 前阻塞主視窗顯示
+/// （約 0.5–2 秒）。僅在真正打開 WebView 或背景預熱時執行一次。
+Future<WebViewEnvironment?> ensureWebViewEnvironment() {
+  if (!Platform.isWindows) return Future.value(null);
+  if (webViewEnvironment != null) return Future.value(webViewEnvironment);
+  return _webViewEnvFuture ??= () async {
+    try {
+      if (await WebViewEnvironment.getAvailableVersion() != null) {
+        webViewEnvironment = await WebViewEnvironment.create(
+          settings: WebViewEnvironmentSettings(
+            userDataFolder: path.join(appSupportDirPath, 'flutter_inappwebview'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('WebViewEnvironment init error: $e');
+    }
+    return webViewEnvironment;
+  }();
+}
 
 EdgeInsets? tmpPadding;
 
@@ -192,13 +214,7 @@ void main() async {
       setupServiceLocator(),
     ]);
   } else if (Platform.isWindows) {
-    if (await WebViewEnvironment.getAvailableVersion() != null) {
-      webViewEnvironment = await WebViewEnvironment.create(
-        settings: WebViewEnvironmentSettings(
-          userDataFolder: path.join(appSupportDirPath, 'flutter_inappwebview'),
-        ),
-      );
-    }
+    // 不再在 runApp() 前同步等待 Edge WebView2 建立，改為首幀後背景懶載入。
     await setupServiceLocator();
   } else if (Platform.isMacOS) {
     await setupServiceLocator();
@@ -321,6 +337,13 @@ void main() async {
     );
   } else {
     runApp(const MyApp());
+  }
+
+  if (Platform.isWindows) {
+    // 首幀渲染啟動後於背景預熱 WebView2，既不阻塞視窗顯示也縮短首次打開網頁的等待。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(ensureWebViewEnvironment());
+    });
   }
 }
 

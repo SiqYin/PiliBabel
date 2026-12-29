@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.13.2
+## 변경 기록: 2.6.x → 3.13.3
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -178,6 +178,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.13.0** — 전 플랫폼 브랜드 아이콘 전면 교체(`C5-5D`): 기존 탑 및 초록 `P` 아이콘을 `#000000 → #3A6DA2` 그라디언트 위 순백 5층 예리한 초승달 나선 바벨탑으로 통일했습니다. 런처 아이콘, Android 적응형 벡터 및 상태표시줄/라이브 업데이트 알림 아이콘, Android/iOS 스플래시 화면, Windows `.ico`, macOS/Linux 트레이 및 패키지, 다이내믹 좌상단 '전체' 아바타, 정보 화면, 저장 배지, 45개 언어 README 전체 적용(`promptRevision = 11` 캐시 유지).
 - **3.13.1** — 홈 추천 피드의 '여기까지 봄, 탭하여 새로고침' 공백을 얇은 가로형 버블 구분선(`RcmdLastSeenDivider`/`SliverMainAxisGroup`)으로 바꾸고 반응형 `uiTx` 번역 및 프리워밍을 연동했습니다. 영/중/일 대표 스크린샷 9장도 최신 버전으로 교체했습니다(`promptRevision = 11` 캐시 유지).
 - **3.13.2** — 스펙트럼 기반 '색상 자동 순환'(기본 ON, 콜드 시작/복귀 시 자동 전환, 1~100단계 주기, '중복 없음' 모드, 색상 재탭 시작점 초기화)을 추가하고, Android 태블릿·Windows·Linux 와이드 화면을 PiliBabel 통합 버블 UI로 개편했습니다(상단 왼쪽 원형 버튼 그룹, 하단 중앙 가변 너비 플로팅 버블, 6열 피드, 데스크톱 마우스 휠 포물선 접힘/정지 펼침; `promptRevision = 11` 캐시 유지).
+- **3.13.3** — Android 태블릿·Windows·Linux 와이드 화면 왼쪽 상단 원형 버튼 위치와 알림 벨 중앙 정렬을 수정하고, 프리페치 이어받기·와이드 첫 페이지 병렬 로드·Windows WebView2 지연 초기화로 초기 홈 로딩을 가속했습니다. 동적 색상/자동 순환 전환 및 다중 동시 애니메이션 버벅임을 개선하고(`AppTransitionScheduler`, 즉시 스위치 반영, `RepaintBoundary` 격리), 자막·탄막 번역도 2B 고속 레인·초반 8줄 마이크로 청크·부분 JSON 복구·대화형 풀 우선으로 가속했습니다(`promptRevision = 11` 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

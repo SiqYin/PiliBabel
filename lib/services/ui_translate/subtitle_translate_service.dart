@@ -1,5 +1,6 @@
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/subtitle.dart';
+import 'package:PiliPlus/services/ai_chat/ai_chat_service.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_job.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_text_quality.dart';
@@ -47,6 +48,9 @@ abstract final class SubtitleTranslateService {
     List<String> contextLines = const [],
     String? contextHint,
     SubtitleTranslationProxy? proxy,
+    bool fastLane = false,
+    AiStreamPool pool = AiStreamPool.background,
+    Duration? receiveTimeout,
   }) async {
     if (!needed) throw StateError('Subtitle translation is disabled');
     if (lines.isEmpty) return [];
@@ -65,6 +69,9 @@ abstract final class SubtitleTranslateService {
       contextLines: contextLines,
       contextHint: contextHint,
       subtitleProxy: proxy,
+      fastLane: fastLane,
+      pool: pool,
+      receiveTimeout: receiveTimeout,
     );
     if (!needed ||
         service.currentLanguage.code != target ||

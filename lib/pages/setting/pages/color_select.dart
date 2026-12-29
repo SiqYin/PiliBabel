@@ -1,5 +1,7 @@
+import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/color_palette.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/main.dart' show MyApp;
@@ -11,12 +13,10 @@ import 'package:PiliPlus/pages/setting/widgets/popup_item.dart';
 import 'package:PiliPlus/pages/setting/widgets/switch_item.dart';
 import 'package:PiliPlus/services/theme_color_rotation_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
-import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
-import 'package:PiliPlus/utils/theme_utils.dart';
 // mapIndexed 出自 collection：调色板那一段要用
 import 'package:collection/collection.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
@@ -45,6 +45,14 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
   final ctr = Get.put(_ColorSelectController());
   FlexSchemeVariant _dynamicSchemeVariant = Pref.schemeVariant;
   Worker? _rotationWorker;
+  bool _checkingDynamicColor = false;
+
+  // 快取 15 色塊配色與頂部預覽配色，避免 AnimatedTheme 插值與開關動畫的每一幀
+  // 反覆執行 15+ 次 SeedColorScheme.fromSeeds（HCT→sRGB 轉換）。
+  (FlexSchemeVariant, Brightness)? _swatchCacheKey;
+  List<ColorScheme>? _cachedSwatchSchemes;
+  (int, FlexSchemeVariant)? _previewCacheKey;
+  (ColorScheme, ColorScheme)? _cachedPreviewSchemes;
 
   ThemeColorRotationService get _rotationService =>
       ThemeColorRotationService.instance;
@@ -55,36 +63,91 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
     _rotationWorker = ever<int>(_rotationService.revision, (_) {
       ctr.syncFromPrefs();
     });
+    // 預熱系統動態取色快取，避免首次點按「動態取色」時卡在 MethodChannel 等待。
+    if (!Platform.isIOS) {
+      unawaited(MyApp.initPlatformState());
+    }
   }
 
   @override
   void dispose() {
     _rotationWorker?.dispose();
+    AppTransitionScheduler.flushAll();
     super.dispose();
   }
 
+  void _scheduleAppThemeUpdate({
+    Duration delay = const Duration(milliseconds: 260),
+  }) {
+    AppTransitionScheduler.scheduleThemeUpdate(delay: delay);
+  }
+
+  void _invalidateSchemeCaches() {
+    _swatchCacheKey = null;
+    _cachedSwatchSchemes = null;
+    _previewCacheKey = null;
+    _cachedPreviewSchemes = null;
+  }
+
+  List<ColorScheme> _swatchSchemesFor(Brightness brightness) {
+    final key = (_dynamicSchemeVariant, brightness);
+    if (_swatchCacheKey != key || _cachedSwatchSchemes == null) {
+      _swatchCacheKey = key;
+      _cachedSwatchSchemes = colorThemeTypes
+          .map(
+            (e) => e.color.asColorSchemeSeed(_dynamicSchemeVariant, brightness),
+          )
+          .toList(growable: false);
+    }
+    return _cachedSwatchSchemes!;
+  }
+
+  (ColorScheme, ColorScheme) _previewSchemes() {
+    final seed = _rotationService.effectiveSeedColor();
+    final key = (seed.toARGB32(), _dynamicSchemeVariant);
+    if (_previewCacheKey != key || _cachedPreviewSchemes == null) {
+      _previewCacheKey = key;
+      _cachedPreviewSchemes = (
+        seed.asColorSchemeSeed(_dynamicSchemeVariant, .light),
+        seed.asColorSchemeSeed(_dynamicSchemeVariant, .dark),
+      );
+    }
+    return _cachedPreviewSchemes!;
+  }
+
   Future<void> _onDynamicColorChanged([bool? val]) async {
+    if (_checkingDynamicColor) return;
     val ??= !ctr.dynamicColor.value;
-    if (val && !await MyApp.initPlatformState()) {
-      SmartDialog.showToast(uiTx('设备可能不支持动态取色'));
-      if (kReleaseMode) {
-        return;
+    if (val) {
+      _checkingDynamicColor = true;
+      bool supported;
+      try {
+        supported = await MyApp.initPlatformState();
+      } finally {
+        _checkingDynamicColor = false;
+      }
+      if (!mounted) return;
+      if (!supported) {
+        SmartDialog.showToast(uiTx('设备可能不支持动态取色'));
+        if (kReleaseMode) {
+          return;
+        }
       }
     }
-    _rotationService.setDynamicColor(val);
-    ctr.syncFromPrefs();
+    // 先切換本頁開關並完成展開／收合與淡化動畫，再延遲觸發全域主題重建與 lerp。
+    _rotationService.setDynamicColor(val, updateTheme: false);
+    _scheduleAppThemeUpdate();
   }
 
   void _onAutoRotationChanged([bool? val]) {
     val ??= !ctr.autoColorRotation.value;
-    _rotationService.setAutoColorRotation(val);
-    ctr.syncFromPrefs();
+    _rotationService.setAutoColorRotation(val, updateTheme: false);
+    _scheduleAppThemeUpdate();
   }
 
   void _onNeverRepeatChanged([bool? val]) {
     val ??= !ctr.neverRepeat.value;
     _rotationService.setNeverRepeat(val);
-    ctr.syncFromPrefs();
   }
 
   void _commitStepsText([String? raw]) {
@@ -95,12 +158,15 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
       ThemeColorRotationService.maxSteps,
     );
     _rotationService.setSteps(next);
-    ctr
-      ..rotationSteps.value = next
-      ..stepsController.text = next.toString()
-      ..stepsController.selection = TextSelection.collapsed(
-        offset: next.toString().length,
-      );
+    final nextText = next.toString();
+    if (ctr.rotationSteps.value != next) {
+      ctr.rotationSteps.value = next;
+    }
+    if (ctr.stepsController.text != nextText) {
+      ctr.stepsController
+        ..text = nextText
+        ..selection = TextSelection.collapsed(offset: nextText.length);
+    }
   }
 
   void _setThemeType(ThemeType type) {
@@ -110,14 +176,8 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
     } catch (_) {}
     ctr.themeType.value = type;
     GStorage.setting.put(SettingBoxKey.themeMode, type.index);
-    Get.changeThemeMode(ThemeUtils.themeMode = type.toThemeMode);
+    AppTransitionScheduler.scheduleThemeModeUpdate(type.toThemeMode);
   }
-
-  /// 预览用的配色必须与实际生效的配色同源，否则开启自动轮换或动态取色后
-  /// 预览会和真实界面对不上。
-  ColorScheme _seedScheme(Brightness brightness) => _rotationService
-      .effectiveSeedColor()
-      .asColorSchemeSeed(_dynamicSchemeVariant, brightness);
 
   ColorScheme? get _dynamicLight =>
       ctr.dynamicColor.value && !ctr.autoColorRotation.value
@@ -295,8 +355,9 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
           Obx(() {
             _rotationService.revision.value;
             final type = ctr.themeType.value;
-            final light = _dynamicLight ?? _seedScheme(.light);
-            final dark = _dynamicDark ?? _seedScheme(.dark);
+            final (seedLight, seedDark) = _previewSchemes();
+            final light = _dynamicLight ?? seedLight;
+            final dark = _dynamicDark ?? seedDark;
             return Row(
               children: [
                 Expanded(
@@ -341,6 +402,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                 ),
                 leading: const Icon(Icons.palette_outlined),
                 trailing: Switch(
+                  key: const ValueKey('dynamic_color_switch'),
                   value: ctr.dynamicColor.value,
                   onChanged: _onDynamicColorChanged,
                 ),
@@ -367,12 +429,12 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
             ),
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 240),
+            duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: Obx(
               () => ctr.autoColorRotation.value
-                  ? _buildAutoRotationOptions(theme)
+                  ? RepaintBoundary(child: _buildAutoRotationOptions(theme))
                   : const SizedBox.shrink(),
             ),
           ),
@@ -383,7 +445,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
               subtitle: uiTx('深色模式下背景纯黑，对比度更高，夜间更护眼'),
               leading: const Icon(Icons.contrast),
               setKey: SettingBoxKey.isPureBlackTheme,
-              onChanged: (_) => Get.updateMyAppTheme(),
+              onChanged: (_) => AppTransitionScheduler.scheduleThemeUpdate(),
             ),
           ),
           Obx(
@@ -392,7 +454,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
               subtitle: uiTx('进入播放页时强制使用深色，不受上方主题模式影响'),
               leading: const Icon(Icons.dark_mode_outlined),
               setKey: SettingBoxKey.darkVideoPage,
-              onChanged: (_) => Get.updateMyAppTheme(),
+              onChanged: (_) => AppTransitionScheduler.scheduleThemeUpdate(),
             ),
           ),
           // ─────────────── 色彩 ───────────────
@@ -410,9 +472,11 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                   .toList(),
               onSelected: (value, setState) {
                 _dynamicSchemeVariant = value;
-                GStorage.setting
-                    .put(SettingBoxKey.schemeVariant, value.index)
-                    .whenComplete(Get.updateMyAppTheme);
+                _invalidateSchemeCaches();
+                GStorage.setting.put(SettingBoxKey.schemeVariant, value.index);
+                _scheduleAppThemeUpdate(
+                  delay: const Duration(milliseconds: 120),
+                );
               },
             ),
           ),
@@ -427,42 +491,55 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                     AnimatedOpacity(
                       opacity: ctr.dynamicColor.value ? 0.35 : 1,
                       duration: const Duration(milliseconds: 200),
-                      child: Wrap(
-                        alignment: .center,
-                        spacing: 22,
-                        runSpacing: 18,
-                        children: colorThemeTypes.mapIndexed(
-                          (i, e) {
-                            return GestureDetector(
-                              behavior: .opaque,
-                              onTap: () {
-                                _rotationService.onSwatchTapped(i);
-                                ctr.syncFromPrefs();
-                              },
-                              child: Column(
-                                spacing: 3,
-                                children: [
-                                  ColorPalette(
-                                    colorScheme: e.color.asColorSchemeSeed(
-                                      _dynamicSchemeVariant,
-                                      theme.brightness,
+                      child: RepaintBoundary(
+                        child: Builder(
+                          builder: (context) {
+                            final swatchSchemes = _swatchSchemesFor(
+                              theme.brightness,
+                            );
+                            return Wrap(
+                              alignment: .center,
+                              spacing: 22,
+                              runSpacing: 18,
+                              children: colorThemeTypes.mapIndexed(
+                                (i, e) {
+                                  return GestureDetector(
+                                    behavior: .opaque,
+                                    onTap: () {
+                                      _rotationService.onSwatchTapped(
+                                        i,
+                                        updateTheme: false,
+                                      );
+                                      _scheduleAppThemeUpdate(
+                                        delay: const Duration(
+                                          milliseconds: 180,
+                                        ),
+                                      );
+                                    },
+                                    child: Column(
+                                      spacing: 3,
+                                      children: [
+                                        ColorPalette(
+                                          colorScheme: swatchSchemes[i],
+                                          selected: ctr.currentColor.value == i,
+                                        ),
+                                        Text(
+                                          uiTx(e.label),
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: ctr.currentColor.value != i
+                                                ? theme.colorScheme.outline
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    selected: ctr.currentColor.value == i,
-                                  ),
-                                  Text(
-                                    uiTx(e.label),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: ctr.currentColor.value != i
-                                          ? theme.colorScheme.outline
-                                          : null,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                  );
+                                },
+                              ).toList(),
                             );
                           },
-                        ).toList(),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -500,16 +577,30 @@ class _ColorSelectController extends GetxController {
   );
 
   void syncFromPrefs() {
-    dynamicColor.value = Pref.dynamicColor;
-    autoColorRotation.value = Pref.autoColorRotation;
-    neverRepeat.value = Pref.autoColorRotationNeverRepeat;
+    final nextDynamic = Pref.dynamicColor;
+    if (dynamicColor.value != nextDynamic) {
+      dynamicColor.value = nextDynamic;
+    }
+    final nextAuto = Pref.autoColorRotation;
+    if (autoColorRotation.value != nextAuto) {
+      autoColorRotation.value = nextAuto;
+    }
+    final nextNever = Pref.autoColorRotationNeverRepeat;
+    if (neverRepeat.value != nextNever) {
+      neverRepeat.value = nextNever;
+    }
     final steps = Pref.autoColorRotationSteps;
-    rotationSteps.value = steps;
+    if (rotationSteps.value != steps) {
+      rotationSteps.value = steps;
+    }
     final stepsText = steps.toString();
     if (stepsController.text != stepsText) {
       stepsController.text = stepsText;
     }
-    currentColor.value = Pref.customColor;
+    final nextColor = Pref.customColor;
+    if (currentColor.value != nextColor) {
+      currentColor.value = nextColor;
+    }
   }
 
   @override

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.2
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.3
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.0** — Uboreshaji kamili wa nembo kwenye mifumo yote (`C5-5D`): inachukua nafasi ya mnara wa zamani na `P` ya kijani kwa Mnara mpya wa Babeli wa tabaka 5 nyeupe kwenye `#000000 → #3A6DA2` — ikoni za programu, vekta ya Android na ikoni ya arifa/Live Updates, skrini za kuanzia za Android/iOS, Windows `.ico`, ikoni za macOS/Linux, picha ya «Zote» kwenye Dynamics, ukurasa wa Kuhusu, beji ya kuhifadhi na README zote 45 (`promptRevision = 11` imehifadhiwa).
 - **3.13.1** — Inabadilisha nafasi ya ukubwa wa kadi “Uliishia hapa mara ya mwisho” kwenye ukurasa wa mwanzo kuwa kitenganishi chembamba cha kiputo cha mlalo (`RcmdLastSeenDivider` kupitia `SliverMainAxisGroup`) chenye tafsiri ya papo kwa papo ya `uiTx`, na inasasisha picha zote 9 za onyesho za EN/ZH/JA (`promptRevision = 11` imehifadhiwa).
 - **3.13.2** — Inaongeza mzunguko wa rangi kiotomatiki wa wigo (umewashwa kwa chaguomsingi, ukibadilika unapoanza na kurudi, hatua 1–100, hali ya Kutokurudia na kuweka upya chanzo kwa kugusa rangi tena) na inaunganisha UI ya viputo ya PiliBabel kwenye kompyuta kibao za Android, Windows na Linux (vitufe duara juu kushoto, upau unaoelea wa kati wenye upana unaobadilika, safu wima 6 na kufunga/kufungua kwa gurudumu la kipanya; `promptRevision = 11` imehifadhiwa).
+- **3.13.3** — Inarekebisha nafasi ya vitufe duara juu kushoto na kuweka kengele ya arifa katikati kwenye kompyuta kibao za Android, Windows na Linux; inaharakisha upakiaji wa mwanzo wa ukurasa mkuu kwa kutumia tena upakiaji wa awali, upakiaji sambamba na kuchelewesha WebView2; inalainisha uhuishaji mwingi wa pamoja na ubadilishaji wa rangi (`AppTransitionScheduler`, `RepaintBoundary`); na inaharakisha tafsiri ya manukuu na danmaku kwa njia ya haraka `2B`, vipande vidogo vya mistari 8, uokoaji wa JSON kwa sehemu na dimbwi shirikishi (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

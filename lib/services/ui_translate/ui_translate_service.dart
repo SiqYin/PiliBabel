@@ -1470,9 +1470,9 @@ class UiTranslateService extends GetxService {
 
   /// 按任务类型选择内置模型：
   /// - 手动锁定档位（2B / 9B / 35B）严格尊重用户选择；
-  /// - `auto` 模式下实时界面/信息流翻译直接固定使用实测最快的 `Index-Translate-2B`，
-  ///   避免静默升档到 `35B-A3B` 拖慢首屏与滚动；
-  /// - 字幕 / 图片 / 搜索词等任务继续走熔断器优选（探测健康时用 35B/9B，故障回落 2B）。
+  /// - `auto` 模式下实时界面/信息流/快车道字幕与弹幕翻译直接固定使用实测最快的 `Index-Translate-2B`，
+  ///   避免静默升档到 `35B-A3B` 拖慢首屏与开播；
+  /// - 后台预翻译字幕 / 图片 / 搜索词等任务继续走熔断器优选（探测健康时用 35B/9B，故障回落 2B）。
   String _resolveBuiltinModelForTask({required bool isUiLive}) {
     if (!usingBuiltinTranslate) return Pref.uiTranslateModel;
     final fixed = Pref.uiTranslateBuiltinModel.fixedModelId;
@@ -1697,6 +1697,8 @@ class UiTranslateService extends GetxService {
     String? contextHint,
     Duration? receiveTimeout,
     required bool subtitleMode,
+    bool fastLane = false,
+    AiStreamPool? pool,
     SubtitleTranslationProxy? subtitleProxy,
     Map<String, UiTextWidth>? widths,
     CancelToken? cancelToken,
@@ -1748,14 +1750,18 @@ class UiTranslateService extends GetxService {
         receiveTimeout: receiveTimeout,
         subtitleProxy: subtitleProxy,
         cancelToken: cancelToken,
-        pool: subtitleMode ? AiStreamPool.background : AiStreamPool.interactive,
+        pool:
+            pool ??
+            (subtitleMode ? AiStreamPool.background : AiStreamPool.interactive),
       )) {
         buf.write(chunk);
       }
       return buf.toString().trim();
     }
 
-    final usedModel = _resolveBuiltinModelForTask(isUiLive: !subtitleMode);
+    final usedModel = _resolveBuiltinModelForTask(
+      isUiLive: !subtitleMode || fastLane,
+    );
     String raw;
     try {
       raw = await streamOnce(usedModel);
@@ -1810,6 +1816,8 @@ class UiTranslateService extends GetxService {
     String? contextHint,
     Duration? receiveTimeout,
     bool subtitleMode = false,
+    bool fastLane = false,
+    AiStreamPool? pool,
     SubtitleTranslationProxy? subtitleProxy,
     Map<String, UiTextWidth>? widths,
     CancelToken? cancelToken,
@@ -1854,6 +1862,8 @@ class UiTranslateService extends GetxService {
             contextHint: contextHint,
             receiveTimeout: receiveTimeout,
             subtitleMode: subtitleMode,
+            fastLane: fastLane,
+            pool: pool,
             subtitleProxy: subtitleProxy,
             widths: widths,
             cancelToken: cancelToken,
@@ -1891,6 +1901,8 @@ class UiTranslateService extends GetxService {
               contextHint: contextHint,
               receiveTimeout: receiveTimeout,
               subtitleMode: subtitleMode,
+              fastLane: fastLane,
+              pool: pool,
               subtitleProxy: subtitleProxy,
               widths: widths,
               cancelToken: cancelToken,
@@ -2382,6 +2394,9 @@ class UiTranslateService extends GetxService {
     String? contextHint,
     SubtitleTranslationProxy? subtitleProxy,
     UiTextWidth hintWidth = UiTextWidth.normal,
+    bool fastLane = false,
+    AiStreamPool pool = AiStreamPool.background,
+    Duration? receiveTimeout,
   }) async {
     if (!enabled || !translateContent) {
       throw StateError('Subtitle translation is disabled');
@@ -2420,12 +2435,20 @@ class UiTranslateService extends GetxService {
               subtitleProxy,
               widths,
               contextHint,
+              null,
+              fastLane,
+              pool,
+              receiveTimeout,
             )
           : await _translateChunk(
               pendingSources,
               contextLines: contextLines,
               contextHint: contextHint,
-              receiveTimeout: const Duration(seconds: 60),
+              receiveTimeout:
+                  receiveTimeout ??
+                  (fastLane
+                      ? const Duration(seconds: 12)
+                      : const Duration(seconds: 60)),
               subtitleMode: true,
               subtitleProxy: subtitleProxy,
               widths: widths,
@@ -2552,6 +2575,8 @@ class UiTranslateService extends GetxService {
               contextHint: contextHint,
               // 弹幕与评论区同属社区语境：提示词按简称选型（tight→简称）。
               hintWidth: UiTextWidth.tight,
+              fastLane: true,
+              receiveTimeout: const Duration(seconds: 12),
             ),
           );
           var changed = false;
@@ -2589,7 +2614,8 @@ class UiTranslateService extends GetxService {
 
   /// 内置官方引擎的字幕批量路径：先按 JSON 数组契约请求一次；
   /// 若瞬时故障触发熔断降级（如 35B→2B），优先用新模型再走一次批量 JSON；
-  /// 仅在格式/长度仍不符时才以有界并发（4 路）回退逐条模板（并透传代理）。
+  /// 支持局部 JSON 救援（仅重翻无效/缺失槽位，避免单行异常丢弃整批）；
+  /// 整体格式不符时才以有界并发（4 路）回退逐条模板（并透传代理）。
   Future<List<String>> _translateBuiltinSubtitleBatch(
     List<String> sources,
     List<String> contextLines, [
@@ -2597,6 +2623,9 @@ class UiTranslateService extends GetxService {
     Map<String, UiTextWidth>? widths,
     String? contextHint,
     CancelToken? cancelToken,
+    bool fastLane = false,
+    AiStreamPool pool = AiStreamPool.background,
+    Duration? receiveTimeout,
   ]) async {
     if (!enabled) throw StateError('Translation is disabled');
     final language = currentLanguage;
@@ -2642,6 +2671,12 @@ class UiTranslateService extends GetxService {
       },
     ];
 
+    final effectiveTimeout =
+        receiveTimeout ??
+        (fastLane
+            ? const Duration(seconds: 12)
+            : const Duration(seconds: 35));
+
     Future<String> requestBatch(String modelId) async {
       final buffer = StringBuffer();
       await for (final piece in AiChatService.streamChat(
@@ -2650,10 +2685,10 @@ class UiTranslateService extends GetxService {
         apiUrl: translateApiUrl,
         apiKey: translateApiKey,
         extraBody: const <String, dynamic>{'enable_thinking': false},
-        receiveTimeout: const Duration(seconds: 35),
+        receiveTimeout: effectiveTimeout,
         subtitleProxy: subtitleProxy,
         cancelToken: cancelToken,
-        pool: AiStreamPool.background,
+        pool: pool,
       )) {
         buffer.write(piece);
       }
@@ -2661,7 +2696,7 @@ class UiTranslateService extends GetxService {
     }
 
     var raw = '';
-    final usedModel = _resolveBuiltinModelForTask(isUiLive: false);
+    final usedModel = _resolveBuiltinModelForTask(isUiLive: fastLane);
     try {
       raw = await requestBatch(usedModel);
       if (usingBuiltinTranslate) _recordBuiltinSuccess(usedModel);
@@ -2680,20 +2715,62 @@ class UiTranslateService extends GetxService {
         }
       }
     }
-    final start = raw.indexOf('[');
-    final end = raw.lastIndexOf(']');
-    if (start >= 0 && end > start) {
-      try {
-        final parsed = jsonDecode(raw.substring(start, end + 1));
-        if (parsed is List &&
-            parsed.length == sources.length &&
-            parsed.every((line) => line is String && line.trim().isNotEmpty)) {
-          return await _finalizeMongolianOutputs(
-            _normalizeScripts(parsed.cast<String>(), language.script),
-            language.mongolianScriptOnly,
+    final parsed = raw.isEmpty
+        ? null
+        : parseBuiltinBatchJson(
+            raw,
+            sources,
+            langCode: language.code,
+            latinOnly: language.latinOnly,
           );
-        }
-      } catch (_) {}
+    if (parsed != null) {
+      final missingPositions = <int>[
+        for (var i = 0; i < parsed.length; i++)
+          if (parsed[i] == null) i,
+      ];
+      if (missingPositions.isEmpty) {
+        return await _finalizeMongolianOutputs(
+          _normalizeScripts(parsed.cast<String>(), language.script),
+          language.mongolianScriptOnly,
+        );
+      }
+      if (!enabled) throw StateError('Translation is disabled');
+      if (cancelToken?.isCancelled ?? false) {
+        throw DioException.requestCancelled(
+          requestOptions: RequestOptions(),
+          reason: 'cancelled',
+        );
+      }
+      final missingSources = [
+        for (final pos in missingPositions) sources[pos],
+      ];
+      final rescued = await _builtinTranslate(
+        missingSources,
+        contextLines: contextLines,
+        contextHint: contextHint,
+        receiveTimeout: effectiveTimeout,
+        subtitleMode: true,
+        fastLane: fastLane,
+        pool: pool,
+        subtitleProxy: subtitleProxy,
+        widths: widths,
+        cancelToken: cancelToken,
+        concurrency: 4,
+      );
+      final outList = _normalizeScripts(
+        List<String>.generate(
+          sources.length,
+          (i) => parsed[i] ?? sources[i],
+        ),
+        language.script,
+      ).toList();
+      for (var k = 0; k < missingPositions.length; k++) {
+        outList[missingPositions[k]] = rescued[k];
+      }
+      return await _finalizeMongolianOutputs(
+        outList,
+        language.mongolianScriptOnly,
+      );
     }
     // 有些单文本接口不守数组契约：以有界并发退回逐条模板（并透传代理与取消令牌）。
     if (!enabled) throw StateError('Translation is disabled');
@@ -2701,8 +2778,10 @@ class UiTranslateService extends GetxService {
       sources,
       contextLines: contextLines,
       contextHint: contextHint,
-      receiveTimeout: const Duration(seconds: 35),
+      receiveTimeout: effectiveTimeout,
       subtitleMode: true,
+      fastLane: fastLane,
+      pool: pool,
       subtitleProxy: subtitleProxy,
       widths: widths,
       cancelToken: cancelToken,

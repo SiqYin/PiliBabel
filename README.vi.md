@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.2
+## Nhật ký thay đổi: 2.6.x → 3.13.3
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.0** — Làm mới toàn diện biểu tượng thương hiệu (`C5-5D`): thay thế tháp cũ và biểu tượng `P` xanh lá bằng tháp Babel xoắn ốc 5 tầng lưỡi liềm trắng tinh trên nền chuyển sắc `#000000 → #3A6DA2` trên mọi nền tảng — biểu tượng ứng dụng, vector thích ứng Android và biểu tượng thông báo/Live Updates, màn hình khởi động Android/iOS, Windows `.ico`, khay hệ thống và gói macOS/Linux, ảnh đại diện «Tất cả» ở Động thái, trang Giới thiệu, huy hiệu lưu và cả 45 README (`promptRevision = 11` được giữ nguyên).
 - **3.13.1** — Thay khoảng trống cỡ thẻ “Lần trước xem đến đây, chạm để làm mới” ở trang chủ bằng thanh bong bóng ngang mảnh (`RcmdLastSeenDivider` qua `SliverMainAxisGroup`) có dịch phản ứng `uiTx` và làm ấm trước, đồng thời cập nhật toàn bộ 9 ảnh chụp màn hình minh họa EN/ZH/JA (`promptRevision = 11` được giữ nguyên).
 - **3.13.2** — Thêm xoay màu tự động theo quang phổ (mặc định bật, đổi khi mở mới và quay lại ứng dụng, chu kỳ 1–100 bước, chế độ Không lặp lại và chạm lại màu để đặt lại gốc) đồng thời thống nhất giao diện bong bóng PiliBabel trên máy tính bảng Android, Windows và Linux (cụm nút tròn góc trên trái, thanh nổi giữa bên dưới tự co giãn độ rộng, lưới 6 cột và thu/mở parabol theo con lăn chuột; `promptRevision = 11` được giữ nguyên).
+- **3.13.3** — Sửa vị trí cụm nút tròn góc trên trái và căn giữa chuông thông báo trên máy tính bảng Android, Windows và Linux; tăng tốc tải trang chủ khi mở lạnh nhờ tái sử dụng tiền nạp, tải song song màn hình rộng và trì hoãn khởi tạo WebView2; làm mượt nhiều hiệu ứng chuyển động đồng thời và chuyển đổi màu động/xoay màu (`AppTransitionScheduler`, `RepaintBoundary`); đồng thời tăng tốc dịch phụ đề & danmaku bằng làn nhanh `2B`, khối nhỏ 8 dòng, cứu JSON từng phần và ưu tiên nhóm kết nối tương tác (`promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.2
+## Değişiklik günlüğü: 2.6.x → 3.13.3
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -178,6 +178,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.0** — Tüm platformlarda marka simgesi tamamen yenilendi (`C5-5D`): eski kule ve yeşil `P` simgeleri `#000000 → #3A6DA2` geçişi üzerinde saf beyaz 5 katmanlı sarmal Babil Kulesi ile değiştirildi — başlatıcı simgeleri, Android uyarlanabilir vektör ve bildirim/Live Updates simgesi, Android/iOS açılış ekranları, Windows `.ico`, macOS/Linux tepsi ve paketleri, Dinamik «Tümü» avatarı, Hakkında sayfası, kaydetme rozeti ve 45 README (`promptRevision = 11` korundu).
 - **3.13.1** — Ana akıştaki kart boyutundaki “En son burada kaldınız” boşluğunu, reaktif `uiTx` çevirisi ve ön yükleme destekli ince yatay baloncuk ayırıcıyla (`RcmdLastSeenDivider` / `SliverMainAxisGroup`) değiştirir ve EN/ZH/JA için 9 tanıtım ekran görüntüsünü günceller (`promptRevision = 11` korundu).
 - **3.13.2** — Spektrum tabanlı otomatik renk döndürmeyi (varsayılan açık, başlatma ve geri dönüşte, 1–100 adım döngü, “Asla Tekrarlama” modu ve seçili renge tekrar dokunarak sıfırlama) ekler; Android tablet, Windows ve Linux geniş ekranlarını birleşik PiliBabel baloncuk arayüzüne taşır (sol üstte dairesel düğmeler, altta dinamik genişlikte ortalanmış yüzer çubuk, 6 sütun ve fare tekerleğiyle parabolik gizleme/açma; `promptRevision = 11` korundu).
+- **3.13.3** — Android tablet, Windows ve Linux geniş ekranlarında sol üstteki dairesel düğmelerin konumunu düzeltip bildirim zilini ortalar; akışın soğuk başlangıcını hızlandırır (ön yükleme yeniden kullanımı, paralel geniş ekran yüklemesi, gecikmeli WebView2 başlatma); eşzamanlı çoklu animasyonları ve dinamik renk/döndürme geçişlerini akıcılaştırır (`AppTransitionScheduler`, `RepaintBoundary`); altyazı ve danmaku çevirisini `2B` hızlı şerit, 8 satırlık mikro blok, kısmi JSON kurtarma ve etkileşimli havuzla hızlandırır (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

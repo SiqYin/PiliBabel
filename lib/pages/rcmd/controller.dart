@@ -14,6 +14,7 @@ import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
+import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/feed_cold_start.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/play_url_prefetch.dart';
@@ -31,6 +32,7 @@ typedef _RcmdBatchContext = ({
 class RcmdController extends CommonListController<
     List<BaseRcmdVideoItemModel>, BaseRcmdVideoItemModel> {
   /// 回到顶部并刷新（桌面端悬浮按钮用，3.8.13 上游 3997f132f）。
+  @override
   void toTopAndRefresh() {
     scrollController.jumpToTop();
     onRefresh();
@@ -50,6 +52,37 @@ class RcmdController extends CommonListController<
 
   // 合并模式专用页码：Web端由基类 page 管理（自动 ++），App端在此自管
   int _appPage = 0;
+  bool _wideFetchedExtraPage = false;
+
+  /// 依視口與卡片寬度估算首屏需要填滿的影片卡片數量，供寬屏首屏併發補頁與動態封面預取使用。
+  static int desiredInitialCardsFor({
+    required double screenWidth,
+    required double screenHeight,
+    required double cardWidth,
+  }) {
+    final safeCardWidth = cardWidth > 0 ? cardWidth : 240.0;
+    final cols = max(
+      1,
+      ((screenWidth - 24.0).clamp(120.0, 4096.0) / (safeCardWidth + 8.0))
+          .ceil(),
+    );
+    final rows = max(2, (screenHeight / 210.0).ceil());
+    return (cols * rows).clamp(6, 30);
+  }
+
+  int _desiredInitialCards() {
+    try {
+      final size = DeviceUtils.size;
+      if (size.width <= 0 || size.height <= 0) return _prefetchCovers;
+      return desiredInitialCardsFor(
+        screenWidth: size.width,
+        screenHeight: size.height,
+        cardWidth: Pref.recommendCardWidth,
+      );
+    } catch (_) {
+      return _prefetchCovers;
+    }
+  }
 
   final _pendingVideos = <BaseRcmdVideoItemModel>[];
   DateTime? _pendingFetchedAt;
@@ -93,18 +126,57 @@ class RcmdController extends CommonListController<
   @override
   Future<LoadingState<List<BaseRcmdVideoItemModel>>> customGetData() async {
     if (rcmdMode != RcmdMode.merged) {
-      // 单源模式：App / Web 两源经三元合并后静态类型即 List<BaseRcmdVideoItemModel>。
-      // B4.2 首页第一屏优先吃冷启动预取结果（90 秒内有效），命中省一次往返
-      final cold = page == 0 ? FeedColdStart.take() : null;
-      // B3.1 / B3.2：第二屏若已预取且代次有效，直接用预取结果；
-      // 页码不符、已过期或刷新过代次，take 返回 null，走正常请求。
-      final prefetched = page > 0 ? FeedNextPage.take(page) : null;
+      final desired = _desiredInitialCards();
+      // 寬屏（平板／桌面）且預設 App 推薦流時，首屏併發拉取第 0、1 頁合併去重，
+      // 把原本 2–3 輪串行翻頁壓縮為 1 次網路 RTT。
+      if (page == 0 && rcmdMode == RcmdMode.app && desired > 12) {
+        final pair = await Future.wait([
+          () async {
+            final cold = await FeedColdStart.takeOrAwait();
+            if (cold != null) {
+              return Success<List<BaseRcmdVideoItemModel>>(cold);
+            }
+            return VideoHttp.rcmdVideoListApp(freshIdx: 0);
+          }(),
+          VideoHttp.rcmdVideoListApp(freshIdx: 1),
+        ]);
+        final seen = <int>{};
+        final combined = <BaseRcmdVideoItemModel>[];
+        Error? firstError;
+        var anySuccess = false;
+        for (final part in pair) {
+          if (part case Success(:final response)) {
+            anySuccess = true;
+            for (final item in response) {
+              final aid = item.aid;
+              if (aid == null || seen.add(aid)) {
+                combined.add(item);
+              }
+            }
+          } else if (part case Error err) {
+            firstError ??= err;
+          }
+        }
+        if (!anySuccess && firstError != null) {
+          return firstError;
+        }
+        _wideFetchedExtraPage = pair[1] is Success;
+        _prefetchTailCovers(combined);
+        _prefetchTailTitles(combined);
+        _prefetchNextPage(_wideFetchedExtraPage ? 1 : 0);
+        return Success(combined);
+      }
+
+      // 单源模式：优先复用在飞冷启动预取或二屏预取，消除重复请求竞态。
+      final cold = page == 0 ? await FeedColdStart.takeOrAwait() : null;
+      final prefetched = page > 0 ? await FeedNextPage.takeOrAwait(page) : null;
       final LoadingState<List<BaseRcmdVideoItemModel>> res;
       if (cold != null) {
         res = Success(cold);
       } else if (prefetched != null) {
         res = Success(prefetched as List<BaseRcmdVideoItemModel>);
       } else {
+        final webPs = page == 0 && desired > 20 ? 30 : 20;
         res = await (rcmdMode == RcmdMode.desktop
             ? VideoHttp.rcmdVideoList(
                 freshIdx: page,
@@ -113,7 +185,7 @@ class RcmdController extends CommonListController<
               )
             : appRcmd
             ? VideoHttp.rcmdVideoListApp(freshIdx: page)
-            : VideoHttp.rcmdVideoList(freshIdx: page, ps: 20));
+            : VideoHttp.rcmdVideoList(freshIdx: page, ps: webPs));
       }
       if (res case Success(:final response)) {
         _prefetchTailCovers(response);
@@ -126,8 +198,8 @@ class RcmdController extends CommonListController<
     }
 
     // 合并模式：并行请求
-    // B4.2 合并模式下 App 那一路同样优先吃冷启动预取结果
-    final cold = _appPage == 0 ? FeedColdStart.take() : null;
+    // B4.2 合并模式下 App 那一路同样优先复用在飞冷启动预取结果
+    final cold = _appPage == 0 ? await FeedColdStart.takeOrAwait() : null;
     final results = await Future.wait([
       VideoHttp.rcmdVideoList(freshIdx: page, ps: 20),
       cold != null
@@ -188,8 +260,12 @@ class RcmdController extends CommonListController<
   void _prefetchTailCovers(List<BaseRcmdVideoItemModel> list) {
     try {
       if (list.isNotEmpty) {
+        final count = min(
+          list.length,
+          max(_prefetchCovers, _desiredInitialCards()).clamp(10, 28),
+        );
         ImageUtils.prefetchImages(
-          list.take(_prefetchCovers).map((e) => e.cover),
+          list.take(count).map((e) => e.cover),
         );
       }
     } catch (_) {}
@@ -219,27 +295,31 @@ class RcmdController extends CommonListController<
   /// 失败静默——预取只是加速，拿不到就走正常请求。
   void _prefetchNextPage(int freshIdx) {
     try {
+      final targetIdx = freshIdx + 1;
       final gen = FeedNextPage.generation;
-      unawaited(() async {
+      final future = () async {
         try {
           final res = appRcmd
-              ? await VideoHttp.rcmdVideoListApp(freshIdx: freshIdx + 1)
+              ? await VideoHttp.rcmdVideoListApp(freshIdx: targetIdx)
               : await VideoHttp.rcmdVideoList(
-                  freshIdx: freshIdx + 1,
+                  freshIdx: targetIdx,
                   ps: 20,
                 );
           if (res case Success(:final response)) {
             if (response.isNotEmpty) {
               FeedNextPage.put(
-                freshIdx: freshIdx + 1,
+                freshIdx: targetIdx,
                 data: response,
                 generation: gen,
               );
               _prefetchTailTitles(response, skip: 0);
+              return response;
             }
           }
         } catch (_) {}
-      }());
+        return null;
+      }();
+      FeedNextPage.registerInFlight(targetIdx, gen, future);
     } catch (_) {}
   }
 
@@ -345,6 +425,7 @@ class RcmdController extends CommonListController<
       if (isRefresh && !usePending) {
         page = 0;
         _appPage = 0;
+        _wideFetchedExtraPage = false;
         FeedNextPage.bumpGeneration();
         FeedIdx.clear();
       }
@@ -395,7 +476,8 @@ class RcmdController extends CommonListController<
           loadingState.refresh();
         }
         _replaceOnNextBatch = false;
-        page++;
+        page += _wideFetchedExtraPage ? 2 : 1;
+        _wideFetchedExtraPage = false;
       } else if (res case Error failure) {
         if (isRefresh &&
             (_replaceOnNextBatch ||

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/pages/setting/ai_setting/controller.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
@@ -90,6 +91,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
 
   @override
   void dispose() {
+    AppTransitionScheduler.flushAll();
     _resumeAheadCtrl.dispose();
     super.dispose();
   }
@@ -332,130 +334,134 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
             ),
             Obx(() {
               final enabled = controller.uiTranslateEnabled.value;
-              return SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(uiTx('标题完全显示')),
-                subtitle: Text(
-                  uiTx(
-                    enabled
-                        ? '首页与动态的视频标题、热搜条目、我的页快捷按钮、分区与分段按钮等将联动扩展显示行数，尽量完整展示翻译后的文字'
-                        : '开启 AI 翻译后生效；当前翻译已关闭',
+              return RepaintBoundary(
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(uiTx('标题完全显示')),
+                  subtitle: Text(
+                    uiTx(
+                      enabled
+                          ? '首页与动态的视频标题、热搜条目、我的页快捷按钮、分区与分段按钮等将联动扩展显示行数，尽量完整展示翻译后的文字'
+                          : '开启 AI 翻译后生效；当前翻译已关闭',
+                    ),
                   ),
+                  value: controller.videoTitleFull.value,
+                  onChanged: controller.saveVideoTitleFull,
                 ),
-                value: Pref.videoTitleFull,
-                onChanged: (value) {
-                  Pref.videoTitleFull = value;
-                  setState(() {});
-                  // 网格的 mainAxisExtent 是构建时读的，不强制重建的话
-                  // 关掉开关后方块高度收不回去。
-                  Get.forceAppUpdate();
-                },
               );
             }),
             // 官方 AI 原声翻译声轨（B 站自己生成的外语配音）默认行为：
             // 跟随应用语言（默认）或始终播放原声音轨。
-            // 必须包在 Obx 里：uiTx 只负责把原文排进翻译队列，
-            // 译文回来后靠这个 Obx 监听 revision 重建才会换掉。
-            Obx(() {
-              final followUiLang = Pref.audioTrackFollowUiLang;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+            StatefulBuilder(
+              builder: (context, setLocalState) => RepaintBoundary(
+                child: Obx(() {
+                  final followUiLang = Pref.audioTrackFollowUiLang;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.record_voice_over_outlined),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            uiTx('打开视频时的默认音轨'),
-                            style: theme.textTheme.bodyLarge,
+                        Row(
+                          children: [
+                            const Icon(Icons.record_voice_over_outlined),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                uiTx('打开视频时的默认音轨'),
+                                style: theme.textTheme.bodyLarge,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<bool>(
+                            segments: [
+                              ButtonSegment(
+                                value: true,
+                                label: Text(
+                                  uiTx('跟随应用语言'),
+                                  maxLines: controller.videoTitleFull.value ? 2 : 1,
+                                  textAlign: TextAlign.center,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: false,
+                                label: Text(
+                                  uiTx('原声音轨'),
+                                  maxLines: controller.videoTitleFull.value ? 2 : 1,
+                                  textAlign: TextAlign.center,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                            selected: {followUiLang},
+                            onSelectionChanged: (value) {
+                              Pref.audioTrackFollowUiLang = value.first;
+                              setLocalState(() {});
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          uiTx(
+                            followUiLang
+                                ? '已跟随应用语言：稿件带官方多语声轨时自动匹配应用语言；没有则保持原声。需已登录（未登录时官方接口不换流）'
+                                : '已设为默认原声：打开视频默认播放原声音轨，需要时可在播放器右下角「音轨」按钮手动切换',
+                          ),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.outline,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<bool>(
-                        segments: [
-                          ButtonSegment(
-                            value: true,
-                            label: Text(
-                              uiTx('跟随应用语言'),
-                              maxLines: Pref.videoTitleFull ? 2 : 1,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          ButtonSegment(
-                            value: false,
-                            label: Text(
-                              uiTx('原声音轨'),
-                              maxLines: Pref.videoTitleFull ? 2 : 1,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                        selected: {followUiLang},
-                        onSelectionChanged: (value) {
-                          Pref.audioTrackFollowUiLang = value.first;
-                          setState(() {});
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      uiTx(
-                        followUiLang
-                            ? '已跟随应用语言：稿件带官方多语声轨时自动匹配应用语言；没有则保持原声。需已登录（未登录时官方接口不换流）'
-                            : '已设为默认原声：打开视频默认播放原声音轨，需要时可在播放器右下角「音轨」按钮手动切换',
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.outline,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-            // 3.8.8：点开视频自动预翻译字幕 / 弹幕，两个开关（默认都开）。
-            // 用户用其它语言时，自动那部分该不该替用户跑，现在交给用户决定；
-            // 关掉只影响「自动」，手动点封面上的翻译按钮照常可用。
-            Obx(
-              () => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(uiTx('自动翻译字幕')),
-                subtitle: Text(
-                  uiTx(
-                    '点开视频时自动在后台预翻译字幕（含后台预翻译后续视频）；'
-                    '关闭后需要手动点封面上的「翻译字幕」',
-                  ),
-                ),
-                value: Pref.uiTranslateAutoSubtitle,
-                onChanged: (value) {
-                  Pref.uiTranslateAutoSubtitle = value;
-                  setState(() {});
-                },
+                  );
+                }),
               ),
             ),
-            Obx(
-              () => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(uiTx('自动翻译弹幕')),
-                subtitle: Text(
-                  uiTx(
-                    '点开视频时自动在后台预翻译弹幕（含弹幕载入时的批量预翻译）；'
-                    '关闭后需要手动点封面上的「翻译弹幕」',
+            // 3.8.8：点开视频自动预翻译字幕 / 弹幕，两个开关（默认都开）。
+            StatefulBuilder(
+              builder: (context, setLocalState) => RepaintBoundary(
+                child: Obx(
+                  () => SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(uiTx('自动翻译字幕')),
+                    subtitle: Text(
+                      uiTx(
+                        '点开视频时自动在后台预翻译字幕（含后台预翻译后续视频）；'
+                        '关闭后需要手动点封面上的「翻译字幕」',
+                      ),
+                    ),
+                    value: Pref.uiTranslateAutoSubtitle,
+                    onChanged: (value) {
+                      Pref.uiTranslateAutoSubtitle = value;
+                      setLocalState(() {});
+                    },
                   ),
                 ),
-                value: Pref.uiTranslateAutoDanmaku,
-                onChanged: (value) {
-                  Pref.uiTranslateAutoDanmaku = value;
-                  setState(() {});
-                },
+              ),
+            ),
+            StatefulBuilder(
+              builder: (context, setLocalState) => RepaintBoundary(
+                child: Obx(
+                  () => SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(uiTx('自动翻译弹幕')),
+                    subtitle: Text(
+                      uiTx(
+                        '点开视频时自动在后台预翻译弹幕（含弹幕载入时的批量预翻译）；'
+                        '关闭后需要手动点封面上的「翻译弹幕」',
+                      ),
+                    ),
+                    value: Pref.uiTranslateAutoDanmaku,
+                    onChanged: (value) {
+                      Pref.uiTranslateAutoDanmaku = value;
+                      setLocalState(() {});
+                    },
+                  ),
+                ),
               ),
             ),
             // 术语集：每个词表一个开关，默认全开。点进去是独立页面，

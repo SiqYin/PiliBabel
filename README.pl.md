@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.2
+## Dziennik zmian: 2.6.x → 3.13.3
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.0** — Pełna wymiana logo na wszystkich platformach (`C5-5D`): zastępuje starą wieżę i zielone `P` nową, śnieżnobiałą 5-warstwową spiralną Wieżą Babel na gradiencie `#000000 → #3A6DA2` — ikony launchera, adaptacyjny wektor Android i ikonę powiadomień/Live Updates, ekrany startowe Android/iOS, Windows `.ico`, zasobnik i pakiety macOS/Linux, awatar „Wszystkie” w Dynamice, ekran O aplikacji, plakietkę zapisu i wszystkie 45 plików README (`promptRevision = 11` zachowany).
 - **3.13.1** — Zastępuje odstęp wielkości karty „Ostatnio widziane tutaj” na stronie głównej cienkim poziomym separatorem-bąbelkiem (`RcmdLastSeenDivider` przez `SliverMainAxisGroup`) z reaktywnym tłumaczeniem `uiTx` i wstępnym buforowaniem oraz aktualizuje wszystkie 9 zrzutów demonstracyjnych EN/ZH/JA (`promptRevision = 11` zachowane).
 - **3.13.2** — Dodaje automatyczną rotację kolorów po spektrum (domyślnie włączona, przy starcie i wznowieniu, cykl 1–100 kroków, tryb „Nigdy nie powtarzaj” i reset koloru początkowego ponownym kliknięciem) oraz ujednolica interfejs bąbelkowy PiliBabel na tabletach Android, Windows i Linux (okrągłe przyciski w lewym górnym rogu, wyśrodkowany pasek pływający o dynamicznej szerokości, 6 kolumn i paraboliczne chowanie/rozwijanie kółkiem myszy; `promptRevision = 11` zachowane).
+- **3.13.3** — Poprawia położenie okrągłych przycisków w lewym górnym rogu i centruje dzwonek powiadomień na tabletach Android, Windows i Linux; przyspiesza zimny start feedu (ponowne użycie prefetchu, równoległe ładowanie na szerokim ekranie, opóźniona inicjalizacja WebView2); upłynnia jednoczesne animacje oraz przełączanie koloru dynamicznego/rotacji (`AppTransitionScheduler`, `RepaintBoundary`); i przyspiesza tłumaczenie napisów oraz danmaku (szybki pas `2B`, mikroczanki po 8 linii, częściowe odzyskiwanie JSON i pula interaktywna; `promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

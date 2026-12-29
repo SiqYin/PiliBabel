@@ -1,23 +1,24 @@
-### PiliBabel v3.13.2
+### PiliBabel v3.13.3
 
-Adds spectrum-based Auto Color Rotation and unifies the wide-screen PiliBabel floating bubble UI & motion across Android tablets, Windows, and Linux.
+Refines wide-screen top-left button alignment and bell centering, accelerates tablet and desktop cold-start home feeds, eliminates multi-animation toggle stutter across the app, and brings fast-lane translation speedup to subtitles and danmaku.
 
 #### What's New
-- **Auto Color Rotation (`ThemeColorRotationService` & `ColorSelectPage`)**:
-  - Enabled by default (preserves legacy users who explicitly enabled Dynamic Color) and mutually exclusive with Dynamic Color.
-  - Advances one step smoothly on both **cold launch** (before `runApp`, avoiding frame-0 color flash) and **warm resume** (`paused` / desktop `hidden` → `resumed` via a permanent global `WidgetsBindingObserver`, ignoring transient `inactive → resumed` overlays and PiP).
-  - Expanding sub-controls under Auto Color Rotation:
-    - **Never Repeat** toggle (default OFF): when OFF, returns cleanly to the exact starting hue after one loop; when ON, returns to a nearby hue using a golden-ratio conjugate step with subtle chroma/tone modulation so colors loop around the spectrum continuously without repeating.
-    - **Cycle Steps** integer input (`1–100`, default `50`).
-  - Exact 15-swatch interaction: tapping a swatch turns rotation OFF and selects it (turning rotation back ON resumes from that swatch); if rotation is ON and the active color has already rotated away from the selected swatch, tapping that selected swatch again resets back to it as the new origin while keeping rotation ON.
-- **Unified Wide-Screen Bubble UI (Plan B — Android Tablet, Windows & Linux)**:
-  - Removes the legacy left sidebar by default in `PiliBabel` expressive mode (still available via `PiliPlus` style or explicit `useSideBar`), expanding home video feeds naturally to **6 columns**.
-  - Consolidates the wide-screen header into a single row: 3 independent `38px` circular bubble buttons on the left (avatar, messages with unread badge, search), centered `BubbleTabBar`, and a right-side circular close button in frameless desktop mode (`DragToMoveArea` preserved cleanly).
-  - Dynamically sizes `FloatingNavigationBar` slot width to fit longer translated labels (e.g., `トップページ`) on one line with icon above text.
-  - Also refines fallback tablet sidebar to a narrow icon-above-label `NavigationRail` so long translated labels never clip.
-- **Desktop Mouse-Wheel Parabolic Hide / Expand**:
-  - On Windows and Linux, scrolling **down or up** with the mouse wheel immediately collapses the bottom floating bubble along its parabolic curve; stopping for `350ms` expands it back along the mirrored parabolic curve.
+- **Wide-Screen Top-Left Button Alignment & Bell Centering (`home/view.dart`)**:
+  - Adds responsive left/right padding (`28/24` at `width >= 900`, `20/16` otherwise) and `10px` spacing between the three top-left circular bubble buttons on Android tablets, Windows, and Linux.
+  - Fixes the off-center notification bell badge by introducing `msgBadge(..., compact: true)` (`EdgeInsets.zero`, tight `36×36` bounds, `20px` icon, adjusted badge alignment) and unifying search/close/logged-out avatar buttons to `36×36`.
+- **Tablet & Desktop Cold-Start Home Feed Speedup**:
+  - Tracks and reuses in-flight prefetch requests across `FeedColdStart` and `FeedNextPage` (`takeOrAwait`) to prevent duplicate requests.
+  - Fetches pages `0+1` in parallel with `aid` deduplication for wide-screen `RcmdMode.app` (and `ps: 30` for wide `RcmdMode.web`), with dynamic cover prefetch (`10..28`).
+  - Defers Windows `WebViewEnvironment.getAvailableVersion()` / `create(...)` until after the first frame via lazy memoized initialization.
+- **Smooth Dynamic Color ↔ Auto Rotation Toggle & App-Wide Multi-Animation Governance**:
+  - Introduces `AppTransitionScheduler` to coalesce/debounce `Get.updateMyAppTheme()`, `Get.changeThemeMode()`, and `Get.forceAppUpdate()` (with `flushAll()` on `dispose()`).
+  - Applies Frame-0 optimistic flipping in `SetSwitchItem`, memoizes `ColorSelectPage` `ColorScheme` previews and swatches with double-tap protection and `RepaintBoundary` isolation, scopes UI-translate settings rebuilds to `StatefulBuilder`, and skips unused mobile `Matrix4` allocations in `PressableScale`.
+- **Subtitle & Danmaku 5-Point Translation Speedup**:
+  - Routes active playback subtitles and danmaku pretranslation through `fastLane: true` (`Index-Translate-2B` in `auto` mode instead of slow `9B`/`35B`).
+  - Adds `initialChunkSize: 8` playhead micro-chunking (splits only the anchor cue block while keeping `chunkSize: 20` elsewhere, with full backward compatibility for legacy checkpoints without `chunkRanges`).
+  - Replaces all-or-nothing batch JSON parsing with `parseBuiltinBatchJson` partial rescue so only blank/invalid lines are retried.
+  - Routes the active playback micro-chunk to `AiStreamPool.interactive` (12-socket pool, `12s` timeout) and tightens danmaku pretranslation to `fastLane: true` + `12s` timeout.
 
 #### Upgrade & Verification Notes
 - **Translation cache preserved**: `promptRevision` remains `11`; existing caches carry over untouched.
-- **Docs**: All 45 language READMEs updated with `3.13.2`.
+- **Verification**: Full Flutter test suite passed (`568/568`); all 45 language READMEs updated with `3.13.3`.

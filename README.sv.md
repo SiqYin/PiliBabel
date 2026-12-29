@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.2
+## Ändringslogg: 2.6.x → 3.13.3
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -178,6 +178,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.0** — Heltäckande förnyelse av varumärkesikonen på alla plattformar (`C5-5D`): ersätter det gamla tornet och gröna `P` med ett kritvitt 5-lagers spiralformat Babelstorn på `#000000 → #3A6DA2`-gradient — startikoner, adaptiv Android-vektor och aviserings-/Live Updates-ikon, Android-/iOS-startskärmar, Windows `.ico`, macOS-/Linux-fält och paket, «Alla»-avatar i Dynamik, Om-sidan, sparbricka och alla 45 README-filer (`promptRevision = 11` bevarad).
 - **3.13.1** — Ersätter det kortstora mellanrummet ”Senast sedd här” i startflödet med en tunn horisontell bubbelavgränsare (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) med reaktiv `uiTx`-översättning och förladdning, och uppdaterar alla 9 demoskärmdumpar för EN/ZH/JA (`promptRevision = 11` bevarad).
 - **3.13.2** — Lägger till spektrumbaserad automatisk färgrotation (på som standard, vid start och återgång, 1–100 steg per cykel, läget ”Upprepa aldrig” och återställning genom att trycka igen) samt enar PiliBabel-bubbelgränssnittet på Android-surfplattor, Windows och Linux (runda knappar uppe till vänster, centrerad flytande list med dynamisk bredd, 6 kolumner och parabolisk infällning/utfällning med mushjulet; `promptRevision = 11` bevarad).
+- **3.13.3** — Rättar placeringen av de runda knapparna uppe till vänster och centrerar aviseringsklockan på Android-surfplattor, Windows och Linux; snabbar upp kallstart av flödet (återanvändning av förhämtning, parallell widescreen-laddning, fördröjd WebView2-init); gör samtidiga animationer och växling mellan dynamisk färg/rotation mjukare (`AppTransitionScheduler`, `RepaintBoundary`); och snabbar upp översättning av undertexter och danmaku (`2B`-snabbfil, 8-raders mikroblock, partiell JSON-räddning och interaktiv pool; `promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

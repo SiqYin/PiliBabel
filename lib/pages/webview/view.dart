@@ -6,7 +6,7 @@ import 'package:PiliPlus/common/widgets/route_aware_mixin.dart'
     show routeObserver;
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/http/browser_ua.dart';
-import 'package:PiliPlus/main.dart' show webViewEnvironment;
+import 'package:PiliPlus/main.dart' show ensureWebViewEnvironment, webViewEnvironment;
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/models/common/webview_menu_type.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -203,6 +203,7 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
 
   dww.Webview? _linuxWebview;
   late final Rx<_DWWState> _dwwState = Rx(.none);
+  bool _windowsEnvReady = !Platform.isWindows || webViewEnvironment != null;
 
   @override
   void initState() {
@@ -224,7 +225,15 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
       routeObserver.subscribe(this, Get.routing.route as GetPageRoute);
     }
 
-    if (Platform.isLinux) _initLinuxWebview();
+    if (Platform.isLinux) {
+      _initLinuxWebview();
+    } else if (!_windowsEnvReady) {
+      ensureWebViewEnvironment().whenComplete(() {
+        if (mounted) {
+          setState(() => _windowsEnvReady = true);
+        }
+      });
+    }
   }
 
   @override
@@ -441,6 +450,8 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
             ),
       body: _isPop
           ? null
+          : !_windowsEnvReady
+          ? const Center(child: CircularProgressIndicator())
           : SafeArea(
               child: InAppWebView(
                 webViewEnvironment: webViewEnvironment,
