@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.12.5
+## Talaan ng pagbabago: 2.6.x → 3.13.0
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -174,6 +174,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.12.3** — Tinapos ang natitirang polish at pinalawak sa mga sekundaryong pahina: inilipat ang huling 3 multi-line dynamic `uiTx` sa `uiTxP` (0 natira sa `lib/`), inayos ang `_effectivePrecacheBatchSize` sa `_pumpWorkers()`, nagdagdag ng title precaching sa search, creator uploads, related videos at dynamics, pinalawak ang `RichTextTranslationMerger` sa repost list at opus articles (hindi ginalaw ang code/LaTeX), at in-update ang lahat ng 45 README (`promptRevision = 11` napanatili).
 - **3.12.4** — Pinong UI, mas swabeng transition at dalawang-layer na Android Live Updates na walang whitelist: inalis ang lumang `NavigationBar` sa Tema at Kulay; pinadulas ang pagpalit ng `PiliBabel ⇄ PiliPlus`; pinalitan ang icon ng Layout at Galaw ng `Icons.dashboard_customize_outlined`; nagdagdag ng mabilis na bubble-pop at pagbaba ng lumang card sa home pull-to-refresh (walang dagdag na delay); ni-refactor ang prompt ng pagbaba ng kalidad bilang Material You floating bubble (opsyonal na blur, spring, 10s bar); pinahusay ang `MediaSession` (salin na pamagat, JPG cover, bilis) at nagdagdag ng Android 16+ `Notification.ProgressStyle` para sa download at subtitle (`promptRevision = 11` napanatili).
 - **3.12.5** — Pinag-isang AI Video Summary (Opsyon A): pinagsasama ang libreng opisyal na buod ng Bilibili at custom na AI chat sa isang default-on na `AI` button na may `BubbleSegmentedControl` switcher, awtomatikong bumubukas sa libreng buod kung walang API, nagsasalin ng `summary`/`title`/`content` gamit ang `uiTx`, may timestamp jump, copy/refresh, onboarding cards at pinag-isang Settings (`promptRevision = 11` napanatili).
+- **3.13.0** — Kumpletong pag-update ng brand icon sa lahat ng platform (`C5-5D`): pinapalitan ang lumang tore at berdeng `P` ng bagong purong-puting 5-palapag na spiral na Tore ng Babel sa `#000000 → #3A6DA2` gradient — launcher icons, Android adaptive vector at notification/Live Updates icon, Android/iOS splash screens, Windows `.ico`, macOS/Linux tray at packages, avatar na «Lahat» sa Dynamics, About page, save badge, at lahat ng 45 README (`promptRevision = 11` napanatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

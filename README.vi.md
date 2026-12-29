@@ -155,7 +155,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.12.5
+## Nhật ký thay đổi: 2.6.x → 3.13.0
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.12.3** — Hoàn tất tinh chỉnh cuối và mở rộng màn phụ: chuyển 3 lời gọi `uiTx` nhiều dòng động cuối cùng sang `uiTxP` (còn 0 trong `lib/`), sửa `_effectivePrecacheBatchSize` trong `_pumpWorkers()`, thêm dịch trước tiêu đề cho tìm kiếm, video tác giả, video liên quan và bảng tin động, mở rộng `RichTextTranslationMerger` cho danh sách chia sẻ lại và bài opus (giữ nguyên mã/LaTeX), và cập nhật kiến trúc cho cả 45 README (`promptRevision = 11` được giữ).
 - **3.12.4** — Tinh chỉnh UI, chuyển cảnh mượt và hỗ trợ Android Live Updates hai lớp không cần whitelist: xóa `NavigationBar` cũ sót lại trong Chủ đề & Màu sắc; làm mượt chuyển đổi `PiliBabel ⇄ PiliPlus` (`alwaysAnimate`, áp dụng theme trễ, morph thẻ); đổi biểu tượng Bố cục & Chuyển động sang `Icons.dashboard_customize_outlined`; thêm hiệu ứng bong bóng bật nhanh & đẩy thẻ cũ khi kéo làm mới trang chủ (không tăng độ trễ); thiết kế lại thông báo hạ chất lượng thành bong bóng nổi Material You (mờ tùy chọn, đàn hồi, thanh đếm 10s); nâng cấp `MediaSession` (tiêu đề đã dịch, ảnh bìa JPG, tốc độ) và thêm `Notification.ProgressStyle` Android 16+ cho tải xuống/phụ đề kèm công tắc và dự phòng (`promptRevision = 11` giữ nguyên).
 - **3.12.5** — Tóm tắt video AI hợp nhất (Phương án A): gộp tóm tắt chính thức miễn phí của Bilibili và trò chuyện AI tùy chỉnh vào một nút `AI` bật sẵn với bộ chuyển `BubbleSegmentedControl`, tự mở tóm tắt miễn phí khi chưa cấu hình API, dịch `summary`/`title`/`content` qua `uiTx`, thêm nhảy mốc thời gian, sao chép/làm mới, thẻ hướng dẫn và hợp nhất Cài đặt (`promptRevision = 11` giữ nguyên).
+- **3.13.0** — Làm mới toàn diện biểu tượng thương hiệu (`C5-5D`): thay thế tháp cũ và biểu tượng `P` xanh lá bằng tháp Babel xoắn ốc 5 tầng lưỡi liềm trắng tinh trên nền chuyển sắc `#000000 → #3A6DA2` trên mọi nền tảng — biểu tượng ứng dụng, vector thích ứng Android và biểu tượng thông báo/Live Updates, màn hình khởi động Android/iOS, Windows `.ico`, khay hệ thống và gói macOS/Linux, ảnh đại diện «Tất cả» ở Động thái, trang Giới thiệu, huy hiệu lưu và cả 45 README (`promptRevision = 11` được giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

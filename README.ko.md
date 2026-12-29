@@ -155,7 +155,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.12.5
+## 변경 기록: 2.6.x → 3.13.0
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -174,6 +174,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.12.3** — 잔여 마무리 및 보조 화면 확장 완료: 남은 여러 줄 동적 보간 `uiTx` 3곳을 `uiTxP`로 이전(`lib/` 내 0건), `_pumpWorkers()` 예열 배치 제수를 `_effectivePrecacheBatchSize`로 수정, 검색(전체/영상/아티클)·업로더 영상·관련 영상·동적 피드에 저우선순위 제목 예열 추가, 리포스트 목록과 아티클 본문(코드/LaTeX 제외)에 `RichTextTranslationMerger` 확장 및 45개 언어 README 기술 아키텍처 설명 동기화(`promptRevision = 11` 유지).
 - **3.12.4** — UI 다듬기, 전환 애니메이션 개선 및 무화이트리스트 이중 레이어 Android 라이브 업데이트 지원: '테마와 색상' 하단의 구버전 `NavigationBar` 제거, `PiliBabel ⇄ PiliPlus` 양방향 전환 부드럽게 개선(`alwaysAnimate`+테마 지연 적용+카드 모핑), '레이아웃 및 모션' 아이콘을 `Icons.dashboard_customize_outlined`로 교체, 홈 당겨서 새로고침 고속 버블 팝 및 기존 카드 하강 애니메이션(추가 지연 없음) 추가, 네트워크 저하 화질 하향 팝업을 통합 Material You 플로팅 버블로 개편, `MediaSession` 메타데이터/JPG 커버/배속 동기화 및 Android 16+ 네이티브 `Notification.ProgressStyle`(다운로드/자막 진행률, 토글 지원, 구버전 자동 폴백) 구현(`promptRevision = 11` 유지).
 - **3.12.5** — AI 영상 요약 통합(방안 A): Bilibili 공식 무료 AI 요약과 사용자 지정 OpenAI 호환 AI 대화를 기본 활성화 단일 `AI` 버튼으로 통합하고 `BubbleSegmentedControl`(공식 요약/AI 대화) 전환을 추가. 미설정 시 무료 공식 요약을 자동 표시하며 `summary`/`title`/`content`의 `uiTx` 다국어 번역, 타임스탬프 이동, 복사/새로고침, 로그인·설정 안내 카드를 제공하고 설정 항목을 하나로 정리(`promptRevision = 11` 유지).
+- **3.13.0** — 전 플랫폼 브랜드 아이콘 전면 교체(`C5-5D`): 기존 탑 및 초록 `P` 아이콘을 `#000000 → #3A6DA2` 그라디언트 위 순백 5층 예리한 초승달 나선 바벨탑으로 통일했습니다. 런처 아이콘, Android 적응형 벡터 및 상태표시줄/라이브 업데이트 알림 아이콘, Android/iOS 스플래시 화면, Windows `.ico`, macOS/Linux 트레이 및 패키지, 다이내믹 좌상단 '전체' 아바타, 정보 화면, 저장 배지, 45개 언어 README 전체 적용(`promptRevision = 11` 캐시 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

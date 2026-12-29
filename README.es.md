@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.12.5
+## Historial de cambios: 2.6.x → 3.13.0
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.12.3** — Cierre de detalles y expansión a pantallas secundarias: migración de las últimas 3 llamadas `uiTx` multilínea con interpolación dinámica a `uiTxP` (0 restantes en `lib/`), corrección de `_effectivePrecacheBatchSize` en `_pumpWorkers()`, precarga de títulos en búsqueda, vídeos de creadores, relacionados y dinámicas, extensión de `RichTextTranslationMerger` a republicaciones y artículos opus (sin tocar código/LaTeX), y actualización técnica de los 45 README (`promptRevision = 11` preservado).
 - **3.12.4** — Pulido visual, transiciones fluidas y compatibilidad Android Live Updates de doble capa sin lista blanca: elimina la antigua `NavigationBar` residual en Tema y color; suaviza el cambio `PiliBabel ⇄ PiliPlus` (`alwaysAnimate`, tema diferido, transformación de tarjetas); cambia el icono de Diseño y movimiento a `Icons.dashboard_customize_outlined`; añade animación rápida de burbuja y desplazamiento en el refresco de inicio (sin latencia extra); rediseña el aviso de baja calidad como burbuja flotante Material You (desenfoque opcional, resorte, barra de 10s); mejora `MediaSession` (títulos traducidos, portada JPG, velocidad) y añade `Notification.ProgressStyle` nativo de Android 16+ para descargas y subtítulos con respaldo automático e interruptor (`promptRevision = 11` preservado).
 - **3.12.5** — Resumen de vídeo IA unificado (Opción A): une el resumen oficial gratuito de Bilibili y el chat IA compatible con OpenAI en una sola entrada `AI` activa por defecto con selector `BubbleSegmentedControl` (`Resumen oficial` / `Chat IA`), usa por defecto el resumen gratuito si no hay API propia, traduce `summary`/`title`/`content` con `uiTx`, añade salto por marcas de tiempo, copiar/actualizar, tarjetas de ayuda y unifica Ajustes (`promptRevision = 11` preservado).
+- **3.13.0** — Renovación total del icono de marca (`C5-5D`): sustituye la torre clásica y la `P` verde por una nueva torre de Babel en espiral de 5 crecientes blancos sobre el degradado `#000000 → #3A6DA2` en todas las plataformas: lanzadores, vector adaptativo de Android e icono de notificaciones/Live Updates, pantallas de inicio Android/iOS, `.ico` de Windows, iconos de bandeja y paquete macOS/Linux, avatar «Todos» en Dinámica, Acerca de, insignia de guardado y los 45 README (`promptRevision = 11` conservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.12.5
+## Muutoshistoria: 2.6.x → 3.13.0
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.12.3** — Viimeisteltiin loput pienkohdat ja laajennettiin toissijaisiin sivuihin: siirrettiin viimeiset 3 monirivistä dynaamista `uiTx`-kutsua `uiTxP`:hen (0 jäljellä `lib/`-hakemistossa), korjattiin `_effectivePrecacheBatchSize` `_pumpWorkers()`-funktiossa, lisättiin otsikoiden esikäännös hakuun, tekijän videoihin, liittyviin ja dynaamisiin syötteisiin, laajennettiin `RichTextTranslationMerger` uudelleenjulkaisuihin ja opus-artikkeleihin (koodi/LaTeX koskemattomina) ja päivitettiin kaikki 45 README-tiedostoa (`promptRevision = 11` säilytetty).
 - **3.12.4** — UI-viimeistely, sulavammat vaihdot ja kaksikerroksinen Android Live Updates ilman sallittujen listaa: vanha `NavigationBar` poistettu Teema ja väri -sivulta; `PiliBabel ⇄ PiliPlus` vaihtuu sulavasti; Asettelu ja liike -kuvake vaihdettu `Icons.dashboard_customize_outlined`-kuvakkeeksi; etusivun päivitykseen lisätty viiveetön kupla- ja liukuanimaatio; laadunlasku-kehote uudistettu Material You -kuplaksi (sumennus, jousi, 10s-palkki); `MediaSession` vahvistettu ja Android 16+ `Notification.ProgressStyle` lisätty latauksille ja tekstityksille (`promptRevision = 11` säilytetty).
 - **3.12.5** — Yhdistetty AI-videoyhteenveto (Vaihtoehto A): yhdistää Bilibilin maksuttoman virallisen yhteenvedon ja mukautetun OpenAI-yhteensopivan AI-chatin yhteen oletuksena päällä olevaan `AI`-painikkeeseen `BubbleSegmentedControl`-valitsimella, näyttää maksuttoman yhteenvedon ilman omaa API:a, kääntää `summary`/`title`/`content` `uiTx`:llä, lisää aikaleimahypyn, kopioinnin/päivityksen, opaskortit ja yhdistää asetukset (`promptRevision = 11` säilytetty).
+- **3.13.0** — Täydellinen brändikuvakkeen uudistus kaikille alustoille (`C5-5D`): korvaa vanhan tornin ja vihreän `P`:n puhtaanvalkoisella 5-kerroksisella spiraali-Baabelin tornilla `#000000 → #3A6DA2`-liukuvärissä — sovelluskuvakkeet, Androidin mukautuva vektori ja ilmoitus-/Live Updates-kuvake, Android-/iOS-aloitusnäytöt, Windows `.ico`, macOS-/Linux-ilmaisinalue ja paketit, «Kaikki»-avatar Dynamiikassa, Tietoja-sivu, tallennusmerkki sekä kaikki 45 README:tä (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

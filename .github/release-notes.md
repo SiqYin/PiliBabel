@@ -1,14 +1,13 @@
-### PiliBabel v3.12.5
+### PiliBabel v3.13.0
 
-Unified AI Video Summary (Option A): combines Bilibili's official free AI summary with custom OpenAI-compatible AI Chat under a single default-on entry, adds full multi-language translation for official summaries, and consolidates Settings.
+Full brand icon overhaul (`C5-5D` — 5-tier sharp crescent-spiral Tower of Babel): replaces every legacy tower icon and leftover green `P` graphic across all platforms while keeping the signature `#000000 → #3A6DA2` diagonal gradient.
 
 #### What's New
-- **Unified default-on `AI` entry**: `Pref.enableAiChat` now defaults to `true`; the video action bar `AI` button opens one unified panel with a smooth `BubbleSegmentedControl` switcher (`Official Summary` / `AI Chat`). Duplicate header icons are hidden when the unified entry is enabled, and the card long-press menu supports the unified setting.
-- **Zero-config Bilibili official free summary default**: when no custom API is configured (and no chat history exists), the panel opens directly on Bilibili's official free AI summary (`/x/web-interface/view/conclusion/get`) with full state handling (loading, success, login prompt, processing, unsupported, and error retry).
-- **Full multi-language translation & safer seeking**: `AiConclusionPanel` now translates `summary`, `title`, and `content` via `uiTx(...)` with live reactive refresh, adds safe timestamp seeking (`heroTag` / `onSeek`), and provides one-tap copy (`formatPlainText`) and refresh actions.
-- **Custom AI onboarding & seamless switching**: switching to `AI Chat` without a custom API shows a Material You onboarding card leading to Settings; when configured, users can switch freely between the free official summary and multi-turn AI Q&A / multi-part analysis. Clearing chat history (`clearChatMessagesOnly`) preserves the cached official summary.
-- **Consolidated Settings**: removed the duplicate legacy `Enable AI Summary` toggle from *Settings → Extra Settings*, keeping one clear `AI Video Summary` entry with dynamic status text and an API status card inside `AiSettingPage`.
+- **Core brand mark & Linux packaging**: Replaced `assets/images/logo/logo.png` and `assets/images/logo/desktop/logo_large.png` (`512×512` RGBA circle) — updating all **45 language READMEs**, the in-app **Dynamics "All" avatar** (`up_panel.dart`), **About page**, **Save/Share panel badge**, and Linux `.deb` / `.rpm` / `.AppImage` desktop & tray icons.
+- **Windows / macOS / iOS app icons**: Replaced both Windows multi-resolution `.ico` files (`16→256px`, 7 frames RGBA), all **21 iOS AppIcon** assets (opaque RGB full-bleed square, removing the legacy green `P`), and all **7 macOS AppIcon** assets (HIG-scaled RGBA squircle).
+- **Android adaptive vector, notification / Live Updates & mipmaps**: Rebuilt `ic_launcher_foreground.xml` with 5 crisp pure-white vector paths (keeping the fixed black-to-blue gradient `ic_launcher_background.xml` without `<monochrome>`), replaced the legacy green `P` in `ic_notification_icon.xml` with a scaled pure-white 5-tier Babel tower (status bar, media playback & Android 16+ Live Updates), and updated `ic_launcher-playstore.png` plus all 5 `mipmap-*/ic_launcher.png` files.
+- **Splash screens**: Replaced all **10 Android** light/dark `splash.png` files and all **6 iOS** `LaunchImage` files with the centered circular `C5-5D` mark on a transparent canvas, eliminating leftover green `P` splash art.
 
 #### Upgrade & Verification Notes
 - **Translation cache preserved**: `promptRevision` remains `11`; existing caches carry over untouched.
-- **Docs**: All 45 language READMEs updated with `3.12.5`.
+- **Docs**: All 45 language READMEs updated with `3.13.0`.

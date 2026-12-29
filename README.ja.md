@@ -155,7 +155,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 
 <br/>
 
-## 更新履歴：2.6.x → 3.12.5
+## 更新履歴：2.6.x → 3.13.0
 
 各マイルストーンの要約。詳細な履歴は `CHANGELOG.md` を参照してください。
 
@@ -174,6 +174,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 - **3.12.3** — 残りの微調整とセカンダリ画面拡張を完了：複数行の動的補間 `uiTx` 残り 3 箇所を `uiTxP` へ移行（`lib/` 全体でゼロ達成）、`_pumpWorkers()` の先読みバッチ除数を `_effectivePrecacheBatchSize` へ修正、検索（総合／動画／記事）・投稿一覧・関連動画・動的フィードに低優先度先読みを追加、リポスト一覧とコラム記事（コードブロック／LaTeX 除外）へ `RichTextTranslationMerger` を拡張し、全 45 言語 README の技術構成説明を更新（`promptRevision = 11` 維持）。
 - **3.12.4** — UI 仕上げ・切替アニメ改善・ゼロホワイトリスト二層 Android ライブアップデート対応：「テーマと色」下部に残っていた旧 `NavigationBar` を削除；`PiliBabel ⇄ PiliPlus` 双方向切替を滑らかに修正（`alwaysAnimate`＋テーマ遅延適用＋カード角丸モーフィング）；「レイアウトとモーション」アイコンを `Icons.dashboard_customize_outlined` に変更；ホーム引っ張り更新の高速バブル出現＆旧カード下降アニメ（遅延ゼロ）を追加；低速回線の画質低下プロンプトを統一 Material You 浮遊バブルへ全面刷新；`MediaSession` 強化（翻訳タイトル／JPG カバー／再生速度同期）と Android 16+ ネイティブ `Notification.ProgressStyle`（ダウンロード・字幕翻訳進捗、設定トグル付き、旧版は標準通知へ自動フォールバック）を実装（`promptRevision = 11` 維持）。
 - **3.12.5** — AI 動画要約の統合（案 A）：Bilibili 公式無料 AI 要約とカスタム OpenAI 互換 AI チャットを既定有効の単一 `AI` エントリに統合し、`BubbleSegmentedControl` で「公式要約／AI チャット」を切替可能に。未設定時は公式無料要約を自動表示し、`summary`／`title`／`content` の `uiTx` 多言語翻訳・タイムスタンプ移動・コピー／更新・ログイン＆設定案内を追加し、設定項目も 1 つに整理（`promptRevision = 11` 維持）。
+- **3.13.0** — ブランドアイコンを全プラットフォームで刷新（`C5-5D`）：従来の塔および緑色 `P` アイコンを廃止し、`#000000 → #3A6DA2` グラデーション上に純白 5 層の鋭角三日月スパイラル・バベルの塔を採用。アプリカバー、Android アダプティブベクター＆ステータスバー／ライブアップデート通知アイコン、Android／iOS スプラッシュ画面、Windows `.ico`、macOS／Linux トレイ＆パッケージ、ダイナミック左上「すべて」アバター、About 画面、保存バッジ、全 45 言語 README を統一（`promptRevision = 11` キャッシュ保持）。
 
 ## 継承機能一覧（PiliNara / PiliPlus 由来）
 

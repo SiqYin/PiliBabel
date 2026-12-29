@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.12.5
+## Ändringslogg: 2.6.x → 3.13.0
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.12.3** — Slutförde återstående finputs och utökade sekundära vyer: flyttade de sista 3 flerradiga dynamiska `uiTx`-anropen till `uiTxP` (0 kvar i `lib/`), fixade `_effectivePrecacheBatchSize` i `_pumpWorkers()`, lade till titelföröversättning i sök, skapare, relaterade och dynamikflöde, utökade `RichTextTranslationMerger` till reposts och opus-artiklar (kod/LaTeX orörda) och uppdaterade alla 45 README (`promptRevision = 11` bevarad).
 - **3.12.4** — UI-puts, mjukare växlingar och tvålagers Android Live Updates utan vitlista: tog bort gamla `NavigationBar` i Tema & färg; gjorde `PiliBabel ⇄ PiliPlus`-växling mjuk (`alwaysAnimate`, fördröjt tema, kortmorfning); bytte ikon för Layout & rörelse till `Icons.dashboard_customize_outlined`; lade till snabb bubbel- och glidanimering vid uppdatering på startsidan (noll fördröjning); byggde om kvalitetsvarningen som Material You-bubbla (valfri oskärpa, fjäder, 10s-stapel); stärkte `MediaSession` (översatta titlar, JPG-omslag, hastighet) och lade till Android 16+ `Notification.ProgressStyle` för nedladdningar/undertexter (`promptRevision = 11` bevarad).
 - **3.12.5** — Enhetlig AI-videosammanfattning (Alternativ A): samlar Bilibilis kostnadsfria officiella sammanfattning och anpassad OpenAI-kompatibel AI-chatt under en standardaktiverad `AI`-knapp med `BubbleSegmentedControl`, visar gratis sammanfattning utan eget API, översätter `summary`/`title`/`content` via `uiTx`, lägger till tidshopp, kopiera/uppdatera, hjälpkort och samlade inställningar (`promptRevision = 11` bevarad).
+- **3.13.0** — Heltäckande förnyelse av varumärkesikonen på alla plattformar (`C5-5D`): ersätter det gamla tornet och gröna `P` med ett kritvitt 5-lagers spiralformat Babelstorn på `#000000 → #3A6DA2`-gradient — startikoner, adaptiv Android-vektor och aviserings-/Live Updates-ikon, Android-/iOS-startskärmar, Windows `.ico`, macOS-/Linux-fält och paket, «Alla»-avatar i Dynamik, Om-sidan, sparbricka och alla 45 README-filer (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

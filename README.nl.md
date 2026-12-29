@@ -155,7 +155,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.12.5
+## Wijzigingslog: 2.6.x → 3.13.0
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.12.3** — Laatste puntjes afgerond en uitgebreid naar secundaire pagina's: de laatste 3 meerregelige dynamische `uiTx`-aanroepen gemigreerd naar `uiTxP` (0 over in `lib/`), `_effectivePrecacheBatchSize` in `_pumpWorkers()` hersteld, titel-voorvertaling toegevoegd aan zoeken, maker-video's, gerelateerde video's en dynamiek, `RichTextTranslationMerger` uitgebreid naar reposts en opus-artikelen (code/LaTeX ongemoeid), en alle 45 README's bijgewerkt (`promptRevision = 11` behouden).
 - **3.12.4** — UI-afwerking, vloeiendere overgangen en tweelaagse Android Live Updates zonder whitelist: oude `NavigationBar`-rest in Thema & kleur verwijderd; `PiliBabel ⇄ PiliPlus`-wissel soepel gemaakt (`alwaysAnimate`, uitgestelde thema-toepassing, kaart-morphing); pictogram voor Indeling & beweging vervangen door `Icons.dashboard_customize_outlined`; snelle bubbel-pop en omlaagschuif-animatie bij startscherm vernieuwen (nul vertraging); waarschuwing voor lagere kwaliteit herbouwd als Material You-bubbel (optionele vervaging, veer, 10s-balk); `MediaSession` verbeterd (vertaalde titels, JPG-cover, snelheid) plus Android 16+ `Notification.ProgressStyle` voor downloads en ondertitels met fallback en schakelaar (`promptRevision = 11` behouden).
 - **3.12.5** — Verenigde AI-videosamenvatting (Optie A): voegt de gratis officiële Bilibili-samenvatting en aangepaste OpenAI-compatibele AI-chat samen onder één standaard actieve `AI`-knop met `BubbleSegmentedControl`, opent automatisch de gratis samenvatting zonder eigen API, vertaalt `summary`/`title`/`content` via `uiTx`, voegt tijdstempel-sprongen, kopiëren/vernieuwen, hulpkaarten toe en bundelt de instellingen (`promptRevision = 11` behouden).
+- **3.13.0** — Volledige vernieuwing van het merkicoon (`C5-5D`): vervangt de oude toren en groene `P` op alle platforms door een spierwitte 5-laagse spiraaltoren van Babel op het `#000000 → #3A6DA2`-verloop — launcher-icons, adaptieve Android-vector en meldings-/Live Updates-icoon, Android-/iOS-splashschermen, Windows `.ico`, macOS-/Linux-tray en pakketten, avatar 'Alle' in Dynamiek, Over-pagina, opslagbadge en alle 45 README's (`promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

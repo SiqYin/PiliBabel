@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.12.5
+## Catatan perubahan: 2.6.x → 3.13.0
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.12.3** — Menyelesaikan detail tersisa dan perluasan layar sekunder: memigrasi 3 panggilan `uiTx` multibaris dinamis terakhir ke `uiTxP` (0 tersisa di `lib/`), memperbaiki `_effectivePrecacheBatchSize` pada `_pumpWorkers()`, menambah pra-terjemahan judul di pencarian, unggahan kreator, video terkait, dan feed dinamis, memperluas `RichTextTranslationMerger` ke daftar repost dan artikel opus (kode/LaTeX tetap utuh), serta memperbarui arsitektur di semua 45 README (`promptRevision = 11` tetap).
 - **3.12.4** — Penyempurnaan UI, transisi mulus, dan dukungan Android Live Updates dua lapis tanpa whitelist: menghapus sisa `NavigationBar` lama di Tema & Warna; menghaluskan peralihan `PiliBabel ⇄ PiliPlus` (`alwaysAnimate`, tunda tema, morph kartu); mengganti ikon Tata Letak & Gerak ke `Icons.dashboard_customize_outlined`; menambah animasi gelembung cepat & geser kartu lama saat tarik-segarkan beranda (tanpa jeda tambahan); merombak popup turun kualitas menjadi gelembung mengambang Material You (blur opsional, pegas, bilah 10d); memperkuat `MediaSession` (judul terjemahan, sampul JPG, sinkron kecepatan) serta `Notification.ProgressStyle` Android 16+ untuk unduhan & subtitle dengan cadangan otomatis dan sakelar (`promptRevision = 11` tetap).
 - **3.12.5** — Ringkasan Video AI Terpadu (Opsi A): menggabungkan ringkasan resmi gratis Bilibili dan obrolan AI kustom ke satu tombol `AI` aktif secara bawaan dengan pengalih `BubbleSegmentedControl`, otomatis memakai ringkasan gratis jika API kustom belum diatur, menerjemahkan `summary`/`title`/`content` via `uiTx`, menambah lompat stempel waktu, salin/muat ulang, kartu panduan, serta menyatukan pengaturan (`promptRevision = 11` tetap).
+- **3.13.0** — Pembaruan ikon merek menyeluruh lintas platform (`C5-5D`): mengganti ikon menara lama dan `P` hijau dengan menara Babel spiral 5 lapis sabit putih murni di atas gradasi `#000000 → #3A6DA2` — ikon peluncur, vektor adaptif Android dan ikon notifikasi/Live Updates, layar splash Android/iOS, Windows `.ico`, ikon baki dan paket macOS/Linux, avatar «Semua» di Dinamika, halaman Tentang, lencana simpan, serta seluruh 45 README (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

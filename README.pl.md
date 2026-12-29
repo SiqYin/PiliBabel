@@ -155,7 +155,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.12.5
+## Dziennik zmian: 2.6.x → 3.13.0
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -174,6 +174,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.12.3** — Dokończono drobne poprawki i rozszerzono widoki drugorzędne: przeniesiono ostatnie 3 wielowierszowe dynamiczne wywołania `uiTx` do `uiTxP` (0 w `lib/`), poprawiono `_effectivePrecacheBatchSize` w `_pumpWorkers()`, dodano wstępne tłumaczenie tytułów w wyszukiwarce, filmach twórcy, powiązanych i dynamice, rozszerzono `RichTextTranslationMerger` na reposty i artykuły opus (kod/LaTeX bez zmian), oraz zaktualizowano wszystkie 45 README (`promptRevision = 11` zachowany).
 - **3.12.4** — Dopracowanie UI, płynne przejścia i dwuwarstwowe Android Live Updates bez białej listy: usunięto stary pasek `NavigationBar` z Motywu i koloru; płynne przełączanie `PiliBabel ⇄ PiliPlus` (`alwaysAnimate`, opóźnione stosowanie motywu, morfing kart); ikona Układu i animacji zmieniona na `Icons.dashboard_customize_outlined`; szybka animacja bąbelkowa i zsuwanie starych kart przy odświeżaniu głównej (bez opóźnień); okno obniżenia jakości przebudowane na pływający bąbel Material You (opcjonalne rozmycie, sprężyna, pasek 10s); ulepszona `MediaSession` (przetłumaczone tytuły, okładka JPG, prędkość) oraz Android 16+ `Notification.ProgressStyle` dla pobrań i napisów z fallbackiem i przełącznikiem (`promptRevision = 11` zachowany).
 - **3.12.5** — Ujednolicone podsumowanie wideo AI (Opcja A): łączy darmowe oficjalne podsumowanie Bilibili z własnym czatem AI zgodnym z OpenAI pod jednym domyślnie włączonym przyciskiem `AI` z przełącznikiem `BubbleSegmentedControl`, automatycznie otwiera darmowe podsumowanie bez skonfigurowanego API, tłumaczy `summary`/`title`/`content` przez `uiTx`, dodaje skoki do znaczników czasu, kopiowanie/odświeżanie, karty pomocy i scala ustawienia (`promptRevision = 11` zachowany).
+- **3.13.0** — Pełna wymiana logo na wszystkich platformach (`C5-5D`): zastępuje starą wieżę i zielone `P` nową, śnieżnobiałą 5-warstwową spiralną Wieżą Babel na gradiencie `#000000 → #3A6DA2` — ikony launchera, adaptacyjny wektor Android i ikonę powiadomień/Live Updates, ekrany startowe Android/iOS, Windows `.ico`, zasobnik i pakiety macOS/Linux, awatar „Wszystkie” w Dynamice, ekran O aplikacji, plakietkę zapisu i wszystkie 45 plików README (`promptRevision = 11` zachowany).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

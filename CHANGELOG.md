@@ -1,3 +1,20 @@
+## 3.13.0（2026-12-29）
+
+**全平台品牌圖示全面換新（`C5-5D` 銳鋒五層新月螺旋巴別塔）：保留標誌性 `#000000 → #3A6DA2` 黑藍漸層與既有居中比例，徹底取代舊版橋洞塔與歷史綠色 `P` 圖示（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **核心品牌圓標與桌面包裝**（`512×512` RGBA 圓形）：
+  - 更新 `assets/images/logo/logo.png` 與 `assets/images/logo/desktop/logo_large.png`，同步覆蓋全部 **45 語 README 封面**、**動態頁左上角「全部」頭像**（`up_panel.dart`）、**關於頁**（`about/view.dart`）、**分享／儲存面板角標**（`save_panel/view.dart`），以及 **Linux `.deb`／`.rpm`／`.AppImage` 桌面與托盤圖示**。
+- **Windows / macOS / iOS 封面圖示**：
+  - 重新匯出 7 幀（`16→256px`）多解析度 RGBA 圓角方標 `windows/runner/resources/app_icon.ico` 與 `assets/images/logo/ico/app_icon.ico`（同步涵蓋 exe 圖示、視窗標題列、安裝程式與系統托盤）。
+  - 全面替換 **macOS** `AppIcon.appiconset`（7 份，`84%` HIG 居中圓角方標）與 **iOS** `AppIcon.appiconset`（21 份，無透明通道滿幅 `RGB` 正方形，清理舊綠 `P`）。
+- **Android 自適應向量、通知／靈動島與傳統圖示**：
+  - 更新 `ic_launcher_foreground.xml`（5 段純白 `#FFFFFFFF` 獨立向量路徑，維持 `ic_launcher_background.xml` 固定黑藍漸層且不設 `<monochrome>` 防止系統染色）；
+  - 更新 `ic_notification_icon.xml`（`24dp` 放大加粗純白五層塔，替換舊綠 `P`，覆蓋狀態列、後台媒體通知與 Android 16+ 靈動島／即時活動通知）；
+  - 更新 `ic_launcher-playstore.png` 與 `mipmap-{mdpi..xxxhdpi}/ic_launcher.png`（6 份 RGBA 圓角方標）。
+- **Android / iOS 啟動頁清理**：
+  - 全面替換 Android 亮／暗色 `drawable*-*/splash.png`（10 份）與 iOS `LaunchImage.imageset`（6 份），以透明底居中圓形新標取代歷史綠色 `P`。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.12.5（2026-12-29）
 
 **統一 AI 影片總結入口（方案 A）：預設啟用 B 站官方免費 AI 總結，整合自訂 OpenAI 相容 AI 對話於同一面板，補齊多語翻譯與引導，並合併收斂設定頁（保留既有快取，`promptRevision = 11`）。**
