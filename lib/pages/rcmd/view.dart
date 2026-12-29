@@ -88,6 +88,8 @@ class _RcmdPageState extends State<RcmdPage>
     LoadingState<List<dynamic>?> loadingState,
   ) {
     final lastRefreshAt = controller.lastRefreshAt;
+    final epoch = controller.refreshEpoch;
+    final insertedCount = controller.lastInsertedCount;
     return switch (loadingState) {
       Loading() => _buildSkeleton,
       Success(:final response) =>
@@ -102,20 +104,51 @@ class _RcmdPageState extends State<RcmdPage>
                   if (index >= response.length - 6 && Pref.rcmdLoadLimit == 0) {
                     controller.onLoadMore();
                   }
+                  final isNewPop =
+                      index < 8 && (insertedCount == 0 || index < insertedCount);
+                  final isShiftedOld =
+                      epoch > 1 &&
+                      insertedCount > 0 &&
+                      index >= insertedCount &&
+                      index < insertedCount + 10;
+
+                  Widget wrapCard(Widget child) {
+                    if (isNewPop) {
+                      return StaggeredEntrance(
+                        key: ValueKey('rcmd_pop_${epoch}_$index'),
+                        index: index,
+                        style: EntranceStyle.bubblePop,
+                        child: child,
+                      );
+                    }
+                    if (isShiftedOld) {
+                      return StaggeredEntrance(
+                        key: ValueKey('rcmd_shift_${epoch}_$index'),
+                        index: 0,
+                        style: EntranceStyle.shiftDown,
+                        child: child,
+                      );
+                    }
+                    return child;
+                  }
+
                   if (lastRefreshAt != null) {
                     if (lastRefreshAt == index) {
-                      return GestureDetector(
-                        onTap: () => controller
-                          ..animateToTop()
-                          ..onRefresh(),
-                        child: Card(
-                          child: Container(
-                            alignment: Alignment.center,
-                            padding: const .symmetric(horizontal: 10),
-                            child: Text(uiTx('上次看到这里\n点击刷新'),
-                              textAlign: .center,
-                              style: TextStyle(
-                                color: colorScheme.onSurfaceVariant,
+                      return wrapCard(
+                        GestureDetector(
+                          onTap: () => controller
+                            ..animateToTop()
+                            ..onRefresh(),
+                          child: Card(
+                            child: Container(
+                              alignment: Alignment.center,
+                              padding: const .symmetric(horizontal: 10),
+                              child: Text(
+                                uiTx('上次看到这里\n点击刷新'),
+                                textAlign: .center,
+                                style: TextStyle(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
                           ),
@@ -125,57 +158,30 @@ class _RcmdPageState extends State<RcmdPage>
                     final actualIndex = index > lastRefreshAt
                         ? index - 1
                         : index;
-                    return index < 8
-                        ? StaggeredEntrance(
-                            index: index,
-                            slideOffset: 10.0,
-                            child: VideoCardV(
-                              videoItem: response[actualIndex],
-                              onRemove: () {
-                                if (controller.lastRefreshAt != null &&
-                                    actualIndex < controller.lastRefreshAt!) {
-                                  controller.lastRefreshAt =
-                                      controller.lastRefreshAt! - 1;
-                                }
-                                controller.loadingState
-                                  ..value.data!.removeAt(actualIndex)
-                                  ..refresh();
-                              },
-                            ),
-                          )
-                        : VideoCardV(
-                            videoItem: response[actualIndex],
-
-                            onRemove: () {
-                              if (controller.lastRefreshAt != null &&
-                                  actualIndex < controller.lastRefreshAt!) {
-                                controller.lastRefreshAt =
-                                    controller.lastRefreshAt! - 1;
-                              }
-                              controller.loadingState
-                                ..value.data!.removeAt(actualIndex)
-                                ..refresh();
-                            },
-                          );
+                    return wrapCard(
+                      VideoCardV(
+                        videoItem: response[actualIndex],
+                        onRemove: () {
+                          if (controller.lastRefreshAt != null &&
+                              actualIndex < controller.lastRefreshAt!) {
+                            controller.lastRefreshAt =
+                                controller.lastRefreshAt! - 1;
+                          }
+                          controller.loadingState
+                            ..value.data!.removeAt(actualIndex)
+                            ..refresh();
+                        },
+                      ),
+                    );
                   } else {
-                    return index < 8
-                        ? StaggeredEntrance(
-                            index: index,
-                            slideOffset: 10.0,
-                            child: VideoCardV(
-                              videoItem: response[index],
-                              onRemove: () => controller.loadingState
-                                ..value.data!.removeAt(index)
-                                ..refresh(),
-                            ),
-                          )
-                        : VideoCardV(
-                            videoItem: response[index],
-
-                            onRemove: () => controller.loadingState
-                              ..value.data!.removeAt(index)
-                              ..refresh(),
-                          );
+                    return wrapCard(
+                      VideoCardV(
+                        videoItem: response[index],
+                        onRemove: () => controller.loadingState
+                          ..value.data!.removeAt(index)
+                          ..refresh(),
+                      ),
+                    );
                   }
                 },
                 itemCount: lastRefreshAt != null

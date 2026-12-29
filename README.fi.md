@@ -155,7 +155,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.12.3
+## Muutoshistoria: 2.6.x → 3.12.4
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.12.1** — Päivitystarkistuksen peruskorjaukset: `?per_page=10` (~26 kt gzip) ja `10s` Dio-aikakatkaisu, estää 10 s uudelleenyritystä sulkemasta avointa valintaikkunaa (duplikaattisuoja), välitön pysäytys `HTTP 403/429`-rajalla ja `/releases/latest`-uudelleenohjausvaratie, `15 min` väli ja SemVer-esijulkaisuvertailu (välimuisti säilyy).
 - **3.12.2** — Kattava käyttöliittymäkäännöksen ajastimen, suorituskyvyn, välimuistin, rikastetun tekstin yhdistämisen ja danmaku-putken uudistus (P0–P3): `250ms` jaksollinen rajoitin, jatkuva worker-allas 4-tasoisilla rajatuilla LIFO-jonoilla (otsikot/UI > lempinimet > esilataus enintään 3), nopea `Index-Translate-2B` live-UI:lle `auto`-tilassa (`10s` aikakatkaisu, `4s` koko lauseen testi, välitön `2B`-varatie), mikroerä-JSON (6/8) varatiellä, otsikoiden esikäännös (`RcmdController`/`HotController`), kaikkien 201 dynaamisen `uiTx`-kutsun siirto `uiTxP`:hen, dirty-lipullinen `4s` + taustatallennus, `RichTextTranslationMerger` kommenteille/dynaamisille, erotetut `interactive` (12) ja `background` (6) HTTP-altaat, `AsyncSemaphore`, `txCachedOnly` danmaku-haku, `3s`-ennakointi ja inkrementaalinen osioesikäännös (välimuisti säilytetään).
 - **3.12.3** — Viimeisteltiin loput pienkohdat ja laajennettiin toissijaisiin sivuihin: siirrettiin viimeiset 3 monirivistä dynaamista `uiTx`-kutsua `uiTxP`:hen (0 jäljellä `lib/`-hakemistossa), korjattiin `_effectivePrecacheBatchSize` `_pumpWorkers()`-funktiossa, lisättiin otsikoiden esikäännös hakuun, tekijän videoihin, liittyviin ja dynaamisiin syötteisiin, laajennettiin `RichTextTranslationMerger` uudelleenjulkaisuihin ja opus-artikkeleihin (koodi/LaTeX koskemattomina) ja päivitettiin kaikki 45 README-tiedostoa (`promptRevision = 11` säilytetty).
+- **3.12.4** — UI-viimeistely, sulavammat vaihdot ja kaksikerroksinen Android Live Updates ilman sallittujen listaa: vanha `NavigationBar` poistettu Teema ja väri -sivulta; `PiliBabel ⇄ PiliPlus` vaihtuu sulavasti; Asettelu ja liike -kuvake vaihdettu `Icons.dashboard_customize_outlined`-kuvakkeeksi; etusivun päivitykseen lisätty viiveetön kupla- ja liukuanimaatio; laadunlasku-kehote uudistettu Material You -kuplaksi (sumennus, jousi, 10s-palkki); `MediaSession` vahvistettu ja Android 16+ `Notification.ProgressStyle` lisätty latauksille ja tekstityksille (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

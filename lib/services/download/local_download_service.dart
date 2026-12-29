@@ -8,6 +8,7 @@ import 'package:PiliPlus/models/common/video/audio_quality.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/services/download/audio_cache_service.dart';
 import 'package:PiliPlus/services/download/download_manager.dart';
+import 'package:PiliPlus/services/live_update_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
@@ -594,6 +595,13 @@ class LocalDownloadService extends GetxService {
           }
           record.receivedBytes = baseBytes + received;
           _touchRecords(save: false);
+          unawaited(
+            LiveUpdateService.updateDownloadProgress(
+              title: title,
+              downloadedBytes: record.receivedBytes,
+              totalBytes: record.totalBytes,
+            ),
+          );
         },
         onDone: ([Object? error]) {
           if (error != null) {
@@ -616,6 +624,9 @@ class LocalDownloadService extends GetxService {
       }
       _touchRecords(save: true);
       _activeIds.remove(record.id);
+      if (_activeIds.isEmpty) {
+        unawaited(LiveUpdateService.completeDownload(title: title, failed: true));
+      }
       SmartDialog.showToast(uiTxP('{0} 下载失败', [title]));
       return;
     }
@@ -633,6 +644,11 @@ class LocalDownloadService extends GetxService {
         _deleteIfEmpty(audioPath);
         _touchRecords(save: true);
         _activeIds.remove(record.id);
+        if (_activeIds.isEmpty) {
+          unawaited(
+            LiveUpdateService.completeDownload(title: title, failed: true),
+          );
+        }
         SmartDialog.showToast(uiTxP('{0} 下载失败', [title]));
         return;
       }
@@ -666,6 +682,9 @@ class LocalDownloadService extends GetxService {
     }
     _touchRecords(save: true);
     _activeIds.remove(record.id);
+    if (_activeIds.isEmpty) {
+      unawaited(LiveUpdateService.completeDownload(title: title));
+    }
     SmartDialog.showToast(uiTxP('{0} 已下载到本地', [title]));
   }
 
@@ -943,6 +962,13 @@ class LocalDownloadService extends GetxService {
         }
         // 进度是高频回调：只刷界面，落盘交给节流后的 onDone。
         _touchRecords(save: false);
+        unawaited(
+          LiveUpdateService.updateDownloadProgress(
+            title: title,
+            downloadedBytes: record.receivedBytes,
+            totalBytes: record.totalBytes,
+          ),
+        );
       },
       onDone: ([Object? error]) {
         _activeIds.remove(record.id);
@@ -953,6 +979,11 @@ class LocalDownloadService extends GetxService {
           record.failed = true;
           _deleteIfEmpty(filePath);
           _touchRecords(save: true);
+          if (_activeIds.isEmpty) {
+            unawaited(
+              LiveUpdateService.completeDownload(title: title, failed: true),
+            );
+          }
           SmartDialog.showToast(uiTxP('{0} 下载失败', [title]));
           return;
         }
@@ -963,6 +994,9 @@ class LocalDownloadService extends GetxService {
           record.receivedBytes = record.totalBytes;
         }
         _touchRecords(save: true);
+        if (_activeIds.isEmpty) {
+          unawaited(LiveUpdateService.completeDownload(title: title));
+        }
         SmartDialog.showToast(uiTxP('{0} 已下载到本地', [title]));
       },
     );

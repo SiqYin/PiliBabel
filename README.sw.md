@@ -155,7 +155,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.12.3
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.12.4
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.12.1** — Marekebisho ya msingi ya kikagua masasisho: `?per_page=10` (~26 KB gzip) na muda wa Dio `10s`, kuzuia jaribio la sekunde 10 kufunga dirisha wazi, kusitisha mara moja kwa `HTTP 403/429` na mbadala wa `/releases/latest`, muda wa `dakika 15` na ulinganisho wa SemVer (kache huhifadhiwa).
 - **3.12.2** — Marekebisho makubwa ya mpangaji wa tafsiri ya UI, kasi, usafi wa cache, muunganisho wa maandishi na utenganishaji wa danmaku (P0–P3): `250ms` periodic throttle, kundi endelevu la workers na foleni 4 za LIFO zilizodhibitiwa (vichwa/UI > majina > precache upeo 3), `Index-Translate-2B` ya haraka kwa UI ya moja kwa moja katika `auto` (timeout `10s`, jaribio la sentensi kamili `4s`, uokoaji wa haraka wa `2B`), micro-batch JSON (6/8) na fallback, tafsiri ya awali ya vichwa katika `RcmdController` na `HotController`, uhamishaji wa miito yote 201 ya `uiTx` hadi `uiTxP`, uhifadhi wa `4s` na dirty flag + nyuma, `RichTextTranslationMerger`, HTTP pools zilizotengwa `interactive` (12) na `background` (6), `AsyncSemaphore`, `txCachedOnly`, uangalizi wa `3s` na tafsiri ya awali ya vipande (cache imehifadhiwa).
 - **3.12.3** — Marekebisho madogo yaliyobaki na upanuzi wa kurasa za ziada yamekamilika: wito 3 za mwisho za mistari mingi `uiTx` zimehamishiwa `uiTxP` (0 zimebaki `lib/`), `_effectivePrecacheBatchSize` imerekebishwa katika `_pumpWorkers()`, tafsiri ya awali ya vichwa imeongezwa kwenye utafutaji, video za muundaji, zinazohusiana na mlisho wa mienendo, `RichTextTranslationMerger` imepanuliwa kwenye machapisho ya kushiriki tena na opus (msimbo/LaTeX haijaguswa), na README zote 45 zimesasishwa (`promptRevision = 11` imehifadhiwa).
+- **3.12.4** — Maboresho ya UI, mipito laini na Android Live Updates ya tabaka mbili bila orodha nyeupe: imeondoa `NavigationBar` ya zamani kwenye Mandhari & Rangi; kubadilisha `PiliBabel ⇄ PiliPlus` sasa ni laini; aikoni ya Mpangilio & Mwendo imebadilishwa kuwa `Icons.dashboard_customize_outlined`; uhuishaji wa haraka wa viputo na kuteleza kwenye usasishaji wa mwanzo (bila kuchelewa); onyo la kushusha ubora limeundwa upya kama kiputo cha Material You; `MediaSession` imeimarishwa na Android 16+ `Notification.ProgressStyle` imeongezwa kwa upakuaji/manukuu (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

@@ -2494,6 +2494,11 @@ static set glossaryDefaultsApplied(bool value) =>
   static set motionBlurEnabled(bool value) =>
       _setting.put(SettingBoxKey.motionBlurEnabled, value);
 
+  static bool get enableLiveUpdates =>
+      _setting.get(SettingBoxKey.enableLiveUpdates, defaultValue: true);
+  static set enableLiveUpdates(bool value) =>
+      _setting.put(SettingBoxKey.enableLiveUpdates, value);
+
   static bool get motionFollowSystemReduce =>
       _setting.get(SettingBoxKey.motionFollowSystemReduce, defaultValue: true);
   static set motionFollowSystemReduce(bool value) =>

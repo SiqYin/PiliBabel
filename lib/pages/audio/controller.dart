@@ -1261,6 +1261,7 @@ class AudioController extends GetxController
     if (player case final player?) {
       this.speed = speed;
       player.setRate(speed);
+      videoPlayerServiceHandler?.onSpeedChange(speed);
     }
   }
 

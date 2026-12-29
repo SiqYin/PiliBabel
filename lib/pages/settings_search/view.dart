@@ -58,7 +58,7 @@ class _SettingsSearchPageState
       onTap: (_, _) => Get.to(() => const ColorSelectPage()),
     ),
     NormalModel(
-      leading: const Icon(Icons.auto_awesome_motion_outlined),
+      leading: const Icon(Icons.dashboard_customize_outlined),
       title: SettingType.layoutMotionSetting.title,
       subtitle: 'PiliBabel 气泡风格 / PiliPlus 原风格、动效级别与悬浮底栏',
       onTap: (_, _) => Get.to(() => const LayoutMotionSettingPage()),

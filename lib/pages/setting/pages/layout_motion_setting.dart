@@ -1,5 +1,9 @@
+import 'dart:async' show Timer, unawaited;
+import 'dart:io' show Platform;
+
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/services/live_update_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -27,8 +31,31 @@ class LayoutMotionSettingPage extends StatefulWidget {
 
 class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
   bool _floatingNavBar = true;
+  bool _enableLiveUpdates = true;
   int _previewTab = 0;
   int _previewTapCount = 0;
+  Timer? _themeApplyTimer;
+  bool _pendingThemeApply = false;
+
+  @override
+  void dispose() {
+    _themeApplyTimer?.cancel();
+    if (_pendingThemeApply) {
+      _pendingThemeApply = false;
+      AppDesignConfig.applyTheme();
+    }
+    super.dispose();
+  }
+
+  void _onStyleChanged(AppUiStyle value) {
+    unawaited(AppDesignConfig.setStyle(value, notifyTheme: false));
+    _themeApplyTimer?.cancel();
+    _pendingThemeApply = true;
+    _themeApplyTimer = Timer(const Duration(milliseconds: 300), () {
+      _pendingThemeApply = false;
+      AppDesignConfig.applyTheme();
+    });
+  }
 
   @override
   void initState() {
@@ -37,6 +64,21 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
       _floatingNavBar = Pref.floatingNavBar;
     } catch (_) {
       _floatingNavBar = true;
+    }
+    try {
+      _enableLiveUpdates = Pref.enableLiveUpdates;
+    } catch (_) {
+      _enableLiveUpdates = true;
+    }
+  }
+
+  Future<void> _setEnableLiveUpdates(bool value) async {
+    setState(() => _enableLiveUpdates = value);
+    try {
+      await GStorage.setting.put(SettingBoxKey.enableLiveUpdates, value);
+    } catch (_) {}
+    if (!value) {
+      unawaited(LiveUpdateService.cancelAll());
     }
   }
 
@@ -103,7 +145,8 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
                   const SizedBox(height: 14),
                   BubbleSegmentedControl<AppUiStyle>(
                     selectedValue: currentStyle,
-                    onChanged: AppDesignConfig.setStyle,
+                    alwaysAnimate: true,
+                    onChanged: _onStyleChanged,
                     options: [
                       BubbleSegmentOption(
                         value: AppUiStyle.pilibabel,
@@ -119,7 +162,9 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
                   ),
                   const SizedBox(height: 12),
                   AnimatedSwitcher(
-                    duration: AppMotion.duration(AppMotion.short, context),
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: AppMotion.emphasized,
+                    switchOutCurve: AppMotion.soft,
                     child: Text(
                       isExpressive
                           ? uiTx(
@@ -133,6 +178,24 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
                       ),
                     ),
                   ),
+                  if (Platform.isAndroid) ...[
+                    const SizedBox(height: 12),
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: _enableLiveUpdates,
+                      onChanged: _setEnableLiveUpdates,
+                      title: Text(uiTx('灵动岛与实时活动通知')),
+                      subtitle: Text(
+                        uiTx(
+                          '在支持实时更新的系统胶囊与通知栏显示下载及后台字幕进度（Android 16+ 原生上岛，旧版自动回退）',
+                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.outline,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -141,7 +204,8 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
             // ── 卡片 2：动效与气泡细节 ──
             AnimatedOpacity(
               opacity: isExpressive ? 1.0 : 0.55,
-              duration: AppMotion.duration(AppMotion.short, context),
+              duration: const Duration(milliseconds: 220),
+              curve: AppMotion.emphasized,
               child: IgnorePointer(
                 ignoring: !isExpressive,
                 child: _SectionCard(
@@ -151,7 +215,7 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _SectionHeader(
-                        icon: Icons.auto_awesome_motion_outlined,
+                        icon: Icons.animation_rounded,
                         title: uiTx('界面动效级别'),
                         colorScheme: colorScheme,
                       ),
@@ -318,16 +382,21 @@ class _SectionCard extends StatelessWidget {
         : BorderSide.none;
     final radius = AppDesignConfig.isExpressive ? 24.0 : 12.0;
 
-    return Material(
-      color: bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(radius)),
-        side: side,
-      ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
+      curve: AppMotion.emphasized,
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: child,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.all(Radius.circular(radius)),
+        border: Border.fromBorderSide(side),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: child,
+        ),
       ),
     );
   }

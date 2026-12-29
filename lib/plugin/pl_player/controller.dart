@@ -35,6 +35,7 @@ import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/plugin/pl_player/models/speed_lock_hint.dart';
 import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
+import 'package:PiliPlus/plugin/pl_player/widgets/quality_downgrade_bubble.dart';
 import 'package:PiliPlus/services/live_pip_overlay_service.dart';
 import 'package:PiliPlus/services/local_history_service.dart';
 import 'package:PiliPlus/services/pip_overlay_service.dart';
@@ -2260,50 +2261,29 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// * 文案用 `uiTxP` 而不是先拼字符串再 `uiTx` —— 后者会让每个不同的清晰度名
   ///   变成一个新 key，翻译缓存永远命不中；内容再包一层 `Obx`，弹窗只构建一次，
   ///   译文晚到时没有响应式依赖就不会重建（弹幕那个弹窗踩过同样的坑）。
+  static const String _lowerQualityPromptTag = 'lower_quality_prompt';
+
   void _showLowerQualityPrompt(double ratio, String nextDesc) {
+    SmartDialog.dismiss(tag: _lowerQualityPromptTag);
     SmartDialog.show(
+      tag: _lowerQualityPromptTag,
       usePenetrate: true,
       clickMaskDismiss: false,
-      displayTime: const Duration(seconds: 10),
+      maskColor: Colors.transparent,
+      animationTime: Duration.zero,
       alignment: Alignment.bottomCenter,
-      builder: (context) => Obx(() {
-        final theme = Theme.of(context);
-        final onSurface = theme.colorScheme.onInverseSurface;
-        return Container(
-          margin: const EdgeInsets.only(left: 16, right: 16, bottom: 96),
-          padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.inverseSurface,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.speed_outlined, size: 20, color: onSurface),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  uiTxP('当前网速带不动该画质，是否降到 {0}？', [nextDesc]),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: onSurface),
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  SmartDialog.dismiss();
-                  // 用户同意降档：才真正执行（一次只降一档，见 tryLowerQuality）
-                  _lowerPromptCount = 0; // 愿意配合，不再限制询问次数
-                  unawaited(_applyLowerQuality(ratio));
-                },
-                child: Text(uiTxP('降到 {0}', [nextDesc])),
-              ),
-              TextButton(
-                onPressed: SmartDialog.dismiss,
-                child: Text(uiTx('暂不')),
-              ),
-            ],
-          ),
-        );
-      }),
+      builder: (context) => QualityDowngradeBubble(
+        nextDesc: nextDesc,
+        onAccept: () {
+          SmartDialog.dismiss(tag: _lowerQualityPromptTag);
+          // 用户同意降档：才真正执行（一次只降一档，见 tryLowerQuality）
+          _lowerPromptCount = 0; // 愿意配合，不再限制询问次数
+          unawaited(_applyLowerQuality(ratio));
+        },
+        onDismiss: () {
+          SmartDialog.dismiss(tag: _lowerQualityPromptTag);
+        },
+      ),
     );
   }
 
@@ -2832,6 +2812,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
     await _videoPlayerController?.setRate(speed);
     _playbackSpeed.value = speed;
+    videoPlayerServiceHandler?.onSpeedChange(speed);
     if (danmakuController != null) {
       try {
         DanmakuOption currentOption = danmakuController!.option;
@@ -2852,6 +2833,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Future<void> setDefaultSpeed() async {
     await _videoPlayerController?.setRate(playSpeedDefault);
     _playbackSpeed.value = playSpeedDefault;
+    videoPlayerServiceHandler?.onSpeedChange(playSpeedDefault);
   }
 
   bool _showControlsOnNextPlay = false;

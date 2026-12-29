@@ -80,15 +80,24 @@ abstract final class AppDesignConfig {
       blurEnabled.value &&
       effectiveMotion(context) == AppMotionLevel.full;
 
-  static Future<void> setStyle(AppUiStyle value) async {
-    style.value = value;
-    try {
-      await GStorage.setting.put(SettingBoxKey.appUiStyle, value.index);
-    } catch (_) {}
+  static void applyTheme() {
     try {
       Get.updateMyAppTheme();
     } catch (_) {
       // 单元测试或根控制器尚未挂载时忽略
+    }
+  }
+
+  static Future<void> setStyle(
+    AppUiStyle value, {
+    bool notifyTheme = true,
+  }) async {
+    style.value = value;
+    try {
+      await GStorage.setting.put(SettingBoxKey.appUiStyle, value.index);
+    } catch (_) {}
+    if (notifyTheme) {
+      applyTheme();
     }
   }
 

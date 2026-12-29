@@ -16,6 +16,7 @@ import 'package:PiliPlus/models_new/video/video_detail/data.dart';
 import 'package:PiliPlus/models_new/video/video_detail/page.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
@@ -67,6 +68,34 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
   /// 播放页挂上来的「真实是否在播」查询，给 [click] 用，见那里的注释。
   bool Function()? isPlaying;
   String? currentHeroTag;
+  double _playbackSpeed = 1.0;
+
+  /// 只读同步查询译文缓存，绝不触发排队或网络请求；
+  /// 让系统媒体卡片 / 灵动岛 / Now Bar 在译文已就绪时直接展示译文标题。
+  static String _displayLabel(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return '';
+    try {
+      return UiTranslateService.txCachedOnly(trimmed);
+    } catch (_) {
+      return trimmed;
+    }
+  }
+
+  /// 同步当前倍速到系统 MediaSession，确保 Now Bar / 灵动岛进度条不漂移。
+  void onSpeedChange(double speed) {
+    final safeSpeed = speed > 0 ? speed : 1.0;
+    if (_playbackSpeed == safeSpeed) return;
+    _playbackSpeed = safeSpeed;
+    if (!enableBackgroundPlay || _item.isEmpty || !_hasPlaybackSource) {
+      return;
+    }
+    playbackState.add(
+      playbackState.value.copyWith(
+        speed: playbackState.value.playing ? _playbackSpeed : 0.0,
+      ),
+    );
+  }
 
   void _clearCallbacks() {
     onPlay = null;
@@ -349,6 +378,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
         controls: controls,
         androidCompactActionIndices: compactIndices,
         playing: playing,
+        speed: playing ? _playbackSpeed : 0.0,
         systemActions: {
           MediaAction.seek,
           if (!isLive && hasEpisodes) MediaAction.skipToPrevious,
@@ -392,14 +422,18 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     if (!_hasPlaybackSource) return;
     if (data == null) return;
 
-    // Windows SMTC 弹窗由 shell 进程渲染，仅支持系统内置解码器，WebP 会静默不显示，
-    // 将图床处理参数的 .webp 后缀换为 .jpg（由图床转码），其他平台维持原状
-    Uri getUri(String? cover) {
+    // Windows SMTC 弹窗与部分 Android OEM 胶囊/锁屏解码器对 WebP 支持不佳，
+    // 将图床处理参数的 .webp 后缀换为 .jpg（由图床转码），其他平台维持原状。
+    Uri? getUri(String? cover) {
+      if (cover == null || cover.trim().isEmpty) return null;
       String url = ImageUtils.safeThumbnailUrl(cover);
-      if (Platform.isWindows && url.contains('@') && url.endsWith('.webp')) {
+      if (url.isEmpty) return null;
+      if ((Platform.isWindows || Platform.isAndroid) &&
+          url.contains('@') &&
+          url.endsWith('.webp')) {
         url = '${url.substring(0, url.length - '.webp'.length)}.jpg';
       }
-      return Uri.parse(url);
+      return Uri.tryParse(url);
     }
 
     late final id = '$cid$herotag';
@@ -408,53 +442,90 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
       case VideoDetailData(:final pages):
         if (pages != null && pages.length > 1) {
           final current = pages.firstWhereOrNull((e) => e.cid == cid);
+          final title = _displayLabel(
+            (current?.part?.isNotEmpty == true) ? current!.part : data.title,
+          );
+          final owner = _displayLabel(data.owner?.name);
+          final album = _displayLabel(data.title);
           mediaItem = MediaItem(
             id: id,
-            title: current?.part ?? '',
-            artist: data.owner?.name,
+            title: title,
+            artist: owner.isNotEmpty ? owner : null,
+            album: album.isNotEmpty ? album : Constants.appName,
+            displayTitle: title,
+            displaySubtitle: owner.isNotEmpty
+                ? owner
+                : (album.isNotEmpty ? album : Constants.appName),
             duration: Duration(seconds: current?.duration ?? 0),
             artUri: getUri(data.pic),
           );
         } else {
+          final title = _displayLabel(data.title);
+          final owner = _displayLabel(data.owner?.name);
           mediaItem = MediaItem(
             id: id,
-            title: data.title ?? '',
-            artist: data.owner?.name,
+            title: title,
+            artist: owner.isNotEmpty ? owner : null,
+            album: Constants.appName,
+            displayTitle: title,
+            displaySubtitle: owner.isNotEmpty ? owner : Constants.appName,
             duration: Duration(seconds: data.duration ?? 0),
             artUri: getUri(data.pic),
           );
         }
       case EpisodeItem():
+        final title = _displayLabel(
+          data.showTitle ?? data.longTitle ?? data.title,
+        );
+        final owner = _displayLabel(artist);
         mediaItem = MediaItem(
           id: id,
-          title: data.showTitle ?? data.longTitle ?? data.title ?? '',
-          artist: artist,
+          title: title,
+          artist: owner.isNotEmpty ? owner : null,
+          album: Constants.appName,
+          displayTitle: title,
+          displaySubtitle: owner.isNotEmpty ? owner : Constants.appName,
           duration: data.from == 'pugv'
               ? Duration(seconds: data.duration ?? 0)
               : Duration(milliseconds: data.duration ?? 0),
           artUri: getUri(data.cover),
         );
       case RoomInfoH5Data():
+        final title = _displayLabel(data.roomInfo?.title);
+        final owner = _displayLabel(data.anchorInfo?.baseInfo?.uname);
         mediaItem = MediaItem(
           id: id,
-          title: data.roomInfo?.title ?? '',
-          artist: data.anchorInfo?.baseInfo?.uname,
+          title: title,
+          artist: owner.isNotEmpty ? owner : null,
+          album: Constants.appName,
+          displayTitle: title,
+          displaySubtitle: owner.isNotEmpty ? owner : Constants.appName,
           artUri: getUri(data.roomInfo?.cover),
           isLive: true,
         );
       case Part():
+        final title = _displayLabel(data.part);
+        final owner = _displayLabel(artist);
         mediaItem = MediaItem(
           id: id,
-          title: data.part ?? '',
-          artist: artist,
+          title: title,
+          artist: owner.isNotEmpty ? owner : null,
+          album: Constants.appName,
+          displayTitle: title,
+          displaySubtitle: owner.isNotEmpty ? owner : Constants.appName,
           duration: Duration(seconds: data.duration ?? 0),
           artUri: getUri(cover),
         );
       case DetailItem(:final arc):
+        final title = _displayLabel(arc.title);
+        final owner = _displayLabel(data.owner.name);
         mediaItem = MediaItem(
           id: id,
-          title: arc.title,
-          artist: data.owner.name,
+          title: title,
+          artist: owner.isNotEmpty ? owner : null,
+          album: Constants.appName,
+          displayTitle: title,
+          displaySubtitle: owner.isNotEmpty ? owner : Constants.appName,
           duration: Duration(seconds: arc.duration.toInt()),
           artUri: getUri(arc.cover),
         );
@@ -465,10 +536,15 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
         final uri = coverFile.existsSync()
             ? coverFile.absolute.uri
             : getUri(data.cover);
+        final title = _displayLabel(data.showTitle);
+        final owner = _displayLabel(data.ownerName);
         mediaItem = MediaItem(
           id: id,
-          title: data.showTitle,
-          artist: data.ownerName,
+          title: title,
+          artist: owner.isNotEmpty ? owner : null,
+          album: Constants.appName,
+          displayTitle: title,
+          displaySubtitle: owner.isNotEmpty ? owner : Constants.appName,
           duration: Duration(milliseconds: data.totalTimeMilli),
           artUri: uri,
         );

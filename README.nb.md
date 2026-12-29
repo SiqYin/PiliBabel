@@ -155,7 +155,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.12.3
+## Endringslogg: 2.6.x → 3.12.4
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.12.1** — Grundige rettelser i oppdateringssjekken: `?per_page=10` (~26 KB gzip) og `10s` Dio-tidsavbrudd, hindrer at 10s-gjentakelsen lukker en åpen dialog (med deduplisering), stopper umiddelbart ved `HTTP 403/429` med `/releases/latest`-viderekobling, `15 min` intervall og SemVer-sammenligning (buffer beholdes).
 - **3.12.2** — Omfattende oppgradering av UI-oversettelsesplanlegger, gjennomstrømning, cache, riktekstfletting og danmaku-rørledning (P0–P3): `250ms` periodisk throttle, kontinuerlig worker-pool med 4-nivås begrensede LIFO-køer (titler/UI > kallenavn > precache maks 3), rask `Index-Translate-2B` for live UI i `auto` (`10s` tidsavbrudd, `4s` helsetningsprobe, umiddelbar `2B`-redning), mikro-batch JSON (6/8) med reservevei, forhåndsoversettelse av titler i `RcmdController` og `HotController`, migrering av alle 201 dynamiske `uiTx`-kall til `uiTxP`, `4s` dirty-lagring + bakgrunnslagring, `RichTextTranslationMerger`, atskilte `interactive` (12) og `background` (6) HTTP-pooler, `AsyncSemaphore`, `txCachedOnly` danmaku-oppslag, `3s`-forhåndsvisning og inkrementell segmentforhåndsoversettelse (cache beholdes).
 - **3.12.3** — Fullførte gjenværende finpuss og utvidet sekundære sider: flyttet de siste 3 flerlinjers dynamiske `uiTx`-kallene til `uiTxP` (0 igjen i `lib/`), rettet `_effectivePrecacheBatchSize` i `_pumpWorkers()`, la til tittelforoversettelse i søk, skapervideoer, relaterte og dynamikk, utvidet `RichTextTranslationMerger` til reposts og opus-artikler (kode/LaTeX urørt) og oppdaterte alle 45 README (`promptRevision = 11` bevart).
+- **3.12.4** — UI-puss, mykere overganger og tolags Android Live Updates uten hviteliste: fjernet gammel `NavigationBar` i Tema og farge; gjorde `PiliBabel ⇄ PiliPlus`-bytte glatt (`alwaysAnimate`, utsatt tema, kortmorfing); byttet ikon for Oppsett og bevegelse til `Icons.dashboard_customize_outlined`; la til rask boble- og glideanimasjon ved oppdatering av forsiden (null forsinkelse); bygde om kvalitetsvarselet til en Material You-boble (valgfri uskarphet, fjær, 10s-linje); styrket `MediaSession` (oversatte titler, JPG-omslag, fart) og la til Android 16+ `Notification.ProgressStyle` for nedlastinger/undertekster (`promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

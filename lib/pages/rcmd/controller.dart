@@ -43,6 +43,8 @@ class RcmdController extends CommonListController<
   bool get appRcmd => rcmdMode == RcmdMode.app;
 
   int? lastRefreshAt;
+  int refreshEpoch = 0;
+  int lastInsertedCount = 0;
   late bool savedRcmdTip = Pref.savedRcmdTip;
 
   // 合并模式专用页码：Web端由基类 page 管理（自动 ++），App端在此自管
@@ -368,6 +370,8 @@ class RcmdController extends CommonListController<
         if (_pendingVideos.isEmpty) _pendingFetchedAt = null;
         if (isRefresh) {
           _prefetchTopPlayUrl(items);
+          refreshEpoch++;
+          lastInsertedCount = items.length;
           int? nextRefreshAt;
           if (enableSaveLastData && !_replaceOnNextBatch) {
             if (loadingState.value case Success(:final response)) {

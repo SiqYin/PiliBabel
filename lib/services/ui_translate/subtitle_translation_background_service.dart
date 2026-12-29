@@ -7,6 +7,7 @@ import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/services/account_service.dart';
+import 'package:PiliPlus/services/live_update_service.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/subtitle.dart';
 import 'package:PiliPlus/services/ai_chat/ai_chat_service.dart';
 import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
@@ -240,6 +241,12 @@ abstract final class SubtitleTranslationBackgroundService {
       _activeJobMeta.remove(taskKey);
       _completed.remove(taskKey);
       _set(taskKey, const SubtitleTranslationTaskState());
+      if (_activeSubscriptions.isEmpty &&
+          !_states.entries.any(
+            (e) => !e.key.endsWith('#batch') && e.value.isRunning,
+          )) {
+        unawaited(LiveUpdateService.cancelSubtitle());
+      }
       return;
     }
 
@@ -1262,6 +1269,45 @@ abstract final class SubtitleTranslationBackgroundService {
     _states[key] = state;
     // 不再把状态镜像覆盖到 cardKey：卡片查询时按所有分P实时聚合，
     // 否则最后一个分P的状态会把前面所有分P盖掉（单跳别名的老问题）。
+    if (key.endsWith('#batch')) return;
+    if (state.phase == SubtitleTranslationTaskPhase.translating ||
+        state.phase == SubtitleTranslationTaskPhase.verifying) {
+      unawaited(
+        LiveUpdateService.updateSubtitleProgress(
+          title: state.message?.isNotEmpty == true
+              ? state.message!
+              : UiTranslateService.txCachedOnly('字幕翻译中'),
+          progress: state.progress,
+          verifying: state.phase == SubtitleTranslationTaskPhase.verifying,
+        ),
+      );
+    } else if (state.phase == SubtitleTranslationTaskPhase.complete ||
+        state.phase == SubtitleTranslationTaskPhase.failed) {
+      final hasRunning = _states.entries.any(
+        (e) => !e.key.endsWith('#batch') && e.value.isRunning,
+      );
+      if (!hasRunning && _activeSubscriptions.isNotEmpty) {
+        return;
+      }
+      if (!hasRunning &&
+          (state.phase == SubtitleTranslationTaskPhase.complete ||
+              state.phase == SubtitleTranslationTaskPhase.failed)) {
+        if (_activeSubscriptions.isEmpty && _loadFuture != null) {
+          unawaited(
+            LiveUpdateService.completeSubtitle(
+              title: state.message?.isNotEmpty == true
+                  ? state.message!
+                  : UiTranslateService.txCachedOnly(
+                      state.phase == SubtitleTranslationTaskPhase.failed
+                          ? '字幕翻译失败'
+                          : '字幕翻译完成',
+                    ),
+              failed: state.phase == SubtitleTranslationTaskPhase.failed,
+            ),
+          );
+        }
+      }
+    }
   }
 
   /// 源不存在（不是失败）：图标置灰、点按不再重试。

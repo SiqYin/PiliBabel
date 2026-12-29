@@ -196,6 +196,7 @@ abstract final class SettingBoxKey {
       showPgcTimeline = 'showPgcTimeline',
       pageTransition = 'pageTransition',
       enablePredictiveBack = 'enablePredictiveBack',
+      enableLiveUpdates = 'enableLiveUpdates',
       optTabletNav = 'optTabletNav',
       banWordForDyn = 'banWordForDyn',
       enableLog = 'enableLog',

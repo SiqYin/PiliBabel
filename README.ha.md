@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.12.3
+## Tarihin canje-canje: 2.6.x → 3.12.4
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.12.1** — Gyaran tushen mai duba sabuntawa: ƙara `?per_page=10` (~26 KB gzip) da `10s` Dio timeout, hana gwajin 10s rufe tagar da ke buɗe, dakatarwa nan take akan `HTTP 403/429` tare da `/releases/latest` redirect, tazarar `15 min` da kwatancen SemVer (cache yana nan).
 - **3.12.2** — Cikakken gyara na tsarin fassarar UI, gudu, cache, haɗa rubutu mai wadata, da raba bututun danmaku (P0–P3): `250ms` periodic throttle, continuous worker pool mai layukan LIFO guda 4 (taken/UI > sunaye > precache iyaka 3), saurin `Index-Translate-2B` ga live UI a `auto` (timeout `10s`, gwajin cikakkiyar jumla `4s`, ceto na gaggawa zuwa `2B`), micro-batch JSON (6/8) tare da madadin, rigakafin fassarar take a `RcmdController` da `HotController`, mayar da kiran `uiTx` masu canzawa 201 zuwa `uiTxP`, ajiye na `4s` tare da dirty flag da background flush, `RichTextTranslationMerger`, raba HTTP pools `interactive` (12) da `background` (6), `AsyncSemaphore`, `txCachedOnly`, `3s`-stride lookahead da ƙarin fassarar sashi (an kiyaye cache).
 - **3.12.3** — An kammala ƙananan gyare-gyare da faɗaɗa shafukan sakandare: an mayar da kira 3 na ƙarshe masu layuka da yawa na `uiTx` zuwa `uiTxP` (0 sun rage a `lib/`), an gyara `_effectivePrecacheBatchSize` a `_pumpWorkers()`, an ƙara fassarar take a bincike, bidiyon mahalicci, masu alaƙa da dynamic feed, an faɗaɗa `RichTextTranslationMerger` zuwa repost da opus (lambar/LaTeX ba a taɓa ba), kuma an sabunta dukkan README 45 (`promptRevision = 11` yana nan).
+- **3.12.4** — Inganta UI, sauyi mai laushi da Android Live Updates mai matakai biyu ba tare da whitelist ba: an cire tsohon `NavigationBar` a Jigo da Launi; sauyin `PiliBabel ⇄ PiliPlus` ya yi laushi; gunkin Tsari da Motsi ya koma `Icons.dashboard_customize_outlined`; an ƙara animasyon kumfa mai sauri a sabunta shafin gida (ba jinkiri); an sake gina sanarwar rage inganci a matsayin kumfa Material You; an ƙarfafa `MediaSession` kuma an ƙara Android 16+ `Notification.ProgressStyle` don saukewa da subtitles (`promptRevision = 11` yana nan).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

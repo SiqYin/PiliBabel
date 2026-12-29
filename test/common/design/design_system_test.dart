@@ -296,5 +296,91 @@ void main() {
       expect(AppDesignConfig.isExpressive, isFalse);
       expect(find.text('当前为 PiliPlus 原风格，切换为 PiliBabel 风格后生效'), findsOneWidget);
     });
+
+    testWidgets(
+      'BubbleSegmentedControl(alwaysAnimate: true) animates into PiliPlus style',
+      (tester) async {
+        AppDesignConfig.resetForTest(
+          style: AppUiStyle.pilibabel,
+          motionLevel: AppMotionLevel.full,
+        );
+        await tester.pumpWidget(
+          GetMaterialApp(
+            home: Scaffold(
+              body: Obx(
+                () => SizedBox(
+                  width: 300,
+                  child: BubbleSegmentedControl<AppUiStyle>(
+                    selectedValue: AppDesignConfig.style.value,
+                    alwaysAnimate: true,
+                    onChanged: (v) =>
+                        AppDesignConfig.setStyle(v, notifyTheme: false),
+                    options: const [
+                      BubbleSegmentOption(
+                        value: AppUiStyle.pilibabel,
+                        label: 'A',
+                      ),
+                      BubbleSegmentOption(
+                        value: AppUiStyle.piliplus,
+                        label: 'B',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final pillFinder = find.byKey(
+          const ValueKey('bubble_segmented_active_pill'),
+        );
+        final startLeft = tester.getTopLeft(pillFinder).dx;
+        await tester.tap(find.text('B'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 90));
+        final midLeft = tester.getTopLeft(pillFinder).dx;
+        expect(midLeft, greaterThan(startLeft));
+        expect(AppDesignConfig.style.value, AppUiStyle.piliplus);
+
+        await tester.pumpAndSettle();
+        final endLeft = tester.getTopLeft(pillFinder).dx;
+        expect(endLeft, greaterThan(midLeft));
+      },
+    );
+
+    testWidgets(
+      'StaggeredEntrance bubblePop and shiftDown mount child on frame 0 and settle',
+      (tester) async {
+        for (final mode in AppMotionLevel.values) {
+          for (final style in const [
+            EntranceStyle.bubblePop,
+            EntranceStyle.shiftDown,
+          ]) {
+            AppDesignConfig.resetForTest(
+              style: AppUiStyle.pilibabel,
+              motionLevel: mode,
+            );
+            await tester.pumpWidget(
+              GetMaterialApp(
+                home: Scaffold(
+                  body: StaggeredEntrance(
+                    key: ValueKey('${mode.name}_${style.name}'),
+                    index: 3,
+                    style: style,
+                    child: const Text('Card'),
+                  ),
+                ),
+              ),
+            );
+            // 第 0 帧即挂载子组件（不阻塞图片并发加载）
+            expect(find.text('Card'), findsOneWidget);
+            await tester.pump(const Duration(milliseconds: 400));
+            expect(find.text('Card'), findsOneWidget);
+          }
+        }
+      },
+    );
   });
 }

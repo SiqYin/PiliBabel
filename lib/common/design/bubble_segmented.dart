@@ -33,6 +33,7 @@ class BubbleSegmentedControl<T> extends StatefulWidget {
     this.height = 44.0,
     this.padding = 4.0,
     this.enableHaptics = true,
+    this.alwaysAnimate = false,
   }) : assert(options.length >= 2);
 
   final List<BubbleSegmentOption<T>> options;
@@ -41,6 +42,11 @@ class BubbleSegmentedControl<T> extends StatefulWidget {
   final double height;
   final double padding;
   final bool enableHaptics;
+
+  /// 当用于在 `PiliBabel` 与 `PiliPlus` 风格之间切换时置为 true，
+  /// 确保切换入经典风格的那一帧滑块胶囊依然平滑滑移，不因风格状态瞬间变更为
+  /// `AppMotionLevel.off` 而闪烁跳转。
+  final bool alwaysAnimate;
 
   @override
   State<BubbleSegmentedControl<T>> createState() =>
@@ -94,12 +100,54 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
 
     return Obx(() {
       final level = AppDesignConfig.effectiveMotion(context);
-      final duration = _dragging
-          ? const Duration(milliseconds: 90)
-          : AppMotion.duration(AppMotion.bubbleSlide, context);
-      final curve = _dragging
-          ? AppMotion.soft
-          : AppMotion.curve(AppMotion.spring, context);
+      final Duration duration;
+      final Curve curve;
+      final Duration itemDuration;
+      final Curve itemCurve;
+      final bool showPillShadow;
+
+      if (widget.alwaysAnimate) {
+        final configured = AppDesignConfig.motionLevel.value;
+        var baseLevel = configured;
+        if (baseLevel == AppMotionLevel.full &&
+            AppDesignConfig.followSystemReduce.value) {
+          try {
+            if (MediaQuery.disableAnimationsOf(context)) {
+              baseLevel = AppMotionLevel.reduced;
+            }
+          } catch (_) {}
+        }
+        if (_dragging) {
+          duration = const Duration(milliseconds: 90);
+          curve = AppMotion.soft;
+        } else {
+          switch (baseLevel) {
+            case AppMotionLevel.full:
+              duration = const Duration(milliseconds: 280);
+              curve = AppMotion.spring;
+            case AppMotionLevel.reduced:
+              duration = const Duration(milliseconds: 200);
+              curve = AppMotion.soft;
+            case AppMotionLevel.off:
+              duration = const Duration(milliseconds: 220);
+              curve = AppMotion.emphasized;
+          }
+        }
+        itemDuration = const Duration(milliseconds: 180);
+        itemCurve = AppMotion.soft;
+        showPillShadow = true;
+      } else {
+        duration = _dragging
+            ? const Duration(milliseconds: 90)
+            : AppMotion.duration(AppMotion.bubbleSlide, context);
+        curve = _dragging
+            ? AppMotion.soft
+            : AppMotion.curve(AppMotion.spring, context);
+        itemDuration = AppMotion.duration(AppMotion.short, context);
+        itemCurve = AppMotion.curve(AppMotion.soft, context);
+        showPillShadow = level != AppMotionLevel.off;
+      }
+
       final activeIndex = _dragging && _dragIndex >= 0
           ? _dragIndex
           : _selectedIndex;
@@ -187,7 +235,7 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
                       decoration: BoxDecoration(
                         color: colorScheme.primary,
                         borderRadius: AppShapes.pillBorderRadius,
-                        boxShadow: level == AppMotionLevel.off
+                        boxShadow: !showPillShadow
                             ? null
                             : [
                                 BoxShadow(
@@ -210,11 +258,8 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
                             option: widget.options[i],
                             selected: i == activeIndex,
                             maxLines: expanded ? 2 : 1,
-                            duration: AppMotion.duration(
-                              AppMotion.short,
-                              context,
-                            ),
-                            curve: AppMotion.curve(AppMotion.soft, context),
+                            duration: itemDuration,
+                            curve: itemCurve,
                             onTap: () => _selectIndex(i),
                           ),
                         ),

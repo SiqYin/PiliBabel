@@ -155,7 +155,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.12.3
+## Talaan ng pagbabago: 2.6.x → 3.12.4
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -172,6 +172,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.12.1** — Malalim na ayos sa update checker: nagdagdag ng `?per_page=10` (~26 KB gzip) at `10s` Dio timeout, pinigilan ang 10s startup retry na magsara ng bukas na dialog (may deduplication), agarang hinto sa `HTTP 403/429` na may `/releases/latest` redirect fallback, `15 min` throttle at SemVer pre-release comparison (pinanatili ang cache).
 - **3.12.2** — Malawakang pag-update sa UI translation scheduler, bilis, cache hygiene, rich-text merge, at danmaku pipeline (P0–P3): `250ms` periodic throttle, tuloy-tuloy na worker pool na may 4-tier bounded LIFO queues (mga pamagat/UI > mga palayaw > precache max 3), mabilis na `Index-Translate-2B` para sa live UI sa `auto` (`10s` timeout, `4s` full-sentence probe, agarang `2B` fallback), micro-batch JSON (6/8) na may fallback, pre-translation ng mga pamagat sa `RcmdController` at `HotController`, paglipat ng 201 dynamic `uiTx` calls sa `uiTxP`, dirty-flagged `4s` debounced + background persist, `RichTextTranslationMerger` para sa komento/dynamics, hiwalay na `interactive` (12) at `background` (6) HTTP pools, `AsyncSemaphore`, `txCachedOnly` danmaku lookup, `3s`-stride lookahead, at incremental segment pre-translation (nananatili ang cache).
 - **3.12.3** — Tinapos ang natitirang polish at pinalawak sa mga sekundaryong pahina: inilipat ang huling 3 multi-line dynamic `uiTx` sa `uiTxP` (0 natira sa `lib/`), inayos ang `_effectivePrecacheBatchSize` sa `_pumpWorkers()`, nagdagdag ng title precaching sa search, creator uploads, related videos at dynamics, pinalawak ang `RichTextTranslationMerger` sa repost list at opus articles (hindi ginalaw ang code/LaTeX), at in-update ang lahat ng 45 README (`promptRevision = 11` napanatili).
+- **3.12.4** — Pinong UI, mas swabeng transition at dalawang-layer na Android Live Updates na walang whitelist: inalis ang lumang `NavigationBar` sa Tema at Kulay; pinadulas ang pagpalit ng `PiliBabel ⇄ PiliPlus`; pinalitan ang icon ng Layout at Galaw ng `Icons.dashboard_customize_outlined`; nagdagdag ng mabilis na bubble-pop at pagbaba ng lumang card sa home pull-to-refresh (walang dagdag na delay); ni-refactor ang prompt ng pagbaba ng kalidad bilang Material You floating bubble (opsyonal na blur, spring, 10s bar); pinahusay ang `MediaSession` (salin na pamagat, JPG cover, bilis) at nagdagdag ng Android 16+ `Notification.ProgressStyle` para sa download at subtitle (`promptRevision = 11` napanatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

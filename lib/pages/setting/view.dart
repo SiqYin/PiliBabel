@@ -92,7 +92,7 @@ void initState() {
     const _SettingsModel(
       type: SettingType.layoutMotionSetting,
       subtitle: 'PiliBabel 气泡风格 / PiliPlus 原风格、动效级别与悬浮底栏',
-      icon: Icon(Icons.auto_awesome_motion_outlined),
+      icon: Icon(Icons.dashboard_customize_outlined),
     ),
     const _SettingsModel(
       type: SettingType.fontSetting,

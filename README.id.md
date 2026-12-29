@@ -155,7 +155,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.12.3
+## Catatan perubahan: 2.6.x → 3.12.4
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.12.1** — Perbaikan akar masalah pemeriksa pembaruan: tambah `?per_page=10` (~26 KB gzip) & timeout Dio `10s`, cegah percobaan ulang 10 dtk menutup dialog aktif (deduplikasi), berhenti seketika saat `HTTP 403/429` dengan cadangan redirect `/releases/latest`, interval `15 mnt` & perbandingan pra-rilis SemVer (cache tetap).
 - **3.12.2** — Perombakan menyeluruh penjadwal terjemahan UI, throughput, cache, penggabungan rich-text, dan isolasi pipeline danmaku (P0–P3): throttle periodik `250ms`, worker pool kontinu dengan antrean LIFO 4 tingkat terbatas (judul/UI > nama panggilan > precache maks. 3), `Index-Translate-2B` cepat untuk live UI di `auto` (timeout `10s`, probe kalimat penuh `4s`, penyelamatan instan `2B`), micro-batch JSON (6/8) dengan fallback, praterjemahan judul di `RcmdController` dan `HotController`, migrasi 201 panggilan dinamis `uiTx` ke `uiTxP`, simpan `4s` dengan dirty flag + flush latar belakang, `RichTextTranslationMerger` untuk komentar/dinamika, pemisahan pool HTTP `interactive` (12) dan `background` (6), `AsyncSemaphore`, lookup `txCachedOnly` untuk danmaku, lookahead `3s`, dan praterjemahan segmen inkremental (cache tetap).
 - **3.12.3** — Menyelesaikan detail tersisa dan perluasan layar sekunder: memigrasi 3 panggilan `uiTx` multibaris dinamis terakhir ke `uiTxP` (0 tersisa di `lib/`), memperbaiki `_effectivePrecacheBatchSize` pada `_pumpWorkers()`, menambah pra-terjemahan judul di pencarian, unggahan kreator, video terkait, dan feed dinamis, memperluas `RichTextTranslationMerger` ke daftar repost dan artikel opus (kode/LaTeX tetap utuh), serta memperbarui arsitektur di semua 45 README (`promptRevision = 11` tetap).
+- **3.12.4** — Penyempurnaan UI, transisi mulus, dan dukungan Android Live Updates dua lapis tanpa whitelist: menghapus sisa `NavigationBar` lama di Tema & Warna; menghaluskan peralihan `PiliBabel ⇄ PiliPlus` (`alwaysAnimate`, tunda tema, morph kartu); mengganti ikon Tata Letak & Gerak ke `Icons.dashboard_customize_outlined`; menambah animasi gelembung cepat & geser kartu lama saat tarik-segarkan beranda (tanpa jeda tambahan); merombak popup turun kualitas menjadi gelembung mengambang Material You (blur opsional, pegas, bilah 10d); memperkuat `MediaSession` (judul terjemahan, sampul JPG, sinkron kecepatan) serta `Notification.ProgressStyle` Android 16+ untuk unduhan & subtitle dengan cadangan otomatis dan sakelar (`promptRevision = 11` tetap).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

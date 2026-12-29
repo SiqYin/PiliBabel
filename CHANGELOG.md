@@ -1,3 +1,21 @@
+## 3.12.4（2026-12-29）
+
+**介面細節翻新、切換動效最佳化與零白名單雙層安卓靈動島／即時活動適配：移除主題頁遺留底欄、修復風格切換卡頓閃現、更換更直觀的設定圖示、新增首頁下拉刷新極速氣泡動畫、徹底重構降畫質彈窗，並實作雙層零白名單 Android 即時活動（保留既有快取，`promptRevision = 11`）。**
+
+- **移除「主題與色彩」底部遺留舊版底欄**（`color_select.dart`）：刪除底部未翻譯的靜態 `NavigationBar` 預覽與多餘匯入。
+- **修復 `PiliBabel ⇄ PiliPlus` 雙向切換卡頓與閃現**：
+  - `BubbleSegmentedControl` 新增 `alwaysAnimate`，切入經典風格時滑塊膠囊仍保持 `280ms` 平滑彈性滑移；
+  - `AppDesignConfig.setStyle` 支援 `notifyTheme: false` 延遲套用全域主題，`LayoutMotionSettingPage` 於滑塊與 `_SectionCard` 圓角／背景／邊框 `AnimatedContainer` 變形完成後（`300ms`）再套用全域主題，退出頁面時自動兜底刷入；並修正 `AnimatedContainer` 與 `Material` 巢狀順序避免 `SwitchListTile` 斷言異常。
+- **更換「佈局風格與動效」左側圖示**：設定列表與設定搜尋均改用更直觀的 `Icons.dashboard_customize_outlined`；次頁面「介面動效級別」標題圖示改為 `Icons.animation_rounded`。
+- **首頁下拉刷新極速氣泡過渡**（零額外等待時間）：
+  - `StaggeredEntrance` 新增零 `Timer` 的 `EntranceStyle.bubblePop`（第 0 幀即掛載卡片並併發載入封面，`210ms` 彈性縮放 `0.84 → 1.0`＋輕微錯峰）與 `EntranceStyle.shiftDown`（被頂下的舊卡片與「上次看到這裡」卡片保持不透明平滑下滑讓位 `200ms`）；
+  - `RcmdController` 維護 `refreshEpoch`／`lastInsertedCount`，精簡／關閉／`PiliPlus` 原風格下自動收斂或零開銷直出。
+- **重構網路不佳降畫質彈窗為統一 Material You 懸浮氣泡**（`quality_downgrade_bubble.dart`）：24px 大圓角氣泡、可選毛玻璃、彈性進出、圓形網路圖示、膠囊按鈕＋`PressableScale`、底部 `2.5px` 10 秒倒數條、`Wrap` 防譯文截斷與 `Obx` 譯文熱更新，含 tag 去重防堆疊與 `PiliPlus` 原風格回退。
+- **零白名單雙層 Android 靈動島／即時活動適配**（涵蓋 Pixel、三星 Now Bar、小米超級島、OPPO 流體雲、榮耀靈動膠囊與舊版回退）：
+  - **Layer A（媒體播放 `MediaSession` 強化）**：`audio_handler.dart` 補齊 `album`／`displayTitle`／`displaySubtitle`、唯讀同步譯文標題（`txCachedOnly`）、Android CDN `.webp → .jpg` 封面相容轉換，並在播放器與「聽視頻」頁即時同步播放倍速（`onSpeedChange`）。
+  - **Layer B（Android 16+ 原生 `Notification.ProgressStyle`）**：新增 `POST_PROMOTED_NOTIFICATIONS`、`LiveUpdateHelper.kt` 與 `LiveUpdateService`（`500ms` 節流與簽章去重），將快取下載／本地下載與後台 AI 字幕翻譯進度原生推進系統即時更新膠囊（Android 7.0–15 自動回退標準進度通知），並於「佈局風格與動效」新增安卓專屬開關「靈動島與即時活動通知」。
+- **快取與驗證**：`promptRevision` 維持 `11`，既有翻譯快取完整保留。
+
 ## 3.12.3（2026-12-28）
 
 **收尾介面翻譯最佳化並擴展二級頁面覆蓋：清零全站殘留動態插值 `uiTx`、修正預熱批次除數、將尾部標題預譯擴展至搜尋／投稿／相關推薦／動態流，並將富文本合段佔位符翻譯擴展至動態轉發列表與專欄圖文（保留既有快取，`promptRevision = 11`）。**

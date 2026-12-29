@@ -22,6 +22,7 @@ import 'package:PiliPlus/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:PiliPlus/models_new/video/video_detail/page.dart';
 import 'package:PiliPlus/models_new/video/video_play_info/subtitle.dart';
 import 'package:PiliPlus/services/download/download_manager.dart';
+import 'package:PiliPlus/services/live_update_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_text_quality.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_artifact.dart';
@@ -1076,6 +1077,19 @@ class DownloadService extends GetxService {
       }
       entry.downloadedBytes = done;
       curDownload.refresh();
+      unawaited(
+        LiveUpdateService.updateDownloadProgress(
+          title: entry.showTitle,
+          downloadedBytes: done,
+          totalBytes: total,
+          stageLabel: _videoDone
+              ? UiTranslateService.txCachedOnly('正在下载音频')
+              : UiTranslateService.txCachedOnly('正在缓存视频'),
+          queueRemaining: waitDownloadQueue.length > 1
+              ? waitDownloadQueue.length - 1
+              : 0,
+        ),
+      );
     }
   }
 
@@ -1126,7 +1140,19 @@ class DownloadService extends GetxService {
       _updateCurStatus(status);
       if (status == DownloadStatus.failDownload) {
         _failToast(error);
+        final failedTitle = curDownload.value?.showTitle ?? '';
+        final hasMore = waitDownloadQueue.any(
+          (e) => e.cid != curDownload.value?.cid && !e.isCompleted,
+        );
         _releaseFailedManagers();
+        if (!hasMore && failedTitle.isNotEmpty) {
+          unawaited(
+            LiveUpdateService.completeDownload(
+              title: failedTitle,
+              failed: true,
+            ),
+          );
+        }
         _ensureQueueRunning();
       }
       return;
@@ -1331,6 +1357,9 @@ class DownloadService extends GetxService {
     curDownload.value = null;
     _downloadManager = null;
     _audioDownloadManager = null;
+    if (waitDownloadQueue.isEmpty) {
+      unawaited(LiveUpdateService.completeDownload(title: entry.showTitle));
+    }
     nextDownload();
   }
 
@@ -1463,6 +1492,9 @@ class DownloadService extends GetxService {
     }
     if (downloadNext) {
       nextDownload();
+    }
+    if (_downloadManager == null && _audioDownloadManager == null) {
+      unawaited(LiveUpdateService.cancelDownload());
     }
   }
 

@@ -69,6 +69,58 @@ class MainActivity : AudioServiceActivity() {
                     result.success(true)
                 }
 
+                "liveUpdateCapabilities" -> {
+                    result.success(LiveUpdateHelper.getCapabilities(applicationContext))
+                }
+
+                "liveUpdateProgress" -> {
+                    val taskKey = call.argument<String>("taskKey") ?: "download"
+                    val title = call.argument<String>("title") ?: ""
+                    val subtitle = call.argument<String>("subtitle") ?: ""
+                    val shortText = call.argument<String>("shortText") ?: ""
+                    val progress = call.argument<Int>("progress") ?: 0
+                    val indeterminate = call.argument<Boolean>("indeterminate") ?: false
+                    val accentColor = call.argument<Number>("accentColor")?.toInt()
+                        ?: 0xFFFB7299.toInt()
+                    LiveUpdateHelper.updateProgress(
+                        context = applicationContext,
+                        taskKey = taskKey,
+                        title = title,
+                        subtitle = subtitle,
+                        shortText = shortText,
+                        progress = progress,
+                        indeterminate = indeterminate,
+                        accentColor = accentColor,
+                    )
+                    result.success(true)
+                }
+
+                "liveUpdateComplete" -> {
+                    val taskKey = call.argument<String>("taskKey") ?: "download"
+                    val title = call.argument<String>("title") ?: ""
+                    val subtitle = call.argument<String>("subtitle") ?: ""
+                    val autoCancelMs = call.argument<Number>("autoCancelMs")?.toLong() ?: 5000L
+                    LiveUpdateHelper.complete(
+                        context = applicationContext,
+                        taskKey = taskKey,
+                        title = title,
+                        subtitle = subtitle,
+                        autoCancelMs = autoCancelMs,
+                    )
+                    result.success(true)
+                }
+
+                "liveUpdateCancel" -> {
+                    val taskKey = call.argument<String>("taskKey") ?: "download"
+                    LiveUpdateHelper.cancel(applicationContext, taskKey)
+                    result.success(true)
+                }
+
+                "liveUpdateCancelAll" -> {
+                    LiveUpdateHelper.cancelAll(applicationContext)
+                    result.success(true)
+                }
+
                 else -> result.notImplemented()
             }
         }
@@ -102,6 +154,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onDestroy() {
         releaseMulticastLock()
+        LiveUpdateHelper.cancelAll(applicationContext)
         stopService(Intent(this, com.ryanheise.audioservice.AudioService::class.java))
         super.onDestroy()
     }

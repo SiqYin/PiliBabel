@@ -155,7 +155,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.12.3
+## Journal des modifications : 2.6.x → 3.12.4
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -172,6 +172,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.12.1** — Correction de fond du vérificateur de mises à jour : ajout de `?per_page=10` (~26 Ko gzip) et délai Dio `10s`, suppression de la fermeture accidentelle de la fenêtre par la relance à 10 s (avec déduplication), arrêt immédiat sur `HTTP 403/429` et secours par redirection `/releases/latest`, délai ramené à `15 min` et tri SemVer des préversions (cache conservé).
 - **3.12.2** — Refonte complète du planificateur de traduction UI, du débit, du cache, de la fusion du texte enrichi et du pipeline danmaku (P0–P3) : throttle périodique de `250ms`, pool continu de workers avec files LIFO bornées à 4 niveaux (titres/UI > pseudos > préchargement max 3), `Index-Translate-2B` rapide pour l’UI en direct en `auto` (timeout `10s`, sonde complète `4s`, secours immédiat `2B`), micro-lots JSON (6/8) avec repli, prétraduction des titres dans `RcmdController` et `HotController`, migration des 201 appels dynamiques `uiTx` vers `uiTxP`, sauvegarde `4s` avec drapeau dirty et en arrière-plan, `RichTextTranslationMerger` pour commentaires/dynamiques, pools HTTP isolés `interactive` (12) et `background` (6), `AsyncSemaphore`, recherche `txCachedOnly` pour danmaku, anticipation `3s` et prétraduction incrémentale (cache conservé).
 - **3.12.3** — Finalisation et extension aux vues secondaires : migration des 3 derniers appels `uiTx` multilignes à interpolation dynamique vers `uiTxP` (0 restant dans `lib/`), correction de `_effectivePrecacheBatchSize` dans `_pumpWorkers()`, ajout du préchargement de titres dans la recherche, les vidéos d'auteur, les vidéos similaires et les fils dynamiques, extension de `RichTextTranslationMerger` aux partages et articles opus (code et LaTeX intacts) et mise à jour des 45 README (`promptRevision = 11` conservé).
+- **3.12.4** — Finitions UI, transitions fluides et prise en charge Android Live Updates double couche sans liste blanche : suppression de l'ancienne `NavigationBar` en bas de Thème et couleur ; bascule `PiliBabel ⇄ PiliPlus` fluide (`alwaysAnimate`, thème différé, morphing des cartes) ; icône Mise en page & animations remplacée par `Icons.dashboard_customize_outlined` ; animation rapide en bulle lors du tirage pour actualiser l'accueil (latence nulle) ; refonte complète de l'invite de baisse de qualité en bulle flottante Material You (flou optionnel, ressort, barre 10s) ; renforcement `MediaSession` (titres traduits, pochette JPG, vitesse) et `Notification.ProgressStyle` Android 16+ pour téléchargements et sous-titres avec repli automatique et interrupteur (`promptRevision = 11` conservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

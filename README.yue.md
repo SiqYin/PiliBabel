@@ -155,7 +155,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 
 <br/>
 
-## 更新紀錄：2.6.x → 3.12.3
+## 更新紀錄：2.6.x → 3.12.4
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -172,6 +172,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 - **3.12.1** —— 根因修復更新檢查器問題：API 加 `?per_page=10`（約 26 KB gzip）並放寬逾時至 `10s`；移除背景覆查誤關彈窗同加在途去重；`HTTP 403/429` 限流即時止損並改走免配額 `/releases/latest` 重定向回退；回前台節流縮至 `15 分鐘`；補齊預發佈版本比較（保留快取）。
 - **3.12.2** — 全面優化介面翻譯排程同吞吐（P0–P3）：將 700ms 尾隨防抖改成 `250ms` 真節流，並用連續流水線 Worker 池同四級有界 LIFO 佇列（標題／UI > 暱稱 > 預熱上限 3 路）取代整窗鎖；`auto` 實時介面直連高速 `Index-Translate-2B`（`10s` 逾時、`4s` 完整句探活、首錯即時 `2B` 救援），加入內置微批 JSON（可見 6／預熱 8 條）同自動回退；推薦流同熱門流加入尾部同下一頁標題預譯；全站 201 處動態插值 `uiTx` 改用 `uiTxP`，並改成髒標記 `4s` 防抖加切背景落盤；加入評論／動態富文本合段佔位符翻譯、獨立 `interactive`（12）同 `background`（6）連線池、`AsyncSemaphore` 限流、`txCachedOnly` 唯讀彈幕查表、`3s` 步長預譯同增量分段入譯（快取保留）。
 - **3.12.3** — 完成收尾最佳化並擴展去二級頁面：遷移最後 3 處多行寫法動態插值 `uiTx` 去 `uiTxP`（`lib/` 清零）；修正 `_pumpWorkers()` 純預熱分支改用 `_effectivePrecacheBatchSize`；將尾部標題預譯擴展去搜尋（綜合／影片／專欄）、UP 主投稿、相關推薦同動態流；將 `RichTextTranslationMerger` 擴展去轉發列表同專欄／圖文（保留程式碼區塊同 LaTeX）；同步更新 45 語 README 舊版架構描述（`promptRevision = 11` 保留快取）。
+- **3.12.4** — 介面細節翻新、切換動效最佳化同零白名單雙層 Android 動態島／即時活動適配：移除「主題與色彩」底部遺留舊版 `NavigationBar`；修復 `PiliBabel ⇄ PiliPlus` 雙向切換閃現卡頓；更換「佈局風格與動效」圖示為 `Icons.dashboard_customize_outlined`；新增首頁下拉刷新極速氣泡彈出同舊卡下滑動畫（零額外等待）；重構網速不足降畫質彈窗為統一 Material You 懸浮氣泡（毛玻璃／彈性進出／10 秒倒數條）；實作零白名單雙層 Android 即時活動（強化 `MediaSession` 封面／倍速／譯文標題 + Android 16+ 原生 `Notification.ProgressStyle` 顯示下載同字幕進度並附設定開關；`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 
