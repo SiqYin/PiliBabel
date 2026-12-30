@@ -281,6 +281,17 @@ Commit Hash: ${BuildConfig.commitHash}''',
               style: subTitleStyle,
             ),
           ),
+          ListTile(
+            onTap: () => PageUtils.launchURL(AppFont.bundledShavianHomepage),
+            leading: const Icon(Icons.translate),
+            title: Text(
+              uiTxP('按需字体：{0}', [AppFont.bundledShavianLabel]),
+            ),
+            subtitle: Text(
+              'Noto Sans Shavian · SIL OFL 1.1 · CMUdict BSD · FrequencyWords CC BY-SA 4.0',
+              style: subTitleStyle,
+            ),
+          ),
           if (Platform.isAndroid)
             ListTile(
               onTap: PiliAndroidHelper.openLinkVerifySettings,

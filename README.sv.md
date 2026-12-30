@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.6
+## Ändringslogg: 2.6.x → 3.13.7
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -182,6 +182,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.4** — Åtgärdar översättningskrockar i profilflikar (fästa korta översättningar på 10 språk och reaktiv uppdatering för `MemberPage` / `UserInfoCard`), kopplar 17+ granskade filer till AI-översättning, lägger till fullständig liggande anpassning för Android-telefoner (på som standard med engångsmigrering, kompakt `52px`-list) och synkroniserar parabolisk infällning/utfällning mellan topp- och bottenbalk på alla plattformar (`promptRevision = 11` bevarad).
 - **3.13.5** — Lägger till latinsk uiguriska på begäran (`ug-Latn`, ULY 2008, LTR med korrekt versalisering) och gör traditionell mongoliska (`mn-Mong`, lexikon + `Noto Sans Mongolian`, ~689 KB mindre) nedladdningsbar på begäran med mjuk förloppsindikator, multi-CDN, SHA-256 och borttagning när den inte används; inför även frostat glas Batch 1–2 (`GlassSurface`, 3 nivåer, OLED, `BackdropGroup`) på hem, 5 flikar, navigering, dynamik, profil och sök (`promptRevision = 11` bevarad).
 - **3.13.6** — Slutför frostat glas Batch 3–5: överlägg, blad, dialoger, menyer, Toasts och segment (`GlassAppBar`), sekundära sidor och inställningar (`extendBodyBehindAppBar` + marginaler) och media-HUD (`AppBarAni` utan oskärpa när dold, enhetlig `QualityDowngradeBubble`, `AudioPage` med suddig bakgrund och kapselindikator i `GalleryViewer`; `promptRevision = 11` bevarad).
+- **3.13.7** — Uppgraderar övre fältet med en 3-stegs rörelse (sökfält till cirkel → centrerad sammanslagning → gemensam krympning, exakt omvänt vid öppning), gör frostat glas tydligt genomskinligt (lägre opacitet, starkare oskärpa, ljusa kanter) och lägger till engelska med shawskrift på begäran (`en-Shaw`, ren Dart-motor + dynamiskt `Noto Sans Shavian` i `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

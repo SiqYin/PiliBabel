@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.6
+## Endringslogg: 2.6.x → 3.13.7
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -182,6 +182,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.13.4** — Retter oversettelseskonflikter i profilfaner (festede korte oversettelser på 10 språk og reaktiv oppdatering av `MemberPage` / `UserInfoCard`), kobler 17+ gjennomgåtte filer til AI-oversettelse, legger til full landskapstilpasning for Android-telefoner (på som standard med engangsmigrering, kompakt `52px`-linje) og synkroniserer parabolsk skjul/utvidelse mellom topp- og bunnboble på tvers av alle plattformer (`promptRevision = 11` bevart).
 - **3.13.5** — Legger til latinsk uigurisk på forespørsel (`ug-Latn`, ULY 2008, LTR med riktige store bokstaver) og flytter tradisjonell mongolsk (`mn-Mong`, leksikon + `Noto Sans Mongolian`, ~689 KB spart) til nedlastbare pakker med jevn fremdrift, multi-CDN, SHA-256 og sletting når den ikke brukes; innfører også frostet glass del 1–2 (`GlassSurface`, 3 styrker, OLED, `BackdropGroup`) på hjem, 5 faner, navigasjon, dynamikk, profil og søk (`promptRevision = 11` bevart).
 - **3.13.6** — Fullfører frostet glass del 3–5: overlegg, ark, dialoger, menyer, Toasts og segmenter (`GlassAppBar`), sekundære og innstillingssider (`extendBodyBehindAppBar` + marger) og medie-HUD (`AppBarAni` uten uskarphet når skjult, enhetlig `QualityDowngradeBubble`, `AudioPage` med uskarp bakgrunn og kapselindikator i `GalleryViewer`; `promptRevision = 11` bevart).
+- **3.13.7** — Oppgraderer topplinjen med 3-trinns bevegelse (søkefelt til sirkel → sentrert sammenslåing → samlet krymping, omvendt ved åpning), gjør frostet glass tydelig gjennomskinnelig (lavere dekkevne, sterkere uskarphet, lyse kanter) og legger til engelsk med shavisk alfabet på forespørsel (`en-Shaw`, ren Dart-motor + dynamisk `Noto Sans Shavian` i `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.6
+## 更新記錄：2.6.x → 3.13.7
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -186,6 +186,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.13.4** — 修復 UP 主個人頁切換按鈕同譯碰撞（`_pinnedTranslations` 釘住 10 語 `'主页'`／`'动态'`／`'投稿'` 短譯並讓 Tab 列與 `UserInfoCard` 響應式刷新）；全面徹查並補接過去多版本逾 17 檔未譯文字至 AI 翻譯；新增 Android 手機橫置全量適配（預設開啟與一次性升級遷移、緊湊 `52px` 懸浮底欄與 `36px` 頂列、動態頁左置 UP 主欄、我的頁橫置雙欄抬頭）；並實現全平台（手機直／橫屏、平板、Windows、Linux）頂部操作列與底部氣泡同步鏡像拋物線收合／展開（`promptRevision = 11` 保留快取）。
 - **3.13.5** — 新增按需下載的拉丁維文（`ug-Latn`，ULY 2008 規範、LTR 非鏡像排版與標準大小寫）並將傳統蒙文（`mn-Mong` 詞典與 `Noto Sans Mongolian` 字體，安裝包瘦身約 689 KB）一併改為按需下載包，點選即彈出平滑進度條直下視窗（多源鏡像＋SHA-256 校驗），並於介面翻譯設定頁底部新增刪除管理區（使用中置灰防誤刪，刪除後切回強制重下）；同步落地毛玻璃 Batch 1–2（統一 `GlassSurface`、三檔強度、純黑 OLED 適配、`SimpleScaffold` 層疊延伸及 `BackdropGroup` 覆蓋首頁與 5 分頁、懸浮底欄、回退側欄、動態、我的、搜尋與 UP 主頁；`promptRevision = 11` 保留快取）。
 - **3.13.6** — 完成全站毛玻璃 Batch 3–5：覆蓋彈層／底表／彈窗／選單／Toast／分段控制項（新增 `GlassAppBar` 與隨強度縮放的遮罩模糊）、二級與設定頁（`extendBodyBehindAppBar`＋頂部留白，覆蓋全部 7 個子設定頁、外觀、主題、字體、翻譯、關於與收藏）、影音與圖集沉浸 HUD（`AppBarAni` 隱藏時零 GPU 模糊、`QualityDowngradeBubble` 統一材質、`AudioPage` 封面環境光毛玻璃與 `GalleryViewer` 膠囊指示器；`promptRevision = 11` 保留快取）。
+- **3.13.7** — 重構首頁頂欄為「搜尋欄極速縮成圓鈕 → 三鈕合併置中 → 一併縮小拋出」三段式收展編舞（展開精準反向）；徹底重調全站毛玻璃通透感（大幅降低不透明度、提升模糊半徑、亮白邊緣與透光底欄／Toast／選單／播放 HUD）；並新增按需下載的英文（肖伯納字母 `en-Shaw`）純 Dart 正向轉寫引擎與動態載入 `Noto Sans Shavian` 字體（`en_shaw_pack.zip`，SHA-256 校驗、底部管理刪除；`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

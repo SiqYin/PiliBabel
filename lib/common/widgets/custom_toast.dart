@@ -15,13 +15,16 @@ class CustomToast extends StatelessWidget {
     final expressive = AppDesignConfig.isExpressive;
     final bottomMargin = MediaQuery.viewPaddingOf(context).bottom + 30;
     if (expressive) {
+      final useBlur = AppDesignConfig.useBlur(context);
       return GlassSurface(
         tier: GlassTier.elevated,
         margin: EdgeInsets.only(bottom: bottomMargin),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
         borderRadius: AppShapes.pillBorderRadius,
         overrideColor: colorScheme.primaryContainer.withValues(
-          alpha: (toastOpacity * 0.90).clamp(0.45, 0.96),
+          alpha: useBlur
+              ? (toastOpacity * 0.44).clamp(0.28, 0.52)
+              : (toastOpacity * 0.90).clamp(0.45, 0.96),
         ),
         showShadow: true,
         child: Text(

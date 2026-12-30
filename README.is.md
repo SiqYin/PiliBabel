@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.6
+## Breytingaskrá: 2.6.x → 3.13.7
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -182,6 +182,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.4** — Lagfærir þýðingarárekstra í prófílflipum (festar stuttar þýðingar á 10 tungumálum og gagnvirk uppfærsla fyrir `MemberPage` / `UserInfoCard`), tengir yfir 17 yfirfarnar skrár við gervigreindarþýðingu, bætir við fullri láréttri aðlögun fyrir Android síma (sjálfgefið á með einskiptisflutningi, nett `52px`-stika) og samstillir fleygboga samdrátt og opnun efri og neðri kúlunnar á öllum kerfum (`promptRevision = 11` varðveitt).
 - **3.13.5** — Bætir við latneskri úígúrsku eftir þörfum (`ug-Latn`, ULY 2008, LTR með réttum hástöfum) og færir hefðbundna mongólsku (`mn-Mong`, orðasafn + `Noto Sans Mongolian`, ~689 KB sparað) í niðurhalspakka með mjúkri framvindu, mörgum CDN, SHA-256 og eyðingu þegar ekki í notkun; innleiðir einnig matta gleráferð lotu 1–2 (`GlassSurface`, 3 stig, OLED, `BackdropGroup`) á forsíðu, 5 flipum, leiðsögn, prófíl og leit (`promptRevision = 11` varðveitt).
 - **3.13.6** — Lýkur mattri gleráferð lotu 3–5: yfirborð, blöð, gluggar, valmyndir, Toast og hlutar (`GlassAppBar`), auka- og stillingasíður (`extendBodyBehindAppBar` + spássíur) og miðla-HUD (`AppBarAni` án þoku í felum, samræmd `QualityDowngradeBubble`, `AudioPage` með þokubakgrunni og hylkisvísir í `GalleryViewer`; `promptRevision = 11` varðveitt).
+- **3.13.7** — Uppfærir efstu stikuna í 3 þrepa hreyfingu (leit í hring → miðjuð sameining → sameiginleg minnkun, öfugt við opnun), gerir matta glerið mun gagnsærra (minni ógegnsæi, sterkari þoka, bjartar brúnir) og bætir við ensku í Shavian-letri eftir þörfum (`en-Shaw`, hrein Dart-vél + `Noto Sans Shavian` í `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

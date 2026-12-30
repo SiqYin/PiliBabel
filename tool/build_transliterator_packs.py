@@ -16,10 +16,13 @@ import hashlib
 import io
 import json
 import pathlib
+import subprocess
+import tempfile
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "packs" / "transliterators" / "v1"
+SHAVIAN_SRC = pathlib.Path(r"C:\Users\29736\WorkBuddy\2026-12-30-14-40-08\shavian-transliteratar")
 
 # Exact PRES_TO_BASE mapping from uyghur_uey_to_uly_embed_guide.md §1.3
 PRES_TO_BASE: dict[str, str] = {
@@ -243,9 +246,82 @@ def build_mongolian_pack() -> tuple[pathlib.Path, int, str]:
     return out_path, len(zip_bytes), sha256_hex(zip_bytes)
 
 
+def build_shavian_pack() -> tuple[pathlib.Path, int, str]:
+    out_path = OUT_DIR / "en_shaw_pack.zip"
+    if not SHAVIAN_SRC.exists():
+        if out_path.exists():
+            data = out_path.read_bytes()
+            return out_path, len(data), sha256_hex(data)
+        raise FileNotFoundError(f"Missing Shavian source repo at {SHAVIAN_SRC}")
+
+    js_extract = (
+        "const fs=require('fs'),vm=require('vm'),path=require('path');"
+        "const src=process.argv[1];"
+        "global.window=global;"
+        "for(const f of ['tables.js','lts.js','data.js']){"
+        "  vm.runInThisContext(fs.readFileSync(path.join(src,'web',f),'utf8'),{filename:f});"
+        "}"
+        "const d=global.SHAVIAN_DATA;"
+        "const payload={"
+        "  version:1,"
+        "  id:'en_to_shaw',"
+        "  sourceCommit:'fa18953f00fd6004fc48782f81f9bea201d2ae2e',"
+        "  tables:global.SHAVIAN_TABLES,"
+        "  lts:global.SHAVIAN_LTS,"
+        "  data:{phChars:d.phChars,words:d.words,variants:d.variants||'',common:d.common||'',counts:d.counts||{}}"
+        "};"
+        "process.stdout.write(JSON.stringify(payload));"
+    )
+    proc = subprocess.run(
+        ["node", "-e", js_extract, str(SHAVIAN_SRC)],
+        capture_output=True,
+        check=True,
+    )
+    raw = proc.stdout
+    gz_buf = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=gz_buf, mtime=0, compresslevel=9) as gz:
+        gz.write(raw)
+    gz_bytes = gz_buf.getvalue()
+
+    # Convert Noto Sans Shavian WOFF2 -> TTF for Flutter FontLoader
+    from fontTools.ttLib import TTFont
+
+    woff2_path = SHAVIAN_SRC / "data" / "noto-sans-shavian.woff2"
+    with tempfile.NamedTemporaryFile(suffix=".ttf", delete=False) as tf:
+        ttf_tmp = pathlib.Path(tf.name)
+    try:
+        font = TTFont(str(woff2_path))
+        font.flavor = None
+        font.save(str(ttf_tmp))
+        ttf_bytes = ttf_tmp.read_bytes()
+    finally:
+        if ttf_tmp.exists():
+            ttf_tmp.unlink()
+
+    entries = [
+        ("shavian_pack.json.gz", gz_bytes),
+        ("NotoSansShavian-Regular.ttf", ttf_bytes),
+        ("LICENSE.txt", (SHAVIAN_SRC / "LICENSE").read_bytes()),
+        ("THIRD_PARTY_NOTICES.md", (SHAVIAN_SRC / "THIRD_PARTY_NOTICES.md").read_bytes()),
+        ("CMUdict-LICENSE.txt", (SHAVIAN_SRC / "licenses" / "CMUdict-LICENSE.txt").read_bytes()),
+        ("CC-BY-SA-4.0.txt", (SHAVIAN_SRC / "licenses" / "CC-BY-SA-4.0.txt").read_bytes()),
+        ("OFL-1.1.txt", (SHAVIAN_SRC / "licenses" / "OFL-1.1.txt").read_bytes()),
+    ]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for name, data in entries:
+            info = zipfile.ZipInfo(filename=name, date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED if name.endswith(".gz") else zipfile.ZIP_DEFLATED
+            zf.writestr(info, data)
+    zip_bytes = buf.getvalue()
+    out_path.write_bytes(zip_bytes)
+    print(f"  shavian_pack.json.gz={len(gz_bytes)} NotoSansShavian-Regular.ttf={len(ttf_bytes)}")
+    return out_path, len(zip_bytes), sha256_hex(zip_bytes)
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for path, size, digest in (build_uyghur_pack(), build_mongolian_pack()):
+    for path, size, digest in (build_uyghur_pack(), build_mongolian_pack(), build_shavian_pack()):
         print(f"{path.relative_to(ROOT)}: bytes={size} sha256={digest}")
 
 

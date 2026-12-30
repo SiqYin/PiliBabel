@@ -38,9 +38,20 @@ abstract final class AppFont {
   static const String bundledMongolianHomepage =
       'https://github.com/notofonts/mongolian';
 
-  /// 全局字体回退列表（含传统蒙文黑体，确保无需依赖系统字体）。
+  /// 按需下载肖伯纳字母（`en-Shaw`）无衬线回退字体族名：Noto Sans Shavian (SIL OFL 1.1)。
+  static const String bundledShavianFamily = 'Noto Sans Shavian';
+
+  /// 按需下载肖伯纳字母字体在界面上显示的名字
+  static const String bundledShavianLabel = 'Noto Sans Shavian';
+
+  /// 按需下载肖伯纳字母字体项目主页，用于致谢
+  static const String bundledShavianHomepage =
+      'https://github.com/notofonts/shavian';
+
+  /// 全局字体回退列表（含按需下载的传统蒙文与肖伯纳字母字体，确保无需依赖系统字体）。
   static const List<String> bundledFontFallback = <String>[
     bundledMongolianFamily,
+    bundledShavianFamily,
   ];
 
   /// 「显式选择系统默认」的哨兵值。正常字体族名不会长成这个样子。

@@ -50,6 +50,9 @@ class FloatingTopBarFrame {
   const FloatingTopBarFrame({
     required this.dy,
     required this.scale,
+    required this.clusterScale,
+    required this.searchShrinkT,
+    required this.mergeT,
     required this.contentReveal,
     required this.slotHeight,
     required this.shellOpacity,
@@ -59,10 +62,19 @@ class FloatingTopBarFrame {
   /// 垂直位移（邏輯像素）：`> 0` 表示向下微沉蓄力，` < 0` 表示向上拋出收合。
   final double dy;
 
-  /// 等比縮放比例。
+  /// 寬螢幕整體縮放比例（與 [clusterScale] 同步）。
   final double scale;
 
-  /// 內容展開度：`1.0` 完全展開、`0.0` 已於收合初段同步淡出。
+  /// 合併成三枚圓形按鈕後一併縮小的等比縮放比例。
+  final double clusterScale;
+
+  /// 左側搜尋欄向內極速收縮成圓形放大鏡按鈕的進度：`0.0` 全寬、`1.0` 純圓。
+  final double searchShrinkT;
+
+  /// 三枚按鈕向中軸線合併置中的進度：`0.0` 分佈兩側、`1.0` 中間按鈕嚴格居中。
+  final double mergeT;
+
+  /// 搜尋欄佔位文字展開度：`1.0` 完全展開、`0.0` 已於收合初段同步淡出。
   final double contentReveal;
 
   /// 豎屏頂欄佔位高度：由 `fullHeight` 平滑收至 `0.0`，讓下方 Tab 列順暢上滑。
@@ -73,6 +85,22 @@ class FloatingTopBarFrame {
 
   /// 開始收合後禁用點擊命中。
   final bool ignorePointer;
+}
+
+/// 單幀豎屏頂欄三枚元素（搜尋欄／通知鈴鐺／頭像）在可用寬度內的精準幾何定位。
+@immutable
+class FloatingTopBarLayout {
+  const FloatingTopBarLayout({
+    required this.searchLeft,
+    required this.searchWidth,
+    required this.msgLeft,
+    required this.avatarLeft,
+  });
+
+  final double searchLeft;
+  final double searchWidth;
+  final double msgLeft;
+  final double avatarLeft;
 }
 
 /// 懸浮氣泡底欄拋物線引力收合／鏡像回彈展開的純數學物理曲線。
@@ -177,10 +205,12 @@ abstract final class FloatingBubbleMotion {
     );
   }
 
-  /// 與底部懸浮氣泡完全鏡像同步的頂部操作列拋物線物理曲線。
-  ///
-  /// 共用 [labelCollapseEndProgress]、[apexProgress]、[morphEndProgress]，
-  /// 確保收合／展開時頂部與底部在同一幀到達蓄力頂點與收合終點。
+  /// 與底部懸浮氣泡相呼應的頂部搜尋欄＋通知＋頭像三段式編舞曲線：
+  /// - 收合（`0.0 → 1.0`）：
+  ///   1. `0.00 → 0.22`：左側搜尋欄極速向內收縮成圓形放大鏡按鈕，提示文字於 `0.00 → 0.12` 淡出；
+  ///   2. `0.16 → 0.36`：三枚圓形按鈕向水平中軸線合併，中間按鈕（消息鈴鐺）嚴格置中；
+  ///   3. `0.34 → 1.00`：三枚按鈕一併等比縮小並隨拋物線上拋淡出，佔位高度同步收合。
+  /// - 展開（`1.0 → 0.0`）：以完全相同的純函數反向驅動——三枚按鈕先一起變大，再由圓形展開為搜尋欄並將右側兩鈕推回右側。
   static FloatingTopBarFrame evaluateTopBar(
     double progress, {
     required double fullHeight,
@@ -191,6 +221,9 @@ abstract final class FloatingBubbleMotion {
       return FloatingTopBarFrame(
         dy: 0.0,
         scale: 1.0,
+        clusterScale: 1.0,
+        searchShrinkT: 0.0,
+        mergeT: 0.0,
         contentReveal: 1.0,
         slotHeight: fullHeight,
         shellOpacity: 1.0,
@@ -198,44 +231,46 @@ abstract final class FloatingBubbleMotion {
       );
     }
 
-    final apexDrop = reduced ? 5.0 : 10.0;
-    final liftDistance = reduced ? 58.0 : 76.0;
+    // 階段 1：搜尋欄極速收縮成純圓形按鈕（提示文字最早淡出避免擠壓）。
+    final rawContent = (p / 0.12).clamp(0.0, 1.0);
+    final contentReveal = p >= 0.12
+        ? 0.0
+        : (1.0 - Curves.easeOutQuad.transform(rawContent)).clamp(0.0, 1.0);
+    final rawShrink = (p / 0.22).clamp(0.0, 1.0);
+    final searchShrinkT = Curves.easeOutCubic.transform(rawShrink).clamp(
+      0.0,
+      1.0,
+    );
 
+    // 階段 2：三枚圓形按鈕迅速合併至水平中軸線（中間按鈕居中）。
+    final rawMerge = ((p - 0.16) / 0.20).clamp(0.0, 1.0);
+    final mergeT = Curves.easeInOutCubic.transform(rawMerge).clamp(0.0, 1.0);
+
+    // 階段 3：合併後一併縮小並沿拋物線收合。
+    final apexDrop = reduced ? 4.0 : 8.0;
+    final liftDistance = reduced ? 48.0 : 66.0;
     final double dy;
     if (p <= apexProgress) {
       final u = (apexProgress - p) / apexProgress;
       dy = apexDrop * (1.0 - u * u);
     } else {
       final v = (p - apexProgress) / (1.0 - apexProgress);
-      dy = apexDrop - (apexDrop + liftDistance) * math.pow(v, 2.4).toDouble();
+      dy = apexDrop - (apexDrop + liftDistance) * math.pow(v, 2.2).toDouble();
     }
 
-    final rawMorph = (p / morphEndProgress).clamp(0.0, 1.0);
-    final morphT = (0.45 * rawMorph +
-            0.55 * Curves.easeInOutQuad.transform(rawMorph))
-        .clamp(0.0, 1.0);
-    final dropT = ((p - morphEndProgress) / (1.0 - morphEndProgress)).clamp(
+    final rawCluster = ((p - apexProgress) / (1.0 - apexProgress)).clamp(
       0.0,
       1.0,
     );
-    final scale = ui.lerpDouble(
-      ui.lerpDouble(1.0, 0.72, morphT)!,
-      0.64,
-      dropT * dropT,
-    )!;
+    final clusterEase = (0.35 * rawCluster +
+            0.65 * Curves.easeInOutQuad.transform(rawCluster))
+        .clamp(0.0, 1.0);
+    final clusterScale = ui.lerpDouble(1.0, 0.58, clusterEase)!;
 
-    final labelT = (p / labelCollapseEndProgress).clamp(0.0, 1.0);
-    final contentReveal = p >= labelCollapseEndProgress
-        ? 0.0
-        : (1.0 - Curves.easeOutQuad.transform(labelT)).clamp(0.0, 1.0);
-
-    final slotT =
-        ((p - labelCollapseEndProgress) / (1.0 - labelCollapseEndProgress))
-            .clamp(0.0, 1.0);
     final slotHeight = ui.lerpDouble(
       fullHeight,
       0.0,
-      Curves.easeInOutCubic.transform(slotT),
+      Curves.easeInOutCubic.transform(rawCluster),
     )!;
 
     final tailT = ((p - 0.78) / 0.22).clamp(0.0, 1.0);
@@ -245,11 +280,75 @@ abstract final class FloatingBubbleMotion {
 
     return FloatingTopBarFrame(
       dy: dy,
-      scale: scale,
+      scale: clusterScale,
+      clusterScale: clusterScale,
+      searchShrinkT: searchShrinkT,
+      mergeT: mergeT,
       contentReveal: contentReveal,
       slotHeight: slotHeight,
       shellOpacity: shellOpacity,
       ignorePointer: p > 0.15,
+    );
+  }
+
+  /// 計算豎屏頂欄三枚元素在任意動畫幀下的精準水平座標（支援 RTL 鏡像）。
+  static FloatingTopBarLayout layoutTopBarButtons({
+    required double availableWidth,
+    required double circleSize,
+    required bool hasMsgButton,
+    required double searchShrinkT,
+    required double mergeT,
+    bool isRtl = false,
+    double spreadGap = 8.0,
+    double mergedGap = 12.0,
+  }) {
+    final sT = searchShrinkT.clamp(0.0, 1.0);
+    final mT = mergeT.clamp(0.0, 1.0);
+
+    final avatarRestLeft = (availableWidth - circleSize).clamp(
+      0.0,
+      double.infinity,
+    );
+    final msgRestLeft = hasMsgButton
+        ? (avatarRestLeft - spreadGap - circleSize).clamp(0.0, double.infinity)
+        : avatarRestLeft;
+    final fullSearchWidth = hasMsgButton
+        ? (msgRestLeft - spreadGap).clamp(circleSize, double.infinity)
+        : (avatarRestLeft - spreadGap).clamp(circleSize, double.infinity);
+
+    final searchWidth = ui.lerpDouble(fullSearchWidth, circleSize, sT)!;
+    // 收縮時搜尋欄保持左側錨定或微微向右靠攏，直到合併階段平滑滑至中軸線。
+    const searchShrunkRestLeft = 0.0;
+
+    final double searchMergedLeft;
+    final double msgMergedLeft;
+    final double avatarMergedLeft;
+    if (hasMsgButton) {
+      msgMergedLeft = (availableWidth - circleSize) / 2.0;
+      searchMergedLeft = msgMergedLeft - mergedGap - circleSize;
+      avatarMergedLeft = msgMergedLeft + circleSize + mergedGap;
+    } else {
+      final centerX = availableWidth / 2.0;
+      searchMergedLeft = centerX - mergedGap / 2.0 - circleSize;
+      msgMergedLeft = centerX - circleSize / 2.0;
+      avatarMergedLeft = centerX + mergedGap / 2.0;
+    }
+
+    var searchLeft = ui.lerpDouble(searchShrunkRestLeft, searchMergedLeft, mT)!;
+    var msgLeft = ui.lerpDouble(msgRestLeft, msgMergedLeft, mT)!;
+    var avatarLeft = ui.lerpDouble(avatarRestLeft, avatarMergedLeft, mT)!;
+
+    if (isRtl) {
+      searchLeft = availableWidth - searchLeft - searchWidth;
+      msgLeft = availableWidth - msgLeft - circleSize;
+      avatarLeft = availableWidth - avatarLeft - circleSize;
+    }
+
+    return FloatingTopBarLayout(
+      searchLeft: searchLeft,
+      searchWidth: searchWidth,
+      msgLeft: msgLeft,
+      avatarLeft: avatarLeft,
     );
   }
 }

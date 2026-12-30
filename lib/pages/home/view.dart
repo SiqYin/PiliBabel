@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
@@ -360,8 +362,167 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
+  Widget _buildMorphingTopRow(
+    BuildContext context, {
+    required FloatingTopBarFrame frame,
+    required double circleSize,
+  }) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final hasMsgButton = _mainController.accountService.isLogin.value;
+    final useHero =
+        AppDesignConfig.isExpressive &&
+        !widget.preview &&
+        AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off;
+    final searchPill = _buildMorphingSearchPill(
+      searchShrinkT: frame.searchShrinkT,
+      contentReveal: frame.contentReveal,
+      circleSize: circleSize,
+      useHero: useHero,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width - 28.0;
+        final pos = FloatingBubbleMotion.layoutTopBarButtons(
+          availableWidth: availableWidth,
+          circleSize: circleSize,
+          hasMsgButton: hasMsgButton,
+          searchShrinkT: frame.searchShrinkT,
+          mergeT: frame.mergeT,
+          isRtl: isRtl,
+        );
+
+        return SizedBox(
+          height: circleSize,
+          width: availableWidth,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                key: const ValueKey('portrait_home_search_slot'),
+                left: pos.searchLeft,
+                top: 0,
+                width: pos.searchWidth,
+                height: circleSize,
+                child: searchPill,
+              ),
+              if (hasMsgButton)
+                Positioned(
+                  key: const ValueKey('portrait_home_msg_slot'),
+                  left: pos.msgLeft,
+                  top: 0,
+                  width: circleSize,
+                  height: circleSize,
+                  child: _circleBubbleShell(
+                    size: circleSize,
+                    child: msgBadge(_mainController, compact: true),
+                  ),
+                ),
+              Positioned(
+                key: const ValueKey('portrait_home_avatar_slot'),
+                left: pos.avatarLeft,
+                top: 0,
+                width: circleSize,
+                height: circleSize,
+                child: _circleBubbleShell(
+                  size: circleSize,
+                  child: userAvatar(
+                    colorScheme: _colorScheme,
+                    mainController: _mainController,
+                    compact: true,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMorphingSearchPill({
+    required double searchShrinkT,
+    required double contentReveal,
+    required double circleSize,
+    required bool useHero,
+  }) {
+    const borderRadius = AppShapes.pillBorderRadius;
+    const iconSize = 22.0;
+    final leftPad = lerpDouble(14.0, (circleSize - iconSize) / 2.0, searchShrinkT)!;
+    final showTextArea = contentReveal > 0.01 && searchShrinkT < 0.92;
+
+    final innerRow = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: borderRadius,
+        splashColor: _colorScheme.primaryContainer.withValues(alpha: 0.3),
+        onTap: () => Get.toNamed(
+          '/search',
+          parameters: _homeController.enableSearchWord
+              ? {'hintText': _homeController.defaultSearch.value}
+              : null,
+          arguments: useHero ? const {'heroSearchBar': true} : null,
+        ),
+        child: ClipRRect(
+          borderRadius: borderRadius,
+          child: Row(
+            children: [
+              SizedBox(width: leftPad),
+              Icon(
+                Icons.search_outlined,
+                size: iconSize,
+                color: _colorScheme.onSecondaryContainer,
+                semanticLabel: uiTx('搜索'),
+              ),
+              if (showTextArea) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Opacity(
+                    opacity: contentReveal,
+                    child: Obx(
+                      () => Text(
+                        _homeController.defaultSearch.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: _colorScheme.outline),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Widget bar = GlassSurface(
+      tier: GlassTier.standard,
+      height: circleSize,
+      borderRadius: borderRadius,
+      child: innerRow,
+    );
+
+    bar = PressableScale(
+      pressedScale: 0.96,
+      enableHoverLift: false,
+      child: bar,
+    );
+    if (useHero) {
+      bar = Hero(
+        tag: AppShapes.homeSearchBarHeroTag,
+        child: Material(type: MaterialType.transparency, child: bar),
+      );
+    }
+    return bar;
+  }
+
   Widget customAppBar() {
     const padding = EdgeInsets.fromLTRB(14, 6, 14, 0);
+    const circleSize = 42.0;
     Widget buildRow({double contentReveal = 1.0}) => Row(
       children: [
         searchBar(contentReveal: contentReveal),
@@ -465,13 +626,19 @@ class _HomePageState extends CommonPageState<HomePage>
                 child: Transform.translate(
                   offset: Offset(0, frame.dy),
                   child: Transform.scale(
-                    scale: frame.scale,
+                    scale: frame.clusterScale,
                     alignment: Alignment.center,
                     child: Opacity(
                       opacity: frame.shellOpacity,
                       child: Padding(
                         padding: padding,
-                        child: buildRow(contentReveal: frame.contentReveal),
+                        child: Obx(
+                          () => _buildMorphingTopRow(
+                            context,
+                            frame: frame,
+                            circleSize: circleSize,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -480,6 +647,23 @@ class _HomePageState extends CommonPageState<HomePage>
             ),
           );
         },
+      );
+    }
+    if (AppDesignConfig.isExpressive) {
+      return Container(
+        height: Style.topBarHeight,
+        padding: padding,
+        alignment: Alignment.center,
+        child: Obx(
+          () => _buildMorphingTopRow(
+            context,
+            frame: FloatingBubbleMotion.evaluateTopBar(
+              0.0,
+              fullHeight: Style.topBarHeight,
+            ),
+            circleSize: circleSize,
+          ),
+        ),
       );
     }
     return classicBar();

@@ -43,8 +43,8 @@ class AppBarAni extends StatelessWidget {
     begin: Alignment.bottomCenter,
     end: Alignment.topCenter,
     colors: <Color>[
-      Color(0x24000000),
-      Color(0x6B000000),
+      Color(0x14000000),
+      Color(0x46000000),
     ],
   );
 
@@ -71,8 +71,8 @@ class AppBarAni extends StatelessWidget {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: <Color>[
-      Color(0x24000000),
-      Color(0x6B000000),
+      Color(0x14000000),
+      Color(0x46000000),
     ],
   );
 
@@ -104,7 +104,7 @@ class AppBarAni extends StatelessWidget {
               animation: controller,
               builder: (context, childWidget) {
                 final hairline = BorderSide(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: Colors.white.withValues(alpha: 0.18),
                   width: 0.5,
                 );
                 final decorated = DecoratedBox(

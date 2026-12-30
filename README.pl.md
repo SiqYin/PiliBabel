@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.6
+## Dziennik zmian: 2.6.x → 3.13.7
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -182,6 +182,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.4** — Naprawia kolizję tłumaczeń zakładek profilu (przypięte krótkie tłumaczenia w 10 językach i reaktywne odświeżanie `MemberPage` / `UserInfoCard`), podpina pod tłumaczenie AI ponad 17 sprawdzonych plików, dodaje pełne dopasowanie trybu poziomego na telefonach Android (domyślnie włączone z jednorazową migracją, kompaktowy pasek `52px`) oraz synchronizuje paraboliczne chowanie/rozwijanie górnego paska i dolnego bąbelka na wszystkich platformach (`promptRevision = 11` zachowane).
 - **3.13.5** — Dodaje łaciński ujgurski na żądanie (`ug-Latn`, ULY 2008, LTR z poprawną wielkością liter) oraz przenosi tradycyjny mongolski (`mn-Mong`, słownik + `Noto Sans Mongolian`, ~689 KB mniej) do pakietów pobieranych na żądanie z płynnym postępem, multi-CDN, SHA-256 i usuwaniem nieużywanych; wdraża też matowe szkło Etapy 1–2 (`GlassSurface`, 3 poziomy, OLED, `BackdropGroup`) na ekranie głównym, 5 kartach, nawigacji, dynamice, profilu i wyszukiwarce (`promptRevision = 11` zachowane).
 - **3.13.6** — Kończy matowe szkło Etapy 3–5: nakładki, arkusze, okna, menu, Toasty i segmenty (`GlassAppBar`), strony dodatkowe i ustawienia (`extendBodyBehindAppBar` + marginesy) oraz immersję mediów (`AppBarAni` bez rozmycia po ukryciu, ujednolicony `QualityDowngradeBubble`, `AudioPage` z rozmytym tłem i kapsułowy wskaźnik `GalleryViewer`; `promptRevision = 11` zachowane).
+- **3.13.7** — Odświeża górny pasek w 3 etapach (wyszukiwarka do koła → wyśrodkowane scalenie → wspólne zmniejszenie, odwrotnie przy rozwijaniu), czyni matowe szkło wyraźnie przezroczystym (niższa kryjącość, mocniejsze rozmycie, jasne krawędzie) i dodaje angielski alfabetem Shawa na żądanie (`en-Shaw`, silnik w czystym Dart + dynamiczna czcionka `Noto Sans Shavian` w `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

@@ -85,6 +85,9 @@ class AppLanguage {
   /// 是否为**拉丁维文（ULY 2008）**目标语言（LTR 从左向右显示，经按需转写器自传统维文转写）。
   bool get uyghurLatinScriptOnly => code == 'ug-Latn';
 
+  /// 是否为**英文（肖伯纳字母）**目标语言（Unicode U+10450–U+1047F，经按需转写器自英文转写）。
+  bool get shavianScriptOnly => code == 'en-Shaw';
+
   /// 追加到系统提示词里的**字形硬约束**，用目标字形本身书写。
   ///
   /// 为什么要单独写一段：系统提示词通篇是简体，翻繁體目标时会把模型带偏，
@@ -305,6 +308,14 @@ bool containsHan(String text) {
   return false;
 }
 
+/// 文本里是否出现肖伯纳字母（Unicode U+10450–U+1047F）。
+bool containsShavianScript(String text) {
+  for (final rune in text.runes) {
+    if (rune >= 0x10450 && rune <= 0x1047F) return true;
+  }
+  return false;
+}
+
 /// 文本里是否出现传统蒙文字母（Unicode U+1820–U+18AA / 扩展区 U+11660–U+1167F）。
 bool containsMongolianScript(String text) {
   for (final rune in text.runes) {
@@ -430,6 +441,7 @@ bool looksLikeNativeScript(String text, String? nativeScript) {
       'mongolian' =>
         (rune >= 0x1820 && rune <= 0x18AA) ||
             (rune >= 0x11660 && rune <= 0x1167F),
+      'shavian' => rune >= 0x10450 && rune <= 0x1047F,
       _ => false,
     };
     final ch = String.fromCharCode(rune);
@@ -470,6 +482,14 @@ const List<AppLanguage> appLanguages = <AppLanguage>[
     variantOf: '简体中文',
   ),
   AppLanguage('en', 'English', 'English'),
+  AppLanguage(
+    'en-Shaw',
+    'English (Shavian)',
+    'English',
+    nativeScript: 'shavian',
+    official: false,
+    variantOf: 'English',
+  ),
   AppLanguage('ja', '日本語', '日本語', nativeScript: 'kana'),
   AppLanguage('ko', '한국어', '한국어', nativeScript: 'hangul'),
   AppLanguage(
@@ -742,8 +762,21 @@ const Set<String> kAliasRequiredCodes = <String>{
   'nan-TW-latn', // Tâi-gí：â / í 带调号，普通键盘打不出来
   'mn-Mong', // 传统蒙文：ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ 普通键盘打不出来
   'ug-Latn', // 拉丁维文（ULY）
+  'en-Shaw', // 英文（肖伯纳字母）
 };
 const Map<String, List<String>> kLanguageSearchAliases = {
+  'en-Shaw': [
+    'english shavian',
+    'shavian',
+    'shaw',
+    'shaw alphabet',
+    '肖伯纳',
+    '萧伯纳',
+    '肖伯纳字母',
+    '萧伯纳字母',
+    '英文肖伯纳',
+    '英语肖伯纳',
+  ],
   'mn': ['mongolian', 'cyrillic mongolian', 'khalkha', '蒙古语', '西里尔蒙文', '蒙语'],
   'mn-Mong': [
     'traditional mongolian',
@@ -948,6 +981,9 @@ String languageCodeFromLocale(String localeName) {
   // 否则会被吞进西里尔蒙文 'mn'。
   if (lang == 'mn' && parts.skip(1).any((p) => p.toUpperCase() == 'MONG')) {
     return 'mn-Mong';
+  }
+  if (lang == 'en' && parts.skip(1).any((p) => p.toUpperCase() == 'SHAW')) {
+    return 'en-Shaw';
   }
 
   // 精确匹配

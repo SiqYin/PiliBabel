@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.6
+## Cronologia delle modifiche: 2.6.x → 3.13.7
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -182,6 +182,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.4** — Corregge le collisioni di traduzione nelle schede profilo (traduzioni brevi fissate in 10 lingue e aggiornamento reattivo di `MemberPage` / `UserInfoCard`), collega alla traduzione IA oltre 17 file verificati, aggiunge il supporto completo alla modalità orizzontale su smartphone Android (attivo di default con migrazione unica, barra compatta da `52px`, intestazione affiancata) e sincronizza la chiusura/apertura parabolica tra barra superiore e bolla inferiore su tutte le piattaforme (`promptRevision = 11` mantenuto).
 - **3.13.5** — Aggiunge uiguro latino su richiesta (`ug-Latn`, ULY 2008, LTR con maiuscole corrette) e converte mongolo tradizionale (`mn-Mong`, lessico + font `Noto Sans Mongolian`, ~689 KB risparmiati) in pacchetti scaricabili con progresso fluido, multi-CDN, verifica SHA-256 e rimozione quando inattivi; introduce inoltre vetro smerigliato Lotti 1–2 (`GlassSurface`, 3 intensità, OLED, `BackdropGroup`) su home, 5 schede, navigazione, dinamiche, profilo e ricerca (`promptRevision = 11` mantenuto).
 - **3.13.6** — Completa vetro smerigliato Lotti 3–5: overlay, fogli, dialoghi, menu, Toast e segmenti (`GlassAppBar`), pagine secondarie e impostazioni (`extendBodyBehindAppBar` + margini) e immersione media (HUD `AppBarAni` senza sfocatura quando nascosto, `QualityDowngradeBubble` unificato, `AudioPage` con sfondo sfocato e indicatore a capsula `GalleryViewer`; `promptRevision = 11` mantenuto).
+- **3.13.7** — Rinnova la barra superiore home in 3 fasi (ricerca in cerchio → fusione centrale → riduzione congiunta, inverso esatto in apertura), rende il vetro smerigliato davvero traslucido (opacità ridotta, blur aumentato, bordi luminosi) e aggiunge l'inglese shaviano su richiesta (`en-Shaw`, motore Dart puro + font `Noto Sans Shavian` dinamico in `en_shaw_pack.zip`, SHA-256, rimozione se inattivo; `promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

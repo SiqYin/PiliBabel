@@ -31,7 +31,8 @@ void main() {
         ),
       );
       expect(lightStandard.blurEnabled, isTrue);
-      expect(lightStandard.sigma, closeTo(14.0, 0.01));
+      expect(lightStandard.sigma, closeTo(16.0, 0.01));
+      expect(lightStandard.fillColor.a, lessThan(0.55));
 
       AppDesignConfig.glassIntensity.value = AppGlassIntensity.rich;
       await tester.pumpWidget(
@@ -71,6 +72,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(oledStandard.isOled, isTrue);
       expect(oledStandard.fillColor.r, greaterThan(0));
+      expect(oledStandard.fillColor.a, lessThan(0.55));
 
       AppDesignConfig.resetForTest(style: AppUiStyle.piliplus);
       await tester.pumpWidget(

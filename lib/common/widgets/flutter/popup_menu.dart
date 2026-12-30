@@ -57,9 +57,7 @@ Future<T?> showStaticPositionMenu<T>({
       : null;
   final effectiveColor = color ??
       (glassStyle != null
-          ? glassStyle.fillColor.withValues(
-              alpha: glassStyle.blurEnabled ? 0.90 : 0.98,
-            )
+          ? glassStyle.fillColor
           : _PopupMenuDefaultsM3(context).color);
   final effectiveShape = shape ??
       (glassStyle != null
@@ -78,10 +76,13 @@ Future<T?> showStaticPositionMenu<T>({
       menuItemStateLayerColor,
     ),
     initialValue: initialValue,
-    elevation: elevation ?? _PopupMenuDefaultsM3(context).elevation,
+    elevation: glassStyle != null && glassStyle.blurEnabled
+        ? 0
+        : (elevation ?? _PopupMenuDefaultsM3(context).elevation),
     shadowColor: shadowColor ?? _PopupMenuDefaultsM3(context).shadowColor,
-    surfaceTintColor:
-        surfaceTintColor ?? _PopupMenuDefaultsM3(context).surfaceTintColor,
+    surfaceTintColor: glassStyle != null && glassStyle.blurEnabled
+        ? Colors.transparent
+        : (surfaceTintColor ?? _PopupMenuDefaultsM3(context).surfaceTintColor),
     shape: effectiveShape,
     menuPadding: menuPadding ?? _PopupMenuDefaultsM3(context).menuPadding,
     color: effectiveColor,

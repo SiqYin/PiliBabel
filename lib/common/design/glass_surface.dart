@@ -66,13 +66,13 @@ class GlassStyle {
     final intensity = AppDesignConfig.glassIntensity.value;
 
     final baseSigma = switch (tier) {
-      GlassTier.subtle => 10.0,
-      GlassTier.standard => 14.0,
-      GlassTier.elevated => 20.0,
+      GlassTier.subtle => 12.0,
+      GlassTier.standard => 16.0,
+      GlassTier.elevated => 22.0,
     };
     var sigma = activeBlur ? baseSigma * _intensityMultiplier(intensity) : 0.0;
-    if (compact && sigma > 12.0) {
-      sigma = 12.0;
+    if (compact && sigma > 14.0) {
+      sigma = 14.0;
     }
 
     final baseSurface = isOled
@@ -83,22 +83,28 @@ class GlassStyle {
             GlassTier.elevated => colorScheme.surfaceContainerHigh,
           };
 
+    final baseAlpha = switch ((tier, isDark, isOled)) {
+      (GlassTier.subtle, false, _) => 0.24,
+      (GlassTier.subtle, true, true) => 0.30,
+      (GlassTier.subtle, true, false) => 0.22,
+      (GlassTier.standard, false, _) => 0.32,
+      (GlassTier.standard, true, true) => 0.36,
+      (GlassTier.standard, true, false) => 0.28,
+      (GlassTier.elevated, false, _) => 0.38,
+      (GlassTier.elevated, true, true) => 0.42,
+      (GlassTier.elevated, true, false) => 0.34,
+    };
+    final intensityAlphaScale = switch (intensity) {
+      AppGlassIntensity.subtle => 1.12,
+      AppGlassIntensity.standard => 1.0,
+      AppGlassIntensity.rich => 0.86,
+    };
     final alpha = activeBlur
-        ? switch ((tier, isDark, isOled)) {
-            (GlassTier.subtle, false, _) => 0.62,
-            (GlassTier.subtle, true, true) => 0.66,
-            (GlassTier.subtle, true, false) => 0.56,
-            (GlassTier.standard, false, _) => 0.72,
-            (GlassTier.standard, true, true) => 0.72,
-            (GlassTier.standard, true, false) => 0.64,
-            (GlassTier.elevated, false, _) => 0.78,
-            (GlassTier.elevated, true, true) => 0.78,
-            (GlassTier.elevated, true, false) => 0.72,
-          }
+        ? (baseAlpha * intensityAlphaScale).clamp(0.16, 0.56)
         : (isOled ? 0.96 : 1.0);
 
     final primaryWashAlpha = activeBlur
-        ? (isDark ? 0.06 : 0.04)
+        ? (isDark ? 0.05 : 0.04)
         : (isOled ? 0.03 : 0.0);
     final fillColor = Color.alphaBlend(
       colorScheme.primary.withValues(alpha: primaryWashAlpha),
@@ -106,16 +112,14 @@ class GlassStyle {
     );
 
     final borderColor = isOled
-        ? Colors.white.withValues(alpha: activeBlur ? 0.16 : 0.12)
+        ? Colors.white.withValues(alpha: activeBlur ? 0.28 : 0.14)
         : (isDark
-              ? Colors.white.withValues(alpha: activeBlur ? 0.12 : 0.08)
-              : colorScheme.outlineVariant.withValues(
-                  alpha: activeBlur ? 0.42 : 0.36,
-                ));
+              ? Colors.white.withValues(alpha: activeBlur ? 0.24 : 0.10)
+              : Colors.white.withValues(alpha: activeBlur ? 0.58 : 0.36));
 
     final topHighlightColor = isDark
-        ? Colors.white.withValues(alpha: isOled ? 0.18 : 0.12)
-        : Colors.white.withValues(alpha: 0.28);
+        ? Colors.white.withValues(alpha: isOled ? 0.16 : 0.12)
+        : Colors.white.withValues(alpha: 0.22);
 
     final shadowColor = isOled
         ? Colors.black.withValues(alpha: 0.55)
@@ -227,7 +231,7 @@ class GlassSurface extends StatelessWidget {
                     Color.alphaBlend(style.topHighlightColor, fill),
                     fill,
                   ],
-                  stops: const [0.0, 0.38],
+                  stops: const [0.0, 0.45],
                 )
               : null,
         ),
@@ -352,7 +356,13 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
                   tier: GlassTier.standard,
                   borderRadius: BorderRadius.zero,
                   borderSide: BorderSide(
-                    color: theme.dividerColor.withValues(alpha: 0.12),
+                    color: AppDesignConfig.useBlur(context)
+                        ? Colors.white.withValues(
+                            alpha: theme.brightness == Brightness.dark
+                                ? 0.18
+                                : 0.45,
+                          )
+                        : theme.dividerColor.withValues(alpha: 0.12),
                     width: 0.5,
                   ),
                   child: const SizedBox.expand(),

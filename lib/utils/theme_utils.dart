@@ -36,10 +36,13 @@ abstract final class ThemeUtils {
     final fontWeight = Pref.appFontWeight;
     // 走解析后的族名：未设置过时解析为内置的霞鹜文楷
     final fontFamily = Pref.appFontFamily;
-    // 系统默认字体（fontFamily == null）仅在传统蒙文界面下附加内嵌回退字体，
-    // 避免非蒙文系统字体被 fontFamilyFallback[0] 抢走首选权。
+    // 系统默认字体（fontFamily == null）仅在传统蒙文或肖伯纳字母界面下附加按需回退字体，
+    // 避免非对应界面系统字体被 fontFamilyFallback[0] 抢走首选权。
+    final activeLang = Pref.uiTranslateLang;
     final fontFamilyFallback =
-        (fontFamily != null || Pref.uiTranslateLang == 'mn-Mong')
+        (fontFamily != null ||
+            activeLang == 'mn-Mong' ||
+            activeLang == 'en-Shaw')
         ? AppFont.bundledFontFallback
         : null;
 

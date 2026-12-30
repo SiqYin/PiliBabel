@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.6
+## Tarihin canje-canje: 2.6.x → 3.13.7
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -182,6 +182,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.4** — An gyara karo da fassarar shafukan bayanan martaba (gajerun fassarori a harsuna 10 da sabunta `MemberPage` / `UserInfoCard` kai tsaye); an haɗa fayiloli 17+ zuwa fassarar AI; an ƙara cikakken goyon bayan yanayin kwance a wayoyin Android (a kunne tun farko da ƙaura sau ɗaya, ƙaramin sanda `52px`); kuma an daidaita motsin rufewa/buɗewa tsakanin saman sanda da kumfar ƙasa a dukkan dandali (`promptRevision = 11` an kiyaye).
 - **3.13.5** — An ƙara Uyghur na Latin mai saukewa idan an buƙata (`ug-Latn`, ULY 2008, LTR da daidaitaccen babban harafi) kuma an mayar da Mongolian na gargajiya (`mn-Mong`, ƙamus + `Noto Sans Mongolian`, an rage ~689 KB) zuwa fakitin saukewa mai santsin ci gaba, multi-CDN, SHA-256 da gogewa idan ba a amfani; haka kuma an kunna gilashin hazo Kashi 1–2 (`GlassSurface`, matakai 3, OLED, `BackdropGroup`) a gida, shafuka 5, kewayawa, bayanin martaba da bincike (`promptRevision = 11` an kiyaye).
 - **3.13.6** — An kammala gilashin hazo Kashi 3–5: murfi, shafukan ƙasa, tagogi, menu, Toast da sassa (`GlassAppBar`), shafukan saituna (`extendBodyBehindAppBar` + sararin sama) da HUD na kafofin watsa labarai (`AppBarAni` ba tare da hazo idan ya ɓoye ba, `QualityDowngradeBubble` guda ɗaya, `AudioPage` mai bango mai hazo da alamar `GalleryViewer`; `promptRevision = 11` an kiyaye).
+- **3.13.7** — An sabunta sandar saman shafin gida zuwa motsi na matakai 3 (bincike ya dunkule zuwa da'ira → haɗewa a tsakiya → ragewa tare, akasin haka lokacin buɗewa), an sanya gilashin hazo ya zama mai bayyana launi sarai, kuma an ƙara Turanci na haruffan Shavian mai saukewa (`en-Shaw`, injin Dart zalla + `Noto Sans Shavian` a `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

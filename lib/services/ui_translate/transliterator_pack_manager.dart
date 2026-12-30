@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_converter/lexicon_store.dart';
+import 'package:PiliPlus/services/ui_translate/shavian_converter/shavian_converter.dart';
 import 'package:PiliPlus/services/ui_translate/uyghur_converter/uyghur_uey_to_uly_converter.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -34,6 +35,15 @@ enum TransliteratorPackId {
     expectedSha256:
         'be4a5036610e44464b3145559711e2dc2e7db796088c9578ad6aeb0d33caa77c',
     title: '西里尔蒙文 → 传统蒙文转写器',
+  ),
+  enToShaw(
+    dirName: 'en_to_shaw',
+    fileName: 'en_shaw_pack.zip',
+    languageCode: 'en-Shaw',
+    expectedBytes: 879402,
+    expectedSha256:
+        '94ea12ea246b6ee0f64fdfe41988b9fc86320aaa1e9d536c42414cec2342c382',
+    title: '英文 → 肖伯纳字母转写器',
   );
 
   const TransliteratorPackId({
@@ -74,6 +84,16 @@ abstract final class TransliteratorPackManager {
     'NotoSansMongolian-OFL.txt',
   ];
 
+  static const List<String> _shavianExtractFiles = <String>[
+    'shavian_pack.json.gz',
+    'NotoSansShavian-Regular.ttf',
+    'LICENSE.txt',
+    'THIRD_PARTY_NOTICES.md',
+    'CMUdict-LICENSE.txt',
+    'CC-BY-SA-4.0.txt',
+    'OFL-1.1.txt',
+  ];
+
   static const List<String> _defaultMirrorTemplates = <String>[
     'https://cdn.jsdelivr.net/gh/SiqYin/PiliBabel@main/packs/transliterators/$_packVersion/{file}',
     'https://fastly.jsdelivr.net/gh/SiqYin/PiliBabel@main/packs/transliterators/$_packVersion/{file}',
@@ -85,8 +105,10 @@ abstract final class TransliteratorPackManager {
   static final RxInt stateRevision = 0.obs;
 
   static bool _mongolianFontRegistered = false;
+  static bool _shavianFontRegistered = false;
   static Future<bool>? _inflightUey;
   static Future<bool>? _inflightMong;
+  static Future<bool>? _inflightShaw;
 
   static String? _testRootDir;
   static List<String>? _testMirrorTemplates;
@@ -102,6 +124,7 @@ abstract final class TransliteratorPackManager {
     _testMirrorTemplates = mirrorTemplates;
     _testFontRegistrar = fontRegistrar;
     _mongolianFontRegistered = false;
+    _shavianFontRegistered = false;
   }
 
   @visibleForTesting
@@ -110,16 +133,20 @@ abstract final class TransliteratorPackManager {
     _testMirrorTemplates = null;
     _testFontRegistrar = null;
     _mongolianFontRegistered = false;
+    _shavianFontRegistered = false;
   }
 
   static TransliteratorPackId? packForLanguage(String langCode) =>
       switch (langCode) {
         'ug-Latn' => TransliteratorPackId.ueyToUly,
         'mn-Mong' => TransliteratorPackId.cyrlToMong,
+        'en-Shaw' => TransliteratorPackId.enToShaw,
         _ => null,
       };
 
   static bool isMongolianFontRegistered() => _mongolianFontRegistered;
+
+  static bool isShavianFontRegistered() => _shavianFontRegistered;
 
   static String _rootDir() {
     if (_testRootDir != null) return _testRootDir!;
@@ -142,6 +169,16 @@ abstract final class TransliteratorPackManager {
     'NotoSansMongolian-Regular.ttf',
   );
 
+  static String _shavianDataPath() => p.join(
+    _packDir(TransliteratorPackId.enToShaw),
+    'shavian_pack.json.gz',
+  );
+
+  static String _shavianFontPath() => p.join(
+    _packDir(TransliteratorPackId.enToShaw),
+    'NotoSansShavian-Regular.ttf',
+  );
+
   static String _tmpFilePath(TransliteratorPackId id) =>
       p.join(_packDir(id), '${id.fileName}.tmp');
 
@@ -160,6 +197,11 @@ abstract final class TransliteratorPackManager {
       _tmpFilePath(id),
       for (final name in _mongolianExtractFiles) p.join(_packDir(id), name),
     ],
+    TransliteratorPackId.enToShaw => <String>[
+      _archiveFilePath(id),
+      _tmpFilePath(id),
+      for (final name in _shavianExtractFiles) p.join(_packDir(id), name),
+    ],
   };
 
   /// 检查数据包是否完整安装到本地磁盘（未损坏）。
@@ -174,6 +216,11 @@ abstract final class TransliteratorPackManager {
               File(_mongLexiconPath()).lengthSync() > 0 &&
               File(_mongFontPath()).existsSync() &&
               File(_mongFontPath()).lengthSync() > 0,
+        TransliteratorPackId.enToShaw =>
+          File(_shavianDataPath()).existsSync() &&
+              File(_shavianDataPath()).lengthSync() > 0 &&
+              File(_shavianFontPath()).existsSync() &&
+              File(_shavianFontPath()).lengthSync() > 0,
       };
     } catch (_) {
       return false;
@@ -212,6 +259,14 @@ abstract final class TransliteratorPackManager {
         _inflightUey = null;
       });
     }
+    if (id == TransliteratorPackId.enToShaw) {
+      if (ShavianConverter.isLoaded && _shavianFontRegistered) {
+        return Future.value(true);
+      }
+      return _inflightShaw ??= _loadInstalled(id).whenComplete(() {
+        _inflightShaw = null;
+      });
+    }
     if (MongolianLexiconStore.isLoaded && _mongolianFontRegistered) {
       return Future.value(true);
     }
@@ -226,6 +281,17 @@ abstract final class TransliteratorPackManager {
       if (id == TransliteratorPackId.ueyToUly) {
         final bytes = await File(_archiveFilePath(id)).readAsBytes();
         UyghurUeyToUlyConverter.loadFromGzipBytes(bytes);
+        stateRevision.value++;
+        return true;
+      } else if (id == TransliteratorPackId.enToShaw) {
+        if (!ShavianConverter.isLoaded) {
+          final dataBytes = await File(_shavianDataPath()).readAsBytes();
+          ShavianConverter.loadFromGzipBytes(dataBytes);
+        }
+        if (!_shavianFontRegistered) {
+          final fontBytes = await File(_shavianFontPath()).readAsBytes();
+          await _registerShavianFont(fontBytes);
+        }
         stateRevision.value++;
         return true;
       } else {
@@ -256,6 +322,19 @@ abstract final class TransliteratorPackManager {
       ..addFont(Future<ByteData>.value(ByteData.sublistView(ttfBytes)));
     await loader.load();
     _mongolianFontRegistered = true;
+  }
+
+  static Future<void> _registerShavianFont(Uint8List ttfBytes) async {
+    if (_shavianFontRegistered) return;
+    if (_testFontRegistrar != null) {
+      await _testFontRegistrar!(AppFont.bundledShavianFamily, ttfBytes);
+      _shavianFontRegistered = true;
+      return;
+    }
+    final loader = FontLoader(AppFont.bundledShavianFamily)
+      ..addFont(Future<ByteData>.value(ByteData.sublistView(ttfBytes)));
+    await loader.load();
+    _shavianFontRegistered = true;
   }
 
   /// 多源回退下载转写包，完成 SHA-256 校验、原子落盘（与解压）并加载到内存。
@@ -326,17 +405,21 @@ abstract final class TransliteratorPackManager {
           onProgress?.call(0.95);
           await tmpFile.writeAsBytes(bytes, flush: true);
 
-          if (id == TransliteratorPackId.cyrlToMong) {
+          if (id == TransliteratorPackId.cyrlToMong ||
+              id == TransliteratorPackId.enToShaw) {
+            final requiredFiles = id == TransliteratorPackId.cyrlToMong
+                ? _mongolianExtractFiles
+                : _shavianExtractFiles;
             final archive = ZipDecoder().decodeBytes(bytes);
             final byName = <String, ArchiveFile>{
               for (final entry in archive.files)
                 if (entry.isFile) entry.name: entry,
             };
-            for (final requiredName in _mongolianExtractFiles) {
+            for (final requiredName in requiredFiles) {
               final entry = byName[requiredName];
               if (entry == null) {
                 throw FormatException(
-                  'Mongolian pack missing entry: $requiredName',
+                  '${id.name} pack missing entry: $requiredName',
                 );
               }
               final content = entry.content as List<int>;
@@ -418,6 +501,8 @@ abstract final class TransliteratorPackManager {
 
     if (id == TransliteratorPackId.ueyToUly) {
       UyghurUeyToUlyConverter.unload();
+    } else if (id == TransliteratorPackId.enToShaw) {
+      ShavianConverter.unload();
     } else {
       MongolianLexiconStore.unload();
     }

@@ -19,6 +19,10 @@ const String kMongolianTransliteratorNote =
 const String kUyghurLatinTransliteratorNote =
     'Uyghurche (ULY) — Koné yéziqtin (UEY) ihtiyariy chüshürülidighan aylandurghuch bilen aylandurulidu';
 
+/// 英文（肖伯纳字母）语言项下方的蓝字说明。
+const String kShavianTransliteratorNote =
+    'English (Shavian) — Transliterated on demand from English (CMUdict + Noto Sans Shavian font)';
+
 /// 列表顺序：1.0.0 之前内置的那 29 种（还没接 B 站官方翻译时的清单）按当年的
 /// 先后排在最前，其余按原有顺序（英文名 A–Z）跟在后面。常用语言始终在列表上方，
 /// 不用滚就能点到。
@@ -26,6 +30,7 @@ const List<String> _legacyLanguageOrder = <String>[
   'zh-CN',
   'zh-TW',
   'en',
+  'en-Shaw',
   'ja',
   'ko',
   'yue-Hant',
@@ -286,6 +291,16 @@ class _LanguageSearchListState extends State<LanguageSearchList> {
                       : language.code == 'ug-Latn'
                       ? Text(
                           kUyghurLatinTransliteratorNote,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF64B5F6)
+                                : const Color(0xFF1565C0),
+                          ),
+                        )
+                      : language.code == 'en-Shaw'
+                      ? Text(
+                          kShavianTransliteratorNote,
                           style: TextStyle(
                             fontSize: 11,
                             color: Theme.of(context).brightness == Brightness.dark

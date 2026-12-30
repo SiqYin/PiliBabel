@@ -12,6 +12,7 @@ import 'package:PiliPlus/services/ui_translate/game_glossary.dart';
 import 'package:PiliPlus/services/ui_translate/glossary_matcher.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_converter/mongolian_converter.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_ui_translations.dart';
+import 'package:PiliPlus/services/ui_translate/shavian_converter/shavian_converter.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/translation_queue_policy.dart';
 import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
@@ -675,6 +676,10 @@ class UiTranslateService extends GetxService {
       final offline = UyghurUeyToUlyConverter.lookupOfflineUi(src);
       if (offline != null) return offline;
     }
+    if (currentLanguage.code == 'en-Shaw' && ShavianConverter.isLoaded) {
+      final pinnedEn = _pinnedTranslations[src]?['en'];
+      if (pinnedEn != null) return ShavianConverter.convertUiText(pinnedEn);
+    }
     final glossary = _glossaryTranslate(src, currentLanguage.code, width);
     if (glossary != null) return glossary;
     return _cache[src] ?? src;
@@ -702,6 +707,10 @@ class UiTranslateService extends GetxService {
     if (langCode == 'mn-Mong') return mongolianUiTranslation(src);
     if (langCode == 'ug-Latn') {
       return UyghurUeyToUlyConverter.lookupOfflineUi(src);
+    }
+    if (langCode == 'en-Shaw' && ShavianConverter.isLoaded) {
+      final pinnedEn = _pinnedTranslations[src]?['en'];
+      if (pinnedEn != null) return ShavianConverter.convertUiText(pinnedEn);
     }
     return null;
   }
@@ -755,6 +764,11 @@ class UiTranslateService extends GetxService {
       if (langCode == 'mn-Mong' && mongolianUiTranslation(src) != null) continue;
       if (langCode == 'ug-Latn' &&
           UyghurUeyToUlyConverter.lookupOfflineUi(src) != null) {
+        continue;
+      }
+      if (langCode == 'en-Shaw' &&
+          ShavianConverter.isLoaded &&
+          _pinnedTranslations[src]?['en'] != null) {
         continue;
       }
       if (looksLikeNativeScript(src, nativeScript)) continue;
@@ -843,6 +857,10 @@ class UiTranslateService extends GetxService {
       final offline = UyghurUeyToUlyConverter.lookupOfflineUi(src);
       if (offline != null) return offline;
     }
+    if (currentLanguage.code == 'en-Shaw' && ShavianConverter.isLoaded) {
+      final pinnedEn = _pinnedTranslations[src]?['en'];
+      if (pinnedEn != null) return ShavianConverter.convertUiText(pinnedEn);
+    }
     // 术语表优先于缓存（3.6.5.1 修回）。
     //
     // 3.6.4 为了性能把顺序改成「缓存 → 术语表」，理由是术语表未命中整串时会
@@ -929,6 +947,10 @@ class UiTranslateService extends GetxService {
     if (currentLanguage.code == 'ug-Latn') {
       final offline = UyghurUeyToUlyConverter.lookupOfflineUi(src);
       if (offline != null) return offline;
+    }
+    if (currentLanguage.code == 'en-Shaw' && ShavianConverter.isLoaded) {
+      final pinnedEn = _pinnedTranslations[src]?['en'];
+      if (pinnedEn != null) return ShavianConverter.convertUiText(pinnedEn);
     }
     final hit = _cache[src];
     if (hit != null) return hit;
@@ -1883,14 +1905,21 @@ class UiTranslateService extends GetxService {
     final bridgeMongolian =
         usingBuiltinTranslate && currentLanguage.code == 'mn-Mong';
     final bridgeUyghurLatin = currentLanguage.uyghurLatinScriptOnly;
+    final bridgeShavian = currentLanguage.shavianScriptOnly;
     final lang = bridgeMongolian
         ? appLanguageByCode('mn').toModel
-        : (bridgeUyghurLatin ? appLanguageByCode('ug').toModel : targetLang);
+        : (bridgeUyghurLatin
+              ? appLanguageByCode('ug').toModel
+              : (bridgeShavian ? appLanguageByCode('en').toModel : targetLang));
     if (bridgeMongolian) {
       await MongolianConverter.ensureLoaded();
     } else if (bridgeUyghurLatin) {
       await TransliteratorPackManager.ensureLoadedIfInstalled(
         TransliteratorPackId.ueyToUly,
+      );
+    } else if (bridgeShavian) {
+      await TransliteratorPackManager.ensureLoadedIfInstalled(
+        TransliteratorPackId.enToShaw,
       );
     }
     final rule = currentLanguage.scriptRule;
@@ -2045,7 +2074,7 @@ class UiTranslateService extends GetxService {
     return _stripMetaNotes(buf.toString()).trim();
   }
 
-  /// 对需要离线转写收口的目标语言（`mn-Mong` / `ug-Latn`）执行本地转换。
+  /// 对需要离线转写收口的目标语言（`mn-Mong` / `ug-Latn` / `en-Shaw`）执行本地转换。
   static Future<List<String>> _finalizeTransliteratedOutputs(
     List<String> values,
     AppLanguage language,
@@ -2091,6 +2120,26 @@ class UiTranslateService extends GetxService {
                   preserveQuotes: true,
                   capitalizeSentences: true,
                 )
+              : v,
+      ];
+    }
+    if (language.shavianScriptOnly) {
+      var needsConvert = false;
+      for (final v in values) {
+        if (!containsShavianScript(v) || RegExp(r'[A-Za-z]').hasMatch(v)) {
+          needsConvert = true;
+          break;
+        }
+      }
+      if (!needsConvert) return values;
+      await TransliteratorPackManager.ensureLoadedIfInstalled(
+        TransliteratorPackId.enToShaw,
+      );
+      if (!ShavianConverter.isLoaded) return values;
+      return [
+        for (final v in values)
+          (!containsShavianScript(v) || RegExp(r'[A-Za-z]').hasMatch(v))
+              ? ShavianConverter.convertUiText(v)
               : v,
       ];
     }
@@ -2634,6 +2683,11 @@ class UiTranslateService extends GetxService {
           UyghurUeyToUlyConverter.lookupOfflineUi(src) != null) {
         continue;
       }
+      if (langCode == 'en-Shaw' &&
+          ShavianConverter.isLoaded &&
+          _pinnedTranslations[src]?['en'] != null) {
+        continue;
+      }
       if (looksLikeNativeScript(src, nativeScript)) continue;
       batch.add(src);
     }
@@ -2728,11 +2782,14 @@ class UiTranslateService extends GetxService {
     final bridgeMongolian =
         usingBuiltinTranslate && language.code == 'mn-Mong';
     final bridgeUyghurLatin = language.uyghurLatinScriptOnly;
+    final bridgeShavian = language.shavianScriptOnly;
     final effectiveToModel = bridgeMongolian
         ? appLanguageByCode('mn').toModel
         : (bridgeUyghurLatin
               ? appLanguageByCode('ug').toModel
-              : language.toModel);
+              : (bridgeShavian
+                    ? appLanguageByCode('en').toModel
+                    : language.toModel));
     final contextJson = jsonEncode(contextLines);
     final sourcesJson = jsonEncode(sources);
     // 字幕／弹幕同样接入术语表：把本批原文命中的术语作为强制译法注入提示词。
@@ -2969,16 +3026,23 @@ class UiTranslateService extends GetxService {
     final bridgeMongolian =
         usingBuiltinTranslate && language.code == 'mn-Mong';
     final bridgeUyghurLatin = language.uyghurLatinScriptOnly;
+    final bridgeShavian = language.shavianScriptOnly;
     if (bridgeMongolian) {
       await MongolianConverter.ensureLoaded();
     } else if (bridgeUyghurLatin) {
       await TransliteratorPackManager.ensureLoadedIfInstalled(
         TransliteratorPackId.ueyToUly,
       );
+    } else if (bridgeShavian) {
+      await TransliteratorPackManager.ensureLoadedIfInstalled(
+        TransliteratorPackId.enToShaw,
+      );
     }
     final lang = bridgeMongolian
         ? appLanguageByCode('mn').toModel
-        : (bridgeUyghurLatin ? appLanguageByCode('ug').toModel : targetLang);
+        : (bridgeUyghurLatin
+              ? appLanguageByCode('ug').toModel
+              : (bridgeShavian ? appLanguageByCode('en').toModel : targetLang));
     final rule = language.scriptRule;
     final labelRule = _japaneseLabelRule;
     final hasAnyPlaceholder = transSources.any(_placeholderRe.hasMatch);
@@ -3445,6 +3509,11 @@ class UiTranslateService extends GetxService {
     if (lang == 'ug-Latn' &&
         _hasTranslatableText(src) &&
         (containsArabicScript(d) || containsHan(d))) {
+      return true;
+    }
+    if (lang == 'en-Shaw' &&
+        _hasTranslatableText(src) &&
+        (containsHan(d) || !containsShavianScript(d))) {
       return true;
     }
     if (looksSelfLooped(d)) return true;

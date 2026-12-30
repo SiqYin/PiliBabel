@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.6
+## Changelog: 2.6.x → 3.13.7
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -186,6 +186,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.4** — Fixes UP profile tab translation collisions (`'主页'` / `'动态'` / `'投稿'` pinned across 10 languages, plus reactive `MemberPage` tabs & `UserInfoCard`); wires audited untranslated strings from recent releases into AI translation across 17+ files; adds full Android phone landscape adaptation (`AppLayoutMetrics`, default-on migration, compact `52px` floating bar & `36px` top row, side-by-side Mine header, left-fixed Dynamics UP strip); and synchronizes top-bar search/bell/avatar parabolic collapse & expand with the bottom floating bubble across Android phone/tablet, Windows, and Linux (`promptRevision = 11` preserved).
 - **3.13.5** — Adds on-demand Latin Uyghur (`ug-Latn`, ULY 2008, LTR non-mirrored UI with proper capitalization) and converts Traditional Mongolian (`mn-Mong`, lexicon + `Noto Sans Mongolian` font, ~689 KB saved from installers) to on-demand download packs with zero-confirm smooth-progress dialogs, multi-CDN SHA-256 verification, and a bottom manager card to delete inactive packs; also rolls out Frosted Glass Batch 1–2 (`GlassSurface`, `GlassTier`, 3 intensity presets, OLED adaptation, `SimpleScaffold.extendBodyBehindAppBar`, `BackdropGroup` across Home/all 5 tabs, floating bottom bar, fallback sidebar, Dynamics, Mine, Search, and Member pages; `promptRevision = 11` preserved).
 - **3.13.6** — Completes Frosted Glass Batch 3–5 across overlays (`GlassAppBar`, intensity-scaled dialogs/bottom sheets, toasts, popups, segmented controls), secondary & settings pages (with `extendBodyBehindAppBar` and calibrated top insets), and media immersion (cinema `AppBarAni` HUD that skips `BackdropFilter` when hidden, unified `QualityDowngradeBubble`, ambient-blur `AudioPage`, and capsule `GalleryViewer` indicator; `promptRevision = 11` preserved).
+- **3.13.7** — Upgrades the home top bar to a 3-stage shrink → center-merge → scale-down morph echoing the bottom bubble (exact reverse on expand), overhauls frosted glass to be genuinely translucent so underlying colors shine clearly through (lower fill alpha, higher sigma, luminous borders across nav bar/toasts/menus/HUD), and adds on-demand English (Shavian alphabet, `en-Shaw`) powered by a pure-Dart `shavian-transliteratar v0.2.0` port with dynamically loaded `Noto Sans Shavian` font (`en_shaw_pack.zip`, SHA-256 verified, bottom delete manager; `promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

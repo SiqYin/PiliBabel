@@ -253,8 +253,12 @@ class AiSettingController extends GetxController {
     final nextTitleFull = _defaultVideoTitleFull;
     Pref.videoTitleFull = nextTitleFull;
     videoTitleFull.value = nextTitleFull;
-    // 系统默认字体下，主题回退字体列表按是否使用 mn-Mong 决定是否附加。
-    if (Pref.appFontFamily == null && (prev == 'mn-Mong' || value == 'mn-Mong')) {
+    // 系统默认字体下，主题回退字体列表按是否使用 mn-Mong / en-Shaw 决定是否附加。
+    if (Pref.appFontFamily == null &&
+        (prev == 'mn-Mong' ||
+            value == 'mn-Mong' ||
+            prev == 'en-Shaw' ||
+            value == 'en-Shaw')) {
       Get.updateMyAppTheme();
     }
     if (Get.isRegistered<UiTranslateService>()) {

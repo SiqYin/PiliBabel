@@ -1042,7 +1042,7 @@ class _TransliteratorManagerCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                uiTx('拉丁维文与传统蒙文转写器均为按需下载，不预装在安装包内；删除后切回对应语言将自动重新下载。'),
+                uiTx('拉丁维文、传统蒙文与英文（肖伯纳字母）转写器均为按需下载，不预装在安装包内；删除后切回对应语言将自动重新下载。'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

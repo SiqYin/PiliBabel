@@ -257,20 +257,18 @@ class FloatingNavigationBar extends StatelessWidget {
             final dynamicRadius = BorderRadius.all(
               Radius.circular(frame.height / 2),
             );
-            final pillBg = useBlur
-                ? colorScheme.surfaceContainerHigh.withValues(
-                    alpha: isDark ? 0.80 : 0.86,
-                  )
-                : colorScheme.surfaceContainerHigh;
             final pillBorder = BorderSide(
               color: colorScheme.outlineVariant.withValues(
                 alpha: isDark ? 0.24 : 0.36,
               ),
             );
-            final activeIndicatorColor =
+            final rawIndicatorColor =
                 indicatorColor ??
                 navigationBarTheme.indicatorColor ??
                 colorScheme.secondaryContainer;
+            final activeIndicatorColor = useBlur
+                ? rawIndicatorColor.withValues(alpha: isDark ? 0.62 : 0.72)
+                : rawIndicatorColor;
 
             final indicatorPad = isPhoneLandscape
                 ? 3.0
@@ -353,8 +351,8 @@ class FloatingNavigationBar extends StatelessWidget {
               compact: isPhoneLandscape,
               borderRadius: dynamicRadius,
               enabled: useBlur,
-              overrideColor: pillBg,
-              borderSide: pillBorder,
+              overrideColor: useBlur ? null : colorScheme.surfaceContainerHigh,
+              borderSide: useBlur ? null : pillBorder,
               child: Stack(
                 fit: StackFit.expand,
                 children: [

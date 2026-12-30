@@ -1,3 +1,21 @@
+## 3.13.7（2026-12-30）
+
+**重構首頁上方搜尋欄與通知／頭像的三段式收縮合併收合動效、全面大幅提升全站毛玻璃通透感與透光質感，並新增按需下載的英文（肖伯納字母 `en-Shaw`）轉寫器與 `Noto Sans Shavian` 字體（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **首頁頂欄三段式收縮→合併→收合編舞動效**（`floating_bubble_motion.dart`、`home/view.dart`）：
+  - 收合時：左側搜尋欄先於 `0.00 → 0.22` 極速向內收縮為僅含置中放大鏡圖示的圓形按鈕（提示文字於 `0.00 → 0.12` 淡出）；隨即於 `0.16 → 0.36` 與右側通知鈴鐺、用戶頭像合併至水平中軸線（**中間消息鈴鐺嚴格居於畫面中軸線**；未登入雙鈕時對稱居中）；最後於 `0.34 → 1.00` 三枚按鈕一併等比縮小並沿鏡像拋物線上拋淡出，與底部三按鈕氣泡遙相呼應。
+  - 展開時以同一純函數精準反向驅動：三枚按鈕先一起變大回彈，再由搜尋圓鈕展開為完整搜尋欄並將右側兩鈕平滑推回右側。
+  - 新增純幾何定位函式 `layoutTopBarButtons(...)`（完整支援 LTR／RTL 鏡像與零溢位裁切），並將豎屏通知鈴鐺／頭像統一包覆為與寬螢幕一致的圓形毛玻璃氣泡。
+- **全站毛玻璃通透質感徹底重調**（`glass_surface.dart`、`floating_navigation_bar.dart`、`custom_toast.dart`、`popup_menu.dart`、`app_bar_ani.dart`）：
+  - 徹底消除過厚半透明霧面感：`GlassStyle.resolve` 底色透明度大幅下調為 **輕層 `0.22–0.30`／標準層 `0.28–0.36`／抬升層 `0.34–0.42`**（濃郁檔進一步通透至 `×0.86` 並放大模糊半徑，基礎 `sigma` 提升至 `12 / 16 / 22`，緊湊上限 `14`），改配亮白半透玻璃邊緣（淺色 `white@0.58`／深色 `white@0.24`／OLED `white@0.28`）與柔和高光漸層，清楚透出底下內容與影片封面色彩。
+  - 移除 `FloatingNavigationBar` 覆寫的 `0.80 / 0.86` 不透明底色，改走真實透光 `GlassTier.elevated` 並調透選中膠囊底色（`0.62 / 0.72`）。
+  - `CustomToast` 模糊態底色降至 `0.28–0.52`、`showStaticPositionMenu` 移除 `0.90` 覆寫與 Elevation 遮罩、`AppBarAni` 播放控制列減淡暗幕（`0x14 → 0x46`）保留更強視頻透光感（隱藏期仍零模糊開銷）。
+- **按需下載英文（肖伯納字母 `en-Shaw`）轉寫器與字體**（`tool/build_transliterator_packs.py`、`packs/transliterators/v1/en_shaw_pack.zip`、`lib/services/ui_translate/shavian_converter/`、`transliterator_pack_manager.dart`、`app_font.dart`、`app_language.dart`、`language_search.dart`、`ui_translate_service.dart`、`theme_utils.dart`、`ai_setting/controller.dart`、`ui_translate/view.dart`、`about/view.dart`）：
+  - 緊鄰 `English` 下方新增 `English (Shavian)`（`en-Shaw`，Unicode `U+10450–U+1047F`），採與拉丁維文／傳統蒙文完全一致的**零預裝按需下載包**架構（`en_shaw_pack.zip`，`879,402 bytes`，SHA-256 校驗，內含純正向 `shavian_pack.json.gz`、自 `woff2` 轉出的 `NotoSansShavian-Regular.ttf` 與完整 MIT／CMUdict／CC BY-SA 4.0／OFL 1.1 授權檔；絕不含反向詞典）。
+  - 以純 Dart 完整移植 `shavian-transliteratar v0.2.0` 正向引擎（CMUdict＋LTS 規則＋數字讀法＋US/UK 音位層＋專名點 `·`），通過官方 §5 **全部 9 組驗收向量**與佔位符／URL／郵箱保護測試。
+  - 動態透過 `FontLoader` 註冊 `Noto Sans Shavian` 並於「AI 翻譯」底部「離線轉寫器管理」自動提供第三列刪除管理（使用中不可刪，刪除後切回強制重下）。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.6（2026-12-30）
 
 **完成全站／全平台／全形態毛玻璃 Batch 3–5（彈層／底表／彈窗／選單／Toast／分段控制項、二級與設定頁、影音與圖集沉浸 HUD），實現播放期零模糊開銷並統一全應用毛玻璃強度與純黑 OLED 對比（保留既有翻譯快取，`promptRevision = 11`）。**

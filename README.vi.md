@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.6
+## Nhật ký thay đổi: 2.6.x → 3.13.7
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -182,6 +182,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.4** — Sửa trùng lặp bản dịch tab trang cá nhân (ghim bản dịch ngắn 10 ngôn ngữ và cập nhật phản ứng cho `MemberPage` / `UserInfoCard`); rà soát và kết nối hơn 17 tệp văn bản chưa dịch vào dịch AI; bổ sung thích ứng ngang đầy đủ cho điện thoại Android (bật mặc định kèm di chuyển một lần, thanh nổi gọn `52px`); và đồng bộ hiệu ứng thu/mở parabol giữa thanh trên và bong bóng dưới trên mọi nền tảng (`promptRevision = 11` giữ nguyên).
 - **3.13.5** — Thêm tiếng Duy Ngô Nhĩ Latin tải theo yêu cầu (`ug-Latn`, ULY 2008, LTR viết hoa chuẩn) và chuyển tiếng Mông Cổ truyền thống (`mn-Mong`, từ điển + phông `Noto Sans Mongolian`, giảm ~689 KB) sang gói tải theo yêu cầu với thanh tiến trình mượt, nhiều CDN, xác minh SHA-256 và xóa khi không dùng; đồng thời triển khai kính mờ Đợt 1–2 (`GlassSurface`, 3 mức, OLED, `BackdropGroup`) cho trang chủ, 5 tab, điều hướng, động thái, hồ sơ và tìm kiếm (`promptRevision = 11` giữ nguyên).
 - **3.13.6** — Hoàn tất kính mờ Đợt 3–5: lớp phủ, bảng, hộp thoại, menu, Toast và nút phân đoạn (`GlassAppBar`), trang phụ và cài đặt (`extendBodyBehindAppBar` + khoảng đệm trên) và HUD đa phương tiện (`AppBarAni` bỏ làm mờ khi ẩn, `QualityDowngradeBubble` thống nhất, `AudioPage` nền mờ và chỉ báo viên thuốc `GalleryViewer`; `promptRevision = 11` giữ nguyên).
+- **3.13.7** — Nâng cấp thanh trên trang chủ thành hoạt ảnh 3 giai đoạn (ô tìm kiếm thu thành nút tròn → hợp nhất giữa → cùng thu nhỏ, ngược lại khi mở), làm kính mờ trong suốt rõ rệt để thấy màu bên dưới, và thêm tiếng Anh chữ Shavian tải theo yêu cầu (`en-Shaw`, bộ chuyển đổi Dart thuần + phông `Noto Sans Shavian` trong `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 
