@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.8
+## Historial de cambios: 2.6.x → 3.13.9
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -184,6 +184,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.6** — Completa cristal esmerilado Lotes 3–5: superposiciones, hojas, diálogos, menús, Toasts y segmentos (`GlassAppBar`), páginas secundarias y ajustes (`extendBodyBehindAppBar` + márgenes), e inmersión multimedia (HUD `AppBarAni` sin desenfoque al ocultarse, `QualityDowngradeBubble` unificado, `AudioPage` con fondo difuminado e indicador cápsula `GalleryViewer`; `promptRevision = 11` preservado).
 - **3.13.7** — Renueva la barra superior de inicio con una coreografía de 3 pasos (búsqueda a círculo → fusión centrada → reducción conjunta, inversa exacta al expandir), hace el cristal esmerilado realmente translúcido (menor opacidad, mayor desenfoque, bordes luminosos) y añade inglés en alfabeto shaviano bajo demanda (`en-Shaw`, motor Dart puro + fuente `Noto Sans Shavian` dinámica en `en_shaw_pack.zip`, SHA-256, borrado si no está en uso; `promptRevision = 11` preservado).
 - **3.13.8** — Corrige un fallo crítico por el que el cuadro de búsqueda desaparecía en `SearchPage` (migración a `GlassAppBar` con altura acotada y estilo explícito de texto) y renueva por completo la animación de repliegue/expansión de la barra superior para lograr una fluidez continua (540/580 ms, contracción simétrica sin inversión, árbol de widgets invariante + `RepaintBoundary` + `Visibility` persistente y movimiento inmediato en pantalla ancha; `promptRevision = 11` preservado).
+- **3.13.9** — Unifica el repliegue/expansión de la barra superior en un solo movimiento continuo simultáneo (`540/580 ms` con `easeInOutSine` suave: la búsqueda se contrae mientras campana y avatar permanecen pegados a su derecha y se deslizan juntos hacia arriba-izquierda; inversa exacta al abrir) y corrige el cursor invisible en vacío en `SearchPage` por el clonado Hero del `TextField` (`flightShuttleBuilder` estático + foco diferido; `promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

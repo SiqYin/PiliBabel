@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.8
+## 更新記錄：2.6.x → 3.13.9
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -203,6 +203,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.6** — 完成毛玻璃 Batch 3–5：覆蓋彈層、底表、彈窗、選單、Toast、分段控制項（新增 `GlassAppBar`）、二級 kap 設定頁（`extendBodyBehindAppBar` kap 頂部留白）kap 影音圖集沉浸 HUD（`AppBarAni` 隱藏時零模糊、`QualityDowngradeBubble`、`AudioPage` 封面背景毛玻璃 kap `GalleryViewer` 膠囊指示器；`promptRevision = 11` 保留快取）。
 - **3.13.7** — 重構首頁頂欄三段式「搜尋欄縮圓 → 三鈕合併置中 → 做陣縮小收合」動效（展開反向）；大改全站毛玻璃到真正透光（降低不透明度、提高模糊度、透光底欄／Toast／選單／播放器 HUD）；並新增按需下載英文（肖伯納字母 `en-Shaw`）純 Dart 轉寫器 kap `Noto Sans Shavian` 字體（`en_shaw_pack.zip`，SHA-256 校驗，設定頁尾可刪；`promptRevision = 11` 保留快取）。
 - **3.13.8** — 緊急修復搜尋頁 `SearchPage` 搜尋框消失、輸入看無 ê 嚴重問題（改用 `GlassAppBar` 約束懸度並明確設定文字樣式）；並徹底重構首頁頂欄收展動畫做滑溜連續編舞（540/580ms、對稱向內縮無折返、頭像無二次頓挫、`RepaintBoundary` kap `Visibility` 常駐防卡頓，寬螢幕即時收合；`promptRevision = 11` 保留快取）。
+- **3.13.9** — 將首頁頂欄收合／展開統一做一個連貫同步動作（沿用 `540/580ms` 時間窗口，用圓滑 `easeInOutSine` 一邊縮搜尋欄、一邊 kap 緊貼右側 ê 通知／頭像做陣向左上斜滑縮小上提，展開同步反向）；並修復由首頁入 `SearchPage` 空輸入框游標看無 ê Hero 衝突問題（靜態 `flightShuttleBuilder`＋轉場後延遲聚焦＋顯式游標樣式；`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

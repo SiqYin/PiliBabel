@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.8
+## Journal des modifications : 2.6.x → 3.13.9
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -184,6 +184,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.6** — Finalise les lots 3–5 du verre dépoli : fenêtres/feuilles/menus/Toasts/contrôles segmentés (`GlassAppBar`), pages secondaires et réglages (`extendBodyBehindAppBar` + marges), et immersion média (HUD `AppBarAni` sans flou lorsqu'il est masqué, `QualityDowngradeBubble` unifié, `AudioPage` avec fond flouté et indicateur capsule `GalleryViewer` ; `promptRevision = 11` préservé).
 - **3.13.7** — Refond la barre supérieure de l'accueil en une chorégraphie à 3 étapes (réduction en cercle → fusion centrée → réduction groupée, inverse exact à l'ouverture), rend le verre dépoli nettement translucide (opacité abaissée, flou accru, bords lumineux) et ajoute l'anglais shavien à la demande (`en-Shaw`, moteur Dart pur + police `Noto Sans Shavian` dynamique dans `en_shaw_pack.zip`, SHA-256, suppression si inactif ; `promptRevision = 11` préservé).
 - **3.13.8** — Corrige un bug critique où la barre de recherche disparaissait sur `SearchPage` (migration vers `GlassAppBar` à hauteur bornée et style explicite du texte), et refond totalement l'animation de repli/dépliement de la barre supérieure d'accueil pour un mouvement fluide continu (540/580 ms, rétrécissement symétrique sans inversion, arbre de widgets invariant + `RepaintBoundary` + `Visibility` persistant, glissement immédiat sur grand écran ; `promptRevision = 11` préservé).
+- **3.13.9** — Unifie le repli/dépliement de la barre supérieure en un seul mouvement continu et simultané (`540/580 ms` avec `easeInOutSine` fluide : la barre de recherche rétrécit tandis que les notifications et l'avatar restent collés à sa droite et glissent ensemble vers le haut-gauche, inverse exact à l'ouverture), et corrige le curseur invisible à vide sur `SearchPage` causé par le clonage Hero du `TextField` (`flightShuttleBuilder` statique + focus différé après transition ; `promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

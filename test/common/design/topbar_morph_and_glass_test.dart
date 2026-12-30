@@ -39,8 +39,8 @@ void main() {
     });
   });
 
-  group('Top bar shrink → merge → collapse choreography', () {
-    test('shrinks search bar to circle first, then merges centered on msg', () {
+  group('Top bar unified simultaneous collapse/expand', () {
+    test('shrinks search bar and lifts/merges all 3 buttons simultaneously', () {
       const availW = 360.0;
       const c = 42.0;
 
@@ -52,6 +52,7 @@ void main() {
         hasMsgButton: true,
         searchShrinkT: f0.searchShrinkT,
         mergeT: f0.mergeT,
+        collapseT: f0.collapseT,
       );
       expect(f0.searchShrinkT, 0.0);
       expect(f0.mergeT, 0.0);
@@ -61,57 +62,49 @@ void main() {
       expect(l0.searchWidth, greaterThan(200.0));
       expect(l0.avatarLeft, closeTo(availW - c, 0.01));
 
-      // Text faded out cleanly (p = 0.18)
-      final f18 = FloatingBubbleMotion.evaluateTopBar(0.18, fullHeight: 54.0);
-      expect(f18.contentReveal, 0.0);
-      expect(f18.searchShrinkT, greaterThan(0.0));
-      expect(f18.searchShrinkT, lessThan(1.0));
+      // Text faded out softly (p = 0.30)
+      final f30 = FloatingBubbleMotion.evaluateTopBar(0.30, fullHeight: 54.0);
+      expect(f30.contentReveal, 0.0);
+      expect(f30.searchShrinkT, greaterThan(0.0));
+      expect(f30.searchShrinkT, lessThan(1.0));
 
-      // Search shrunk into pure circle (p = 0.34)
-      final f34 = FloatingBubbleMotion.evaluateTopBar(0.34, fullHeight: 54.0);
-      final l34 = FloatingBubbleMotion.layoutTopBarButtons(
+      // Mid-shrink: already lifting upward, scaling down, shrinking slot (p = 0.425)
+      final fMid = FloatingBubbleMotion.evaluateTopBar(0.425, fullHeight: 54.0);
+      expect(fMid.searchShrinkT, greaterThan(0.2));
+      expect(fMid.searchShrinkT, lessThan(0.8));
+      expect(fMid.mergeT, fMid.searchShrinkT);
+      expect(fMid.dy, lessThan(0.0));
+      expect(fMid.clusterScale, lessThan(1.0));
+      expect(fMid.slotHeight, lessThan(54.0));
+
+      // Finished shrinking into 3 centered circles (p = 0.85)
+      final f85 = FloatingBubbleMotion.evaluateTopBar(0.85, fullHeight: 54.0);
+      final l85 = FloatingBubbleMotion.layoutTopBarButtons(
         availableWidth: availW,
         circleSize: c,
         hasMsgButton: true,
-        searchShrinkT: f34.searchShrinkT,
-        mergeT: f34.mergeT,
-        collapseT: f34.collapseT,
+        searchShrinkT: f85.searchShrinkT,
+        mergeT: f85.mergeT,
+        collapseT: f85.collapseT,
       );
-      expect(f34.searchShrinkT, closeTo(1.0, 0.01));
-      expect(f34.contentReveal, 0.0);
-      expect(l34.searchWidth, closeTo(c, 0.01));
-
-      // Merged & strictly centered on middle msg button (p = 0.54)
-      final f54 = FloatingBubbleMotion.evaluateTopBar(0.54, fullHeight: 54.0);
-      final l54 = FloatingBubbleMotion.layoutTopBarButtons(
-        availableWidth: availW,
-        circleSize: c,
-        hasMsgButton: true,
-        searchShrinkT: f54.searchShrinkT,
-        mergeT: f54.mergeT,
-        collapseT: f54.collapseT,
-      );
-      expect(f54.mergeT, closeTo(1.0, 0.01));
-      expect(l54.msgLeft + c / 2.0, closeTo(availW / 2.0, 0.5));
+      expect(f85.searchShrinkT, closeTo(1.0, 0.001));
+      expect(l85.searchWidth, closeTo(c, 0.01));
+      expect(l85.msgLeft + c / 2.0, closeTo(availW / 2.0, 0.5));
       expect(
-        (l54.msgLeft - (l54.searchLeft + c)),
-        closeTo(l54.avatarLeft - (l54.msgLeft + c), 0.5),
+        (l85.msgLeft - (l85.searchLeft + c)),
+        closeTo(l85.avatarLeft - (l85.msgLeft + c), 0.01),
       );
-
-      // Cluster scales down together smoothly after merging (p = 0.75)
-      final f75 = FloatingBubbleMotion.evaluateTopBar(0.75, fullHeight: 54.0);
-      expect(f75.clusterScale, lessThan(f54.clusterScale));
-      expect(f75.slotHeight, lessThan(54.0));
-      expect(f75.shellOpacity, greaterThan(0.0));
-      expect(f75.shellOpacity, lessThan(1.0));
+      expect(f85.shellOpacity, greaterThan(0.0));
+      expect(f85.shellOpacity, lessThan(1.0));
 
       // Fully collapsed (p = 1.0)
       final f100 = FloatingBubbleMotion.evaluateTopBar(1.0, fullHeight: 54.0);
       expect(f100.shellOpacity, 0.0);
       expect(f100.slotHeight, 0.0);
+      expect(f100.dy, lessThan(f85.dy));
     });
 
-    test('100-step frame continuity has zero reversal or dead zone', () {
+    test('100-step continuity keeps right buttons attached and moves up-left', () {
       const availW = 360.0;
       const c = 42.0;
       FloatingTopBarLayout? prevLayout;
@@ -128,36 +121,51 @@ void main() {
           mergeT: f.mergeT,
           collapseT: f.collapseT,
         );
+
+        // Right buttons remain snugly attached to search right edge every frame
+        final gap1 = l.msgLeft - (l.searchLeft + l.searchWidth);
+        final gap2 = l.avatarLeft - (l.msgLeft + c);
+        expect(gap1, inInclusiveRange(5.9, 8.1), reason: 'gap1 drifted at p=$p');
+        expect(gap2, closeTo(gap1, 0.01), reason: 'gap2 mismatched at p=$p');
+
         if (prevFrame != null && prevLayout != null) {
-          // Search left never jumps backwards across entire collapse
           expect(
             l.searchLeft,
-            greaterThanOrEqualTo(prevLayout.searchLeft - 0.01),
+            greaterThanOrEqualTo(prevLayout.searchLeft - 0.001),
             reason: 'searchLeft reversed at p=$p',
           );
-          // Search right edge shrinks monotonically until magnetic collapse
-          if (p <= 0.48) {
-            expect(
-              l.searchLeft + l.searchWidth,
-              lessThanOrEqualTo(
-                prevLayout.searchLeft + prevLayout.searchWidth + 0.01,
-              ),
-              reason: 'searchRight reversed at p=$p',
-            );
-          }
-          // Avatar glides monotonically leftward (zero double-jerk)
+          expect(
+            l.searchLeft + l.searchWidth,
+            lessThanOrEqualTo(
+              prevLayout.searchLeft + prevLayout.searchWidth + 0.001,
+            ),
+            reason: 'searchRight reversed at p=$p',
+          );
+          expect(
+            l.msgLeft,
+            lessThanOrEqualTo(prevLayout.msgLeft + 0.001),
+            reason: 'msgLeft reversed at p=$p',
+          );
           expect(
             l.avatarLeft,
-            lessThanOrEqualTo(prevLayout.avatarLeft + 0.01),
+            lessThanOrEqualTo(prevLayout.avatarLeft + 0.001),
             reason: 'avatarLeft reversed at p=$p',
           );
-          // Scale shrinks monotonically
+          expect(
+            f.dy,
+            lessThanOrEqualTo(prevFrame.dy + 0.001),
+            reason: 'dy did not move monotonically upward at p=$p',
+          );
           expect(
             f.clusterScale,
             lessThanOrEqualTo(prevFrame.clusterScale + 0.0001),
             reason: 'clusterScale bounced at p=$p',
           );
-          // No huge single-step opacity snap
+          expect(
+            (prevLayout.searchWidth - l.searchWidth).abs(),
+            lessThan(5.0),
+            reason: 'searchWidth snapped too fast at p=$p',
+          );
           expect(
             (prevFrame.shellOpacity - f.shellOpacity).abs(),
             lessThan(0.06),
@@ -188,14 +196,14 @@ void main() {
       const availW = 360.0;
       const c = 42.0;
 
-      final f54 = FloatingBubbleMotion.evaluateTopBar(0.54, fullHeight: 54.0);
+      final f85 = FloatingBubbleMotion.evaluateTopBar(0.85, fullHeight: 54.0);
       final twoBtn = FloatingBubbleMotion.layoutTopBarButtons(
         availableWidth: availW,
         circleSize: c,
         hasMsgButton: false,
-        searchShrinkT: f54.searchShrinkT,
-        mergeT: f54.mergeT,
-        collapseT: f54.collapseT,
+        searchShrinkT: f85.searchShrinkT,
+        mergeT: f85.mergeT,
+        collapseT: f85.collapseT,
       );
       final pairCenter = ((twoBtn.searchLeft) + (twoBtn.avatarLeft + c)) / 2.0;
       expect(pairCenter, closeTo(availW / 2.0, 0.5));
@@ -213,7 +221,7 @@ void main() {
     });
   });
 
-  group('SearchPage GlassAppBar regression', () {
+  group('SearchPage GlassAppBar & empty cursor regression', () {
     testWidgets('TextField stays visible and accepts input inside SimpleScaffold', (
       tester,
     ) async {
@@ -270,5 +278,211 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('bilibili'), findsOneWidget);
     });
+
+    testWidgets('Hero transition keeps empty TextField cursor visible on landing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.light(useMaterial3: true),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: Hero(
+                  tag: AppShapes.homeSearchBarHeroTag,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: GlassSurface(
+                      tier: GlassTier.standard,
+                      height: 42,
+                      width: 220,
+                      borderRadius: AppShapes.pillBorderRadius,
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const _HeroSearchProbePage(),
+                          ),
+                        ),
+                        child: const Text('搜索'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('搜索'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(tester.takeException(), isNull);
+
+      // Finish route & Hero transition and post-frame focus request
+      await tester.pumpAndSettle();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      final pageState = tester.state<_HeroSearchProbePageState>(
+        find.byType(_HeroSearchProbePage),
+      );
+      expect(pageState.focusNode.hasFocus, isTrue);
+      expect(pageState.controller.text, isEmpty);
+      expect(pageState.controller.selection.isValid, isTrue);
+      expect(pageState.controller.selection.baseOffset, 0);
+
+      final editable = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      expect(editable.renderEditable.showCursor.value, isTrue);
+    });
   });
+}
+
+class _HeroSearchProbePage extends StatefulWidget {
+  const _HeroSearchProbePage();
+
+  @override
+  State<_HeroSearchProbePage> createState() => _HeroSearchProbePageState();
+}
+
+class _HeroSearchProbePageState extends State<_HeroSearchProbePage> {
+  final focusNode = FocusNode();
+  final controller = TextEditingController();
+  Animation<double>? _routeAnimation;
+  bool _focusScheduled = false;
+  bool _didInitialFocus = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_focusScheduled) return;
+    _focusScheduled = true;
+    final route = ModalRoute.of(context);
+    final anim = route?.animation;
+    if (anim == null) {
+      _focusAfterFrame();
+      return;
+    }
+    if (!route!.offstage && anim.status == AnimationStatus.completed) {
+      _focusAfterFrame();
+      return;
+    }
+    _routeAnimation = anim;
+    anim.addStatusListener(_onStatus);
+    if (route.offstage) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _didInitialFocus) return;
+          final r = ModalRoute.of(context);
+          if (r != null &&
+              !r.offstage &&
+              anim.status == AnimationStatus.completed) {
+            _routeAnimation?.removeStatusListener(_onStatus);
+            _applySelectionAndFocus();
+          }
+        });
+      });
+    }
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed &&
+        !(ModalRoute.of(context)?.offstage ?? false)) {
+      _routeAnimation?.removeStatusListener(_onStatus);
+      _focusAfterFrame();
+    }
+  }
+
+  void _focusAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _didInitialFocus) return;
+      if (focusNode.context == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _didInitialFocus) return;
+          _applySelectionAndFocus();
+        });
+        return;
+      }
+      _applySelectionAndFocus();
+    });
+  }
+
+  void _applySelectionAndFocus() {
+    if (_didInitialFocus) return;
+    _didInitialFocus = true;
+    if (!controller.selection.isValid) {
+      controller.selection = TextSelection.collapsed(
+        offset: controller.text.length,
+      );
+    }
+    focusNode.requestFocus();
+  }
+
+  @override
+  void dispose() {
+    _routeAnimation?.removeStatusListener(_onStatus);
+    focusNode.dispose();
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: true,
+        appBar: GlassAppBar(
+          title: Hero(
+            tag: AppShapes.homeSearchBarHeroTag,
+            flightShuttleBuilder:
+                (
+                  flightContext,
+                  animation,
+                  flightDirection,
+                  fromHeroContext,
+                  toHeroContext,
+                ) => const Material(
+                  type: MaterialType.transparency,
+                  child: GlassSurface(
+                    tier: GlassTier.subtle,
+                    height: 40,
+                    padding: EdgeInsets.symmetric(horizontal: 14),
+                    alignment: AlignmentDirectional.centerStart,
+                    borderRadius: AppShapes.pillBorderRadius,
+                    child: Text('搜索'),
+                  ),
+                ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: GlassSurface(
+                tier: GlassTier.subtle,
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                alignment: Alignment.center,
+                borderRadius: AppShapes.pillBorderRadius,
+                child: TextField(
+                  autofocus: false,
+                  focusNode: focusNode,
+                  controller: controller,
+                  showCursor: true,
+                  cursorWidth: 2.0,
+                  cursorRadius: const Radius.circular(1.0),
+                  textAlignVertical: TextAlignVertical.center,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    hintText: '搜索',
+                    border: InputBorder.none,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        body: const SizedBox.expand(),
+      ),
+    );
+  }
 }

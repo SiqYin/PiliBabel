@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.13.8
+## Ændringslog: 2.6.x → 3.13.9
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -184,6 +184,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.13.6** — Fuldfører matteret glas trin 3–5: overlays, sheets, dialoger, menuer, Toasts og segmenter (`GlassAppBar`), sekundære og indstillingssider (`extendBodyBehindAppBar` + marginer) og medie-HUD (`AppBarAni` uden sløring når skjult, ensartet `QualityDowngradeBubble`, `AudioPage` med sløret baggrund og kapselindikator i `GalleryViewer`; `promptRevision = 11` bevaret).
 - **3.13.7** — Opgraderer øverste bjælke med 3-trins bevægelse (søgefelt til cirkel → centreret samling → samlet krympning, omvendt ved åbning), gør matteret glas tydeligt gennemsigtigt (lavere opacitet, kraftigere sløring, lyse kanter) og tilføjer engelsk med shavisk skrift efter behov (`en-Shaw`, ren Dart-motor + dynamisk `Noto Sans Shavian` i `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` bevaret).
 - **3.13.8** — Retter en kritisk fejl, hvor søgefeltet forsvandt på `SearchPage` (skift til højdebegrænset `GlassAppBar` med eksplicit tekststil) og omlægger topbjælkens animation til en silkeblød, kontinuerlig koreografi (540/580 ms, symmetrisk sammentrækning uden vending, uændret widget-træ + `RepaintBoundary` + vedvarende `Visibility`, øjeblikkelig bevægelse på bred skærm; `promptRevision = 11` bevaret).
+- **3.13.9** — Samler topbjælkens sammen-/udfoldning i én glidende samtidig bevægelse (`540/580 ms` med blød `easeInOutSine`: søgefeltet skrumper mens klokke og avatar følger tæt til højre og glider skråt op-venstre sammen) og retter den usynlige markør i tomt felt på `SearchPage` pga. Hero-kloning af `TextField` (statisk `flightShuttleBuilder` + forsinket fokus; `promptRevision = 11` bevaret).
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

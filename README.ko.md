@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.13.8
+## 변경 기록: 2.6.x → 3.13.9
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -184,6 +184,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.13.6** — 프로스트 글래스 3–5단계 완료: 오버레이(`GlassAppBar`, 강도 연동 다이얼로그/시트, Toast, 메뉴, 세그먼트), 설정/하위 페이지(`extendBodyBehindAppBar` 및 상단 여백), 미디어 몰입 HUD(숨김 시 블러 생략 `AppBarAni`, 통합 `QualityDowngradeBubble`, 앨범 배경 블러 `AudioPage`, 캡슐 `GalleryViewer` 표시기; `promptRevision = 11` 유지).
 - **3.13.7** — 홈 상단 바를 '검색창 원형 축소 → 3개 버튼 중앙 병합 → 함께 축소' 3단계 모션으로 개편(펼침은 정확한 역재생)하고, 프로스트 글래스를 실제로 투명하게 빛이 투과되도록 전면 조정(불투명도 대폭 완화·블러 강화·내비/Toast/메뉴/HUD 개선)했습니다. 또한 온디맨드 영어(쇼 알파벳 `en-Shaw`) 순수 Dart 변환기와 동적 로드 `Noto Sans Shavian` 글꼴(`en_shaw_pack.zip`, SHA-256 검증, 하단 삭제 관리)을 추가했습니다(`promptRevision = 11` 유지).
 - **3.13.8** — 검색 화면 `SearchPage`에서 검색창이 사라지고 입력 내용이 보이지 않던 치명적 버그를 수정(`GlassAppBar` 높이 제한 및 텍스트/힌트 스타일 명시)하고, 홈 상단 바 접기/펼치기 애니메이션을 매끄러운 연속 3단계 중첩 모션으로 전면 개편(540/580ms, 역방향 꺾임 없는 대칭 축소, 아바타 이중 튕김 제거, 불변 위젯 트리+`RepaintBoundary`+`Visibility` 유지, 와이드 화면 즉시 반응)했습니다(`promptRevision = 11` 유지).
+- **3.13.9** — 홈 상단 바 접기/펼치기를 단일 연속 동시 모션으로 통합(`540/580ms` 전체 시간 창을 활용해 검색창을 `easeInOutSine`으로 부드럽게 축소하며 오른쪽에 밀착된 알림/아바타와 함께 왼쪽 위로 대각선 이동·축소·상승, 펼침은 정확히 역동기)하고, 홈에서 `SearchPage` 진입 직후 빈 입력창에 커서가 보이지 않던 Hero `TextField` 복제 충돌 버그를 정적 `flightShuttleBuilder`와 전환 후 지연 포커스로 수정했습니다(`promptRevision = 11` 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

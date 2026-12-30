@@ -252,7 +252,7 @@ void main() {
       fullHeight: h,
     );
     expect(bottomApex.dy, lessThan(0));
-    expect(topApex.dy, greaterThan(0));
+    expect(topApex.dy, lessThan(0));
     expect(topApex.contentReveal, 0.0);
     expect(topApex.ignorePointer, isTrue);
 

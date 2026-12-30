@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.8
+## Breytingaskrá: 2.6.x → 3.13.9
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -184,6 +184,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.6** — Lýkur mattri gleráferð lotu 3–5: yfirborð, blöð, gluggar, valmyndir, Toast og hlutar (`GlassAppBar`), auka- og stillingasíður (`extendBodyBehindAppBar` + spássíur) og miðla-HUD (`AppBarAni` án þoku í felum, samræmd `QualityDowngradeBubble`, `AudioPage` með þokubakgrunni og hylkisvísir í `GalleryViewer`; `promptRevision = 11` varðveitt).
 - **3.13.7** — Uppfærir efstu stikuna í 3 þrepa hreyfingu (leit í hring → miðjuð sameining → sameiginleg minnkun, öfugt við opnun), gerir matta glerið mun gagnsærra (minni ógegnsæi, sterkari þoka, bjartar brúnir) og bætir við ensku í Shavian-letri eftir þörfum (`en-Shaw`, hrein Dart-vél + `Noto Sans Shavian` í `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` varðveitt).
 - **3.13.8** — Lagfærir alvarlega villu þar sem leitarglugginn hvarf á `SearchPage` (skipt í hæðartakmarkað `GlassAppBar` með skýrum textastíl) og endurhannar hreyfingu efstu stikunnar í mjúka samfellda kóreógrafíu (540/580 ms, samhverf minnkun án viðsnúnings, stöðugt widget-tré + `RepaintBoundary` + `Visibility`, bein hreyfing á breiðskjá; `promptRevision = 11` varðveitt).
+- **3.13.9** — Sameinar lokun/opnun efstu stikunnar í eina samfellda samhæfða hreyfingu (`540/580 ms` með mjúkri `easeInOutSine`: leit minnkar á meðan bjalla og prófílmynd fylgja þétt hægra megin og renna saman upp til vinstri) og lagar ósýnilegan bendil í tómum reit á `SearchPage` (`flightShuttleBuilder` + seinkaður fókus; `promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

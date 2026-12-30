@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.8
+## Nhật ký thay đổi: 2.6.x → 3.13.9
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -184,6 +184,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.6** — Hoàn tất kính mờ Đợt 3–5: lớp phủ, bảng, hộp thoại, menu, Toast và nút phân đoạn (`GlassAppBar`), trang phụ và cài đặt (`extendBodyBehindAppBar` + khoảng đệm trên) và HUD đa phương tiện (`AppBarAni` bỏ làm mờ khi ẩn, `QualityDowngradeBubble` thống nhất, `AudioPage` nền mờ và chỉ báo viên thuốc `GalleryViewer`; `promptRevision = 11` giữ nguyên).
 - **3.13.7** — Nâng cấp thanh trên trang chủ thành hoạt ảnh 3 giai đoạn (ô tìm kiếm thu thành nút tròn → hợp nhất giữa → cùng thu nhỏ, ngược lại khi mở), làm kính mờ trong suốt rõ rệt để thấy màu bên dưới, và thêm tiếng Anh chữ Shavian tải theo yêu cầu (`en-Shaw`, bộ chuyển đổi Dart thuần + phông `Noto Sans Shavian` trong `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` giữ nguyên).
 - **3.13.8** — Sửa lỗi nghiêm trọng khiến ô tìm kiếm biến mất trên `SearchPage` (chuyển sang `GlassAppBar` giới hạn chiều cao với kiểu chữ rõ ràng), và thiết kế lại hoàn toàn hoạt ảnh thanh trên trang chủ cho mượt mà liên tục (540/580ms, thu gọn đối xứng không giật ngược, cây widget bất biến + `RepaintBoundary` + `Visibility` cố định, chuyển động ngay trên màn rộng; `promptRevision = 11` giữ nguyên).
+- **3.13.9** — Hợp nhất thu gọn/mở rộng thanh trên trang chủ thành một chuyển động liên tục đồng thời (`540/580ms` với `easeInOutSine` mượt mà: ô tìm kiếm thu nhỏ trong khi chuông và avatar bám sát cạnh phải cùng trượt chéo lên-trái) và sửa lỗi mất con trỏ khi ô trống trên `SearchPage` do Hero nhân bản `TextField` (`flightShuttleBuilder` tĩnh + lấy tiêu điểm sau chuyển cảnh; `promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

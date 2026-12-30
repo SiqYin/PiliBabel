@@ -1,20 +1,19 @@
-### PiliBabel v3.13.8
+### PiliBabel v3.13.9
 
-Fixes a **critical regression where the search box vanished and typed input became invisible on `SearchPage`**, and **completely overhauls the home top bar collapse/expand animation** for silky-smooth, C¹/C²-continuous motion across portrait and wide-screen layouts.
+Unifies the home top bar collapse/expand into **one single smooth, simultaneous motion** (using the full `540/580ms` window so the search pill shrinks softly while notification and avatar stay snugly attached to its right edge and glide diagonally up-left together), and fixes the **invisible empty-input cursor bug on `SearchPage`** after Hero navigation from Home.
 
 #### What's New
-- **P0 Fix — `SearchPage` Search Box Disappearance (`glass_surface.dart`, `search/view.dart`)**:
-  - Root cause: `SearchPage` was the only remaining screen using a raw `AppBar(flexibleSpace: GlassSurface(child: const SizedBox.expand()))` inside `SimpleScaffold(extendBodyBehindAppBar: true)`, whose unbounded `maxHeight` layout caused the entire `AppBar` and its `TextField` to collapse and disappear.
-  - Adds an optional `shape` parameter to `GlassAppBar` (forwarded only outside expressive mode) and migrates `SearchPage._buildAppBar` to `GlassAppBar` so the app bar stays bounded by `ConstrainedBox(maxHeight: preferredSize.height + topPadding)`.
-  - Explicitly sets `style` (`onSurface`, `fontSize: 15`), `hintStyle` (`outline`), and `contentPadding: EdgeInsets.zero` on the search `TextField` for crisp vertical centering and legibility over frosted glass.
-- **Complete Home Top Bar Animation Overhaul (`floating_bubble_motion.dart`, `home/view.dart`)**:
-  - Dedicated smoother top-bar durations (`540ms` collapse / `580ms` expand; reduced `260ms` / `280ms`), leaving bottom-bubble durations unchanged.
-  - Rewrites `evaluateTopBar(...)` as an overlapping C¹/C²-continuous 3-stage curve: placeholder fade (`0.00 → 0.18`), search pill shrink (`0.00 → 0.34`, `easeInOutCubicEmphasized`), center merge (`0.16 → 0.54`, `easeInOutCubic`), magnetic scale-down `collapseT` (`0.48 → 1.00`, zero-derivative start eliminating avatar double-jerk), gentle anticipation (`+2.5px`) transitioning smoothly into `-38px` lift, and smooth fade tail (`0.64 → 1.00`).
-  - Upgrades `layoutTopBarButtons(..., collapseT)` to shrink the search pill **symmetrically inward** around its center with `mergedGap = 8.0` matching `spreadGap` (zero direction reversal, magnetically tightening to `5.0` during collapse).
-  - Adds `FloatingBubbleMotion.evaluateWideTopBar(...)` so wide-screen / landscape circular buttons glide smoothly right from `p = 0.0` with no frozen dead zone.
-  - Eliminates per-frame jank: pre-builds `RepaintBoundary`-wrapped static subtrees outside `AnimatedBuilder`, keeps `_buildMorphingSearchPill` on a 100% invariant `ClipRRect` + `Stack` widget tree (no conditional text unmount), and replaces conditional top-bar unmounting with `Visibility(maintainState: true, maintainAnimation: true)`.
+- **Unified Simultaneous Home Top Bar Motion (`floating_bubble_motion.dart`, `home/view.dart`)**:
+  - Preserves total durations (`540ms` collapse / `580ms` expand; reduced `260ms` / `280ms`), merging the previous sequential "shrink first, then lift" phases into **one continuous synchronized motion** with silky `Curves.easeInOutSine` easing (replacing the snappy `easeInOutCubicEmphasized`).
+  - Placeholder fades softly over `0.00 → 0.30`; `searchShrinkT` and `mergeT` stay locked together over `0.00 → 0.85`; `clusterScale` (`1.0 → 0.56`) and upward lift `dy` (`0 → -34px`, reduced `-20px`) begin immediately from frame 0 with `Transform.scale(alignment: Alignment.topCenter)` tracking `slotHeight`.
+  - Rewrites `layoutTopBarButtons(...)` so notification and avatar remain **snugly attached to the search pill's right edge** (`8.0 → 6.0` px) on every frame while the unified group centers smoothly — producing a fluid diagonal up-left collapse (exact synchronized reverse on expand; RTL & logged-out 2-button symmetric centering preserved).
+  - Tunes wide-screen `evaluateWideTopBar(...)` fade window to `0.40 → 1.00` for consistent visual rhythm.
+- **`SearchPage` Empty-Input Invisible Cursor Fix (`search/view.dart`)**:
+  - Root cause: `TextField(autofocus: true)` sat directly inside a `Hero` without a `flightShuttleBuilder`. During transition, Flutter mounted a shuttle copy sharing the same `FocusNode`/`TextEditingController`, then disposed the shuttle on landing — killing the IME connection and cursor blink timer until a character was typed.
+  - Adds a lightweight static `Hero.flightShuttleBuilder` (pure non-interactive glass pill, never cloning `TextField`).
+  - Defers focus until `ModalRoute.of(context)?.animation` completes (via `addPostFrameCallback`), validating `controller.selection` before calling `requestFocus()`, and sets explicit `showCursor: true`, `cursorColor`, `cursorWidth: 2.0`, `cursorRadius`, `textAlignVertical: TextAlignVertical.center`, plus an `onTap` selection guard.
 - **Tests**:
-  - Updates `topbar_morph_and_glass_test.dart` with 100-step frame-continuity anti-snap assertions and a `SearchPage` `GlassAppBar` + `SimpleScaffold` + `TextField` regression widget test.
+  - Updates `topbar_morph_and_glass_test.dart` (100-step diagonal attachment & smoothness assertions + `Hero → SearchPage` empty-cursor regression test) and `phone_landscape_and_translation_test.dart`.
 
 #### Upgrade & Verification Notes
 - **Translation cache preserved**: `promptRevision` remains `11`; existing caches carry over untouched.

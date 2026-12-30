@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.8
+## Senarai perubahan: 2.6.x → 3.13.9
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -184,6 +184,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.6** — Melengkapkan kaca kabur Fasa 3–5: lapisan tindanan, helaian, dialog, menu, Toast dan segmen (`GlassAppBar`), halaman sekunder dan tetapan (`extendBodyBehindAppBar` + jarak atas) serta HUD media (`AppBarAni` tanpa kabur apabila disembunyikan, `QualityDowngradeBubble` seragam, `AudioPage` latar kabur dan penunjuk kapsul `GalleryViewer`; `promptRevision = 11` dikekalkan).
 - **3.13.7** — Menaik taraf bar atas utama kepada animasi 3 peringkat (carian mengecil jadi bulatan → bergabung di tengah → mengecil bersama, terbalik bila dibuka), menjadikan kaca kabur jelas lut sinar, dan menambah bahasa Inggeris tulisan Shavian atas permintaan (`en-Shaw`, enjin Dart tulen + fon `Noto Sans Shavian` dalam `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` dikekalkan).
 - **3.13.8** — Memperbaiki pepijat kritikal kotak carian hilang di `SearchPage` (beralih ke `GlassAppBar` berhad tinggi dengan gaya teks jelas), dan merombak sepenuhnya animasi bar atas utama kepada pergerakan licin berterusan (540/580ms, pengecutan simetri tanpa undur, pokok widget kekal + `RepaintBoundary` + `Visibility`, gerak segera pada skrin lebar; `promptRevision = 11` dikekalkan).
+- **3.13.9** — Menyatukan pengecutan/pengembangan bar atas utama menjadi satu pergerakan serentak yang licin (`540/580ms` dengan `easeInOutSine` lembut: bar carian mengecil sambil loceng dan avatar rapat di sisi kanannya lalu meluncur serong ke kiri atas bersama) dan membaiki pepijat kursor ghaib pada kotak kosong `SearchPage` akibat klon Hero `TextField` (`flightShuttleBuilder` statik + fokus tertunda; `promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

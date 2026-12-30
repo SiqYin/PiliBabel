@@ -221,12 +221,12 @@ abstract final class FloatingBubbleMotion {
     );
   }
 
-  /// 與底部懸浮氣泡相呼應的頂部搜尋欄＋通知＋頭像三段式重疊編舞曲線（C¹/C² 連續無突變）：
-  /// - 收合（`0.0 → 1.0`）：
-  ///   1. `0.00 → 0.34`：左側搜尋欄對稱向內收縮成純圓放大鏡按鈕，提示文字於 `0.00 → 0.18` 淡出滑收；
-  ///   2. `0.16 → 0.54`：三枚圓形按鈕以柔和緩動滑向水平中軸線，中間按鈕（消息鈴鐺）嚴格置中；
-  ///   3. `0.48 → 1.00`：三枚按鈕微微磁吸內聚、一併縮小並沿拋物線上提淡出，佔位高度同步收合。
-  /// - 展開（`1.0 → 0.0`）：以完全相同的純函數反向驅動——三枚按鈕先一起放大，再對稱展開搜尋欄並把右側兩鈕平推回兩端。
+  /// 與底部懸浮氣泡相呼應的頂部搜尋欄＋通知＋頭像單一連貫同步收展曲線：
+  /// - 收合（`0.0 → 1.0`，總時長不變 `540ms`／減弱 `260ms`）：
+  ///   搜尋欄對稱圓滑縮成圓形放大鏡按鈕（`0.00 → 0.85`，`easeInOutSine`），
+  ///   **同時**通知鈴鐺與頭像緊貼搜尋欄右側一同向左上斜滑收攏、整體等比縮小並上提淡出；
+  ///   提示文字於 `0.00 → 0.30` 柔和淡出。
+  /// - 展開（`1.0 → 0.0`，`580ms`／減弱 `280ms`）：以完全相同的純函數同步反向展開。
   static FloatingTopBarFrame evaluateTopBar(
     double progress, {
     required double fullHeight,
@@ -248,45 +248,33 @@ abstract final class FloatingBubbleMotion {
       );
     }
 
-    // 階段 1：文字優雅淡出後，搜尋欄對稱收縮成純圓形按鈕（零反向折返）。
-    final rawText = (p / 0.18).clamp(0.0, 1.0);
-    final contentReveal = p >= 0.18
+    // 提示文字於前 30% 柔和淡出，避免搜尋欄收窄時擠壓裁切。
+    final rawText = (p / 0.30).clamp(0.0, 1.0);
+    final contentReveal = p >= 0.30
         ? 0.0
-        : (1.0 - Curves.easeInOutCubic.transform(rawText)).clamp(0.0, 1.0);
-    final rawShrink = (p / 0.34).clamp(0.0, 1.0);
-    final searchShrinkT = Curves.easeInOutCubicEmphasized
+        : (1.0 - Curves.easeInOutSine.transform(rawText)).clamp(0.0, 1.0);
+
+    // 統一單一動作：搜尋欄收縮與兩側按鈕靠攏完全鎖定，吃滿 85% 時間窗口，Curves.easeInOutSine 圓滑無猛衝。
+    final rawShrink = (p / 0.85).clamp(0.0, 1.0);
+    final searchShrinkT = Curves.easeInOutSine
         .transform(rawShrink)
         .clamp(0.0, 1.0);
+    final mergeT = searchShrinkT;
 
-    // 階段 2：三枚圓形按鈕柔和重疊滑向中軸線（中間按鈕嚴格居中）。
-    final rawMerge = ((p - 0.16) / 0.38).clamp(0.0, 1.0);
-    final mergeT = Curves.easeInOutCubic.transform(rawMerge).clamp(0.0, 1.0);
+    // 同步等比縮小並立刻平滑上提，與右兩鈕左移合成連貫的左上斜向收合弧線。
+    final collapseT = Curves.easeInOutSine.transform(p).clamp(0.0, 1.0);
+    final clusterScale = ui.lerpDouble(1.0, 0.56, collapseT)!;
+    final liftDistance = reduced ? 20.0 : 34.0;
+    final dy = -liftDistance * collapseT;
 
-    // 階段 3：合併完成後零斜率平滑銜接縮小與上提，避免頭像雙次頓挫。
-    final rawCollapse = ((p - 0.48) / 0.52).clamp(0.0, 1.0);
-    final collapseT = Curves.easeInOutCubic
-        .transform(rawCollapse)
-        .clamp(0.0, 1.0);
-    final clusterScale = ui.lerpDouble(1.0, 0.46, collapseT)!;
-
-    final apexDrop = reduced ? 1.5 : 2.5;
-    final liftDistance = reduced ? 24.0 : 38.0;
-    final double dy;
-    if (p <= 0.46) {
-      dy = apexDrop * math.sin((p / 0.46) * math.pi);
-    } else {
-      final v = (p - 0.46) / 0.54;
-      dy = -liftDistance * Curves.easeInOutQuad.transform(v);
-    }
-
-    final slotT = ((p - 0.46) / 0.50).clamp(0.0, 1.0);
+    final slotT = ((p - 0.06) / 0.90).clamp(0.0, 1.0);
     final slotHeight = ui.lerpDouble(
       fullHeight,
       0.0,
-      Curves.easeInOutCubic.transform(slotT),
+      Curves.easeInOutSine.transform(slotT),
     )!;
 
-    final fadeT = ((p - 0.64) / 0.36).clamp(0.0, 1.0);
+    final fadeT = ((p - 0.52) / 0.48).clamp(0.0, 1.0);
     final shellOpacity = p >= 1.0
         ? 0.0
         : (1.0 - Curves.easeInOutQuad.transform(fadeT)).clamp(0.0, 1.0);
@@ -328,12 +316,12 @@ abstract final class FloatingBubbleMotion {
       );
     }
 
-    final collapseT = Curves.easeInOutCubic.transform(p).clamp(0.0, 1.0);
+    final collapseT = Curves.easeInOutSine.transform(p).clamp(0.0, 1.0);
     final scale = ui.lerpDouble(1.0, 0.52, collapseT)!;
     final liftDistance = reduced ? 16.0 : 26.0;
     final dy = -liftDistance * collapseT;
     final slotHeight = ui.lerpDouble(fullHeight, 0.0, collapseT)!;
-    final fadeT = ((p - 0.25) / 0.75).clamp(0.0, 1.0);
+    final fadeT = ((p - 0.40) / 0.60).clamp(0.0, 1.0);
     final shellOpacity = p >= 1.0
         ? 0.0
         : (1.0 - Curves.easeInOutQuad.transform(fadeT)).clamp(0.0, 1.0);
@@ -354,8 +342,8 @@ abstract final class FloatingBubbleMotion {
 
   /// 計算豎屏頂欄三枚元素在任意動畫幀下的精準水平座標（支援 RTL 鏡像）。
   ///
-  /// 搜尋欄採**中心錨定對稱向內收縮**並平滑滑向合併位置，徹底消除先向左縮再折返向右的尖點；
-  /// 尾段隨 [collapseT] 將左右兩鈕微幅磁吸向中軸按鈕靠攏。
+  /// 通知鈴鐺與頭像每一幀都**緊貼搜尋欄右緣**（間距由 `spreadGap` 平滑微收至 `6.0`），
+  /// 隨搜尋欄收窄整體自動水平置中，搭配上提形成流暢的左上斜向同步收合。
   static FloatingTopBarLayout layoutTopBarButtons({
     required double availableWidth,
     required double circleSize,
@@ -368,8 +356,7 @@ abstract final class FloatingBubbleMotion {
     double mergedGap = 8.0,
   }) {
     final sT = searchShrinkT.clamp(0.0, 1.0);
-    final mT = mergeT.clamp(0.0, 1.0);
-    final cT = collapseT.clamp(0.0, 1.0);
+    final gap = ui.lerpDouble(spreadGap, 6.0, sT)!;
 
     final avatarRestLeft = (availableWidth - circleSize).clamp(
       0.0,
@@ -382,40 +369,24 @@ abstract final class FloatingBubbleMotion {
         ? (msgRestLeft - spreadGap).clamp(circleSize, double.infinity)
         : (avatarRestLeft - spreadGap).clamp(circleSize, double.infinity);
 
-    final effectiveMergedGap = ui.lerpDouble(mergedGap, 5.0, cT)!;
     final searchWidth = ui.lerpDouble(fullSearchWidth, circleSize, sT)!;
-
-    final double searchMergedLeft;
-    final double msgMergedLeft;
-    final double avatarMergedLeft;
-    if (hasMsgButton) {
-      msgMergedLeft = (availableWidth - circleSize) / 2.0;
-      searchMergedLeft = msgMergedLeft - effectiveMergedGap - circleSize;
-      avatarMergedLeft = msgMergedLeft + circleSize + effectiveMergedGap;
-    } else {
-      final centerX = availableWidth / 2.0;
-      searchMergedLeft = centerX - effectiveMergedGap / 2.0 - circleSize;
-      msgMergedLeft = centerX - circleSize / 2.0;
-      avatarMergedLeft = centerX + effectiveMergedGap / 2.0;
-    }
-
-    final searchRestCenter = fullSearchWidth / 2.0;
-    final searchMergedCenter = searchMergedLeft + circleSize / 2.0;
-    final searchCenter = ui.lerpDouble(
-      searchRestCenter,
-      searchMergedCenter,
-      mT,
-    )!;
+    final rightButtonsSpan = hasMsgButton
+        ? 2.0 * (circleSize + gap)
+        : (circleSize + gap);
+    final groupWidth = searchWidth + rightButtonsSpan;
     final maxSearchLeft = (availableWidth - searchWidth).clamp(
       0.0,
       double.infinity,
     );
-    var searchLeft = (searchCenter - searchWidth / 2.0).clamp(
+
+    var searchLeft = ((availableWidth - groupWidth) / 2.0).clamp(
       0.0,
       maxSearchLeft,
     );
-    var msgLeft = ui.lerpDouble(msgRestLeft, msgMergedLeft, mT)!;
-    var avatarLeft = ui.lerpDouble(avatarRestLeft, avatarMergedLeft, mT)!;
+    var msgLeft = searchLeft + searchWidth + gap;
+    var avatarLeft = hasMsgButton
+        ? (msgLeft + circleSize + gap)
+        : (searchLeft + searchWidth + gap);
 
     if (isRtl) {
       searchLeft = availableWidth - searchLeft - searchWidth;

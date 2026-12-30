@@ -35,6 +35,9 @@ class _SearchPageState extends State<SearchPage> {
   late EdgeInsets padding;
 
   late final bool _useSearchHero;
+  Animation<double>? _routeAnimation;
+  bool _focusScheduled = false;
+  bool _didInitialFocus = false;
 
   @override
   void initState() {
@@ -50,6 +53,82 @@ class _SearchPageState extends State<SearchPage> {
     theme = Theme.of(context);
     padding = MediaQuery.viewPaddingOf(context);
     isPortrait = MediaQuery.sizeOf(context).isPortrait;
+    _scheduleInitialFocusIfNeeded();
+  }
+
+  void _scheduleInitialFocusIfNeeded() {
+    if (_focusScheduled) return;
+    _focusScheduled = true;
+    if (!_useSearchHero ||
+        AppDesignConfig.effectiveMotion(context) == AppMotionLevel.off) {
+      return;
+    }
+    final route = ModalRoute.of(context);
+    final anim = route?.animation;
+    if (anim == null) {
+      _focusSearchFieldAfterFrame();
+      return;
+    }
+    if (!route!.offstage && anim.status == AnimationStatus.completed) {
+      _focusSearchFieldAfterFrame();
+      return;
+    }
+    // 即使首幀處於 offstage=true 也立刻掛上監聽：_ModalScopeStatus 不因 offstage 重建，
+    // 但 route.animation (_animationProxy) 在 offstage 解除後會切換至真實轉場並在完成時觸發 completed。
+    _routeAnimation = anim;
+    anim.addStatusListener(_onRouteAnimationStatus);
+    if (route.offstage) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _didInitialFocus) return;
+          final r = ModalRoute.of(context);
+          if (r != null &&
+              !r.offstage &&
+              anim.status == AnimationStatus.completed) {
+            _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+            _applyValidSelectionAndFocus();
+          }
+        });
+      });
+    }
+  }
+
+  void _onRouteAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed &&
+        !(ModalRoute.of(context)?.offstage ?? false)) {
+      _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+      _focusSearchFieldAfterFrame();
+    }
+  }
+
+  void _focusSearchFieldAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _didInitialFocus) return;
+      if (_searchController.searchFocusNode.context == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _didInitialFocus) return;
+          _applyValidSelectionAndFocus();
+        });
+        return;
+      }
+      _applyValidSelectionAndFocus();
+    });
+  }
+
+  void _applyValidSelectionAndFocus() {
+    if (_didInitialFocus) return;
+    _didInitialFocus = true;
+    final ctrl = _searchController.controller;
+    if (!ctrl.selection.isValid) {
+      ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
+    }
+    _searchController.searchFocusNode.requestFocus();
+  }
+
+  @override
+  void dispose() {
+    _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+    super.dispose();
   }
 
   @override
@@ -101,12 +180,26 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Widget _buildSearchField() {
+    final useHero =
+        _useSearchHero &&
+        AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off;
     final field = TextField(
-      autofocus: true,
+      autofocus: !useHero,
       focusNode: _searchController.searchFocusNode,
       controller: _searchController.controller,
       textInputAction: TextInputAction.search,
+      showCursor: true,
+      cursorColor: theme.colorScheme.primary,
+      cursorWidth: 2.0,
+      cursorRadius: const Radius.circular(1.0),
+      textAlignVertical: TextAlignVertical.center,
       style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 15),
+      onTap: () {
+        final ctrl = _searchController.controller;
+        if (!ctrl.selection.isValid) {
+          ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
+        }
+      },
       onChanged: _searchController.onChange,
       decoration: InputDecoration(
         visualDensity: .standard,
@@ -128,10 +221,35 @@ class _SearchPageState extends State<SearchPage> {
       borderRadius: AppShapes.pillBorderRadius,
       child: field,
     );
-    if (_useSearchHero &&
-        AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off) {
+    if (useHero) {
       pill = Hero(
         tag: AppShapes.homeSearchBarHeroTag,
+        flightShuttleBuilder:
+            (
+              flightContext,
+              animation,
+              flightDirection,
+              fromHeroContext,
+              toHeroContext,
+            ) => Material(
+              type: MaterialType.transparency,
+              child: GlassSurface(
+                tier: GlassTier.subtle,
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                alignment: AlignmentDirectional.centerStart,
+                borderRadius: AppShapes.pillBorderRadius,
+                child: Text(
+                  _searchController.hintText ?? uiTx('搜索'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: theme.colorScheme.outline,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ),
         child: Material(type: MaterialType.transparency, child: pill),
       );
     }

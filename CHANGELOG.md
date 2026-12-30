@@ -1,3 +1,24 @@
+## 3.13.9（2026-12-30）
+
+**將首頁頂欄收合／展開統一為單一連貫同步動作（邊收窄搜尋欄、邊與緊貼右側的通知與頭像一同向左上斜滑縮小上提，吃滿 `540/580ms` 完整時間窗口更圓滑自然），並修復由首頁點擊進入 `SearchPage` 後空輸入框首次調起虛擬鍵盤時游標不可見的 Hero 衝突 Bug（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **首頁頂欄單一連貫同步收合／展開動畫**（`floating_bubble_motion.dart`、`home/view.dart`）：
+  - 總時長維持 `540ms`（收合）／`580ms`（展開）（減弱動效 `260ms`／`280ms`），將舊版分段式的「先縮搜尋欄、再三鈕一起上抬」統一為**單一同步動作**，充分利用整個時間窗口並改用圓滑的 `Curves.easeInOutSine` 緩動（移除猛收猛展的 `easeInOutCubicEmphasized`）：
+    - 提示文字於 `0.00 → 0.30` 柔和淡出；
+    - 搜尋欄收縮 `searchShrinkT` 與合併 `mergeT` 完全鎖定於 `0.00 → 0.85` 同步圓滑完成；
+    - 整體縮放 `clusterScale`（`1.0 → 0.56`）與上提位移 `dy`（`0 → -34px`，減弱動效 `-20px`）自第 0 幀同步平滑啟動，並將豎屏 `Transform.scale` 對齊點改為 `Alignment.topCenter` 緊隨 `slotHeight` 上收。
+  - 重寫 `layoutTopBarButtons(...)`：通知鈴鐺與頭像每一幀都**緊貼搜尋欄右側**（間距由 `8.0` 平滑微收至 `6.0`），隨搜尋欄收窄自動整體水平置中，與同步上提合成為連貫流暢的左上斜向收合弧線（展開精準同步反向；完整支援 RTL 鏡像與未登入雙鈕對稱置中）。
+  - 同步微調寬螢幕 `evaluateWideTopBar(...)` 淡出起點至 `0.40 → 1.00`，使寬螢幕／橫屏與豎屏具有一致的視覺節奏。
+- **修復 `SearchPage` 空輸入框首次調起鍵盤時游標不可見**（`search/view.dart`）：
+  - 根因定位：`SearchPage._buildSearchField()` 直接將含 `FocusNode`／`TextEditingController` 的 `TextField(autofocus: true)` 包裹於無 `flightShuttleBuilder` 的 `Hero` 內，轉場期間 Flutter 會在 Overlay 複製第二個共用同一控制器與焦點節點的 `TextField`，落地銷毀 shuttle 時切斷輸入連線並停止游標計時器，導致首次點擊空輸入框調起鍵盤時游標不顯示（需輸入字元才恢復）。
+  - 新增輕量靜態 `Hero.flightShuttleBuilder`（僅繪製純毛玻璃提示膠囊，絕不複製 `TextField`／`FocusNode`／`TextEditingController`）。
+  - 啟用 Hero 轉場時關閉 `autofocus`，改於路由動畫 `AnimationStatus.completed` 後經 `addPostFrameCallback` 校驗有效 `TextSelection`（無效則重置為 `collapsed(offset: text.length)`）再請求焦點。
+  - 顯式設定 `showCursor: true`、`cursorColor`、`cursorWidth: 2.0`、`cursorRadius: Radius.circular(1.0)`、`textAlignVertical: TextAlignVertical.center` 與點擊 `onTap` 選區自癒保護。
+- **測試與驗證**（`topbar_morph_and_glass_test.dart`、`phone_landscape_and_translation_test.dart`）：
+  - 擴充 100 步逐幀連續性斷言：每一幀驗證 `msgLeft - (searchLeft + searchWidth)` 緊貼 `[5.9, 8.1]`、`avatarLeft - (msgLeft + c)` 與之對稱、`searchLeft` 單調遞增、`searchRight`／`msgLeft`／`avatarLeft`／`dy`／`clusterScale` 全數單調向左上收攏且單步寬度變化 `< 5.0px`。
+  - 新增 `Hero transition keeps empty TextField cursor visible on landing` 元件回歸測試，驗證轉場結束後空輸入狀態下 `hasFocus == true`、`selection.isValid == true` 且游標 `showCursor.value == true`。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.8（2026-12-30）
 
 **緊急修復搜尋頁 `SearchPage` 搜尋框消失、輸入內容不可見的嚴重問題，並徹底重構首頁頂欄收合／展開動畫（豎屏三段重疊編舞＋寬螢幕即時收合），實現絲滑連續、零折返、零卡頓的高級動效質感（保留既有翻譯快取，`promptRevision = 11`）。**

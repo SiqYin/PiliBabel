@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.8
+## Catatan perubahan: 2.6.x → 3.13.9
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -184,6 +184,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.6** — Menyelesaikan kaca buram Batch 3–5: overlay, sheet, dialog, menu, Toast, dan segmen (`GlassAppBar`), halaman sekunder dan pengaturan (`extendBodyBehindAppBar` + jarak atas), serta HUD media (`AppBarAni` tanpa blur saat tersembunyi, `QualityDowngradeBubble` terpadu, `AudioPage` latar buram, dan indikator kapsul `GalleryViewer`; `promptRevision = 11` dipertahankan).
 - **3.13.7** — Memperbarui bilah atas beranda menjadi animasi 3 tahap (pencarian mengecil jadi lingkaran → bergabung di tengah → mengecil bersama, kebalikan saat dibuka), membuat kaca buram jauh lebih tembus cahaya, dan menambahkan Inggris aksara Shavian sesuai permintaan (`en-Shaw`, mesin Dart murni + font `Noto Sans Shavian` di `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` dipertahankan).
 - **3.13.8** — Memperbaiki bug kritis kotak pencarian menghilang di `SearchPage` (beralih ke `GlassAppBar` berbatas tinggi dengan gaya teks eksplisit), dan merombak total animasi bilah atas beranda menjadi koreografi halus berkelanjutan (540/580ms, penyusutan simetris tanpa pantulan balik, pohon widget stabil + `RepaintBoundary` + `Visibility` tetap, gerak instan di layar lebar; `promptRevision = 11` dipertahankan).
+- **3.13.9** — Menyatukan ciut/kembang bilah atas beranda menjadi satu gerakan kontinu serentak (`540/580ms` dengan `easeInOutSine` halus: bilah pencarian mengecil sementara lonceng dan avatar menempel di sisi kanannya lalu meluncur serong ke kiri atas bersama) dan memperbaiki bug kursor tak terlihat di kolom kosong `SearchPage` akibat kloning Hero `TextField` (`flightShuttleBuilder` statis + fokus tertunda; `promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

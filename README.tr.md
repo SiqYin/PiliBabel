@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.8
+## Değişiklik günlüğü: 2.6.x → 3.13.9
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -184,6 +184,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.6** — Buzlu cam Aşama 3–5 tamamlandı: kaplamalar, paneller, iletişim kutuları, menüler, Toast ve segmentler (`GlassAppBar`), ikincil ve ayar sayfaları (`extendBodyBehindAppBar` + boşluklar) ve medya HUD (`AppBarAni` gizliyken sıfır bulanıklık, birleşik `QualityDowngradeBubble`, bulanık arka planlı `AudioPage` ve kapsül `GalleryViewer` göstergesi; `promptRevision = 11` korundu).
 - **3.13.7** — Üst çubuğu 3 aşamalı harekete dönüştürür (arama çubuğu daireye küçülür → ortada birleşir → birlikte küçülür, açılırken tam tersi), buzlu camı belirgin biçimde yarı saydam yapar (daha düşük opaklık, daha güçlü bulanıklık, parlak kenarlar) ve isteğe bağlı İngilizce (Shavian alfabesi, `en-Shaw`, saf Dart motoru + dinamik `Noto Sans Shavian` yazı tipi, `en_shaw_pack.zip`, SHA-256) ekler (`promptRevision = 11` korundu).
 - **3.13.8** — `SearchPage` sayfasında arama kutusunun kaybolduğu kritik hatayı düzeltir (yükseklik sınırlı `GlassAppBar` ve açık metin stili) ve ana sayfa üst çubuk animasyonunu tamamen yenileyerek akıcı, kesintisiz bir koreografiye dönüştürür (540/580 ms, ters dönüşsüz simetrik küçülme, sabit widget ağacı + `RepaintBoundary` + kalıcı `Visibility`, geniş ekranda anında tepki; `promptRevision = 11` korundu).
+- **3.13.9** — Ana sayfa üst çubuk açma/kapatma hareketini tek bir akıcı eşzamanlı harekete birleştirir (`540/580 ms`, yumuşak `easeInOutSine`: arama çubuğu küçülürken zil ve avatar sağ kenarına bitişik kalarak birlikte sol üste kayar) ve `SearchPage` sayfasındaki boş alanda görünmeyen imleç hatasını (Hero `TextField` kopyalama çakışması) statik `flightShuttleBuilder` ve gecikmeli odak ile düzeltir (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 
