@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.10
+## Tarihin canje-canje: 2.6.x → 3.13.11
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -186,6 +186,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.8** — An gyara babbar matsalar ɓacewar akwatin bincike a `SearchPage` (`GlassAppBar` mai iyakataccen tsayi da bayyanannen salon rubutu), kuma an sake tsara motsin sandar saman shafin gida ya zama mai santsi sosai (540/580ms, daidaitaccen ƙanƙancewa ba tare da dawowa baya ba, `RepaintBoundary` + `Visibility` mai ɗorewa, motsi nan take a babban allo; `promptRevision = 11` an kiyaye).
 - **3.13.9** — An haɗe rufe/buɗe sandar saman shafin gida zuwa motsi ɗaya mai santsi lokaci guda (`540/580ms` da `easeInOutSine`: sandar bincike tana raguwa yayin da kararrawa da hoto ke manne a damanta suna zamewa sama-hagu tare) kuma an gyara ɓacewar siginan rubutu a akwati fanko na `SearchPage` (`flightShuttleBuilder` + jinkirta mai da hankali; `promptRevision = 11` an kiyaye).
 - **3.13.10** — An cire zoben gilashi fari a wajen hoton mai amfani don ya yi daidai da maɓallin sanarwa (`42×42` / `38×38` / `36×36`), kuma an hanzarta motsin sandar sama (`280/300ms`, ragewa `150/165ms`) don duka biyun su ƙare kafin kumfar ƙasa (`360/390ms`; `promptRevision = 11` an kiyaye).
+- **3.13.11** — An ƙara lanƙwan nauyi na parabola ga sandar sama a duk dandamali da juyawa (`280/300ms`), an ɗaga gilashin hazo zuwa ƙarni na 3 mai haske sosai (`0.10–0.22`), kuma an tabbatar da daidaiton girman hoto da maɓallin sanarwa (`42/38/36`; `promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

@@ -43,8 +43,8 @@ class AppBarAni extends StatelessWidget {
     begin: Alignment.bottomCenter,
     end: Alignment.topCenter,
     colors: <Color>[
-      Color(0x14000000),
-      Color(0x46000000),
+      Color(0x0A000000),
+      Color(0x2C000000),
     ],
   );
 
@@ -71,8 +71,8 @@ class AppBarAni extends StatelessWidget {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: <Color>[
-      Color(0x14000000),
-      Color(0x46000000),
+      Color(0x0A000000),
+      Color(0x2C000000),
     ],
   );
 

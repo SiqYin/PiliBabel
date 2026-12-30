@@ -23,7 +23,7 @@ class CustomToast extends StatelessWidget {
         borderRadius: AppShapes.pillBorderRadius,
         overrideColor: colorScheme.primaryContainer.withValues(
           alpha: useBlur
-              ? (toastOpacity * 0.44).clamp(0.28, 0.52)
+              ? (toastOpacity * 0.24).clamp(0.14, 0.30)
               : (toastOpacity * 0.90).clamp(0.45, 0.96),
         ),
         showShadow: true,

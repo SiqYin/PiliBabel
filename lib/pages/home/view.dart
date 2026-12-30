@@ -246,7 +246,7 @@ class _HomePageState extends CommonPageState<HomePage>
                 offset: Offset(0, frame.dy),
                 child: Transform.scale(
                   scale: frame.scale,
-                  alignment: Alignment.center,
+                  alignment: Alignment.topCenter,
                   child: Opacity(
                     opacity: frame.shellOpacity,
                     child: cachedLeftButtons,

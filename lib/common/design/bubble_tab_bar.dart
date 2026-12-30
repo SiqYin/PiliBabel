@@ -121,7 +121,9 @@ class BubbleTabBar extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
           indicator: BoxDecoration(
-            color: colorScheme.primary,
+            color: (useGlass && AppDesignConfig.useBlur(context))
+                ? colorScheme.primary.withValues(alpha: isDark ? 0.78 : 0.84)
+                : colorScheme.primary,
             borderRadius: AppShapes.pillBorderRadius,
             boxShadow: level == AppMotionLevel.off
                 ? null

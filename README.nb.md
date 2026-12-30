@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.10
+## Endringslogg: 2.6.x → 3.13.11
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -186,6 +186,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.13.8** — Retter en kritisk feil der søkefeltet forsvant på `SearchPage` (bytte til høydebegrenset `GlassAppBar` med eksplisitt tekststil) og fornyer topplinjens animasjon til en silkemyk, kontinuerlig koreografi (540/580 ms, symmetrisk krymping uten vending, uendret widgettre + `RepaintBoundary` + varig `Visibility`, umiddelbar bevegelse på bred skjerm; `promptRevision = 11` bevart).
 - **3.13.9** — Samler topplinjens inn-/utfelling i én jevn samtidig bevegelse (`540/580 ms` med myk `easeInOutSine`: søkefeltet krymper mens bjelle og avatar følger tett inntil høyre og glir diagonalt opp-venstre sammen) og fikser usynlig markør i tomt felt på `SearchPage` pga. Hero-kloning av `TextField` (statisk `flightShuttleBuilder` + utsatt fokus; `promptRevision = 11` bevart).
 - **3.13.10** — Fjerner den hvite glassringen rundt innlogget avatar slik at den har nøyaktig samme flate som varslingsknappen (`42×42` / `38×38` / `36×36`), og øker farten på topplinjen (`280/300 ms`, redusert `150/165 ms`) slik at inn- og utfelling fullføres før den nedre boblen (`360/390 ms`; `promptRevision = 11` bevart).
+- **3.13.11** — Legger til den asymmetriske paraboliske tyngdekraftkurven i topplinjen på alle plattformer og retninger (`280/300 ms`), oppgraderer frostet glass til ultragjennomsiktig krystallglass gen 3 (`0.10–0.22`) og bekrefter like diametre for avatar og varsel (`42/38/36`; `promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

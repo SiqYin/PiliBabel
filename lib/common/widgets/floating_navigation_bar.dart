@@ -267,7 +267,7 @@ class FloatingNavigationBar extends StatelessWidget {
                 navigationBarTheme.indicatorColor ??
                 colorScheme.secondaryContainer;
             final activeIndicatorColor = useBlur
-                ? rawIndicatorColor.withValues(alpha: isDark ? 0.62 : 0.72)
+                ? rawIndicatorColor.withValues(alpha: isDark ? 0.42 : 0.48)
                 : rawIndicatorColor;
 
             final indicatorPad = isPhoneLandscape

@@ -84,27 +84,27 @@ class GlassStyle {
           };
 
     final baseAlpha = switch ((tier, isDark, isOled)) {
-      (GlassTier.subtle, false, _) => 0.24,
-      (GlassTier.subtle, true, true) => 0.30,
-      (GlassTier.subtle, true, false) => 0.22,
-      (GlassTier.standard, false, _) => 0.32,
-      (GlassTier.standard, true, true) => 0.36,
-      (GlassTier.standard, true, false) => 0.28,
-      (GlassTier.elevated, false, _) => 0.38,
-      (GlassTier.elevated, true, true) => 0.42,
-      (GlassTier.elevated, true, false) => 0.34,
+      (GlassTier.subtle, false, _) => 0.11,
+      (GlassTier.subtle, true, true) => 0.15,
+      (GlassTier.subtle, true, false) => 0.10,
+      (GlassTier.standard, false, _) => 0.15,
+      (GlassTier.standard, true, true) => 0.18,
+      (GlassTier.standard, true, false) => 0.13,
+      (GlassTier.elevated, false, _) => 0.19,
+      (GlassTier.elevated, true, true) => 0.22,
+      (GlassTier.elevated, true, false) => 0.16,
     };
     final intensityAlphaScale = switch (intensity) {
-      AppGlassIntensity.subtle => 1.12,
+      AppGlassIntensity.subtle => 1.15,
       AppGlassIntensity.standard => 1.0,
-      AppGlassIntensity.rich => 0.86,
+      AppGlassIntensity.rich => 0.78,
     };
     final alpha = activeBlur
-        ? (baseAlpha * intensityAlphaScale).clamp(0.16, 0.56)
+        ? (baseAlpha * intensityAlphaScale).clamp(0.08, 0.32)
         : (isOled ? 0.96 : 1.0);
 
     final primaryWashAlpha = activeBlur
-        ? (isDark ? 0.05 : 0.04)
+        ? (isDark ? 0.025 : 0.02)
         : (isOled ? 0.03 : 0.0);
     final fillColor = Color.alphaBlend(
       colorScheme.primary.withValues(alpha: primaryWashAlpha),
@@ -112,14 +112,14 @@ class GlassStyle {
     );
 
     final borderColor = isOled
-        ? Colors.white.withValues(alpha: activeBlur ? 0.28 : 0.14)
+        ? Colors.white.withValues(alpha: activeBlur ? 0.30 : 0.14)
         : (isDark
-              ? Colors.white.withValues(alpha: activeBlur ? 0.24 : 0.10)
-              : Colors.white.withValues(alpha: activeBlur ? 0.58 : 0.36));
+              ? Colors.white.withValues(alpha: activeBlur ? 0.26 : 0.10)
+              : Colors.white.withValues(alpha: activeBlur ? 0.62 : 0.36));
 
     final topHighlightColor = isDark
-        ? Colors.white.withValues(alpha: isOled ? 0.16 : 0.12)
-        : Colors.white.withValues(alpha: 0.22);
+        ? Colors.white.withValues(alpha: isOled ? 0.09 : 0.07)
+        : Colors.white.withValues(alpha: 0.10);
 
     final shadowColor = isOled
         ? Colors.black.withValues(alpha: 0.55)
@@ -231,7 +231,7 @@ class GlassSurface extends StatelessWidget {
                     Color.alphaBlend(style.topHighlightColor, fill),
                     fill,
                   ],
-                  stops: const [0.0, 0.45],
+                  stops: const [0.0, 0.32],
                 )
               : null,
         ),

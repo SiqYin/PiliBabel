@@ -222,12 +222,36 @@ abstract final class FloatingBubbleMotion {
     );
   }
 
-  /// 與底部懸浮氣泡相呼應的頂部搜尋欄＋通知＋頭像單一連貫同步收展曲線：
+  /// 拋物線引力加速緩動：起手溫和零斜率起步，隨時間受引力加速收尾（與底欄氣泡呼應）。
+  static double _gravityEase(double t) {
+    final x = t.clamp(0.0, 1.0);
+    return (0.35 * Curves.easeInOutSine.transform(x) +
+            0.65 * math.pow(x, 2.2).toDouble())
+        .clamp(0.0, 1.0);
+  }
+
+  /// C¹ 連續鏡像拋物線垂直位移：前段減速微沉至 +apexDip，過頂點後失重轉向並受引力加速上拋。
+  static double _parabolicTopDy(
+    double p, {
+    required double apexDip,
+    required double liftDistance,
+    double apex = 0.24,
+  }) {
+    if (p <= apex) {
+      final u = (apex - p) / apex;
+      return apexDip * (1.0 - u * u);
+    }
+    final v = (p - apex) / (1.0 - apex);
+    return apexDip - (apexDip + liftDistance) * math.pow(v, 2.4).toDouble();
+  }
+
+  /// 與底部懸浮氣泡相呼應的頂部搜尋欄＋通知＋頭像單一連貫拋物線引力收展曲線：
   /// - 收合（`0.0 → 1.0`，總時長 `280ms`／減弱 `150ms`，早於底欄完成）：
-  ///   搜尋欄對稱圓滑縮成圓形放大鏡按鈕（`0.00 → 0.85`，`easeInOutSine`），
-  ///   **同時**通知鈴鐺與頭像緊貼搜尋欄右側一同向左上斜滑收攏、整體等比縮小並上提淡出；
+  ///   前段溫和微沉蓄力，搜尋欄對稱縮成圓形放大鏡按鈕（`0.00 → 0.92`，引力加速 `_gravityEase`），
+  ///   **同時**通知鈴鐺與頭像緊貼搜尋欄右側一同向左上斜滑收攏、過頂點後受引力加速上拋淡出；
   ///   提示文字於 `0.00 → 0.30` 柔和淡出。
-  /// - 展開（`1.0 → 0.0`，`300ms`／減弱 `165ms`，早於底欄完成）：以完全相同的純函數同步反向展開。
+  /// - 展開（`1.0 → 0.0`，`300ms`／減弱 `165ms`，早於底欄完成）：以完全相同的純函數反向展開，
+  ///   呈現「快落入場 → 頂點緩衝 → 柔和回彈展開」的非對稱速度曲線。
   static FloatingTopBarFrame evaluateTopBar(
     double progress, {
     required double fullHeight,
@@ -253,32 +277,31 @@ abstract final class FloatingBubbleMotion {
     final rawText = (p / 0.30).clamp(0.0, 1.0);
     final contentReveal = p >= 0.30
         ? 0.0
-        : (1.0 - Curves.easeInOutSine.transform(rawText)).clamp(0.0, 1.0);
+        : (1.0 - Curves.easeOutQuad.transform(rawText)).clamp(0.0, 1.0);
 
-    // 統一單一動作：搜尋欄收縮與兩側按鈕靠攏完全鎖定，吃滿 85% 時間窗口，Curves.easeInOutSine 圓滑無猛衝。
-    final rawShrink = (p / 0.85).clamp(0.0, 1.0);
-    final searchShrinkT = Curves.easeInOutSine
-        .transform(rawShrink)
-        .clamp(0.0, 1.0);
+    // 統一單一動作＋拋物線引力加速：初段柔順、末段加速，兩側按鈕始終緊貼搜尋欄右緣。
+    final searchShrinkT = _gravityEase((p / 0.92).clamp(0.0, 1.0));
     final mergeT = searchShrinkT;
 
-    // 同步等比縮小並立刻平滑上提，與右兩鈕左移合成連貫的左上斜向收合弧線。
-    final collapseT = Curves.easeInOutSine.transform(p).clamp(0.0, 1.0);
-    final clusterScale = ui.lerpDouble(1.0, 0.56, collapseT)!;
-    final liftDistance = reduced ? 20.0 : 34.0;
-    final dy = -liftDistance * collapseT;
+    final collapseT = _gravityEase(p);
+    final clusterScale = ui.lerpDouble(1.0, 0.54, collapseT)!;
+    final dy = _parabolicTopDy(
+      p,
+      apexDip: reduced ? 2.5 : 4.5,
+      liftDistance: reduced ? 26.0 : 44.0,
+    );
 
-    final slotT = ((p - 0.06) / 0.90).clamp(0.0, 1.0);
+    final slotT = ((p - 0.12) / 0.88).clamp(0.0, 1.0);
     final slotHeight = ui.lerpDouble(
       fullHeight,
       0.0,
-      Curves.easeInOutSine.transform(slotT),
+      _gravityEase(slotT),
     )!;
 
-    final fadeT = ((p - 0.52) / 0.48).clamp(0.0, 1.0);
+    final fadeT = ((p - 0.60) / 0.40).clamp(0.0, 1.0);
     final shellOpacity = p >= 1.0
         ? 0.0
-        : (1.0 - Curves.easeInOutQuad.transform(fadeT)).clamp(0.0, 1.0);
+        : (1.0 - Curves.easeInQuad.transform(fadeT)).clamp(0.0, 1.0);
 
     return FloatingTopBarFrame(
       dy: dy,
@@ -294,8 +317,8 @@ abstract final class FloatingBubbleMotion {
     );
   }
 
-  /// 寬螢幕／橫屏左上角已為三枚獨立圓形按鈕，自 `p = 0.0` 起即直接平滑收縮上提淡出，
-  /// 不再沿用豎屏的搜尋欄收縮死區，徹底消除起手停頓感。
+  /// 寬螢幕／橫屏（Windows／Linux／Android 平板／手機橫置）左上角三枚圓形按鈕同步採用
+  /// 與底欄一致的 C¹ 拋物線引力收展曲線：初段微沉蓄力，末段受引力加速縮小上拋淡出。
   static FloatingTopBarFrame evaluateWideTopBar(
     double progress, {
     required double fullHeight,
@@ -317,15 +340,18 @@ abstract final class FloatingBubbleMotion {
       );
     }
 
-    final collapseT = Curves.easeInOutSine.transform(p).clamp(0.0, 1.0);
-    final scale = ui.lerpDouble(1.0, 0.52, collapseT)!;
-    final liftDistance = reduced ? 16.0 : 26.0;
-    final dy = -liftDistance * collapseT;
+    final collapseT = _gravityEase(p);
+    final scale = ui.lerpDouble(1.0, 0.50, collapseT)!;
+    final dy = _parabolicTopDy(
+      p,
+      apexDip: reduced ? 2.5 : 4.5,
+      liftDistance: reduced ? 22.0 : 34.0,
+    );
     final slotHeight = ui.lerpDouble(fullHeight, 0.0, collapseT)!;
-    final fadeT = ((p - 0.40) / 0.60).clamp(0.0, 1.0);
+    final fadeT = ((p - 0.55) / 0.45).clamp(0.0, 1.0);
     final shellOpacity = p >= 1.0
         ? 0.0
-        : (1.0 - Curves.easeInOutQuad.transform(fadeT)).clamp(0.0, 1.0);
+        : (1.0 - Curves.easeInQuad.transform(fadeT)).clamp(0.0, 1.0);
 
     return FloatingTopBarFrame(
       dy: dy,

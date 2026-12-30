@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.13.10
+## Ændringslog: 2.6.x → 3.13.11
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -186,6 +186,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.13.8** — Retter en kritisk fejl, hvor søgefeltet forsvandt på `SearchPage` (skift til højdebegrænset `GlassAppBar` med eksplicit tekststil) og omlægger topbjælkens animation til en silkeblød, kontinuerlig koreografi (540/580 ms, symmetrisk sammentrækning uden vending, uændret widget-træ + `RepaintBoundary` + vedvarende `Visibility`, øjeblikkelig bevægelse på bred skærm; `promptRevision = 11` bevaret).
 - **3.13.9** — Samler topbjælkens sammen-/udfoldning i én glidende samtidig bevægelse (`540/580 ms` med blød `easeInOutSine`: søgefeltet skrumper mens klokke og avatar følger tæt til højre og glider skråt op-venstre sammen) og retter den usynlige markør i tomt felt på `SearchPage` pga. Hero-kloning af `TextField` (statisk `flightShuttleBuilder` + forsinket fokus; `promptRevision = 11` bevaret).
 - **3.13.10** — Fjerner den hvide glasring om logget ind-avataren, så den har nøjagtig samme areal som notifikationsknappen (`42×42` / `38×38` / `36×36`), og gør topbjælken hurtigere (`280/300 ms`, reduceret `150/165 ms`), så både sammen- og udfoldning afsluttes før den nederste boble (`360/390 ms`; `promptRevision = 11` bevaret).
+- **3.13.11** — Tilføjer den asymmetriske paraboliske tyngdekraftkurve til topbjælken på alle platforme og retninger (`280/300 ms`), opgraderer matteret glas til ultragennemsigtigt krystalglas gen 3 (`0.10–0.22`) og bekræfter ens diametre for avatar og notifikation (`42/38/36`; `promptRevision = 11` bevaret).
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

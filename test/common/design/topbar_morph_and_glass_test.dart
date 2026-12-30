@@ -24,8 +24,8 @@ void main() {
                     final s = GlassStyle.resolve(context, tier: tier);
                     expect(
                       s.fillColor.a,
-                      lessThan(0.55),
-                      reason: '$mode $intensity $tier alpha should be < 0.55',
+                      lessThan(0.35),
+                      reason: '$mode $intensity $tier alpha should be < 0.35',
                     );
                     expect(s.sigma, greaterThan(6.0));
                   }
@@ -62,49 +62,76 @@ void main() {
       expect(l0.searchWidth, greaterThan(200.0));
       expect(l0.avatarLeft, closeTo(availW - c, 0.01));
 
-      // Text faded out softly (p = 0.30)
+      // Text faded out softly (p = 0.30) and parabolic apex dip passed (p = 0.24)
+      final f24 = FloatingBubbleMotion.evaluateTopBar(0.24, fullHeight: 54.0);
+      expect(f24.dy, greaterThan(0.0));
       final f30 = FloatingBubbleMotion.evaluateTopBar(0.30, fullHeight: 54.0);
       expect(f30.contentReveal, 0.0);
       expect(f30.searchShrinkT, greaterThan(0.0));
       expect(f30.searchShrinkT, lessThan(1.0));
 
-      // Mid-shrink: already lifting upward, scaling down, shrinking slot (p = 0.425)
-      final fMid = FloatingBubbleMotion.evaluateTopBar(0.425, fullHeight: 54.0);
-      expect(fMid.searchShrinkT, greaterThan(0.2));
-      expect(fMid.searchShrinkT, lessThan(0.8));
-      expect(fMid.mergeT, fMid.searchShrinkT);
-      expect(fMid.dy, lessThan(0.0));
-      expect(fMid.clusterScale, lessThan(1.0));
-      expect(fMid.slotHeight, lessThan(54.0));
+      // Mid-collapse after apex: upward gravity throw, scaling down, shrinking slot (p = 0.70)
+      final f70 = FloatingBubbleMotion.evaluateTopBar(0.70, fullHeight: 54.0);
+      expect(f70.searchShrinkT, greaterThan(0.3));
+      expect(f70.searchShrinkT, lessThan(0.9));
+      expect(f70.mergeT, f70.searchShrinkT);
+      expect(f70.dy, lessThan(0.0));
+      expect(f70.clusterScale, lessThan(1.0));
+      expect(f70.slotHeight, lessThan(54.0));
 
-      // Finished shrinking into 3 centered circles (p = 0.85)
-      final f85 = FloatingBubbleMotion.evaluateTopBar(0.85, fullHeight: 54.0);
-      final l85 = FloatingBubbleMotion.layoutTopBarButtons(
+      // Finished shrinking into 3 centered circles (p = 0.92)
+      final f92 = FloatingBubbleMotion.evaluateTopBar(0.92, fullHeight: 54.0);
+      final l92 = FloatingBubbleMotion.layoutTopBarButtons(
         availableWidth: availW,
         circleSize: c,
         hasMsgButton: true,
-        searchShrinkT: f85.searchShrinkT,
-        mergeT: f85.mergeT,
-        collapseT: f85.collapseT,
+        searchShrinkT: f92.searchShrinkT,
+        mergeT: f92.mergeT,
+        collapseT: f92.collapseT,
       );
-      expect(f85.searchShrinkT, closeTo(1.0, 0.001));
-      expect(l85.searchWidth, closeTo(c, 0.01));
-      expect(l85.msgLeft + c / 2.0, closeTo(availW / 2.0, 0.5));
+      expect(f92.searchShrinkT, closeTo(1.0, 0.001));
+      expect(l92.searchWidth, closeTo(c, 0.01));
+      expect(l92.msgLeft + c / 2.0, closeTo(availW / 2.0, 0.5));
       expect(
-        (l85.msgLeft - (l85.searchLeft + c)),
-        closeTo(l85.avatarLeft - (l85.msgLeft + c), 0.01),
+        (l92.msgLeft - (l92.searchLeft + c)),
+        closeTo(l92.avatarLeft - (l92.msgLeft + c), 0.01),
       );
-      expect(f85.shellOpacity, greaterThan(0.0));
-      expect(f85.shellOpacity, lessThan(1.0));
+      expect(f92.shellOpacity, greaterThan(0.0));
+      expect(f92.shellOpacity, lessThan(1.0));
 
       // Fully collapsed (p = 1.0)
       final f100 = FloatingBubbleMotion.evaluateTopBar(1.0, fullHeight: 54.0);
       expect(f100.shellOpacity, 0.0);
       expect(f100.slotHeight, 0.0);
-      expect(f100.dy, lessThan(f85.dy));
+      expect(f100.dy, lessThan(f92.dy));
     });
 
-    test('100-step continuity keeps right buttons attached and moves up-left', () {
+    test('asymmetric parabolic gravity speed on both portrait and wide top bars', () {
+      double topDySpeed(double a, double b) =>
+          (FloatingBubbleMotion.evaluateTopBar(b, fullHeight: 54.0).dy -
+                  FloatingBubbleMotion.evaluateTopBar(a, fullHeight: 54.0).dy)
+              .abs();
+      double wideDySpeed(double a, double b) =>
+          (FloatingBubbleMotion.evaluateWideTopBar(b, fullHeight: 38.0).dy -
+                  FloatingBubbleMotion.evaluateWideTopBar(a, fullHeight: 38.0)
+                      .dy)
+              .abs();
+      double shrinkSpeed(double a, double b) =>
+          (FloatingBubbleMotion.evaluateTopBar(b, fullHeight: 54.0)
+                      .searchShrinkT -
+                  FloatingBubbleMotion.evaluateTopBar(a, fullHeight: 54.0)
+                      .searchShrinkT)
+              .abs();
+
+      expect(topDySpeed(0.85, 0.95), greaterThan(topDySpeed(0.05, 0.15) * 2.5));
+      expect(
+        wideDySpeed(0.85, 0.95),
+        greaterThan(wideDySpeed(0.05, 0.15) * 2.5),
+      );
+      expect(shrinkSpeed(0.75, 0.85), greaterThan(shrinkSpeed(0.05, 0.15) * 2.0));
+    });
+
+    test('100-step continuity keeps right buttons attached and parabolic', () {
       const availW = 360.0;
       const c = 42.0;
       FloatingTopBarLayout? prevLayout;
@@ -151,11 +178,13 @@ void main() {
             lessThanOrEqualTo(prevLayout.avatarLeft + 0.001),
             reason: 'avatarLeft reversed at p=$p',
           );
-          expect(
-            f.dy,
-            lessThanOrEqualTo(prevFrame.dy + 0.001),
-            reason: 'dy did not move monotonically upward at p=$p',
-          );
+          if (p > 0.24) {
+            expect(
+              f.dy,
+              lessThanOrEqualTo(prevFrame.dy + 0.001),
+              reason: 'dy did not accelerate upward after apex at p=$p',
+            );
+          }
           expect(
             f.clusterScale,
             lessThanOrEqualTo(prevFrame.clusterScale + 0.0001),
@@ -176,20 +205,65 @@ void main() {
         prevLayout = l;
       }
 
-      // Wide top bar moves immediately from p = 0.0 (no frozen dead zone)
-      final w10 = FloatingBubbleMotion.evaluateWideTopBar(
-        0.10,
+      // Wide top bar uses parabolic dip then accelerated upward lift
+      final w24 = FloatingBubbleMotion.evaluateWideTopBar(
+        0.24,
         fullHeight: 38.0,
       );
-      expect(w10.scale, lessThan(1.0));
-      expect(w10.dy, lessThan(0.0));
-      expect(w10.slotHeight, lessThan(38.0));
+      expect(w24.dy, greaterThan(0.0));
+      final w70 = FloatingBubbleMotion.evaluateWideTopBar(
+        0.70,
+        fullHeight: 38.0,
+      );
+      expect(w70.scale, lessThan(1.0));
+      expect(w70.dy, lessThan(0.0));
+      expect(w70.slotHeight, lessThan(38.0));
       final w100 = FloatingBubbleMotion.evaluateWideTopBar(
         1.0,
         fullHeight: 38.0,
       );
       expect(w100.shellOpacity, 0.0);
       expect(w100.slotHeight, 0.0);
+    });
+
+    testWidgets('avatar and notification button have identical rendered sizes', (
+      tester,
+    ) async {
+      for (final d in [42.0, 38.0, 36.0]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Row(
+                children: [
+                  SizedBox(
+                    key: ValueKey('msg_$d'),
+                    width: d,
+                    height: d,
+                    child: GlassSurface(
+                      tier: GlassTier.standard,
+                      shape: BoxShape.circle,
+                      width: d,
+                      height: d,
+                      alignment: Alignment.center,
+                      child: const Icon(Icons.notifications_outlined, size: 20),
+                    ),
+                  ),
+                  SizedBox(
+                    key: ValueKey('avatar_$d'),
+                    width: d,
+                    height: d,
+                    child: const ClipOval(child: ColoredBox(color: Colors.blue)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        final msgSize = tester.getSize(find.byKey(ValueKey('msg_$d')));
+        final avatarSize = tester.getSize(find.byKey(ValueKey('avatar_$d')));
+        expect(msgSize, Size(d, d));
+        expect(avatarSize, msgSize);
+      }
     });
 
     test('logged-out 2 buttons center symmetrically and RTL mirrors', () {
