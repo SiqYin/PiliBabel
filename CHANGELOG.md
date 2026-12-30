@@ -1,3 +1,28 @@
+## 3.13.12（2026-12-31）
+
+**全局毛玻璃邊界稽核與回滾（所有原本透明／漸層／無框覆層全數恢復純透明，僅於原本實色不透光元件保留水晶毛玻璃），並完整恢復 Android 手機端原版橫置行為（影片詳情／直播間橫置自動全屏而非平板分欄；保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **全局毛玻璃邊界稽核與回滾**：
+  - **`AppBarAni` 與播放器控制層**（`lib/plugin/pl_player/widgets/app_bar_ani.dart`、`lib/plugin/pl_player/view/view.dart`）：徹底移除上下播放控制條的 `BackdropFilter`、模糊半徑、髮絲邊框與 `BackdropGroup` 包裹，恢復原本純透明深色漸層覆層（`Colors.transparent → Color(0xBF000000)`），保留表現力淡入滑動動效但不遮擋影片畫面。
+  - **圖集檢視器頁碼指示器**（`lib/common/widgets/image_viewer/gallery_viewer.dart`）：移除全屏相簿底部的 `GlassSurface` 膠囊，恢復原本純透明漸層與白字頁碼。
+  - **音訊播放頁**（`lib/pages/audio/view.dart`）：移除控制按鈕外圍的 `GlassSurface` 膠囊、全螢幕封面模糊背景（`ImageFiltered`）、`BackdropGroup` 與透明延伸頂距，恢復原本簡潔無框控制列；原本實色的 `AppBar` 繼續保留 `GlassAppBar`。
+  - **動態頁頂條底板**（`lib/pages/dynamics/view.dart`）：移除全寬 `GlassSurface(borderRadius: BorderRadius.zero)` 頂條底板、`BackdropGroup`、`Stack` 與 `GlassOverlayScope`，恢復原本透明 `appBar` 容器；內部原本實色的 `BubbleTabBar` 保留毛玻璃。
+  - **我的頁頭部底板**（`lib/pages/mine/view.dart`）：移除全寬 `GlassSurface(borderRadius: BorderRadius.zero)` 頂部底板、`BackdropGroup` 與延伸 `edgeOffset`，恢復原本透明 `Column` 頂部操作列。
+  - **彈窗遮罩**（`lib/common/design/app_modal.dart`）：`showExpressiveDialog` 移除原本透明遮罩上的全螢幕 `BackdropFilter` 模糊，恢復純透明暗色遮罩（`alpha = 0.45`），保留彈性縮放與淡入動畫。
+  - 保留毛玻璃的元件嚴格限定於原本實色不透光的介面：`FloatingNavigationBar`、`BubbleTabBar`、`BubbleSegmentedControl`、首頁搜尋膠囊與圓形按鈕、`MainApp` 側欄、`GlassAppBar`、`SearchPage` 輸入膠囊、`showExpressiveBottomSheet`、`CustomToast`／`LoadingWidget`／`NotifyWarning`、`QualityDowngradeBubble`、`TransliteratorDownloadDialog`。
+- **Android 手機端原版橫置行為完整恢復與作用域隔離**：
+  - **`Pref.horizontalScreen` 回滾遷移**（`lib/utils/storage_key.dart`、`lib/utils/storage_pref.dart`）：新增 `phoneHorizontalRestored` 一次性回滾標記，將 `v3.13.4–v3.13.11` 期間在 Android 手機上強制開啟的 `horizontalScreen` 恢復為原版預設 `DeviceUtils.isTablet`（手機 `false`／平板與桌面 `true`）；後續仍嚴格尊重用戶手動設定。
+  - **播放頁與瀏覽頁方向作用域解耦**（`lib/plugin/pl_player/utils/fullscreen.dart`、`lib/main.dart`、`lib/pages/video/view.dart`、`lib/pages/live_room/view.dart`、`lib/pages/main/view.dart`、`lib/pages/setting/pages/fullscreen_sc_size.dart`、`lib/pages/setting/models/style_settings.dart`）：
+    - 新增 `allowBrowsePhoneLandscape`、`defaultBrowseOrientationMode()` 與引用計數式的 `enterPhonePlayerOrientationScope`／`restorePhonePlayerOrientationIfNeeded`／`exitPhonePlayerOrientationScope`。
+    - 瀏覽頁（首頁／動態／我的等原本僅支援豎屏的頁面）於 Android 手機繼續允許自由橫置旋轉。
+    - 進入 `VideoDetailPageV` 或 `LiveRoomPage`（原本已有手機專屬橫置行為的頁面）時自動鎖回 `portraitUpMode()`，橫置手機交由 `PlPlayerController` 感測器**自動進入全屏播放**，絕不再套用平板分欄佈局；退出全部播放頁後自動恢復瀏覽頁自由旋轉。
+    - 同步更新設定頁「橫屏適配」說明文案與回調行為，回到平板／摺疊屏分欄語意。
+- **測試與驗證**（`test/common/design/glass_batch345_test.dart`、`test/common/design/phone_landscape_and_translation_test.dart`）：
+  - 更新 `AppBarAni` 測試斷言隱藏與顯示狀態下皆絕不掛載 `BackdropFilter` 或 `GlassSurface`。
+  - 新增 `showExpressiveDialog` 零 `BackdropFilter` 測試及 `phone player orientation scope` 巢狀引用計數與恢復測試。
+  - 全套 `dart analyze` 零問題，完整測試 **619/619 全部通過**。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.11（2026-12-30）
 
 **全平台／全形態（Windows／Linux／Android 平板／手機豎屏與橫屏）首頁頂欄全面引入與底部氣泡一致的非對稱拋物線引力收展曲線、推出第三代水晶清透毛玻璃質感，並完成已登入頭像與通知按鈕等面積實測確認（保留既有翻譯快取，`promptRevision = 11`）。**

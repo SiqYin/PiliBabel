@@ -117,6 +117,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   // 否则展开动画中途快速返回（_pipRestoreInFlight）会误判保活导致计数泄漏。
   bool _transferredPlayerRefToPip = false;
 
+  // 标志位：是否在本页进入 Android 手机播放页竖屏作用域（交由传感器自动横屏全屏）。
+  bool _enteredPhonePlayerOrientationScope = false;
+
   // 标志位：_onPopInvokedWithResult 触发了 didPop=true 但 PiP 被其他视频/直播抢占，
   // 需要在 didPopNext 关闭其他 PiP 后重试启动
   bool _pipRetryPending = false;
@@ -453,6 +456,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       }
       videoDetailController = Get.put(VideoDetailController(), tag: heroTag);
     }
+
+    _enteredPhonePlayerOrientationScope = enterPhonePlayerOrientationScope(
+      horizontalScreen: videoDetailController.horizontalScreen,
+      isFullScreen: isFullScreen,
+    );
 
     if (videoDetailController.removeSafeArea) {
       hideSystemBar();
@@ -938,6 +946,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         }
       }
     }
+    exitPhonePlayerOrientationScope(
+      enteredScope: _enteredPhonePlayerOrientationScope,
+    );
+    _enteredPhonePlayerOrientationScope = false;
     removeObserverMobile(this);
 
     playerFocusNode.dispose();
@@ -1031,6 +1043,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
 
     isShowing = true;
+
+    restorePhonePlayerOrientationIfNeeded(
+      enteredScope: _enteredPhonePlayerOrientationScope,
+      isFullScreen: isFullScreen,
+    );
 
     addObserverMobile(this);
 

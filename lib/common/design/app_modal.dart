@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:PiliPlus/common/design/app_design_config.dart';
 import 'package:PiliPlus/common/design/app_motion.dart';
 import 'package:PiliPlus/common/design/app_shapes.dart';
@@ -9,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// 统一的弹性气泡弹窗入口。
 ///
 /// - PiliBabel 风格 + 完整/精简动效：淡入 + 轻微缩放弹性弹出，
-///   仅在 [AppDesignConfig.useBlur] 为 true 时对静态遮罩叠加轻度模糊；
+///   保留原本纯透明暗色遮罩，避免模糊遮挡底层内容；
 /// - PiliPlus 原风格或关闭动效：直接退回 Flutter 默认 [showDialog]。
 Future<T?> showExpressiveDialog<T>({
   required BuildContext context,
@@ -31,10 +29,9 @@ Future<T?> showExpressiveDialog<T>({
     );
   }
 
-  final useBlur = AppDesignConfig.useBlur(context);
   final duration = AppMotion.duration(AppMotion.medium, context);
   final effectiveBarrierColor =
-      barrierColor ?? Colors.black.withValues(alpha: useBlur ? 0.36 : 0.45);
+      barrierColor ?? Colors.black.withValues(alpha: 0.45);
   final effectiveLabel =
       barrierLabel ??
       MaterialLocalizations.of(context).modalBarrierDismissLabel;
@@ -59,29 +56,13 @@ Future<T?> showExpressiveDialog<T>({
         reverseCurve: AppMotion.emphasized,
       );
 
-      Widget content = FadeTransition(
+      return FadeTransition(
         opacity: fadeCurve,
         child: ScaleTransition(
           scale: Tween<double>(begin: 0.92, end: 1.0).animate(scaleCurve),
           child: child,
         ),
       );
-
-      if (useBlur) {
-        final baseBarrierSigma = switch (AppDesignConfig.glassIntensity.value) {
-          AppGlassIntensity.subtle => 4.5,
-          AppGlassIntensity.standard => 6.5,
-          AppGlassIntensity.rich => 9.0,
-        };
-        final sigma = baseBarrierSigma * animation.value;
-        if (sigma > 0.05) {
-          content = BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-            child: content,
-          );
-        }
-      }
-      return content;
     },
   );
 }

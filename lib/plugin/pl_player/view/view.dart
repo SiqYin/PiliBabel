@@ -2285,44 +2285,42 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           bottom: -1,
           child: ClipRect(
             child: RepaintBoundary(
-              child: BackdropGroup(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    AppBarAni(
-                      isTop: true,
-                      controller: _animationController,
-                      isFullScreen: isFullScreen,
-                      removeSafeArea: plPlayerController.removeSafeArea,
-                      child: plPlayerController.isDesktopPip
-                          ? GestureDetector(
-                              behavior: HitTestBehavior.translucent,
-                              onPanStart: (_) => windowManager.startDragging(),
-                              child: widget.headerControl,
-                            )
-                          : widget.headerControl,
-                    ),
-                    AppBarAni(
-                      isTop: false,
-                      controller: _animationController,
-                      isFullScreen: isFullScreen,
-                      removeSafeArea: plPlayerController.removeSafeArea,
-                      child:
-                          widget.bottomControl ??
-                          BottomControl(
-                            maxWidth: maxWidth,
-                            isFullScreen: isFullScreen,
-                            isPipMode: widget.isPipMode,
-                            controller: plPlayerController,
-                            videoDetailController: videoDetailController,
-                            buildBottomControl: () => buildBottomControl(
-                              videoDetailController,
-                              maxWidth > maxHeight,
-                            ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  AppBarAni(
+                    isTop: true,
+                    controller: _animationController,
+                    isFullScreen: isFullScreen,
+                    removeSafeArea: plPlayerController.removeSafeArea,
+                    child: plPlayerController.isDesktopPip
+                        ? GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onPanStart: (_) => windowManager.startDragging(),
+                            child: widget.headerControl,
+                          )
+                        : widget.headerControl,
+                  ),
+                  AppBarAni(
+                    isTop: false,
+                    controller: _animationController,
+                    isFullScreen: isFullScreen,
+                    removeSafeArea: plPlayerController.removeSafeArea,
+                    child:
+                        widget.bottomControl ??
+                        BottomControl(
+                          maxWidth: maxWidth,
+                          isFullScreen: isFullScreen,
+                          isPipMode: widget.isPipMode,
+                          controller: plPlayerController,
+                          videoDetailController: videoDetailController,
+                          buildBottomControl: () => buildBottomControl(
+                            videoDetailController,
+                            maxWidth > maxHeight,
                           ),
-                    ),
-                  ],
-                ),
+                        ),
+                  ),
+                ],
               ),
             ),
           ),

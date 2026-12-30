@@ -61,7 +61,7 @@ List<SettingsModel> get styleSettings => [
   if (Platform.isLinux) _useSSDModel(),
   SwitchModel(
     title: uiTx('横屏适配'),
-    subtitle: uiTx('启用横屏布局与逻辑，手机横置、平板与折叠屏默认开启；建议全屏方向设为【不改变当前方向】'),
+    subtitle: uiTx('启用横屏布局与逻辑，平板与折叠屏默认开启；建议全屏方向设为【不改变当前方向】'),
     leading: const Icon(Icons.phonelink_outlined),
     setKey: SettingBoxKey.horizontalScreen,
     defaultVal: Pref.horizontalScreen,
@@ -69,7 +69,7 @@ List<SettingsModel> get styleSettings => [
       if (value) {
         fullMode();
       } else {
-        portraitUpMode();
+        defaultBrowseOrientationMode();
       }
     },
   ),

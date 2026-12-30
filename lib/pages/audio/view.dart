@@ -2,8 +2,6 @@ import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'dart:math' show min;
-import 'dart:ui' show ImageFilter;
-import 'package:cached_network_image_ce/cached_network_image.dart';
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/design/design.dart';
@@ -157,71 +155,10 @@ class _AudioPageState extends State<AudioPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
-    final isDark = colorScheme.brightness == Brightness.dark;
     final isPortrait = MediaQuery.sizeOf(context).isPortrait;
     final padding = MediaQuery.viewPaddingOf(context);
-    final isExpressive = AppDesignConfig.isExpressive;
-    final topGlassInset = isExpressive ? kToolbarHeight + padding.top : 0.0;
 
-    final controlsWidget = isExpressive
-        ? GlassSurface(
-            tier: GlassTier.standard,
-            borderRadius: const BorderRadius.all(Radius.circular(28)),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: _buildControls(),
-          )
-        : _buildControls();
-
-    final bodyContent = Padding(
-      padding: EdgeInsets.only(
-        top: topGlassInset,
-        left: 20 + padding.left,
-        right: 20 + padding.right,
-        bottom: 30 + padding.bottom,
-      ),
-      child: isPortrait
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _buildInfo(colorScheme, isPortrait)),
-                const SizedBox(height: 25),
-                _buildProgressBar(colorScheme),
-                _buildDuration(colorScheme),
-                controlsWidget,
-              ],
-            )
-          : Row(
-              spacing: 12,
-              children: [
-                Expanded(
-                  child: _buildInfo(colorScheme, isPortrait),
-                ),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Obx(() {
-                        final audioItem = _controller.audioItem.value;
-                        if (audioItem != null) {
-                          return _buildActions(audioItem);
-                        }
-                        return const SizedBox.shrink();
-                      }),
-                      const SizedBox(height: 25),
-                      _buildProgressBar(colorScheme),
-                      _buildDuration(colorScheme),
-                      controlsWidget,
-                    ],
-                  ),
-                ),
-              ],
-            ),
-    );
-
-    final scaffold = SimpleScaffold(
-      extendBodyBehindAppBar: isExpressive,
-      backgroundColor: isExpressive ? Colors.transparent : null,
+    return SimpleScaffold(
       appBar: GlassAppBar(
         actions: [
           if (_controller.isUgc && _controller.enableSponsorBlock)
@@ -284,58 +221,50 @@ class _AudioPageState extends State<AudioPage> {
           const SizedBox(width: 5),
         ],
       ),
-      body: bodyContent,
-    );
-
-    if (!isExpressive) return scaffold;
-
-    return BackdropGroup(
-      child: Material(
-        color: colorScheme.surface,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Obx(() {
-              final cover = _controller.audioItem.value?.arc.cover.http2https;
-              final useBlur = AppDesignConfig.useBlur(context);
-              if (cover == null || cover.isEmpty || !useBlur) {
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        colorScheme.primaryContainer.withValues(
-                          alpha: isDark ? 0.32 : 0.45,
-                        ),
-                        colorScheme.surface,
+      body: Padding(
+        padding: EdgeInsets.only(
+          left: 20 + padding.left,
+          right: 20 + padding.right,
+          bottom: 30 + padding.bottom,
+        ),
+        child: isPortrait
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _buildInfo(colorScheme, isPortrait)),
+                  const SizedBox(height: 25),
+                  _buildProgressBar(colorScheme),
+                  _buildDuration(colorScheme),
+                  _buildControls(),
+                ],
+              )
+            : Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: _buildInfo(colorScheme, isPortrait),
+                  ),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Obx(() {
+                          final audioItem = _controller.audioItem.value;
+                          if (audioItem != null) {
+                            return _buildActions(audioItem);
+                          }
+                          return const SizedBox.shrink();
+                        }),
+                        const SizedBox(height: 25),
+                        _buildProgressBar(colorScheme),
+                        _buildDuration(colorScheme),
+                        _buildControls(),
                       ],
                     ),
                   ),
-                );
-              }
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 36, sigmaY: 36),
-                    child: CachedNetworkImage(
-                      imageUrl: cover,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  ),
-                  ColoredBox(
-                    color: colorScheme.surface.withValues(
-                      alpha: isDark ? 0.64 : 0.76,
-                    ),
-                  ),
                 ],
-              );
-            }),
-            scaffold,
-          ],
-        ),
+              ),
       ),
     );
   }

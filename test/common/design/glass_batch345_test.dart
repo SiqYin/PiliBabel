@@ -98,7 +98,7 @@ void main() {
   });
 
   group('Frosted Glass Batch 5 (Player HUD & Quality Bubble)', () {
-    testWidgets('AppBarAni skips BackdropFilter when hidden and enables it when visible', (
+    testWidgets('AppBarAni stays pure transparent without BackdropFilter or GlassSurface', (
       tester,
     ) async {
       final controller = AnimationController(
@@ -111,23 +111,47 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: BackdropGroup(
-              child: AppBarAni(
-                controller: controller,
-                isTop: true,
-                isFullScreen: false,
-                removeSafeArea: true,
-                child: const SizedBox(height: 48, width: 320),
-              ),
+            body: AppBarAni(
+              controller: controller,
+              isTop: true,
+              isFullScreen: false,
+              removeSafeArea: true,
+              child: const SizedBox(height: 48, width: 320),
             ),
           ),
         ),
       );
       expect(find.byType(BackdropFilter), findsNothing);
+      expect(find.byType(GlassSurface), findsNothing);
 
       controller.value = 1.0;
       await tester.pump();
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(find.byType(GlassSurface), findsNothing);
+    });
+
+    testWidgets('showExpressiveDialog uses transparent dark scrim without BackdropFilter', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showExpressiveDialog<void>(
+                  context: context,
+                  builder: (_) => const AlertDialog(title: Text('Dialog')),
+                ),
+                child: const Text('open-dialog'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open-dialog'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dialog'), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsNothing);
     });
 
     testWidgets('QualityDowngradeBubble renders via unified GlassSurface', (

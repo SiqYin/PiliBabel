@@ -44,11 +44,7 @@ class _FullScreenScSizeState extends State<FullScreenScSize> {
   @override
   void dispose() {
     if (PlatformUtils.isMobile) {
-      if (Pref.horizontalScreen) {
-        fullMode();
-      } else {
-        portraitUpMode();
-      }
+      defaultBrowseOrientationMode();
     }
     super.dispose();
   }

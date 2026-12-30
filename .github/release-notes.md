@@ -1,21 +1,25 @@
-### PiliBabel v3.13.11
+### PiliBabel v3.13.12
 
-Brings the **bottom bubble's asymmetric parabolic gravity curve** to the home top bar across **all platforms and orientations** (Windows, Linux, Android tablet, Android phone portrait & landscape), upgrades frosted glass to **3rd-gen ultra-transparent crystal glass**, and confirms identical rendered diameters for the logged-in avatar and notification button.
+**全局毛玻璃邊界稽核與回滾**（僅於原本實色元件保留水晶毛玻璃，所有原本透明的覆層全數還原純透明），並**完整恢復 Android 手機端原版橫置行為**（影片詳情／直播間橫置自動全屏，絕非平板分欄；僅於原本僅支援豎屏的瀏覽頁保留橫置適配）。
 
-#### What's New
-- **Cross-Platform Parabolic Gravity Top Bar Motion (`floating_bubble_motion.dart`, `home/view.dart`)**:
-  - Introduces `_gravityEase(t)` (`0.35 * easeInOutSine + 0.65 * t^2.2`) and C¹ continuous `_parabolicTopDy(p, apexDip, liftDistance)` (`apex = 0.24`, gentle anticipation dip then `v^2.4` gravity-accelerated upward throw), giving distinctly different speeds at start vs end.
-  - Applied uniformly to both portrait (`evaluateTopBar`) and wide-screen / landscape (`evaluateWideTopBar`: Windows, Linux, Android tablet, Android phone landscape), with `Transform.scale(alignment: Alignment.topCenter)` unified across both paths.
-  - Preserves total durations (`280ms` collapse / `300ms` expand; reduced `150ms` / `165ms`) and snug right-edge button attachment.
-- **3rd-Gen Crystal-Clear Frosted Glass (`glass_surface.dart`, `floating_navigation_bar.dart`, `custom_toast.dart`, `app_bar_ani.dart`, `bubble_tab_bar.dart`)**:
-  - Retains full blur radii (`sigma 12 / 16 / 22`, compact cap `14`) while lowering frosted fill opacity significantly (`subtle` `0.10–0.15`, `standard` `0.13–0.18`, `elevated` `0.16–0.22`; `rich` intensity clears further to `×0.78`, clamped `0.08–0.32`).
-  - Removes the milky top veil (`topHighlightColor` `0.07–0.10`, tighter `stops: [0.0, 0.32]`) and sharpens cut-glass luminous rims (`0.62` light / `0.26` dark / `0.30` OLED).
-  - Refines translucency across `FloatingNavigationBar` active pill (`0.42 / 0.48`), `CustomToast` (`0.14–0.30`), `AppBarAni` player HUD tint (`0x0A → 0x2C`), and blurred `BubbleTabBar` indicator (`0.78 / 0.84`).
-- **Avatar vs Notification Circle Size Audit**:
-  - Confirmed pixel-identical diameters (`42×42` portrait, `38×38` tablet/desktop, `36×36` phone landscape) between the borderless logged-in avatar and the notification button (`Border.all` paints inside the box). Locked with a new widget test.
-- **Tests**:
-  - Tightens glass translucency assertion to `alpha < 0.35`, adds asymmetric parabolic speed-ratio tests for both portrait & wide-screen top bars, adds equal-diameter widget test, and restores mirrored `apexProgress` test.
+#### 主要變更
+- **全局毛玻璃邊界稽核與回滾**
+  - **播放器上下控制列**（`lib/plugin/pl_player/widgets/app_bar_ani.dart`、`lib/plugin/pl_player/view/view.dart`）：移除 `BackdropFilter`、模糊半徑、邊框與 `BackdropGroup`，還原原本純透明深色漸層（`Colors.transparent → Color(0xBF000000)`），保留淡入滑動動效但不遮擋畫面。
+  - **圖集檢視器頁碼指示器**（`lib/common/widgets/image_viewer/gallery_viewer.dart`）：移除 `GlassSurface` 膠囊，還原原本純透明漸層與白字頁碼。
+  - **音訊播放頁**（`lib/pages/audio/view.dart`）：移除控制區 `GlassSurface`、全螢幕封面模糊背景（`ImageFiltered`）、`BackdropGroup` 與延伸頂距；原本實色 `AppBar` 保留 `GlassAppBar`。
+  - **動態頁頂條／我的頁頭部**（`lib/pages/dynamics/view.dart`、`lib/pages/mine/view.dart`）：移除全寬 `GlassSurface(borderRadius: BorderRadius.zero)` 底板、`BackdropGroup` 與 `GlassOverlayScope`，還原原本透明頂條；動態頁內部的實色 `BubbleTabBar` 保留毛玻璃。
+  - **彈窗遮罩**（`lib/common/design/app_modal.dart`）：`showExpressiveDialog` 移除遮罩上的 `BackdropFilter`，還原純透明暗色遮罩（`alpha = 0.45`）。
+  - 其餘原本實色不透光元件（`FloatingNavigationBar`、`BubbleTabBar`、`BubbleSegmentedControl`、首頁搜尋膠囊與圓形按鈕、`MainApp` 側欄、`GlassAppBar`、`SearchPage` 輸入膠囊、`showExpressiveBottomSheet`、`CustomToast`、`QualityDowngradeBubble`、`TransliteratorDownloadDialog`）均完整保留水晶毛玻璃。
+- **Android 手機端原版橫置行為恢復與作用域隔離**
+  - **`Pref.horizontalScreen` 一次性回滾遷移**（`storage_key.dart`、`storage_pref.dart`）：新增 `phoneHorizontalRestored`，將 `v3.13.4–v3.13.11` 強制開啟的手機端 `horizontalScreen` 恢復為原版預設 `DeviceUtils.isTablet`（手機 `false`／平板與桌面 `true`），後續仍尊重用戶手動選擇。
+  - **播放頁與瀏覽頁方向作用域解耦**（`fullscreen.dart`、`main.dart`、`video/view.dart`、`live_room/view.dart`、`main/view.dart`、`fullscreen_sc_size.dart`、`style_settings.dart`）：
+    - 瀏覽頁（首頁／動態／我的等原本僅支援豎屏的頁面）於 Android 手機繼續支援橫置。
+    - 進入 `VideoDetailPageV` 與 `LiveRoomPage` 時透過引用計數作用域自動鎖回 `portraitUpMode()`，橫置手機交由感測器自動進入全屏播放，絕不再套用平板分欄佈局；退出全部播放頁後自動恢復瀏覽頁自由旋轉。
+    - 同步還原「橫屏適配」設定項文案為平板與摺疊屏語意。
+- **測試與驗證**
+  - 更新 `AppBarAni` 與新增 `showExpressiveDialog` 零 `BackdropFilter` 測試、新增 `phone player orientation scope` 引用計數與恢復測試。
+  - `dart analyze` 零問題，完整測試 **619/619 全部通過**。
 
-#### Upgrade & Verification Notes
-- **Translation cache preserved**: `promptRevision` remains `11`; existing caches carry over untouched.
-- **Compatibility**: `flutter: 3.47.2` strictly pinned.
+#### 相容性與升級說明
+- **翻譯快取完整保留**：`promptRevision` 維持 `11`。
+- **相容性**：`flutter: 3.47.2` 嚴格鎖定不變。

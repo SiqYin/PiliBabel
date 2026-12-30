@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.11
+## Changelog: 2.6.x → 3.13.12
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -191,6 +191,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.9** — Unifies the home top bar collapse/expand into a single continuous simultaneous motion (within the full `540/580ms` window: the search pill shrinks smoothly with `easeInOutSine` while notification and avatar stay snugly attached to its right edge and glide diagonally up-left together, scaling down and lifting as one; exact reverse on expand), and fixes the invisible empty-input cursor bug on `SearchPage` caused by Hero cloning the `TextField` during route flight (static `flightShuttleBuilder` + deferred post-transition focus + explicit cursor styling; `promptRevision = 11` preserved).
 - **3.13.10** — Removes the outer white glass ring from the logged-in home avatar so it matches the exact circular area of the adjacent notification button across portrait (`42×42`), tablet/desktop (`38×38`), and phone landscape (`36×36`), and speeds up the unified home top bar animation (`280/300ms`, reduced `150/165ms`) so both collapse and expand finish earlier than the bottom 3-button bubble (`360/390ms`; `promptRevision = 11` preserved).
 - **3.13.11** — Adds the bottom bubble's asymmetric parabolic gravity curve to the home top bar across all platforms and orientations (Windows, Linux, Android tablet, phone portrait & landscape; `280/300ms`), upgrades frosted glass to 3rd-gen ultra-transparent crystal glass (`0.10–0.22` alpha, luminous cut-glass rims, lighter nav/toast/tab/HUD tints), and confirms identical rendered diameters for the logged-in avatar and notification button (`42/38/36`; `promptRevision = 11` preserved).
+- **3.13.12** — Completes a global frosted-glass boundary audit reverting all originally transparent overlays (video player top/bottom `AppBarAni` HUD bars, `GalleryViewer` indicator, `AudioPage` controls & backdrop, `DynamicsPage` top bar slab, `MinePage` header slab, and `showExpressiveDialog` barrier blur) back to transparent so content is never obstructed, while keeping crystal glass strictly on originally solid surfaces. Also restores native Android phone landscape behavior (auto-fullscreen on rotation instead of tablet split-screen on `VideoDetailPageV` and `LiveRoomPage`) via a one-time `Pref.horizontalScreen` rollback, keeping scoped phone landscape rotation only for previously portrait-only browse pages (`promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

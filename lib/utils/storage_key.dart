@@ -63,6 +63,7 @@ abstract final class SettingBoxKey {
       showControlsOnManualEpisodeChange = 'showControlsOnManualEpisodeChange',
       horizontalScreen = 'horizontalScreen',
       phoneHorizontalMigrated = 'phoneHorizontalMigrated',
+      phoneHorizontalRestored = 'phoneHorizontalRestored',
       CDNService = 'CDNService',
       customCDNUrl = 'customCDNUrl',
       cdnRegion = 'cdnRegion',

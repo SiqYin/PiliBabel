@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.11
+## Talaan ng pagbabago: 2.6.x → 3.13.12
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -187,6 +187,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.9** — Pinagsasama ang pagliit at paglaki ng home top bar sa iisang tuloy-tuloy at sabay na galaw (`540/580ms` gamit ang makinis na `easeInOutSine`: lumiit ang search bar habang nakadikit sa kanan nito ang bell at avatar na sabay dumudulas pataas-pakaliwa) at inaayos ang invisible na cursor sa walang lamang field sa `SearchPage` dahil sa Hero clone ng `TextField` (`flightShuttleBuilder` + naantalang focus; `promptRevision = 11` panatili).
 - **3.13.10** — Inaalis ang puting glass ring sa paligid ng naka-log in na avatar upang maging eksaktong kapareho ng sukat ng notification button (`42×42` / `38×38` / `36×36`), at pinabibilis ang top bar animation (`280/300ms`, reduced `150/165ms`) upang mas maagang matapos kaysa sa bottom bubble (`360/390ms`; `promptRevision = 11` panatili).
 - **3.13.11** — Idinaragdag ang asymmetric parabolic gravity curve sa top bar sa lahat ng platform at oryentasyon (`280/300ms`), ina-upgrade ang frosted glass sa 3rd-gen ultra-transparent crystal glass (`0.10–0.22`), at kinukumpirmang eksaktong magkapareho ang diyametro ng avatar at notification button (`42/38/36`; `promptRevision = 11` panatili).
+- **3.13.12** — Pandaigdigang audit ng frosted glass: ibinalik sa transparent ang lahat ng dating transparent na overlay (`AppBarAni` bars, `GalleryViewer` indicator, `AudioPage` controls/backdrop, `DynamicsPage`/`MinePage` headers, dialog blur) at pinanatili lang ang salamin sa mga solid na surface. Ibinalik din ang orihinal na landscape behavior ng Android phone (auto-fullscreen sa video/live; `promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

@@ -8,6 +8,7 @@ import 'package:PiliPlus/models_new/space/space/level_info.dart';
 import 'package:PiliPlus/models_new/space/space/official_verify.dart';
 import 'package:PiliPlus/models_new/space/space/pr_info.dart';
 import 'package:PiliPlus/pages/member/widget/user_info_card.dart';
+import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -321,5 +322,87 @@ void main() {
     await tester.pumpAndSettle();
     expect(lastTopProgress, 0.0);
     expect(lastBottomProgress, 0.0);
+  });
+
+  test('phone player orientation scope refcounts and restores browse orientation', () {
+    resetPhonePlayerOrientationScopeForTest();
+    var lockCalls = 0;
+    var restoreCalls = 0;
+
+    // Tablet or horizontalScreen=true does NOT enter phone player scope
+    expect(
+      enterPhonePlayerOrientationScope(
+        horizontalScreen: true,
+        isFullScreen: false,
+        isAndroidOverride: true,
+        isTabletOverride: false,
+        onLockPortrait: () => lockCalls++,
+      ),
+      isFalse,
+    );
+    expect(
+      enterPhonePlayerOrientationScope(
+        horizontalScreen: false,
+        isFullScreen: false,
+        isAndroidOverride: true,
+        isTabletOverride: true,
+        onLockPortrait: () => lockCalls++,
+      ),
+      isFalse,
+    );
+    expect(hasActivePhonePlayerOrientationScope, isFalse);
+    expect(lockCalls, 0);
+
+    // Non-tablet Android phone enters scope, locks portrait, and refcounts nested players
+    final scope1 = enterPhonePlayerOrientationScope(
+      horizontalScreen: false,
+      isFullScreen: false,
+      isAndroidOverride: true,
+      isTabletOverride: false,
+      onLockPortrait: () => lockCalls++,
+    );
+    expect(scope1, isTrue);
+    expect(hasActivePhonePlayerOrientationScope, isTrue);
+    expect(lockCalls, 1);
+
+    final scope2 = enterPhonePlayerOrientationScope(
+      horizontalScreen: false,
+      isFullScreen: false,
+      isAndroidOverride: true,
+      isTabletOverride: false,
+      onLockPortrait: () => lockCalls++,
+    );
+    expect(scope2, isTrue);
+    expect(lockCalls, 2);
+
+    // Leaving first nested player keeps portrait scope active until last player exits
+    exitPhonePlayerOrientationScope(
+      enteredScope: scope2,
+      onRestoreBrowse: () => restoreCalls++,
+    );
+    expect(hasActivePhonePlayerOrientationScope, isTrue);
+    expect(restoreCalls, 0);
+
+    // Returning to player while not fullscreen re-locks portrait
+    restorePhonePlayerOrientationIfNeeded(
+      enteredScope: scope1,
+      isFullScreen: true,
+      onLockPortrait: () => lockCalls++,
+    );
+    expect(lockCalls, 2);
+    restorePhonePlayerOrientationIfNeeded(
+      enteredScope: scope1,
+      isFullScreen: false,
+      onLockPortrait: () => lockCalls++,
+    );
+    expect(lockCalls, 3);
+
+    // Leaving last player restores browse orientation
+    exitPhonePlayerOrientationScope(
+      enteredScope: scope1,
+      onRestoreBrowse: () => restoreCalls++,
+    );
+    expect(hasActivePhonePlayerOrientationScope, isFalse);
+    expect(restoreCalls, 1);
   });
 }

@@ -15,6 +15,7 @@ import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
+import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/transliterator_download_dialog.dart';
 import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
@@ -138,6 +139,9 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void didPopNext() {
+    if (PlatformUtils.isMobile && !hasActivePhonePlayerOrientationScope) {
+      defaultBrowseOrientationMode();
+    }
     addObserverMobile(this);
     _mainController
       ..checkUnreadDynamic()

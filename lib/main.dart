@@ -210,7 +210,7 @@ void main() async {
   if (PlatformUtils.isMobile) {
     if (Platform.isAndroid) MaxScreenSize.init();
     await Future.wait([
-      if (Pref.horizontalScreen) ?fullMode() else ?portraitUpMode(),
+      ?defaultBrowseOrientationMode(),
       setupServiceLocator(),
     ]);
   } else if (Platform.isWindows) {

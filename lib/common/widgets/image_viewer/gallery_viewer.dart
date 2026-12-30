@@ -15,7 +15,6 @@
  * along with PiliPlus.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:io' show File, Platform;
 
@@ -363,45 +362,26 @@ class _GalleryViewerState extends State<GalleryViewer>
     left: 0,
     right: 0,
     child: IgnorePointer(
-      child: Obx(() {
-        final isExpressive = AppDesignConfig.isExpressive;
-        final text = Text(
-          "${_currIndex.value + 1}/${widget.sources.length}",
-          style: const TextStyle(color: Colors.white),
-        );
-        if (isExpressive) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: (_padding?.bottom ?? 0) + 18),
-            child: Center(
-              child: GlassSurface(
-                tier: GlassTier.standard,
-                borderRadius: AppShapes.pillBorderRadius,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                overrideColor: Colors.black.withValues(alpha: 0.42),
-                borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.18),
-                ),
-                child: text,
-              ),
-            ),
-          );
-        }
-        return Container(
-          padding: _padding! + const EdgeInsets.fromLTRB(12, 8, 20, 8),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.transparent,
-                Colors.black.withValues(alpha: 0.3),
-              ],
-            ),
+      child: Container(
+        padding: _padding! + const EdgeInsets.fromLTRB(12, 8, 20, 8),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.transparent,
+              Colors.black.withValues(alpha: 0.3),
+            ],
           ),
-          alignment: Alignment.center,
-          child: text,
-        );
-      }),
+        ),
+        alignment: Alignment.center,
+        child: Obx(
+          () => Text(
+            "${_currIndex.value + 1}/${widget.sources.length}",
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+      ),
     ),
   );
 

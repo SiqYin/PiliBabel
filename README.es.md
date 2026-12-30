@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.11
+## Historial de cambios: 2.6.x → 3.13.12
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -187,6 +187,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.9** — Unifica el repliegue/expansión de la barra superior en un solo movimiento continuo simultáneo (`540/580 ms` con `easeInOutSine` suave: la búsqueda se contrae mientras campana y avatar permanecen pegados a su derecha y se deslizan juntos hacia arriba-izquierda; inversa exacta al abrir) y corrige el cursor invisible en vacío en `SearchPage` por el clonado Hero del `TextField` (`flightShuttleBuilder` estático + foco diferido; `promptRevision = 11` preservado).
 - **3.13.10** — Elimina el borde circular blanco del avatar conectado para que tenga exactamente la misma área que el botón de notificaciones (`42×42` / `38×38` / `36×36`) y acelera la barra superior (`280/300 ms`, reducido `150/165 ms`) para que repliegue y expansión terminen antes que la burbuja inferior (`360/390 ms`; `promptRevision = 11` preservado).
 - **3.13.11** — Añade la curva parabólica de gravedad asimétrica a la barra superior en todas las plataformas y orientaciones (`280/300 ms`), eleva el cristal esmerilado a cristal ultratransparente de 3.ª generación (`0.10–0.22`) y confirma diámetros idénticos entre avatar y notificación (`42/38/36`; `promptRevision = 11` preservado).
+- **3.13.12** — Auditoría global de cristal esmerilado: revierte a transparentes todas las superposiciones originalmente transparentes (barras `AppBarAni`, indicador `GalleryViewer`, controles/fondo `AudioPage`, franjas de `DynamicsPage`/`MinePage`, desenfoque del fondo en diálogos) y mantiene el cristal solo en superficies opacas. Restaura también el modo horizontal nativo en teléfonos Android (pantalla completa automática en vídeo/directo en lugar de vista de tableta; `promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

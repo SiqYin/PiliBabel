@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.11
+## Änderungsverlauf: 2.6.x → 3.13.12
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -187,6 +187,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.9** — Vereint das Ein-/Ausklappen der Startseiten-Kopfleiste in eine einzige gleichzeitige, geschmeidige Bewegung (`540/580 ms` mit weichem `easeInOutSine`: Suchleiste schrumpft, während Glocke und Avatar dicht rechts anliegen und gemeinsam nach links oben gleiten; exakt umgekehrt beim Öffnen) und behebt den unsichtbaren Cursor im leeren Suchfeld auf `SearchPage` durch Hero-`TextField`-Klonen (statischer `flightShuttleBuilder` + verzögerter Fokus nach Übergang; `promptRevision = 11` erhalten).
 - **3.13.10** — Entfernt den äußeren weißen Glasring um den angemeldeten Avatar, sodass er exakt dieselbe Fläche wie die Benachrichtigungs-Schaltfläche hat (`42×42` / `38×38` / `36×36`), und beschleunigt die Startseiten-Kopfleiste (`280/300 ms`, reduziert `150/165 ms`), damit Ein- und Ausklappen vor der unteren Blase (`360/390 ms`) enden (`promptRevision = 11` erhalten).
 - **3.13.11** — Überträgt die asymmetrische parabolische Schwerkraftkurve auf die Startseiten-Kopfleiste auf allen Plattformen und Ausrichtungen (`280/300 ms`), rüstet Milchglas auf ultratransparentes Kristallglas der 3. Generation auf (`0.10–0.22`) und bestätigt identische Durchmesser von Avatar und Benachrichtigung (`42/38/36`; `promptRevision = 11` erhalten).
+- **3.13.12** — Globale Milchglas-Prüfung: Stellt alle ursprünglich transparenten Overlays (`AppBarAni`-Playerleisten, `GalleryViewer`-Anzeige, `AudioPage`-Steuerung/Hintergrund, `DynamicsPage`/`MinePage`-Kopfzeilen, Dialog-Hintergrundunschärfe) wieder transparent dar und behält Kristallglas nur auf undurchsichtigen Flächen. Stellt zudem das native Android-Smartphone-Querformat (automatischer Vollbildmodus bei Video/Live statt Tablet-Splitscreen) wieder her (`promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

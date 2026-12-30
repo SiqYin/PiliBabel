@@ -85,6 +85,9 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   // 标志位：本页持有的 +1 播放器引用计数是否已正式转交给直播应用内小窗
   bool _transferredPlayerRefToPip = false;
 
+  // 标志位：是否在本页进入 Android 手机播放页竖屏作用域（交由传感器自动横屏全屏）。
+  bool _enteredPhonePlayerOrientationScope = false;
+
   late final GlobalKey pageKey = GlobalKey();
   late final GlobalKey chatKey = GlobalKey();
   late final GlobalKey scKey = GlobalKey();
@@ -221,6 +224,10 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     );
     plPlayerController = _liveRoomController.plPlayerController
       ..addStatusLister(playerListener);
+    _enteredPhonePlayerOrientationScope = enterPhonePlayerOrientationScope(
+      horizontalScreen: plPlayerController.horizontalScreen,
+      isFullScreen: isFullScreen,
+    );
     if (livePipRefFromPop) {
       // LiveRoomController 通过 getInstance() 已记入本页 +1，
       // 归还旧 Pop 直播小窗移交的 +1 计数，防止 _playerCount 永久虚高。
@@ -266,6 +273,10 @@ class _LiveRoomPageState extends State<LiveRoomPage>
 
   @override
   Future<void> didPopNext() async {
+    restorePhonePlayerOrientationIfNeeded(
+      enteredScope: _enteredPhonePlayerOrientationScope,
+      isFullScreen: isFullScreen,
+    );
     addObserverMobile(this);
 
     // 如果返回当前页面时应用内小窗正在运行，且房间号匹配，说明是从正在小窗播放的页面返回
@@ -422,6 +433,10 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     if (!_transferredPlayerRefToPip) {
       plPlayerController.dispose();
     }
+    exitPhonePlayerOrientationScope(
+      enteredScope: _enteredPhonePlayerOrientationScope,
+    );
+    _enteredPhonePlayerOrientationScope = false;
 
     for (final e in LiveContributionRankType.values) {
       Get.delete<ContributionRankController>(

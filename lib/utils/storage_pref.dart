@@ -1242,23 +1242,21 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.optTabletNav, defaultValue: true);
 
   static bool get horizontalScreen {
-    // 升級遷移：Android 手機首次升級到支援橫置的版本時自動開啟一次，
-    // 後續若用戶手動關閉則嚴格尊重用戶設定，不再覆寫。
+    // 回滾遷移：修復 v3.13.4~v3.13.11 在 Android 手機上強制開啟 horizontalScreen
+    // 導致播放頁/直播間變成平板分欄而非自動橫屏全屏的問題（只回滾一次，後續尊重用戶手動選擇）。
     if (Platform.isAndroid &&
         !DeviceUtils.isTablet &&
-        _setting.get(SettingBoxKey.phoneHorizontalMigrated) != true) {
+        _setting.get(SettingBoxKey.phoneHorizontalMigrated) == true &&
+        _setting.get(SettingBoxKey.phoneHorizontalRestored) != true) {
       _setting
-        ..put(SettingBoxKey.horizontalScreen, true)
-        ..put(SettingBoxKey.phoneHorizontalMigrated, true);
-      return true;
+        ..put(SettingBoxKey.horizontalScreen, false)
+        ..put(SettingBoxKey.phoneHorizontalRestored, true);
+      return false;
     }
     bool? horizontalScreen = _setting.get(SettingBoxKey.horizontalScreen);
     if (horizontalScreen == null) {
-      final defaultEnabled = Platform.isAndroid || DeviceUtils.isTablet;
+      final defaultEnabled = DeviceUtils.isTablet;
       _setting.put(SettingBoxKey.horizontalScreen, defaultEnabled);
-      if (Platform.isAndroid && !DeviceUtils.isTablet) {
-        _setting.put(SettingBoxKey.phoneHorizontalMigrated, true);
-      }
       return defaultEnabled;
     }
     return horizontalScreen;

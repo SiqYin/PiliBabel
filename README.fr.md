@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.11
+## Journal des modifications : 2.6.x → 3.13.12
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -187,6 +187,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.9** — Unifie le repli/dépliement de la barre supérieure en un seul mouvement continu et simultané (`540/580 ms` avec `easeInOutSine` fluide : la barre de recherche rétrécit tandis que les notifications et l'avatar restent collés à sa droite et glissent ensemble vers le haut-gauche, inverse exact à l'ouverture), et corrige le curseur invisible à vide sur `SearchPage` causé par le clonage Hero du `TextField` (`flightShuttleBuilder` statique + focus différé après transition ; `promptRevision = 11` préservé).
 - **3.13.10** — Supprime la bordure blanche en verre autour de l'avatar connecté pour qu'il ait exactement la même surface que le bouton de notification voisin (`42×42` / `38×38` / `36×36`), et accélère la barre supérieure d'accueil (`280/300 ms`, réduit `150/165 ms`) afin que repli et dépliement se terminent avant la bulle inférieure (`360/390 ms` ; `promptRevision = 11` préservé).
 - **3.13.11** — Ajoute la courbe de gravité parabolique asymétrique à la barre supérieure sur toutes les plateformes et orientations (`280/300 ms`), passe le verre dépoli en version 3 ultra-transparente (opacité `0.10–0.22`, bords lumineux) et confirme le diamètre identique entre l'avatar connecté et la notification (`42/38/36` ; `promptRevision = 11` préservé).
+- **3.13.12** — Audit global du verre dépoli : restaure la transparence de toutes les superpositions initialement transparentes (barres `AppBarAni` du lecteur vidéo, indicateur `GalleryViewer`, contrôles/fond `AudioPage`, bandeaux `DynamicsPage`/`MinePage`, flou de fond des boîtes de dialogue) et ne garde le verre cristal que sur les surfaces opaques. Restaure aussi le mode paysage natif des téléphones Android (plein écran automatique en vidéo/direct au lieu de la vue tablette ; `promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 
