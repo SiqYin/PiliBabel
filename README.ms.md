@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.7
+## Senarai perubahan: 2.6.x → 3.13.8
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -183,6 +183,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.5** — Menambah Uighur Latin atas permintaan (`ug-Latn`, ULY 2008, LTR dengan huruf besar tepat) dan menukar Mongolia Tradisional (`mn-Mong`, kamus + `Noto Sans Mongolian`, jimat ~689 KB) kepada pek muat turun atas permintaan dengan kemajuan lancar, multi-CDN, semakan SHA-256 dan pemadaman apabila tidak digunakan; turut melancarkan kaca kabur Fasa 1–2 (`GlassSurface`, 3 tahap, OLED, `BackdropGroup`) pada utama, 5 tab, navigasi, dinamik, profil dan carian (`promptRevision = 11` dikekalkan).
 - **3.13.6** — Melengkapkan kaca kabur Fasa 3–5: lapisan tindanan, helaian, dialog, menu, Toast dan segmen (`GlassAppBar`), halaman sekunder dan tetapan (`extendBodyBehindAppBar` + jarak atas) serta HUD media (`AppBarAni` tanpa kabur apabila disembunyikan, `QualityDowngradeBubble` seragam, `AudioPage` latar kabur dan penunjuk kapsul `GalleryViewer`; `promptRevision = 11` dikekalkan).
 - **3.13.7** — Menaik taraf bar atas utama kepada animasi 3 peringkat (carian mengecil jadi bulatan → bergabung di tengah → mengecil bersama, terbalik bila dibuka), menjadikan kaca kabur jelas lut sinar, dan menambah bahasa Inggeris tulisan Shavian atas permintaan (`en-Shaw`, enjin Dart tulen + fon `Noto Sans Shavian` dalam `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` dikekalkan).
+- **3.13.8** — Memperbaiki pepijat kritikal kotak carian hilang di `SearchPage` (beralih ke `GlassAppBar` berhad tinggi dengan gaya teks jelas), dan merombak sepenuhnya animasi bar atas utama kepada pergerakan licin berterusan (540/580ms, pengecutan simetri tanpa undur, pokok widget kekal + `RepaintBoundary` + `Visibility`, gerak segera pada skrin lebar; `promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

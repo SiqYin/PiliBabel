@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.7
+## Historial de cambios: 2.6.x → 3.13.8
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -183,6 +183,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.5** — Añade uigur latino bajo demanda (`ug-Latn`, ULY 2008, LTR sin espejo con mayúsculas correctas) y pasa mongol tradicional (`mn-Mong`, léxico + fuente `Noto Sans Mongolian`, ~689 KB menos) a paquetes descargables con progreso fluido, múltiples CDN, SHA-256 y borrado al no estar en uso; despliega además cristal esmerilado Lotes 1–2 (`GlassSurface`, 3 intensidades, OLED, `BackdropGroup`) en inicio, 5 pestañas, navegación, dinámicas, perfil y búsqueda (`promptRevision = 11` preservado).
 - **3.13.6** — Completa cristal esmerilado Lotes 3–5: superposiciones, hojas, diálogos, menús, Toasts y segmentos (`GlassAppBar`), páginas secundarias y ajustes (`extendBodyBehindAppBar` + márgenes), e inmersión multimedia (HUD `AppBarAni` sin desenfoque al ocultarse, `QualityDowngradeBubble` unificado, `AudioPage` con fondo difuminado e indicador cápsula `GalleryViewer`; `promptRevision = 11` preservado).
 - **3.13.7** — Renueva la barra superior de inicio con una coreografía de 3 pasos (búsqueda a círculo → fusión centrada → reducción conjunta, inversa exacta al expandir), hace el cristal esmerilado realmente translúcido (menor opacidad, mayor desenfoque, bordes luminosos) y añade inglés en alfabeto shaviano bajo demanda (`en-Shaw`, motor Dart puro + fuente `Noto Sans Shavian` dinámica en `en_shaw_pack.zip`, SHA-256, borrado si no está en uso; `promptRevision = 11` preservado).
+- **3.13.8** — Corrige un fallo crítico por el que el cuadro de búsqueda desaparecía en `SearchPage` (migración a `GlassAppBar` con altura acotada y estilo explícito de texto) y renueva por completo la animación de repliegue/expansión de la barra superior para lograr una fluidez continua (540/580 ms, contracción simétrica sin inversión, árbol de widgets invariante + `RepaintBoundary` + `Visibility` persistente y movimiento inmediato en pantalla ancha; `promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

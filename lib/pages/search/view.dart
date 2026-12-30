@@ -106,11 +106,14 @@ class _SearchPageState extends State<SearchPage> {
       focusNode: _searchController.searchFocusNode,
       controller: _searchController.controller,
       textInputAction: TextInputAction.search,
+      style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 15),
       onChanged: _searchController.onChange,
       decoration: InputDecoration(
         visualDensity: .standard,
         isDense: AppDesignConfig.isExpressive,
+        contentPadding: EdgeInsets.zero,
         hintText: _searchController.hintText ?? uiTx('搜索'),
+        hintStyle: TextStyle(color: theme.colorScheme.outline),
         border: InputBorder.none,
       ),
       onSubmitted: (value) => _searchController.submit(),
@@ -136,53 +139,37 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   PreferredSizeWidget get _buildAppBar {
-    final isExpressive = AppDesignConfig.isExpressive;
-    return AppBar(
-      backgroundColor: isExpressive ? Colors.transparent : null,
-      surfaceTintColor: isExpressive ? Colors.transparent : null,
-      flexibleSpace: isExpressive
-          ? GlassSurface(
-              tier: GlassTier.standard,
-              borderRadius: BorderRadius.zero,
-              borderSide: BorderSide(
-                color: theme.dividerColor.withValues(alpha: 0.12),
-                width: 0.5,
-              ),
-              child: const SizedBox.expand(),
-            )
-          : null,
-      shape: isExpressive
-          ? null
-          : Border(
-              bottom: BorderSide(
-                color: theme.dividerColor.withValues(alpha: 0.08),
-                width: 1,
-              ),
-            ),
+    return GlassAppBar(
+      shape: Border(
+        bottom: BorderSide(
+          color: theme.dividerColor.withValues(alpha: 0.08),
+          width: 1,
+        ),
+      ),
       actions: [
-      Obx(
-        () => _searchController.showUidBtn.value
-            ? IconButton(
-                tooltip: uiTx('UID搜索用户'),
-                icon: const Icon(Icons.person_outline, size: 22),
-                onPressed: () => Get.toNamed(
-                  '/member?mid=${_searchController.controller.text}',
-                ),
-              )
-            : const SizedBox.shrink(),
-      ),
-      IconButton(
-        tooltip: uiTx('清空'),
-        icon: const Icon(Icons.clear, size: 22),
-        onPressed: _searchController.onClear,
-      ),
-      IconButton(
-        tooltip: uiTx('搜索'),
-        onPressed: _searchController.submit,
-        icon: const Icon(Icons.search, size: 22),
-      ),
-      const SizedBox(width: 10),
-    ],
+        Obx(
+          () => _searchController.showUidBtn.value
+              ? IconButton(
+                  tooltip: uiTx('UID搜索用户'),
+                  icon: const Icon(Icons.person_outline, size: 22),
+                  onPressed: () => Get.toNamed(
+                    '/member?mid=${_searchController.controller.text}',
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        IconButton(
+          tooltip: uiTx('清空'),
+          icon: const Icon(Icons.clear, size: 22),
+          onPressed: _searchController.onClear,
+        ),
+        IconButton(
+          tooltip: uiTx('搜索'),
+          onPressed: _searchController.submit,
+          icon: const Icon(Icons.search, size: 22),
+        ),
+        const SizedBox(width: 10),
+      ],
       title: _buildSearchField(),
     );
   }

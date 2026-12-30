@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.7
+## Tarihin canje-canje: 2.6.x → 3.13.8
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -183,6 +183,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.5** — An ƙara Uyghur na Latin mai saukewa idan an buƙata (`ug-Latn`, ULY 2008, LTR da daidaitaccen babban harafi) kuma an mayar da Mongolian na gargajiya (`mn-Mong`, ƙamus + `Noto Sans Mongolian`, an rage ~689 KB) zuwa fakitin saukewa mai santsin ci gaba, multi-CDN, SHA-256 da gogewa idan ba a amfani; haka kuma an kunna gilashin hazo Kashi 1–2 (`GlassSurface`, matakai 3, OLED, `BackdropGroup`) a gida, shafuka 5, kewayawa, bayanin martaba da bincike (`promptRevision = 11` an kiyaye).
 - **3.13.6** — An kammala gilashin hazo Kashi 3–5: murfi, shafukan ƙasa, tagogi, menu, Toast da sassa (`GlassAppBar`), shafukan saituna (`extendBodyBehindAppBar` + sararin sama) da HUD na kafofin watsa labarai (`AppBarAni` ba tare da hazo idan ya ɓoye ba, `QualityDowngradeBubble` guda ɗaya, `AudioPage` mai bango mai hazo da alamar `GalleryViewer`; `promptRevision = 11` an kiyaye).
 - **3.13.7** — An sabunta sandar saman shafin gida zuwa motsi na matakai 3 (bincike ya dunkule zuwa da'ira → haɗewa a tsakiya → ragewa tare, akasin haka lokacin buɗewa), an sanya gilashin hazo ya zama mai bayyana launi sarai, kuma an ƙara Turanci na haruffan Shavian mai saukewa (`en-Shaw`, injin Dart zalla + `Noto Sans Shavian` a `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` an kiyaye).
+- **3.13.8** — An gyara babbar matsalar ɓacewar akwatin bincike a `SearchPage` (`GlassAppBar` mai iyakataccen tsayi da bayyanannen salon rubutu), kuma an sake tsara motsin sandar saman shafin gida ya zama mai santsi sosai (540/580ms, daidaitaccen ƙanƙancewa ba tare da dawowa baya ba, `RepaintBoundary` + `Visibility` mai ɗorewa, motsi nan take a babban allo; `promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

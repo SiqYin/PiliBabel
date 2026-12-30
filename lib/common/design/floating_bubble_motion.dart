@@ -53,6 +53,7 @@ class FloatingTopBarFrame {
     required this.clusterScale,
     required this.searchShrinkT,
     required this.mergeT,
+    this.collapseT = 0.0,
     required this.contentReveal,
     required this.slotHeight,
     required this.shellOpacity,
@@ -68,11 +69,14 @@ class FloatingTopBarFrame {
   /// 合併成三枚圓形按鈕後一併縮小的等比縮放比例。
   final double clusterScale;
 
-  /// 左側搜尋欄向內極速收縮成圓形放大鏡按鈕的進度：`0.0` 全寬、`1.0` 純圓。
+  /// 左側搜尋欄向內收縮成圓形放大鏡按鈕的進度：`0.0` 全寬、`1.0` 純圓。
   final double searchShrinkT;
 
   /// 三枚按鈕向中軸線合併置中的進度：`0.0` 分佈兩側、`1.0` 中間按鈕嚴格居中。
   final double mergeT;
+
+  /// 合併完成後整體磁吸內聚、縮小並收起的進度：`0.0` 剛合併、`1.0` 完全收合。
+  final double collapseT;
 
   /// 搜尋欄佔位文字展開度：`1.0` 完全展開、`0.0` 已於收合初段同步淡出。
   final double contentReveal;
@@ -123,6 +127,18 @@ abstract final class FloatingBubbleMotion {
   static const Duration expandDurationFull = Duration(milliseconds: 390);
   static const Duration collapseDurationReduced = Duration(milliseconds: 190);
   static const Duration expandDurationReduced = Duration(milliseconds: 210);
+
+  /// 頂欄三段式編舞專用時長（較底欄更充裕，確保收縮→磁吸居中→拋起淡出絲滑無跳幀）。
+  static const Duration topBarCollapseDurationFull = Duration(
+    milliseconds: 540,
+  );
+  static const Duration topBarExpandDurationFull = Duration(milliseconds: 580);
+  static const Duration topBarCollapseDurationReduced = Duration(
+    milliseconds: 260,
+  );
+  static const Duration topBarExpandDurationReduced = Duration(
+    milliseconds: 280,
+  );
 
   static FloatingBubbleFrame evaluate(
     double progress, {
@@ -205,12 +221,12 @@ abstract final class FloatingBubbleMotion {
     );
   }
 
-  /// 與底部懸浮氣泡相呼應的頂部搜尋欄＋通知＋頭像三段式編舞曲線：
+  /// 與底部懸浮氣泡相呼應的頂部搜尋欄＋通知＋頭像三段式重疊編舞曲線（C¹/C² 連續無突變）：
   /// - 收合（`0.0 → 1.0`）：
-  ///   1. `0.00 → 0.22`：左側搜尋欄極速向內收縮成圓形放大鏡按鈕，提示文字於 `0.00 → 0.12` 淡出；
-  ///   2. `0.16 → 0.36`：三枚圓形按鈕向水平中軸線合併，中間按鈕（消息鈴鐺）嚴格置中；
-  ///   3. `0.34 → 1.00`：三枚按鈕一併等比縮小並隨拋物線上拋淡出，佔位高度同步收合。
-  /// - 展開（`1.0 → 0.0`）：以完全相同的純函數反向驅動——三枚按鈕先一起變大，再由圓形展開為搜尋欄並將右側兩鈕推回右側。
+  ///   1. `0.00 → 0.34`：左側搜尋欄對稱向內收縮成純圓放大鏡按鈕，提示文字於 `0.00 → 0.18` 淡出滑收；
+  ///   2. `0.16 → 0.54`：三枚圓形按鈕以柔和緩動滑向水平中軸線，中間按鈕（消息鈴鐺）嚴格置中；
+  ///   3. `0.48 → 1.00`：三枚按鈕微微磁吸內聚、一併縮小並沿拋物線上提淡出，佔位高度同步收合。
+  /// - 展開（`1.0 → 0.0`）：以完全相同的純函數反向驅動——三枚按鈕先一起放大，再對稱展開搜尋欄並把右側兩鈕平推回兩端。
   static FloatingTopBarFrame evaluateTopBar(
     double progress, {
     required double fullHeight,
@@ -224,6 +240,7 @@ abstract final class FloatingBubbleMotion {
         clusterScale: 1.0,
         searchShrinkT: 0.0,
         mergeT: 0.0,
+        collapseT: 0.0,
         contentReveal: 1.0,
         slotHeight: fullHeight,
         shellOpacity: 1.0,
@@ -231,52 +248,48 @@ abstract final class FloatingBubbleMotion {
       );
     }
 
-    // 階段 1：搜尋欄極速收縮成純圓形按鈕（提示文字最早淡出避免擠壓）。
-    final rawContent = (p / 0.12).clamp(0.0, 1.0);
-    final contentReveal = p >= 0.12
+    // 階段 1：文字優雅淡出後，搜尋欄對稱收縮成純圓形按鈕（零反向折返）。
+    final rawText = (p / 0.18).clamp(0.0, 1.0);
+    final contentReveal = p >= 0.18
         ? 0.0
-        : (1.0 - Curves.easeOutQuad.transform(rawContent)).clamp(0.0, 1.0);
-    final rawShrink = (p / 0.22).clamp(0.0, 1.0);
-    final searchShrinkT = Curves.easeOutCubic.transform(rawShrink).clamp(
-      0.0,
-      1.0,
-    );
+        : (1.0 - Curves.easeInOutCubic.transform(rawText)).clamp(0.0, 1.0);
+    final rawShrink = (p / 0.34).clamp(0.0, 1.0);
+    final searchShrinkT = Curves.easeInOutCubicEmphasized
+        .transform(rawShrink)
+        .clamp(0.0, 1.0);
 
-    // 階段 2：三枚圓形按鈕迅速合併至水平中軸線（中間按鈕居中）。
-    final rawMerge = ((p - 0.16) / 0.20).clamp(0.0, 1.0);
+    // 階段 2：三枚圓形按鈕柔和重疊滑向中軸線（中間按鈕嚴格居中）。
+    final rawMerge = ((p - 0.16) / 0.38).clamp(0.0, 1.0);
     final mergeT = Curves.easeInOutCubic.transform(rawMerge).clamp(0.0, 1.0);
 
-    // 階段 3：合併後一併縮小並沿拋物線收合。
-    final apexDrop = reduced ? 4.0 : 8.0;
-    final liftDistance = reduced ? 48.0 : 66.0;
+    // 階段 3：合併完成後零斜率平滑銜接縮小與上提，避免頭像雙次頓挫。
+    final rawCollapse = ((p - 0.48) / 0.52).clamp(0.0, 1.0);
+    final collapseT = Curves.easeInOutCubic
+        .transform(rawCollapse)
+        .clamp(0.0, 1.0);
+    final clusterScale = ui.lerpDouble(1.0, 0.46, collapseT)!;
+
+    final apexDrop = reduced ? 1.5 : 2.5;
+    final liftDistance = reduced ? 24.0 : 38.0;
     final double dy;
-    if (p <= apexProgress) {
-      final u = (apexProgress - p) / apexProgress;
-      dy = apexDrop * (1.0 - u * u);
+    if (p <= 0.46) {
+      dy = apexDrop * math.sin((p / 0.46) * math.pi);
     } else {
-      final v = (p - apexProgress) / (1.0 - apexProgress);
-      dy = apexDrop - (apexDrop + liftDistance) * math.pow(v, 2.2).toDouble();
+      final v = (p - 0.46) / 0.54;
+      dy = -liftDistance * Curves.easeInOutQuad.transform(v);
     }
 
-    final rawCluster = ((p - apexProgress) / (1.0 - apexProgress)).clamp(
-      0.0,
-      1.0,
-    );
-    final clusterEase = (0.35 * rawCluster +
-            0.65 * Curves.easeInOutQuad.transform(rawCluster))
-        .clamp(0.0, 1.0);
-    final clusterScale = ui.lerpDouble(1.0, 0.58, clusterEase)!;
-
+    final slotT = ((p - 0.46) / 0.50).clamp(0.0, 1.0);
     final slotHeight = ui.lerpDouble(
       fullHeight,
       0.0,
-      Curves.easeInOutCubic.transform(rawCluster),
+      Curves.easeInOutCubic.transform(slotT),
     )!;
 
-    final tailT = ((p - 0.78) / 0.22).clamp(0.0, 1.0);
+    final fadeT = ((p - 0.64) / 0.36).clamp(0.0, 1.0);
     final shellOpacity = p >= 1.0
         ? 0.0
-        : (1.0 - Curves.easeInQuad.transform(tailT)).clamp(0.0, 1.0);
+        : (1.0 - Curves.easeInOutQuad.transform(fadeT)).clamp(0.0, 1.0);
 
     return FloatingTopBarFrame(
       dy: dy,
@@ -284,6 +297,7 @@ abstract final class FloatingBubbleMotion {
       clusterScale: clusterScale,
       searchShrinkT: searchShrinkT,
       mergeT: mergeT,
+      collapseT: collapseT,
       contentReveal: contentReveal,
       slotHeight: slotHeight,
       shellOpacity: shellOpacity,
@@ -291,19 +305,71 @@ abstract final class FloatingBubbleMotion {
     );
   }
 
+  /// 寬螢幕／橫屏左上角已為三枚獨立圓形按鈕，自 `p = 0.0` 起即直接平滑收縮上提淡出，
+  /// 不再沿用豎屏的搜尋欄收縮死區，徹底消除起手停頓感。
+  static FloatingTopBarFrame evaluateWideTopBar(
+    double progress, {
+    required double fullHeight,
+    bool reduced = false,
+  }) {
+    final p = progress.clamp(0.0, 1.0);
+    if (p <= 0.0) {
+      return FloatingTopBarFrame(
+        dy: 0.0,
+        scale: 1.0,
+        clusterScale: 1.0,
+        searchShrinkT: 1.0,
+        mergeT: 1.0,
+        collapseT: 0.0,
+        contentReveal: 0.0,
+        slotHeight: fullHeight,
+        shellOpacity: 1.0,
+        ignorePointer: false,
+      );
+    }
+
+    final collapseT = Curves.easeInOutCubic.transform(p).clamp(0.0, 1.0);
+    final scale = ui.lerpDouble(1.0, 0.52, collapseT)!;
+    final liftDistance = reduced ? 16.0 : 26.0;
+    final dy = -liftDistance * collapseT;
+    final slotHeight = ui.lerpDouble(fullHeight, 0.0, collapseT)!;
+    final fadeT = ((p - 0.25) / 0.75).clamp(0.0, 1.0);
+    final shellOpacity = p >= 1.0
+        ? 0.0
+        : (1.0 - Curves.easeInOutQuad.transform(fadeT)).clamp(0.0, 1.0);
+
+    return FloatingTopBarFrame(
+      dy: dy,
+      scale: scale,
+      clusterScale: scale,
+      searchShrinkT: 1.0,
+      mergeT: 1.0,
+      collapseT: collapseT,
+      contentReveal: 0.0,
+      slotHeight: slotHeight,
+      shellOpacity: shellOpacity,
+      ignorePointer: p > 0.15,
+    );
+  }
+
   /// 計算豎屏頂欄三枚元素在任意動畫幀下的精準水平座標（支援 RTL 鏡像）。
+  ///
+  /// 搜尋欄採**中心錨定對稱向內收縮**並平滑滑向合併位置，徹底消除先向左縮再折返向右的尖點；
+  /// 尾段隨 [collapseT] 將左右兩鈕微幅磁吸向中軸按鈕靠攏。
   static FloatingTopBarLayout layoutTopBarButtons({
     required double availableWidth,
     required double circleSize,
     required bool hasMsgButton,
     required double searchShrinkT,
     required double mergeT,
+    double collapseT = 0.0,
     bool isRtl = false,
     double spreadGap = 8.0,
-    double mergedGap = 12.0,
+    double mergedGap = 8.0,
   }) {
     final sT = searchShrinkT.clamp(0.0, 1.0);
     final mT = mergeT.clamp(0.0, 1.0);
+    final cT = collapseT.clamp(0.0, 1.0);
 
     final avatarRestLeft = (availableWidth - circleSize).clamp(
       0.0,
@@ -316,25 +382,38 @@ abstract final class FloatingBubbleMotion {
         ? (msgRestLeft - spreadGap).clamp(circleSize, double.infinity)
         : (avatarRestLeft - spreadGap).clamp(circleSize, double.infinity);
 
+    final effectiveMergedGap = ui.lerpDouble(mergedGap, 5.0, cT)!;
     final searchWidth = ui.lerpDouble(fullSearchWidth, circleSize, sT)!;
-    // 收縮時搜尋欄保持左側錨定或微微向右靠攏，直到合併階段平滑滑至中軸線。
-    const searchShrunkRestLeft = 0.0;
 
     final double searchMergedLeft;
     final double msgMergedLeft;
     final double avatarMergedLeft;
     if (hasMsgButton) {
       msgMergedLeft = (availableWidth - circleSize) / 2.0;
-      searchMergedLeft = msgMergedLeft - mergedGap - circleSize;
-      avatarMergedLeft = msgMergedLeft + circleSize + mergedGap;
+      searchMergedLeft = msgMergedLeft - effectiveMergedGap - circleSize;
+      avatarMergedLeft = msgMergedLeft + circleSize + effectiveMergedGap;
     } else {
       final centerX = availableWidth / 2.0;
-      searchMergedLeft = centerX - mergedGap / 2.0 - circleSize;
+      searchMergedLeft = centerX - effectiveMergedGap / 2.0 - circleSize;
       msgMergedLeft = centerX - circleSize / 2.0;
-      avatarMergedLeft = centerX + mergedGap / 2.0;
+      avatarMergedLeft = centerX + effectiveMergedGap / 2.0;
     }
 
-    var searchLeft = ui.lerpDouble(searchShrunkRestLeft, searchMergedLeft, mT)!;
+    final searchRestCenter = fullSearchWidth / 2.0;
+    final searchMergedCenter = searchMergedLeft + circleSize / 2.0;
+    final searchCenter = ui.lerpDouble(
+      searchRestCenter,
+      searchMergedCenter,
+      mT,
+    )!;
+    final maxSearchLeft = (availableWidth - searchWidth).clamp(
+      0.0,
+      double.infinity,
+    );
+    var searchLeft = (searchCenter - searchWidth / 2.0).clamp(
+      0.0,
+      maxSearchLeft,
+    );
     var msgLeft = ui.lerpDouble(msgRestLeft, msgMergedLeft, mT)!;
     var avatarLeft = ui.lerpDouble(avatarRestLeft, avatarMergedLeft, mT)!;
 
@@ -364,11 +443,19 @@ class FloatingBubbleHideAnimator extends StatefulWidget {
     this.barOffset,
     this.showBottomBar,
     this.topBarHeight = 56.0,
+    this.collapseDurationFull = FloatingBubbleMotion.collapseDurationFull,
+    this.expandDurationFull = FloatingBubbleMotion.expandDurationFull,
+    this.collapseDurationReduced = FloatingBubbleMotion.collapseDurationReduced,
+    this.expandDurationReduced = FloatingBubbleMotion.expandDurationReduced,
   });
 
   final RxDouble? barOffset;
   final RxBool? showBottomBar;
   final double topBarHeight;
+  final Duration collapseDurationFull;
+  final Duration expandDurationFull;
+  final Duration collapseDurationReduced;
+  final Duration expandDurationReduced;
   final Widget Function(BuildContext context, double collapseProgress) builder;
   final Widget Function(BuildContext context) classicBuilder;
 
@@ -463,12 +550,10 @@ class _FloatingBubbleHideAnimatorState extends State<FloatingBubbleHideAnimator>
       return;
     }
     final duration = switch ((level, hidden)) {
-      (AppMotionLevel.reduced, true) =>
-        FloatingBubbleMotion.collapseDurationReduced,
-      (AppMotionLevel.reduced, false) =>
-        FloatingBubbleMotion.expandDurationReduced,
-      (_, true) => FloatingBubbleMotion.collapseDurationFull,
-      (_, false) => FloatingBubbleMotion.expandDurationFull,
+      (AppMotionLevel.reduced, true) => widget.collapseDurationReduced,
+      (AppMotionLevel.reduced, false) => widget.expandDurationReduced,
+      (_, true) => widget.collapseDurationFull,
+      (_, false) => widget.expandDurationFull,
     };
     _controller.animateTo(target, duration: duration, curve: Curves.linear);
   }

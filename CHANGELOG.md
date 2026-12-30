@@ -1,3 +1,22 @@
+## 3.13.8（2026-12-30）
+
+**緊急修復搜尋頁 `SearchPage` 搜尋框消失、輸入內容不可見的嚴重問題，並徹底重構首頁頂欄收合／展開動畫（豎屏三段重疊編舞＋寬螢幕即時收合），實現絲滑連續、零折返、零卡頓的高級動效質感（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **緊急修復搜尋頁 `SearchPage` 搜尋框消失（P0 嚴重問題）**（`glass_surface.dart`、`search/view.dart`）：
+  - 根因定位：`SearchPage` 是全庫唯一仍在 `SimpleScaffold(extendBodyBehindAppBar: true)` 下直接於原始 `AppBar` 內掛載 `flexibleSpace: GlassSurface(child: const SizedBox.expand())` 的頁面。`SimpleScaffold` 以無界 `maxHeight` 佈局 `appBar`，導致整個頂欄與其中的 `TextField` 輸入框佈局異常並消失。
+  - 為 `GlassAppBar` 新增可選 `shape` 參數（僅於非表現力風格下透傳），將 `SearchPage._buildAppBar` 全面切換至帶 `ConstrainedBox(maxHeight: preferredSize.height + topPadding)` 約束的 `GlassAppBar`。
+  - 在 `SearchPage._buildSearchField` 明確設定 `style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 15)`、`hintStyle: TextStyle(color: theme.colorScheme.outline)` 與 `contentPadding: EdgeInsets.zero`，確保輸入文字與游標於毛玻璃膠囊內垂直居中且清晰可見。
+- **首頁頂欄收合／展開動畫徹底重構**（`floating_bubble_motion.dart`、`home/view.dart`）：
+  - 專用更充裕的編舞時長（豎屏與寬螢幕頂欄收合 `540ms`／展開 `580ms`，減弱動效 `260ms`／`280ms`；底欄懸浮氣泡預設時長維持不變）。
+  - 重寫 `evaluateTopBar(...)` 為 C¹/C² 連續的重疊三段曲線：文字淡出 `0.00 → 0.18`、搜尋欄收縮 `0.00 → 0.34`（`easeInOutCubicEmphasized`）、三鈕合併 `0.16 → 0.54`（`easeInOutCubic`）、磁吸縮小收起 `collapseT` `0.48 → 1.00`（零斜率起步，徹底消除頭像二次頓挫），搭配柔和微蓄力（`+2.5px`）與平緩上提（`-38px`）及尾段淡出（`0.64 → 1.00`）。
+  - 升級 `layoutTopBarButtons(..., collapseT)`：搜尋欄改為**中心錨定對稱向內收縮**並平滑滑至合併位（預設 `mergedGap = 8.0` 與 `spreadGap` 嚴格對稱，尾段隨 `collapseT` 磁吸至 `5.0`），徹底消除舊版「先向左縮、再猛地折返向右」的生硬尖點。
+  - 新增寬螢幕專用 `FloatingBubbleMotion.evaluateWideTopBar(...)`，左上角三枚獨立圓形按鈕自 `p = 0.0` 起即平滑縮小上提淡出，消除起手凍結死區。
+  - 效能與不變樹重構：將 `msgSlotChild`／`avatarSlotChild`／`searchIconChild`／`searchHintChild` 與寬螢幕左側三鈕預建於 `AnimatedBuilder` 外層並包裹 `RepaintBoundary`；`_buildMorphingSearchPill` 移除 `if (showTextArea)` 動態裝卸，改為 `ClipRRect`＋`Stack` 恆定結構；頂欄改以 `Visibility(maintainState: true, maintainAnimation: true)` 常駐，徹底消除展開首幀冷掛載卡頓。
+- **測試與驗證**（`topbar_morph_and_glass_test.dart`）：
+  - 更新階段里程碑測試，新增 100 步逐幀連續性防閃現斷言（`searchLeft` 單調遞增、`searchRight` 前半單調內縮、`avatarLeft` 單調左移、`clusterScale` 單調縮小、單步透明度無跳變、`evaluateWideTopBar` 自 `0.0` 即時移動）。
+  - 新增 `SearchPage GlassAppBar regression` 元件測試，驗證 `SimpleScaffold(extendBodyBehindAppBar: true)`＋`GlassAppBar`＋`GlassSurface`＋`TextField` 可正常渲染、無例外且輸入文字 `'bilibili'` 清晰可見。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.7（2026-12-30）
 
 **重構首頁上方搜尋欄與通知／頭像的三段式收縮合併收合動效、全面大幅提升全站毛玻璃通透感與透光質感，並新增按需下載的英文（肖伯納字母 `en-Shaw`）轉寫器與 `Noto Sans Shavian` 字體（保留既有翻譯快取，`promptRevision = 11`）。**

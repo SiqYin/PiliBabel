@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.7
+## 更新記錄：2.6.x → 3.13.8
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -202,6 +202,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.5** — 新增按需下載 ê 拉丁維文（`ug-Latn`，ULY 2008、LTR 非鏡像 kap 標準大小寫），並將傳統蒙文（`mn-Mong` 詞典 kap `Noto Sans Mongolian` 字體，省約 689 KB）改做按需下載包，點選隨跳出流暢進度條直下視窗（多源＋SHA-256 校驗），設定頁尾新增刪除管理區（使用中 bē-tàng 刪）；同步落地毛玻璃 Batch 1–2（`GlassSurface`、三檔強度、OLED 適配 kap `BackdropGroup` 覆蓋首頁、底欄、側欄、動態、我的、搜尋 kap UP 主頁；`promptRevision = 11` 保留快取）。
 - **3.13.6** — 完成毛玻璃 Batch 3–5：覆蓋彈層、底表、彈窗、選單、Toast、分段控制項（新增 `GlassAppBar`）、二級 kap 設定頁（`extendBodyBehindAppBar` kap 頂部留白）kap 影音圖集沉浸 HUD（`AppBarAni` 隱藏時零模糊、`QualityDowngradeBubble`、`AudioPage` 封面背景毛玻璃 kap `GalleryViewer` 膠囊指示器；`promptRevision = 11` 保留快取）。
 - **3.13.7** — 重構首頁頂欄三段式「搜尋欄縮圓 → 三鈕合併置中 → 做陣縮小收合」動效（展開反向）；大改全站毛玻璃到真正透光（降低不透明度、提高模糊度、透光底欄／Toast／選單／播放器 HUD）；並新增按需下載英文（肖伯納字母 `en-Shaw`）純 Dart 轉寫器 kap `Noto Sans Shavian` 字體（`en_shaw_pack.zip`，SHA-256 校驗，設定頁尾可刪；`promptRevision = 11` 保留快取）。
+- **3.13.8** — 緊急修復搜尋頁 `SearchPage` 搜尋框消失、輸入看無 ê 嚴重問題（改用 `GlassAppBar` 約束懸度並明確設定文字樣式）；並徹底重構首頁頂欄收展動畫做滑溜連續編舞（540/580ms、對稱向內縮無折返、頭像無二次頓挫、`RepaintBoundary` kap `Visibility` 常駐防卡頓，寬螢幕即時收合；`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.7
+## Änderungsverlauf: 2.6.x → 3.13.8
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -183,6 +183,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.5** — Ergänzt Latein-Uigurisch auf Abruf (`ug-Latn`, ULY 2008, LTR ohne Spiegelung samt Großschreibung) und stellt Traditionelles Mongolisch (`mn-Mong`, Lexikon + Schrift `Noto Sans Mongolian`, ~689 KB Ersparnis) auf On-Demand-Pakete mit flüssigem Fortschrittsdialog, Multi-CDN, SHA-256-Prüfung und Löschverwaltung um; führt zudem Milchglas Stufe 1–2 (`GlassSurface`, 3 Stärken, OLED, `BackdropGroup`) auf Startseite, 5 Tabs, Navigation, Dynamik, Profil und Suche ein (`promptRevision = 11` erhalten).
 - **3.13.6** — Schließt Milchglas Stufe 3–5 ab: Overlays/Sheets/Dialoge/Menüs/Toasts/Segmente (`GlassAppBar`), Unter- und Einstellungsseiten (`extendBodyBehindAppBar` + Abstände) sowie Medien-HUD (`AppBarAni` ohne Blur im verborgenen Zustand, einheitliche `QualityDowngradeBubble`, `AudioPage` mit Hintergrundunschärfe und Kapselindikator in `GalleryViewer`; `promptRevision = 11` erhalten).
 - **3.13.7** — Überarbeitet die Startseiten-Kopfleiste zur 3-stufigen Choreografie (Suchleiste zum Kreis → zentriertes Zusammenführen → gemeinsames Schrumpfen, beim Öffnen exakt umgekehrt), macht das Milchglas deutlich lichtdurchlässiger (geringere Deckkraft, stärkerer Blur, leuchtende Kanten) und ergänzt Englisches Shaw-Alphabet auf Abruf (`en-Shaw`, reiner Dart-Konverter + dynamische Schrift `Noto Sans Shavian` in `en_shaw_pack.zip`, SHA-256, Löschverwaltung ; `promptRevision = 11` erhalten).
+- **3.13.8** — Behebt einen kritischen Fehler, bei dem das Suchfeld auf `SearchPage` verschwand (Umstellung auf höhenbegrenztes `GlassAppBar` mit explizitem Text-/Hint-Stil), und überarbeitet die Ein-/Ausklapp-Animation der Startseiten-Kopfleiste vollständig zu einer butterweichen, kontinuierlichen Choreografie (540/580 ms, symmetrisches Schrumpfen ohne Umkehr, unveränderlicher Widget-Baum + `RepaintBoundary` + `Visibility`, sofortiges Gleiten im Querformat; `promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

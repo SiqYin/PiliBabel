@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.7
+## Talaan ng pagbabago: 2.6.x → 3.13.8
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -183,6 +183,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.5** — Nagdaragdag ng on-demand Latin Uyghur (`ug-Latn`, ULY 2008, LTR na may tamang capitalization) at ginagawang on-demand ang Traditional Mongolian (`mn-Mong`, lexicon + `Noto Sans Mongolian`, ~689 KB tipid) na may smooth progress, multi-CDN, SHA-256, at delete kapag hindi ginagamit; inilulunsad din ang Frosted Glass Batch 1–2 (`GlassSurface`, 3 antas, OLED, `BackdropGroup`) sa home, 5 tab, navigation, dynamics, profile, at search (`promptRevision = 11` panatili).
 - **3.13.6** — Nakukumpleto ang Frosted Glass Batch 3–5: overlays, sheets, dialogs, menus, Toasts, at segments (`GlassAppBar`), secondary at settings pages (`extendBodyBehindAppBar` + top inset), at media HUD (`AppBarAni` na walang blur kapag nakatago, unified `QualityDowngradeBubble`, `AudioPage` blurred backdrop, at capsule `GalleryViewer` indicator; `promptRevision = 11` panatili).
 - **3.13.7** — Pinagbubuti ang home top bar sa 3-stage morph (lumiit ang search sa bilog → nagsama sa gitna → sabay lumiit, baligtad kapag binuksan), ginagawang malinaw na translucent ang frosted glass, at nagdadagdag ng on-demand English (Shavian alphabet, `en-Shaw`, pure Dart engine + dynamic `Noto Sans Shavian` font sa `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` panatili).
+- **3.13.8** — Inaayos ang malubhang bug kung saan nawawala ang search box sa `SearchPage` (lumipat sa `GlassAppBar` na may limitadong taas at malinaw na estilo ng teksto), at lubos na inaayos ang animasyon ng home top bar para sa tuloy-tuloy at makinis na galaw (540/580ms, simetrikong pagliit nang walang balik-talon, matatag na widget tree + `RepaintBoundary` + `Visibility`, agarang galaw sa wide screen; `promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

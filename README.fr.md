@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.7
+## Journal des modifications : 2.6.x → 3.13.8
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -183,6 +183,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.5** — Ajoute l'ouïghour latin à la demande (`ug-Latn`, ULY 2008, LTR sans miroir avec majuscules conformes) et convertit le mongol traditionnel (`mn-Mong`, lexique + police `Noto Sans Mongolian`, ~689 Ko gagnés) en packs téléchargeables à la demande avec progression fluide, miroirs multi-CDN, vérification SHA-256 et gestion de suppression ; déploie également les lots 1–2 du verre dépoli (`GlassSurface`, 3 intensités, OLED, `BackdropGroup`) sur l'accueil, les 5 onglets, la navigation, les dynamiques, Moi, la recherche et le profil (`promptRevision = 11` préservé).
 - **3.13.6** — Finalise les lots 3–5 du verre dépoli : fenêtres/feuilles/menus/Toasts/contrôles segmentés (`GlassAppBar`), pages secondaires et réglages (`extendBodyBehindAppBar` + marges), et immersion média (HUD `AppBarAni` sans flou lorsqu'il est masqué, `QualityDowngradeBubble` unifié, `AudioPage` avec fond flouté et indicateur capsule `GalleryViewer` ; `promptRevision = 11` préservé).
 - **3.13.7** — Refond la barre supérieure de l'accueil en une chorégraphie à 3 étapes (réduction en cercle → fusion centrée → réduction groupée, inverse exact à l'ouverture), rend le verre dépoli nettement translucide (opacité abaissée, flou accru, bords lumineux) et ajoute l'anglais shavien à la demande (`en-Shaw`, moteur Dart pur + police `Noto Sans Shavian` dynamique dans `en_shaw_pack.zip`, SHA-256, suppression si inactif ; `promptRevision = 11` préservé).
+- **3.13.8** — Corrige un bug critique où la barre de recherche disparaissait sur `SearchPage` (migration vers `GlassAppBar` à hauteur bornée et style explicite du texte), et refond totalement l'animation de repli/dépliement de la barre supérieure d'accueil pour un mouvement fluide continu (540/580 ms, rétrécissement symétrique sans inversion, arbre de widgets invariant + `RepaintBoundary` + `Visibility` persistant, glissement immédiat sur grand écran ; `promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

@@ -310,6 +310,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.elevation,
     this.scrolledUnderElevation,
     this.toolbarHeight,
+    this.shape,
     this.automaticallyImplyLeading = true,
   });
 
@@ -322,6 +323,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double? elevation;
   final double? scrolledUnderElevation;
   final double? toolbarHeight;
+  final ShapeBorder? shape;
   final bool automaticallyImplyLeading;
 
   @override
@@ -346,6 +348,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
           centerTitle: centerTitle,
           titleSpacing: titleSpacing,
           toolbarHeight: toolbarHeight,
+          shape: isExpressive ? null : shape,
           automaticallyImplyLeading: automaticallyImplyLeading,
           elevation: isExpressive ? 0 : elevation,
           scrolledUnderElevation: isExpressive ? 0 : scrolledUnderElevation,

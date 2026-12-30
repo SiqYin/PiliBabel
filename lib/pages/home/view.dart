@@ -194,42 +194,52 @@ class _HomePageState extends CommonPageState<HomePage>
       ],
     );
 
+    final cachedLeftButtons = RepaintBoundary(child: leftActionButtons);
     if (_mainController.hideBottomBar || _homeController.hideTopBar) {
       leftActionButtons = FloatingBubbleHideAnimator(
         barOffset: _mainController.barOffset,
         showBottomBar:
             _mainController.showBottomBar ?? _homeController.showTopBar,
         topBarHeight: Style.topBarHeight,
-        classicBuilder: (_) => leftActionButtons,
+        collapseDurationFull: FloatingBubbleMotion.topBarCollapseDurationFull,
+        expandDurationFull: FloatingBubbleMotion.topBarExpandDurationFull,
+        collapseDurationReduced:
+            FloatingBubbleMotion.topBarCollapseDurationReduced,
+        expandDurationReduced:
+            FloatingBubbleMotion.topBarExpandDurationReduced,
+        classicBuilder: (_) => cachedLeftButtons,
         builder: (context, progress) {
-          final frame = FloatingBubbleMotion.evaluateTopBar(
+          final frame = FloatingBubbleMotion.evaluateWideTopBar(
             progress,
             fullHeight: circleSize,
             reduced:
                 AppDesignConfig.effectiveMotion(context) ==
                 AppMotionLevel.reduced,
           );
-          if (frame.shellOpacity <= 0.001) {
-            return IgnorePointer(
-              child: Opacity(opacity: 0.0, child: leftActionButtons),
-            );
-          }
-          return IgnorePointer(
-            ignoring: frame.ignorePointer,
-            child: Transform.translate(
-              offset: Offset(0, frame.dy),
-              child: Transform.scale(
-                scale: frame.scale,
-                alignment: Alignment.center,
-                child: Opacity(
-                  opacity: frame.shellOpacity,
-                  child: leftActionButtons,
+          return Visibility(
+            visible: frame.shellOpacity > 0.001,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: IgnorePointer(
+              ignoring: frame.ignorePointer,
+              child: Transform.translate(
+                offset: Offset(0, frame.dy),
+                child: Transform.scale(
+                  scale: frame.scale,
+                  alignment: Alignment.center,
+                  child: Opacity(
+                    opacity: frame.shellOpacity,
+                    child: cachedLeftButtons,
+                  ),
                 ),
               ),
             ),
           );
         },
       );
+    } else {
+      leftActionButtons = cachedLeftButtons;
     }
 
     final row = Row(
@@ -366,6 +376,10 @@ class _HomePageState extends CommonPageState<HomePage>
     BuildContext context, {
     required FloatingTopBarFrame frame,
     required double circleSize,
+    required Widget msgSlotChild,
+    required Widget avatarSlotChild,
+    required Widget searchIconChild,
+    required Widget searchHintChild,
   }) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final hasMsgButton = _mainController.accountService.isLogin.value;
@@ -373,12 +387,6 @@ class _HomePageState extends CommonPageState<HomePage>
         AppDesignConfig.isExpressive &&
         !widget.preview &&
         AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off;
-    final searchPill = _buildMorphingSearchPill(
-      searchShrinkT: frame.searchShrinkT,
-      contentReveal: frame.contentReveal,
-      circleSize: circleSize,
-      useHero: useHero,
-    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -391,7 +399,17 @@ class _HomePageState extends CommonPageState<HomePage>
           hasMsgButton: hasMsgButton,
           searchShrinkT: frame.searchShrinkT,
           mergeT: frame.mergeT,
+          collapseT: frame.collapseT,
           isRtl: isRtl,
+        );
+        final searchPill = _buildMorphingSearchPill(
+          searchWidth: pos.searchWidth,
+          searchShrinkT: frame.searchShrinkT,
+          contentReveal: frame.contentReveal,
+          circleSize: circleSize,
+          useHero: useHero,
+          iconChild: searchIconChild,
+          hintChild: searchHintChild,
         );
 
         return SizedBox(
@@ -415,10 +433,7 @@ class _HomePageState extends CommonPageState<HomePage>
                   top: 0,
                   width: circleSize,
                   height: circleSize,
-                  child: _circleBubbleShell(
-                    size: circleSize,
-                    child: msgBadge(_mainController, compact: true),
-                  ),
+                  child: msgSlotChild,
                 ),
               Positioned(
                 key: const ValueKey('portrait_home_avatar_slot'),
@@ -426,14 +441,7 @@ class _HomePageState extends CommonPageState<HomePage>
                 top: 0,
                 width: circleSize,
                 height: circleSize,
-                child: _circleBubbleShell(
-                  size: circleSize,
-                  child: userAvatar(
-                    colorScheme: _colorScheme,
-                    mainController: _mainController,
-                    compact: true,
-                  ),
-                ),
+                child: avatarSlotChild,
               ),
             ],
           ),
@@ -443,17 +451,25 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget _buildMorphingSearchPill({
+    required double searchWidth,
     required double searchShrinkT,
     required double contentReveal,
     required double circleSize,
     required bool useHero,
+    required Widget iconChild,
+    required Widget hintChild,
   }) {
     const borderRadius = AppShapes.pillBorderRadius;
     const iconSize = 22.0;
-    final leftPad = lerpDouble(14.0, (circleSize - iconSize) / 2.0, searchShrinkT)!;
-    final showTextArea = contentReveal > 0.01 && searchShrinkT < 0.92;
+    final leftPad = lerpDouble(
+      14.0,
+      (circleSize - iconSize) / 2.0,
+      searchShrinkT,
+    )!;
+    final hintShiftX = lerpDouble(0.0, -10.0, 1.0 - contentReveal)!;
+    final hintWidth = (searchWidth - 58.0).clamp(0.0, double.infinity);
 
-    final innerRow = Material(
+    final innerStack = Material(
       type: MaterialType.transparency,
       child: InkWell(
         borderRadius: borderRadius,
@@ -467,32 +483,33 @@ class _HomePageState extends CommonPageState<HomePage>
         ),
         child: ClipRRect(
           borderRadius: borderRadius,
-          child: Row(
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
             children: [
-              SizedBox(width: leftPad),
-              Icon(
-                Icons.search_outlined,
-                size: iconSize,
-                color: _colorScheme.onSecondaryContainer,
-                semanticLabel: uiTx('搜索'),
+              PositionedDirectional(
+                start: leftPad,
+                top: 0,
+                bottom: 0,
+                child: Center(child: iconChild),
               ),
-              if (showTextArea) ...[
-                const SizedBox(width: 10),
-                Expanded(
+              PositionedDirectional(
+                start: 46,
+                top: 0,
+                bottom: 0,
+                width: hintWidth,
+                child: IgnorePointer(
                   child: Opacity(
                     opacity: contentReveal,
-                    child: Obx(
-                      () => Text(
-                        _homeController.defaultSearch.value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: _colorScheme.outline),
+                    child: Transform.translate(
+                      offset: Offset(hintShiftX, 0),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: hintChild,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 5),
-              ],
+              ),
             ],
           ),
         ),
@@ -503,7 +520,7 @@ class _HomePageState extends CommonPageState<HomePage>
       tier: GlassTier.standard,
       height: circleSize,
       borderRadius: borderRadius,
-      child: innerRow,
+      child: innerStack,
     );
 
     bar = PressableScale(
@@ -592,6 +609,42 @@ class _HomePageState extends CommonPageState<HomePage>
       );
     }
 
+    final msgSlotChild = RepaintBoundary(
+      child: _circleBubbleShell(
+        size: circleSize,
+        child: msgBadge(_mainController, compact: true),
+      ),
+    );
+    final avatarSlotChild = RepaintBoundary(
+      child: _circleBubbleShell(
+        size: circleSize,
+        child: userAvatar(
+          colorScheme: _colorScheme,
+          mainController: _mainController,
+          compact: true,
+        ),
+      ),
+    );
+    final searchIconChild = RepaintBoundary(
+      child: Icon(
+        Icons.search_outlined,
+        size: 22.0,
+        color: _colorScheme.onSecondaryContainer,
+        semanticLabel: uiTx('搜索'),
+      ),
+    );
+    final searchHintChild = RepaintBoundary(
+      child: Obx(
+        () => Text(
+          _homeController.defaultSearch.value,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: _colorScheme.outline),
+        ),
+      ),
+    );
+
     final shouldSyncHide =
         _homeController.hideTopBar || _mainController.hideBottomBar;
     if (shouldSyncHide &&
@@ -603,6 +656,12 @@ class _HomePageState extends CommonPageState<HomePage>
         showBottomBar:
             _mainController.showBottomBar ?? _homeController.showTopBar,
         topBarHeight: Style.topBarHeight,
+        collapseDurationFull: FloatingBubbleMotion.topBarCollapseDurationFull,
+        expandDurationFull: FloatingBubbleMotion.topBarExpandDurationFull,
+        collapseDurationReduced:
+            FloatingBubbleMotion.topBarCollapseDurationReduced,
+        expandDurationReduced:
+            FloatingBubbleMotion.topBarExpandDurationReduced,
         classicBuilder: (_) => classicBar(),
         builder: (context, progress) {
           final frame = FloatingBubbleMotion.evaluateTopBar(
@@ -612,31 +671,38 @@ class _HomePageState extends CommonPageState<HomePage>
                 AppDesignConfig.effectiveMotion(context) ==
                 AppMotionLevel.reduced,
           );
-          if (frame.shellOpacity <= 0.001) {
-            return SizedBox(height: frame.slotHeight);
-          }
           return SizedBox(
             height: frame.slotHeight,
             child: OverflowBox(
               minHeight: 0,
               maxHeight: Style.topBarHeight,
               alignment: Alignment.topCenter,
-              child: IgnorePointer(
-                ignoring: frame.ignorePointer,
-                child: Transform.translate(
-                  offset: Offset(0, frame.dy),
-                  child: Transform.scale(
-                    scale: frame.clusterScale,
-                    alignment: Alignment.center,
-                    child: Opacity(
-                      opacity: frame.shellOpacity,
-                      child: Padding(
-                        padding: padding,
-                        child: Obx(
-                          () => _buildMorphingTopRow(
-                            context,
-                            frame: frame,
-                            circleSize: circleSize,
+              child: Visibility(
+                visible: frame.shellOpacity > 0.001,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: false,
+                child: IgnorePointer(
+                  ignoring: frame.ignorePointer,
+                  child: Transform.translate(
+                    offset: Offset(0, frame.dy),
+                    child: Transform.scale(
+                      scale: frame.clusterScale,
+                      alignment: Alignment.center,
+                      child: Opacity(
+                        opacity: frame.shellOpacity,
+                        child: Padding(
+                          padding: padding,
+                          child: Obx(
+                            () => _buildMorphingTopRow(
+                              context,
+                              frame: frame,
+                              circleSize: circleSize,
+                              msgSlotChild: msgSlotChild,
+                              avatarSlotChild: avatarSlotChild,
+                              searchIconChild: searchIconChild,
+                              searchHintChild: searchHintChild,
+                            ),
                           ),
                         ),
                       ),
@@ -662,6 +728,10 @@ class _HomePageState extends CommonPageState<HomePage>
               fullHeight: Style.topBarHeight,
             ),
             circleSize: circleSize,
+            msgSlotChild: msgSlotChild,
+            avatarSlotChild: avatarSlotChild,
+            searchIconChild: searchIconChild,
+            searchHintChild: searchHintChild,
           ),
         ),
       );

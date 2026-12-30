@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.7
+## Histórico de alterações: 2.6.x → 3.13.8
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -183,6 +183,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.5** — Adiciona uigur latino sob demanda (`ug-Latn`, ULY 2008, LTR sem espelhamento e maiúsculas corretas) e converte mongol tradicional (`mn-Mong`, léxico + fonte `Noto Sans Mongolian`, ~689 KB economizados) em pacotes sob demanda com progresso suave, multi-CDN, SHA-256 e remoção quando inativo; aplica também vidro fosco Lotes 1–2 (`GlassSurface`, 3 intensidades, OLED, `BackdropGroup`) na inicial, 5 abas, navegação, dinâmicas, perfil e busca (`promptRevision = 11` preservado).
 - **3.13.6** — Conclui vidro fosco Lotes 3–5: sobreposições, folhas, diálogos, menus, Toasts e segmentos (`GlassAppBar`), páginas secundárias e ajustes (`extendBodyBehindAppBar` + margens), e imersão de mídia (HUD `AppBarAni` sem desfoque quando oculto, `QualityDowngradeBubble` unificado, `AudioPage` com fundo desfocado e indicador cápsula `GalleryViewer`; `promptRevision = 11` preservado).
 - **3.13.7** — Reformulação da barra superior inicial em 3 etapas (busca em círculo → fusão centralizada → redução conjunta, inverso exato ao expandir), vidro fosco muito mais translúcido (menor opacidade, maior desfoque, bordas luminosas) e adição de inglês em alfabeto shaviano sob demanda (`en-Shaw`, motor Dart puro + fonte `Noto Sans Shavian` dinâmica em `en_shaw_pack.zip`, SHA-256, remoção quando inativo; `promptRevision = 11` preservado).
+- **3.13.8** — Corrige um bug crítico em que o campo de busca sumia na `SearchPage` (migração para `GlassAppBar` com altura limitada e estilo explícito de texto) e reformula completamente a animação da barra superior inicial para um movimento contínuo e sedoso (540/580 ms, contração simétrica sem inversão, árvore de widgets invariante + `RepaintBoundary` + `Visibility` persistente e deslize imediato em telas largas; `promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

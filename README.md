@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.7
+## Changelog: 2.6.x → 3.13.8
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -187,6 +187,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.5** — Adds on-demand Latin Uyghur (`ug-Latn`, ULY 2008, LTR non-mirrored UI with proper capitalization) and converts Traditional Mongolian (`mn-Mong`, lexicon + `Noto Sans Mongolian` font, ~689 KB saved from installers) to on-demand download packs with zero-confirm smooth-progress dialogs, multi-CDN SHA-256 verification, and a bottom manager card to delete inactive packs; also rolls out Frosted Glass Batch 1–2 (`GlassSurface`, `GlassTier`, 3 intensity presets, OLED adaptation, `SimpleScaffold.extendBodyBehindAppBar`, `BackdropGroup` across Home/all 5 tabs, floating bottom bar, fallback sidebar, Dynamics, Mine, Search, and Member pages; `promptRevision = 11` preserved).
 - **3.13.6** — Completes Frosted Glass Batch 3–5 across overlays (`GlassAppBar`, intensity-scaled dialogs/bottom sheets, toasts, popups, segmented controls), secondary & settings pages (with `extendBodyBehindAppBar` and calibrated top insets), and media immersion (cinema `AppBarAni` HUD that skips `BackdropFilter` when hidden, unified `QualityDowngradeBubble`, ambient-blur `AudioPage`, and capsule `GalleryViewer` indicator; `promptRevision = 11` preserved).
 - **3.13.7** — Upgrades the home top bar to a 3-stage shrink → center-merge → scale-down morph echoing the bottom bubble (exact reverse on expand), overhauls frosted glass to be genuinely translucent so underlying colors shine clearly through (lower fill alpha, higher sigma, luminous borders across nav bar/toasts/menus/HUD), and adds on-demand English (Shavian alphabet, `en-Shaw`) powered by a pure-Dart `shavian-transliteratar v0.2.0` port with dynamically loaded `Noto Sans Shavian` font (`en_shaw_pack.zip`, SHA-256 verified, bottom delete manager; `promptRevision = 11` preserved).
+- **3.13.8** — Fixes a critical regression where the search box vanished and typed input became invisible on `SearchPage` (migrating to `GlassAppBar` with bounded height inside `SimpleScaffold` plus explicit text/hint styling), and completely overhauls the home top bar collapse/expand animation into a silky-smooth C¹/C²-continuous overlapping choreography (symmetric inward shrink with zero reversal, zero avatar double-jerk, invariant widget tree, `RepaintBoundary` caching, persistent `Visibility` mount, and instant wide-screen glide; `promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

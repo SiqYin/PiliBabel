@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.13.7
+## 변경 기록: 2.6.x → 3.13.8
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -183,6 +183,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.13.5** — 온디맨드 다운로드 방식의 라틴 위구르어(`ug-Latn`, ULY 2008·LTR·대소문자 규칙)를 추가하고, 전통 몽골어(`mn-Mong` 사전 및 `Noto Sans Mongolian` 글꼴, 약 689 KB 절감)도 온디맨드 패키지로 전환했습니다. 선택 즉시 부드러운 진행률 대화상자(멀티 CDN·SHA-256 검증)로 자동 다운로드하며 설정 하단에서 미사용 시에만 삭제할 수 있습니다. 또한 프로스트 글래스 1–2단계(`GlassSurface`, 3단계 강도, OLED 대응, `BackdropGroup`)를 홈/5개 탭/내비/동적/내 정보/검색/업로더 페이지에 적용했습니다(`promptRevision = 11` 유지).
 - **3.13.6** — 프로스트 글래스 3–5단계 완료: 오버레이(`GlassAppBar`, 강도 연동 다이얼로그/시트, Toast, 메뉴, 세그먼트), 설정/하위 페이지(`extendBodyBehindAppBar` 및 상단 여백), 미디어 몰입 HUD(숨김 시 블러 생략 `AppBarAni`, 통합 `QualityDowngradeBubble`, 앨범 배경 블러 `AudioPage`, 캡슐 `GalleryViewer` 표시기; `promptRevision = 11` 유지).
 - **3.13.7** — 홈 상단 바를 '검색창 원형 축소 → 3개 버튼 중앙 병합 → 함께 축소' 3단계 모션으로 개편(펼침은 정확한 역재생)하고, 프로스트 글래스를 실제로 투명하게 빛이 투과되도록 전면 조정(불투명도 대폭 완화·블러 강화·내비/Toast/메뉴/HUD 개선)했습니다. 또한 온디맨드 영어(쇼 알파벳 `en-Shaw`) 순수 Dart 변환기와 동적 로드 `Noto Sans Shavian` 글꼴(`en_shaw_pack.zip`, SHA-256 검증, 하단 삭제 관리)을 추가했습니다(`promptRevision = 11` 유지).
+- **3.13.8** — 검색 화면 `SearchPage`에서 검색창이 사라지고 입력 내용이 보이지 않던 치명적 버그를 수정(`GlassAppBar` 높이 제한 및 텍스트/힌트 스타일 명시)하고, 홈 상단 바 접기/펼치기 애니메이션을 매끄러운 연속 3단계 중첩 모션으로 전면 개편(540/580ms, 역방향 꺾임 없는 대칭 축소, 아바타 이중 튕김 제거, 불변 위젯 트리+`RepaintBoundary`+`Visibility` 유지, 와이드 화면 즉시 반응)했습니다(`promptRevision = 11` 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 
