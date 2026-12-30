@@ -57,8 +57,8 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
       (value: 2, label: uiTx('滚动')),
       (value: 5, label: uiTx('顶部')),
       (value: 4, label: uiTx('底部')),
-      (value: 6, label: '彩色'),
-      (value: 7, label: '高级'),
+      (value: 6, label: uiTx('彩色')),
+      (value: 7, label: uiTx('高级')),
     ];
 
     final danmakuController = plPlayerController.danmakuController;
@@ -556,7 +556,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('$label ${value > 0 ? '+' : ''}$value'),
+                  Text('${uiTx(label)} ${value > 0 ? '+' : ''}$value'),
                   resetBtn(
                     theme,
                     0,
@@ -588,7 +588,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('音频延迟 ${value > 0 ? '+' : ''}$value ms'),
+                  Text(uiTxP('音频延迟 {0} ms', ['${value > 0 ? '+' : ''}$value'])),
                   resetBtn(
                     theme,
                     0,

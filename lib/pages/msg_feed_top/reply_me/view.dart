@@ -144,13 +144,13 @@ class _ReplyMePageState extends State<ReplyMePage> {
                       ),
                       if (item.isMulti == 1)
                         TextSpan(
-                          text: " 等人",
+                          text: ' ${uiTx('等人')}',
                           style: theme.textTheme.titleSmall!.copyWith(
                             fontSize: 12,
                           ),
                         ),
                       TextSpan(
-                        text: " 对我的${item.item?.business}发布了${item.counts}条评论",
+                        text: ' ${uiTxP('对我的{0}发布了{1}条评论', [uiTx(item.item?.business ?? ''), item.counts ?? 0])}',
                         style: theme.textTheme.titleSmall!.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

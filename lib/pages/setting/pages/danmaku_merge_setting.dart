@@ -316,9 +316,11 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           ListTile(
             title: Text(uiTx('编辑距离合并阈值')),
             subtitle: Text(
-              _maxDistance == 0
-                  ? '禁用字符频次差合并，仅保留其他相似度判定'
-                  : '根据编辑距离判断不完全一致但内容接近的弹幕',
+              uiTx(
+                _maxDistance == 0
+                    ? '禁用字符频次差合并，仅保留其他相似度判定'
+                    : '根据编辑距离判断不完全一致但内容接近的弹幕',
+              ),
             ),
             trailing: _PresetDropdown(
               value: _maxDistance,
@@ -341,9 +343,11 @@ class _DanmakuMergeSettingPageState extends State<DanmakuMergeSettingPage> {
           ListTile(
             title: Text(uiTx('词频向量合并阈值')),
             subtitle: Text(
-              _maxCosine > 100
-                  ? '禁用 2-Gram 词频向量相似判定'
-                  : '根据 2-Gram 词频向量夹角判断内容类似的弹幕',
+              uiTx(
+                _maxCosine > 100
+                    ? '禁用 2-Gram 词频向量相似判定'
+                    : '根据 2-Gram 词频向量夹角判断内容类似的弹幕',
+              ),
             ),
             trailing: _PresetDropdown(
               value: _maxCosine,

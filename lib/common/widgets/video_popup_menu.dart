@@ -324,7 +324,7 @@ class VideoPopupMenu extends StatelessWidget {
               }
               if (tp.dislikeReasons == null && tp.feedbacks == null) {
                 SmartDialog.showToast(
-                  "未能获取dislikeReasons或feedbacks",
+                  uiTx("未能获取dislikeReasons或feedbacks"),
                 );
                 return;
               }
@@ -468,8 +468,10 @@ class VideoPopupMenu extends StatelessWidget {
               return AlertDialog(
                 title: Text(uiTx('提示')),
                 content: Text(
-                  '确定拉黑:${videoItem.owner.name}(${videoItem.owner.mid})?'
-                  '\n\n注：被拉黑的Up可以在隐私设置-黑名单管理中解除',
+                  uiTxP(
+                    '确定拉黑:{0}({1})?\n\n注：被拉黑的Up可以在隐私设置-黑名单管理中解除',
+                    [videoItem.owner.name ?? '', videoItem.owner.mid ?? ''],
+                  ),
                 ),
                 actions: [
                   TextButton(

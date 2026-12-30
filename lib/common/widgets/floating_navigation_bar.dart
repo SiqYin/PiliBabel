@@ -74,11 +74,18 @@ class FloatingNavigationBar extends StatelessWidget {
         : null;
   }
 
-  double _computeSlotWidth(BuildContext context, ThemeData theme) {
+  double _computeSlotWidth(
+    BuildContext context,
+    ThemeData theme, {
+    bool compact = false,
+  }) {
     final baseStyle =
-        labelTextStyle?.resolve({WidgetState.selected}) ??
-        theme.textTheme.labelMedium?.copyWith(fontSize: 12) ??
-        const TextStyle(fontSize: 12);
+        (labelTextStyle?.resolve({WidgetState.selected}) ??
+                theme.textTheme.labelMedium?.copyWith(
+                  fontSize: compact ? 11 : 12,
+                ) ??
+                TextStyle(fontSize: compact ? 11 : 12))
+            .copyWith(fontSize: compact ? 11 : null);
     final textScaler = MediaQuery.textScalerOf(context).clamp(
       maxScaleFactor: _kMaxLabelTextScaleFactor,
     );
@@ -96,9 +103,11 @@ class FloatingNavigationBar extends StatelessWidget {
         }
       }
     }
-    return math.max(_kIndicatorWidth, maxLabelWidth + 24.0).clamp(
-      _kIndicatorWidth,
-      136.0,
+    final minSlot = compact ? 84.0 : _kIndicatorWidth;
+    final maxSlot = compact ? 124.0 : 136.0;
+    return math.max(minSlot, maxLabelWidth + (compact ? 20.0 : 24.0)).clamp(
+      minSlot,
+      maxSlot,
     );
   }
 
@@ -106,7 +115,17 @@ class FloatingNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final defaults = _NavigationBarDefaultsM3(context);
-    final effectiveSlotWidth = _computeSlotWidth(context, theme);
+    final screenSize = MediaQuery.sizeOf(context);
+    final isPhoneLandscape = AppLayoutMetrics.isPhoneLandscape(screenSize);
+    final effectiveHeight = AppLayoutMetrics.navBarHeight(screenSize);
+    final effectiveBottomPadding = isPhoneLandscape
+        ? math.min(bottomPadding, 4.0)
+        : bottomPadding;
+    final effectiveSlotWidth = _computeSlotWidth(
+      context,
+      theme,
+      compact: isPhoneLandscape,
+    );
 
     final navigationBarTheme = NavigationBarTheme.of(context);
     final effectiveLabelBehavior =
@@ -124,7 +143,7 @@ class FloatingNavigationBar extends StatelessWidget {
         padding.left + _kHorizontalMargin,
         0,
         padding.right + _kHorizontalMargin,
-        bottomPadding + padding.bottom,
+        effectiveBottomPadding + padding.bottom,
       ),
       child: Obx(() {
         final isExpressive = AppDesignConfig.isExpressive;
@@ -171,6 +190,7 @@ class FloatingNavigationBar extends StatelessWidget {
                         useSlidingIndicator: useSlidingIndicator,
                         labelReveal: labelReveal,
                         iconScale: iconScale,
+                        compact: isPhoneLandscape,
                         child: destinations[i],
                       );
                       return useSlidingIndicator
@@ -189,7 +209,7 @@ class FloatingNavigationBar extends StatelessWidget {
 
         if (!isExpressive) {
           return SizedBox(
-            height: _kNavigationHeight,
+            height: effectiveHeight,
             width:
                 destinations.length * effectiveSlotWidth +
                 2 * _kIndicatorPaddingInt,
@@ -226,12 +246,12 @@ class FloatingNavigationBar extends StatelessWidget {
             final frame = FloatingBubbleMotion.evaluate(
               collapseProgress,
               fullWidth: fullWidth,
-              fullHeight: _kNavigationHeight,
+              fullHeight: effectiveHeight,
               reduced: level == AppMotionLevel.reduced,
               destinationCount: destinations.length,
             );
             if (frame.shellOpacity <= 0.001) {
-              return SizedBox(height: _kNavigationHeight, width: fullWidth);
+              return SizedBox(height: effectiveHeight, width: fullWidth);
             }
 
             final dynamicRadius = BorderRadius.all(
@@ -252,11 +272,13 @@ class FloatingNavigationBar extends StatelessWidget {
                 navigationBarTheme.indicatorColor ??
                 colorScheme.secondaryContainer;
 
-            final indicatorPad = ui.lerpDouble(
-              3.0,
-              4.0,
-              ((frame.height - 34.0) / 30.0).clamp(0.0, 1.0),
-            )!;
+            final indicatorPad = isPhoneLandscape
+                ? 3.0
+                : ui.lerpDouble(
+                    3.0,
+                    4.0,
+                    ((frame.height - 34.0) / 30.0).clamp(0.0, 1.0),
+                  )!;
             final Widget unifiedDestinations = Padding(
               padding: EdgeInsets.all(indicatorPad),
               child: Semantics(
@@ -387,7 +409,7 @@ class FloatingNavigationBar extends StatelessWidget {
             );
 
             return SizedBox(
-              height: _kNavigationHeight,
+              height: effectiveHeight,
               width: fullWidth,
               child: Center(
                 child: IgnorePointer(
@@ -462,15 +484,24 @@ class FloatingNavigationDestination extends StatelessWidget {
           tooltip: tooltip,
           enabled: enabled,
           buildIcon: (context) {
-            final IconThemeData selectedIconTheme =
+            final IconThemeData rawSelectedIconTheme =
                 navigationBarTheme.iconTheme?.resolve(selectedState) ??
                 defaults.iconTheme!.resolve(selectedState)!;
-            final IconThemeData unselectedIconTheme =
+            final IconThemeData rawUnselectedIconTheme =
                 navigationBarTheme.iconTheme?.resolve(unselectedState) ??
                 defaults.iconTheme!.resolve(unselectedState)!;
-            final IconThemeData disabledIconTheme =
+            final IconThemeData rawDisabledIconTheme =
                 navigationBarTheme.iconTheme?.resolve(disabledState) ??
                 defaults.iconTheme!.resolve(disabledState)!;
+            final IconThemeData selectedIconTheme = info.compact
+                ? rawSelectedIconTheme.copyWith(size: 20.0)
+                : rawSelectedIconTheme;
+            final IconThemeData unselectedIconTheme = info.compact
+                ? rawUnselectedIconTheme.copyWith(size: 20.0)
+                : rawUnselectedIconTheme;
+            final IconThemeData disabledIconTheme = info.compact
+                ? rawDisabledIconTheme.copyWith(size: 20.0)
+                : rawDisabledIconTheme;
 
             final Widget selectedIconWidget = IconTheme.merge(
               data: enabled ? selectedIconTheme : disabledIconTheme,
@@ -514,16 +545,20 @@ class FloatingNavigationDestination extends StatelessWidget {
                 info.labelTextStyle?.resolve(disabledState) ??
                 navigationBarTheme.labelTextStyle?.resolve(disabledState) ??
                 defaults.labelTextStyle!.resolve(disabledState);
-            final EdgeInsetsGeometry labelPadding =
-                info.labelPadding ??
-                navigationBarTheme.labelPadding ??
-                defaults.labelPadding!;
+            final EdgeInsetsGeometry labelPadding = info.compact
+                ? const EdgeInsets.only(top: 1.5)
+                : info.labelPadding ??
+                      navigationBarTheme.labelPadding ??
+                      defaults.labelPadding!;
 
-            final textStyle = enabled
+            final rawTextStyle = enabled
                 ? animation.isForwardOrCompleted
                       ? effectiveSelectedLabelTextStyle
                       : effectiveUnselectedLabelTextStyle
                 : effectiveDisabledLabelTextStyle;
+            final textStyle = info.compact
+                ? rawTextStyle?.copyWith(fontSize: 11.0, height: 1.05)
+                : rawTextStyle;
 
             final labelWidget = Padding(
               padding: labelPadding,
@@ -675,6 +710,7 @@ class _NavigationDestinationInfo extends InheritedWidget {
     this.useSlidingIndicator = false,
     this.labelReveal = 1.0,
     this.iconScale = 1.0,
+    this.compact = false,
     required super.child,
   });
 
@@ -705,6 +741,8 @@ class _NavigationDestinationInfo extends InheritedWidget {
   final double labelReveal;
 
   final double iconScale;
+
+  final bool compact;
 
   static _NavigationDestinationInfo of(BuildContext context) {
     final _NavigationDestinationInfo? result = context

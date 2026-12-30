@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.3
+## Catatan perubahan: 2.6.x → 3.13.4
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -179,6 +179,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.1** — Mengganti celah seukuran kartu “Terakhir dilihat di sini, ketuk untuk menyegarkan” di beranda menjadi pemisah gelembung horizontal tipis (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) dengan terjemahan `uiTx` reaktif dan pra-pemanasan, serta memperbarui 9 tangkapan layar demo EN/ZH/JA (`promptRevision = 11` dipertahankan).
 - **3.13.2** — Menambahkan rotasi warna otomatis berbasis spektrum (aktif default, berganti saat buka & kembali ke aplikasi, siklus 1–100 langkah, mode Tidak Pernah Berulang, dan reset titik awal dengan mengetuk ulang warna) serta menyatukan UI gelembung PiliBabel di tablet Android, Windows, dan Linux (tombol bulat kiri atas, bilah mengambang tengah berlebar dinamis, kisi 6 kolom, dan lipat/buka parabola dengan roda mouse; `promptRevision = 11` dipertahankan).
 - **3.13.3** — Memperbaiki posisi tombol bulat kiri atas dan menengahkan lonceng notifikasi di tablet Android, Windows, dan Linux; mempercepat muat awal beranda lewat penggunaan ulang prefetch, muat paralel layar lebar, dan inisialisasi WebView2 tertunda; menghaluskan animasi simultan serta pergantian warna dinamis/rotasi (`AppTransitionScheduler`, `RepaintBoundary`); dan mempercepat terjemahan subjudul serta danmaku dengan jalur cepat `2B`, blok mikro 8 baris, pemulihan JSON parsial, dan pool interaktif (`promptRevision = 11` dipertahankan).
+- **3.13.4** — Memperbaiki tabrakan terjemahan tab profil (terjemahan singkat tersemat untuk 10 bahasa dan pembaruan reaktif `MemberPage` / `UserInfoCard`); menyambungkan 17+ file teks yang belum diterjemahkan ke terjemahan AI; menambahkan adaptasi lanskap penuh ponsel Android (aktif default dengan migrasi sekali jalan, bilah ringkas `52px`); dan menyinkronkan lipat/buka parabola bilah atas serta gelembung bawah di semua platform (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

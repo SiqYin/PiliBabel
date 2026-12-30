@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.3
+## Tarihin canje-canje: 2.6.x → 3.13.4
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -179,6 +179,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.1** — Ya maye gurbin sararin katin “An daina gani a nan” a shafin farko da ɗan siririn layin raba kumfa a kwance (`RcmdLastSeenDivider` ta `SliverMainAxisGroup`) mai fassarar `uiTx` kai-tsaye da shirye-shirye, kuma ya sabunta hotunan nuni guda 9 na EN/ZH/JA (`promptRevision = 11` an kiyaye).
 - **3.13.2** — An ƙara juyawar launi ta atomatik bisa bakan launi (a kunne tun farko, lokacin buɗewa da dawowa, matakai 1–100, yanayin Rashin Maimaitawa da sake saita asali ta sake danna launi) kuma an haɗa tsarin UI kumfa na PiliBabel a allunan Android, Windows da Linux (maɓallan zagaye a saman hagu, mashigin kumfa na tsakiya mai faɗi mai daidaitawa, ginshiƙai 6 da naɗewa/buɗewa da wheel ɗin linzamin kwamfuta; `promptRevision = 11` an kiyaye).
 - **3.13.3** — An gyara wurin maɓallan zagaye a saman hagu da tsakiyar ƙararrawar sanarwa a allunan Android, Windows da Linux; an hanzarta buɗe shafin gida ta sake amfani da prefetch, loda shafi a layi daya da jinkirta WebView2; an sanya motsi masu yawa da sauyin launi su zama masu santsi (`AppTransitionScheduler`, `RepaintBoundary`); kuma an hanzarta fassarar subtitle da danmaku da layin sauri `2B`, ƙananan gungu na layi 8, ceton JSON na ɓangare da tafkin haɗi mai sauri (`promptRevision = 11` an kiyaye).
+- **3.13.4** — An gyara karo da fassarar shafukan bayanan martaba (gajerun fassarori a harsuna 10 da sabunta `MemberPage` / `UserInfoCard` kai tsaye); an haɗa fayiloli 17+ zuwa fassarar AI; an ƙara cikakken goyon bayan yanayin kwance a wayoyin Android (a kunne tun farko da ƙaura sau ɗaya, ƙaramin sanda `52px`); kuma an daidaita motsin rufewa/buɗewa tsakanin saman sanda da kumfar ƙasa a dukkan dandali (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

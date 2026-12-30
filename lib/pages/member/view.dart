@@ -153,28 +153,38 @@ class _MemberPageState extends State<MemberPage> {
                     child: Column(
                       children: [
                         if ((_userController.tab2?.length ?? 0) > 1)
-                          BubbleTabBar(
-                            controller: _userController.tabController,
-                            tabs: _userController.tabs,
-                            onTap: _userController.onTapTab,
-                            isScrollable: _userController.tabs.length > 4,
-                            compact: true,
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            classicTabBarBuilder: (_) => SizedBox(
-                              height: 45,
-                              child: TabBar(
-                                controller: _userController.tabController,
-                                tabs: _userController.tabs,
-                                onTap: _userController.onTapTab,
-                                dividerColor: theme.outline.withValues(
-                                  alpha: 0.2,
+                          Obx(() {
+                            if (Get.isRegistered<UiTranslateService>()) {
+                              UiTranslateService.to.revision.value;
+                            }
+                            final localizedTabs = _userController.tab2!
+                                .map(
+                                  (item) => Tab(text: uiTxTight(item.title ?? '')),
+                                )
+                                .toList();
+                            return BubbleTabBar(
+                              controller: _userController.tabController,
+                              tabs: localizedTabs,
+                              onTap: _userController.onTapTab,
+                              isScrollable: localizedTabs.length > 4,
+                              compact: true,
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              classicTabBarBuilder: (_) => SizedBox(
+                                height: 45,
+                                child: TabBar(
+                                  controller: _userController.tabController,
+                                  tabs: localizedTabs,
+                                  onTap: _userController.onTapTab,
+                                  dividerColor: theme.outline.withValues(
+                                    alpha: 0.2,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
+                            );
+                          }),
                         Expanded(child: _buildBody),
                       ],
                     ),
@@ -305,7 +315,9 @@ class _MemberPageState extends State<MemberPage> {
                             children: [
                               TextSpan(
                                 text: uiTxP('{0}{1}人预约', [
-                                  e.descText1 == null ? '' : '${e.descText1}  ',
+                                  e.descText1 == null
+                                      ? ''
+                                      : '${uiTx(e.descText1!)}  ',
                                   NumUtils.numFormat(e.total),
                                 ]),
                               ),
@@ -320,7 +332,7 @@ class _MemberPageState extends State<MemberPage> {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: ' ${lottery.text}',
+                                  text: ' ${uiTx(lottery.text ?? '')}',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: scheme.primary,

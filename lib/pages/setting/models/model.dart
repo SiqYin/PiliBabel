@@ -388,7 +388,7 @@ SettingsModel getListUidModel({
     getSubtitle: () {
       final uids = getUids();
       if (uids.isEmpty) return uiTx('点击添加');
-      return '已屏蔽 ${uids.length} 个用户';
+      return uiTxP('已屏蔽 {0} 个用户', [uids.length]);
     },
     onTap: (context, setState) async {
       final uids = getUids();

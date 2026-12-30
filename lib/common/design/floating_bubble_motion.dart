@@ -44,6 +44,37 @@ class FloatingBubbleFrame {
   final bool ignorePointer;
 }
 
+/// 單幀頂部操作列（搜尋框／通知鈴鐺／頭像或寬螢幕左側 3 圓形按鈕組）的鏡像拋物線狀態快照。
+@immutable
+class FloatingTopBarFrame {
+  const FloatingTopBarFrame({
+    required this.dy,
+    required this.scale,
+    required this.contentReveal,
+    required this.slotHeight,
+    required this.shellOpacity,
+    required this.ignorePointer,
+  });
+
+  /// 垂直位移（邏輯像素）：`> 0` 表示向下微沉蓄力，` < 0` 表示向上拋出收合。
+  final double dy;
+
+  /// 等比縮放比例。
+  final double scale;
+
+  /// 內容展開度：`1.0` 完全展開、`0.0` 已於收合初段同步淡出。
+  final double contentReveal;
+
+  /// 豎屏頂欄佔位高度：由 `fullHeight` 平滑收至 `0.0`，讓下方 Tab 列順暢上滑。
+  final double slotHeight;
+
+  /// 不透明度。
+  final double shellOpacity;
+
+  /// 開始收合後禁用點擊命中。
+  final bool ignorePointer;
+}
+
 /// 懸浮氣泡底欄拋物線引力收合／鏡像回彈展開的純數學物理曲線。
 ///
 /// 單層統一變形進度 `p ∈ [0.0, 1.0]`：
@@ -142,6 +173,82 @@ abstract final class FloatingBubbleMotion {
       iconScale: iconScale,
       shellOpacity: shellOpacity,
       glowOpacity: glowOpacity,
+      ignorePointer: p > 0.15,
+    );
+  }
+
+  /// 與底部懸浮氣泡完全鏡像同步的頂部操作列拋物線物理曲線。
+  ///
+  /// 共用 [labelCollapseEndProgress]、[apexProgress]、[morphEndProgress]，
+  /// 確保收合／展開時頂部與底部在同一幀到達蓄力頂點與收合終點。
+  static FloatingTopBarFrame evaluateTopBar(
+    double progress, {
+    required double fullHeight,
+    bool reduced = false,
+  }) {
+    final p = progress.clamp(0.0, 1.0);
+    if (p <= 0.0) {
+      return FloatingTopBarFrame(
+        dy: 0.0,
+        scale: 1.0,
+        contentReveal: 1.0,
+        slotHeight: fullHeight,
+        shellOpacity: 1.0,
+        ignorePointer: false,
+      );
+    }
+
+    final apexDrop = reduced ? 5.0 : 10.0;
+    final liftDistance = reduced ? 58.0 : 76.0;
+
+    final double dy;
+    if (p <= apexProgress) {
+      final u = (apexProgress - p) / apexProgress;
+      dy = apexDrop * (1.0 - u * u);
+    } else {
+      final v = (p - apexProgress) / (1.0 - apexProgress);
+      dy = apexDrop - (apexDrop + liftDistance) * math.pow(v, 2.4).toDouble();
+    }
+
+    final rawMorph = (p / morphEndProgress).clamp(0.0, 1.0);
+    final morphT = (0.45 * rawMorph +
+            0.55 * Curves.easeInOutQuad.transform(rawMorph))
+        .clamp(0.0, 1.0);
+    final dropT = ((p - morphEndProgress) / (1.0 - morphEndProgress)).clamp(
+      0.0,
+      1.0,
+    );
+    final scale = ui.lerpDouble(
+      ui.lerpDouble(1.0, 0.72, morphT)!,
+      0.64,
+      dropT * dropT,
+    )!;
+
+    final labelT = (p / labelCollapseEndProgress).clamp(0.0, 1.0);
+    final contentReveal = p >= labelCollapseEndProgress
+        ? 0.0
+        : (1.0 - Curves.easeOutQuad.transform(labelT)).clamp(0.0, 1.0);
+
+    final slotT =
+        ((p - labelCollapseEndProgress) / (1.0 - labelCollapseEndProgress))
+            .clamp(0.0, 1.0);
+    final slotHeight = ui.lerpDouble(
+      fullHeight,
+      0.0,
+      Curves.easeInOutCubic.transform(slotT),
+    )!;
+
+    final tailT = ((p - 0.78) / 0.22).clamp(0.0, 1.0);
+    final shellOpacity = p >= 1.0
+        ? 0.0
+        : (1.0 - Curves.easeInQuad.transform(tailT)).clamp(0.0, 1.0);
+
+    return FloatingTopBarFrame(
+      dy: dy,
+      scale: scale,
+      contentReveal: contentReveal,
+      slotHeight: slotHeight,
+      shellOpacity: shellOpacity,
       ignorePointer: p > 0.15,
     );
   }

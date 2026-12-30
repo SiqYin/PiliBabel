@@ -321,11 +321,18 @@ class MainController extends GetxController
   static const Duration desktopScrollIdleDuration = Duration(milliseconds: 350);
   Timer? _desktopScrollIdleTimer;
 
+  void _syncTopBarVisibility(bool show) {
+    if (hasHome && Get.isRegistered<HomeController>()) {
+      homeController.showTopBar?.value = show;
+    }
+  }
+
   /// 桌面端滑鼠滾輪活動（上滑或下滑均觸發）：
-  /// 立即沿拋物線收起懸浮底欄，停止滾動 `desktopScrollIdleDuration` 後再沿拋物線展開。
+  /// 立即沿拋物線收起懸浮底欄與頂部動作按鈕，停止滾動 `desktopScrollIdleDuration` 後再沿拋物線展開。
   void onDesktopScrollActivity() {
     if (!hideBottomBar || !useBottomNav) return;
     showBottomBar?.value = false;
+    _syncTopBarVisibility(false);
     barOffset?.value = Style.topBarHeight;
     _desktopScrollIdleTimer?.cancel();
     _desktopScrollIdleTimer = Timer(
@@ -338,6 +345,7 @@ class MainController extends GetxController
     _desktopScrollIdleTimer = null;
     if (isClosed) return;
     showBottomBar?.value = true;
+    _syncTopBarVisibility(true);
     barOffset?.value = 0.0;
   }
 
@@ -347,6 +355,7 @@ class MainController extends GetxController
     _desktopScrollIdleTimer = null;
     if (hideBottomBar) {
       showBottomBar?.value = true;
+      _syncTopBarVisibility(true);
       barOffset?.value = 0.0;
     }
 

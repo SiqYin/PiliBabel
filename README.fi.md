@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.3
+## Muutoshistoria: 2.6.x → 3.13.4
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -179,6 +179,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.1** — Korvaa kotisyötteen kortin kokoisen ”Viimeksi nähty täällä” -välin ohuella vaakasuoralla kuplaerottimella (`RcmdLastSeenDivider` / `SliverMainAxisGroup`) reaktiivisella `uiTx`-käännöksellä ja esilämmityksellä sekä päivittää kaikki 9 EN/ZH/JA-demokuvakaappausta (`promptRevision = 11` säilytetty).
 - **3.13.2** — Lisää spektripohjaisen automaattisen värikierron (oletuksena päällä, kylmäkäynnistyksessä ja palatessa, 1–100 askelta, ”Älä toista koskaan” -tila ja aloituksen palautus uudelleen napauttamalla) sekä yhtenäistää PiliBabel-kuplakäyttöliittymän Android-tableteilla, Windowsissa ja Linuxissa (pyöreät painikkeet vasemmassa yläkulmassa, keskitetty dynaamisesti levenevä kelluva palkki, 6 saraketta ja hiiren rullan parabolinen piilotus/avaus; `promptRevision = 11` säilytetty).
 - **3.13.3** — Korjaa vasemman yläkulman pyöreiden painikkeiden asettelun ja keskittää ilmoituskellon Android-tableteilla, Windowsissa ja Linuxissa; nopeuttaa syötteen kylmäkäynnistystä (esihaun uudelleenkäyttö, rinnakkainen laajakuvan lataus, viivästetty WebView2-alustus); tasoittaa samanaikaisia animaatioita ja väritilan vaihtoa (`AppTransitionScheduler`, `RepaintBoundary`); ja nopeuttaa tekstitysten sekä danmakun käännöstä (`2B`-pikakaista, 8 rivin mikrolohkot, osittainen JSON-pelastus ja interaktiivinen yhteysallas; `promptRevision = 11` säilytetty).
+- **3.13.4** — Korjaa profiilivälilehtien käännöstörmäykset (kiinnitetyt lyhyet käännökset 10 kielelle ja reaktiivinen päivitys `MemberPage` / `UserInfoCard`), liittää yli 17 tarkistettua tiedostoa tekoälykäännökseen, lisää täyden vaakasuunnan tuen Android-puhelimille (oletuksena päällä kertamigraatiolla, kompakti `52px`-palkki) ja synkronoi yläpalkin sekä alakuplan parabolisen piilotuksen ja avauksen kaikilla alustoilla (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

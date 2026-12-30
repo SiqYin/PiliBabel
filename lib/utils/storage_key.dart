@@ -62,6 +62,7 @@ abstract final class SettingBoxKey {
       enableLongShowControl = 'enableLongShowControl',
       showControlsOnManualEpisodeChange = 'showControlsOnManualEpisodeChange',
       horizontalScreen = 'horizontalScreen',
+      phoneHorizontalMigrated = 'phoneHorizontalMigrated',
       CDNService = 'CDNService',
       customCDNUrl = 'customCDNUrl',
       cdnRegion = 'cdnRegion',

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.3
+## Wijzigingslog: 2.6.x → 3.13.4
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -179,6 +179,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.1** — Vervangt de kaartgrote tussenruimte 'Laatst hier gezien' in de homefeed door een dunne horizontale bubbelscheiding (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) met reactieve `uiTx`-vertaling en vooraf laden, en vernieuwt alle 9 demosschermafbeeldingen voor EN/ZH/JA (`promptRevision = 11` behouden).
 - **3.13.2** — Voegt spectrumbaseerde automatische kleurrotatie toe (standaard aan, bij koude start en hervatting, cyclus van 1–100 stappen, optie Nooit herhalen en reset naar startkleur door opnieuw tikken) en verenigt de PiliBabel-bubbel-UI op Android-tablets, Windows en Linux (ronde knoppen linksboven, gecentreerde zwevende balk met dynamische breedte, 6 kolommen en parabolisch inklappen/uitklappen met muiswiel; `promptRevision = 11` behouden).
 - **3.13.3** — Corrigeert de uitlijning van de ronde knoppen linksboven en centreert de meldingsbel op Android-tablets, Windows en Linux; versnelt de koude start van de feed (hergebruik van prefetch, parallel laden op breedbeeld, uitgestelde WebView2-init); maakt gelijktijdige animaties en het wisselen tussen dynamische kleur en rotatie vloeiender (`AppTransitionScheduler`, `RepaintBoundary`); en versnelt ondertitels en danmaku met snelle `2B`-route, microblokken van 8 regels, gedeeltelijk JSON-herstel en interactieve pool (`promptRevision = 11` behouden).
+- **3.13.4** — Lost vertaalconflicten bij profieltabbladen op (vaste korte vertalingen in 10 talen en reactieve updates voor `MemberPage` / `UserInfoCard`), koppelt ruim 17 gecontroleerde bestanden aan AI-vertaling, voegt volledige liggende modus voor Android-telefoons toe (standaard aan met eenmalige migratie, compacte balk van `52px`) en synchroniseert het parabolisch inklappen/uitklappen van boven- en onderbalk op alle platformen (`promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

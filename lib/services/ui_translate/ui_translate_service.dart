@@ -933,6 +933,42 @@ class UiTranslateService extends GetxService {
   /// 游戏专有名词（原神/星铁/绝区零等七款）不在这里钉——它们走 [kGlossaryNames]
   /// 术语表 + 全称/简称规则（见 [_glossaryTranslate]），机制不与任何一条原文锁死。
   static const Map<String, Map<String, String>> _pinnedTranslations = {
+    '主页': {
+      'ja': 'ホーム',
+      'ko': '홈',
+      'en': 'Home',
+      'zh-Hant': '主頁',
+      'fr': 'Accueil',
+      'de': 'Start',
+      'es': 'Inicio',
+      'ru': 'Главная',
+      'th': 'หน้าหลัก',
+      'id': 'Beranda',
+    },
+    '动态': {
+      'ja': 'フィード',
+      'ko': '피드',
+      'en': 'Feed',
+      'zh-Hant': '動態',
+      'fr': 'Fil',
+      'de': 'Feed',
+      'es': 'Feed',
+      'ru': 'Лента',
+      'th': 'ฟีด',
+      'id': 'Feed',
+    },
+    '投稿': {
+      'ja': '投稿',
+      'ko': '업로드',
+      'en': 'Uploads',
+      'zh-Hant': '投稿',
+      'fr': 'Vidéos',
+      'de': 'Uploads',
+      'es': 'Subidas',
+      'ru': 'Загрузки',
+      'th': 'อัปโหลด',
+      'id': 'Unggahan',
+    },
     '关注的人': {'ja': 'フォロー中', 'ko': '팔로잉', 'en': 'Following'},
     // ---- 平行词条组：缓存 / 下载 ----
     //

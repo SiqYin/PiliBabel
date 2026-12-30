@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.3
+## Senarai perubahan: 2.6.x → 3.13.4
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -179,6 +179,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.1** — Menggantikan ruang bersaiz kad “Kali terakhir dilihat di sini, ketik untuk muat semula” di suapan utama kepada pemisah gelembung mendatar nipis (`RcmdLastSeenDivider` melalui `SliverMainAxisGroup`) dengan terjemahan `uiTx` reaktif dan prapemanasan, serta mengemas kini 9 tangkapan skrin demo EN/ZH/JA (`promptRevision = 11` dikekalkan).
 - **3.13.2** — Menambah putaran warna automatik berasaskan spektrum (aktif lalai, bertukar semasa mula & kembali, kitaran 1–100 langkah, mod Tidak Berulang dan tetapan semula titik mula dengan menekan semula warna) serta menyatukan UI gelembung PiliBabel pada tablet Android, Windows dan Linux (butang bulat atas kiri, bar terapung tengah berlebar dinamik, grid 6 lajur dan tutup/buka parabola dengan roda tetikus; `promptRevision = 11` dikekalkan).
 - **3.13.3** — Membetulkan kedudukan butang bulat atas kiri dan menengahkan loceng pemberitahuan pada tablet Android, Windows dan Linux; mempercepat muatan awal utama melalui guna semula prefetch, muatan selari skrin lebar dan permulaan WebView2 tertunda; melancarkan animasi serentak serta pertukaran warna dinamik/putaran (`AppTransitionScheduler`, `RepaintBoundary`); dan mempercepat terjemahan sari kata serta danmaku dengan lorong pantas `2B`, mikro-blok 8 baris, pemulihan JSON separa dan kolam interaktif (`promptRevision = 11` dikekalkan).
+- **3.13.4** — Membetulkan pertindihan terjemahan tab profil (terjemahan pendek dipin untuk 10 bahasa dan kemas kini reaktif `MemberPage` / `UserInfoCard`); menyambung 17+ fail teks belum diterjemah ke terjemahan AI; menambah penyesuaian landskap penuh telefon Android (aktif lalai dengan migrasi sekali, bar padat `52px`); dan menyegerakkan tutup/buka parabola bar atas dan buih bawah di semua platform (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

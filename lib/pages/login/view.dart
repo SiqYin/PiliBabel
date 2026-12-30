@@ -541,9 +541,12 @@ class _LoginPageState extends State<LoginPage> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text(
-            '手机号仅用于 bilibili 官方发送验证码与登录接口，不予保存；\n'
-            '本地仅存储登录凭证。\n'
-            '请务必在 ${Constants.appName} 开源仓库等可信渠道下载安装。',
+            uiTxP(
+              '手机号仅用于 bilibili 官方发送验证码与登录接口，不予保存；\n'
+              '本地仅存储登录凭证。\n'
+              '请务必在 {0} 开源仓库等可信渠道下载安装。',
+              [Constants.appName],
+            ),
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall!.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.4),

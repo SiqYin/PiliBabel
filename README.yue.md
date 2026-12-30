@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 
 <br/>
 
-## 更新紀錄：2.6.x → 3.13.3
+## 更新紀錄：2.6.x → 3.13.4
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -179,6 +179,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 - **3.13.1** — 首頁推薦流「上次看到這裡，點擊刷新」改成橫向幼細膠囊氣泡分隔條（`RcmdLastSeenDivider`／`SliverMainAxisGroup`），並接入即時響應 `uiTx` 翻譯同預熱；同時換新全部 9 張英文／中文／日文示範截圖（`promptRevision = 11` 保留快取）。
 - **3.13.2** — 新增光譜「色彩自動輪換」（預設開啟、冷啟動同背景返嚟自動換色、1–100 步循環、「永不重複」開關同色塊重按重設起點），並統一 Android 平板、Windows 同 Linux 寬螢幕 PiliBabel 新版氣泡介面（頂列左邊圓形按鈕組、底部置中動態闊度懸浮氣泡、6 列影片流，以及桌面滑鼠滾輪拋物線收埋／停滾展開；`promptRevision = 11` 保留快取）。
 - **3.13.3** — 修正 Android 平板、Windows 同 Linux 寬螢幕左上角圓形按鈕組位置同消息鐘仔置中；加速平板同桌面冷啟動首頁載入（預取接續、寬螢幕首頁並行拉取、Windows WebView2 延遲初始化）；優化「動態取色／色彩自動輪換」切換同全 App 多動畫聯動流暢度（`AppTransitionScheduler`、`RepaintBoundary`）；並為字幕同彈幕加入 5 項翻譯提速（`2B` 快車道、8 句微塊、局部 JSON 救援同互動連接池，`promptRevision = 11` 保留快取）。
+- **3.13.4** — 修復 UP 主個人頁切換按鈕撞譯（釘住 10 語 `'主页'`／`'动态'`／`'投稿'` 短譯並令 Tab 列同 `UserInfoCard` 即時刷新）；全面清查並補接過去多版本逾 17 個檔案嘅未譯文字入 AI 翻譯；新增 Android 手機橫置全量適配（預設開啟同一次性遷移、緊湊 `52px` 懸浮底欄同 `36px` 頂列、動態頁左邊 UP 主欄、我的頁橫置雙欄抬頭）；並令全平台（手機直／橫屏、平板、Windows、Linux）頂部操作列同底部氣泡同步拋物線收埋／展開（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

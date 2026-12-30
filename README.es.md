@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.3
+## Historial de cambios: 2.6.x → 3.13.4
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -179,6 +179,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.1** — Sustituye el hueco de tamaño de tarjeta «Visto aquí la última vez» en la portada por un fino separador de burbuja horizontal (`RcmdLastSeenDivider` con `SliverMainAxisGroup`) con traducción reactiva `uiTx` y precarga, y actualiza las 9 capturas de muestra EN/ZH/JA (`promptRevision = 11` preservado).
 - **3.13.2** — Añade rotación automática de color según el espectro (activada por defecto, al iniciar y reanudar, ciclo de 1 a 100 pasos, modo Sin repetir y reinicio de origen al volver a pulsar) y unifica la interfaz de burbujas PiliBabel en tabletas Android, Windows y Linux (botones circulares arriba a la izquierda, barra flotante centrada de ancho dinámico, cuadrícula de 6 columnas y plegado/desplegado parabólico con la rueda del ratón; `promptRevision = 11` preservado).
 - **3.13.3** — Corrige la posición de los botones circulares arriba a la izquierda y centra la campana de notificaciones en tabletas Android, Windows y Linux; acelera la carga inicial del feed (reutilización de precarga, carga paralela en pantalla ancha, inicio diferido de WebView2); suaviza las animaciones simultáneas y el cambio entre color dinámico y rotación (`AppTransitionScheduler`, `RepaintBoundary`); y acelera subtítulos y danmaku con carril rápido `2B`, microbloques de 8 líneas, rescate JSON parcial y pool interactivo (`promptRevision = 11` preservado).
+- **3.13.4** — Corrige la colisión de traducción en las pestañas de perfil (traducciones cortas fijadas en 10 idiomas y actualización reactiva de `MemberPage` / `UserInfoCard`), conecta a la traducción IA más de 17 archivos auditados, añade adaptación completa al modo horizontal en teléfonos Android (activado por defecto con migración única, barra compacta de `52px`, encabezado lateralizado en Perfil) y sincroniza el plegado/desplegado parabólico entre la barra superior y la burbuja inferior en todas las plataformas (`promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

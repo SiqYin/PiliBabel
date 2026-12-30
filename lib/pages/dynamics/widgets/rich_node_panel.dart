@@ -402,7 +402,7 @@ TextSpan? richNode(
       if (moduleDynamic?.major?.opus?.redirect ?? false) {
         suffixSpans.add(
           TextSpan(
-            text: '\n${DynamicOpusModel.redirectText}',
+            text: '\n${uiTx(DynamicOpusModel.redirectText)}',
             style: style,
             recognizer: (NoDeadlineTapGestureRecognizer()
               ..onTap = () => ArticlePage.toArticlePage(

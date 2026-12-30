@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:collection/collection.dart';
 import 'package:fixnum/fixnum.dart';
 
@@ -10,8 +11,9 @@ enum ReasonType {
   blocked('已屏蔽'),
   ;
 
-  final String desc;
-  const ReasonType(this.desc);
+  final String _desc;
+  const ReasonType(this._desc);
+  String get desc => uiTx(_desc);
 }
 
 /// DFS 序里的一行（含合成占位）。

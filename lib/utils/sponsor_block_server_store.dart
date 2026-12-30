@@ -44,7 +44,8 @@ class SponsorBlockServer {
     return host;
   }
 
-  String get title => region.isNotEmpty ? '$displayName · $region' : displayName;
+  String get title =>
+      region.isNotEmpty ? '$displayName · ${uiTx(region)}' : displayName;
 
   String? get modeLabel => switch (mode) {
     'read-write' => uiTx('可读写'),

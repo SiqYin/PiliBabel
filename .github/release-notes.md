@@ -1,24 +1,20 @@
-### PiliBabel v3.13.3
+### PiliBabel v3.13.4
 
-Refines wide-screen top-left button alignment and bell centering, accelerates tablet and desktop cold-start home feeds, eliminates multi-animation toggle stutter across the app, and brings fast-lane translation speedup to subtitles and danmaku.
+Resolves UP profile tab translation collisions, wires audited untranslated strings across recent releases into AI translation, adds full Android phone landscape adaptation, and synchronizes top-bar parabolic collapse/expand animations with the bottom floating bubble across all platforms.
 
 #### What's New
-- **Wide-Screen Top-Left Button Alignment & Bell Centering (`home/view.dart`)**:
-  - Adds responsive left/right padding (`28/24` at `width >= 900`, `20/16` otherwise) and `10px` spacing between the three top-left circular bubble buttons on Android tablets, Windows, and Linux.
-  - Fixes the off-center notification bell badge by introducing `msgBadge(..., compact: true)` (`EdgeInsets.zero`, tight `36×36` bounds, `20px` icon, adjusted badge alignment) and unifying search/close/logged-out avatar buttons to `36×36`.
-- **Tablet & Desktop Cold-Start Home Feed Speedup**:
-  - Tracks and reuses in-flight prefetch requests across `FeedColdStart` and `FeedNextPage` (`takeOrAwait`) to prevent duplicate requests.
-  - Fetches pages `0+1` in parallel with `aid` deduplication for wide-screen `RcmdMode.app` (and `ps: 30` for wide `RcmdMode.web`), with dynamic cover prefetch (`10..28`).
-  - Defers Windows `WebViewEnvironment.getAvailableVersion()` / `create(...)` until after the first frame via lazy memoized initialization.
-- **Smooth Dynamic Color ↔ Auto Rotation Toggle & App-Wide Multi-Animation Governance**:
-  - Introduces `AppTransitionScheduler` to coalesce/debounce `Get.updateMyAppTheme()`, `Get.changeThemeMode()`, and `Get.forceAppUpdate()` (with `flushAll()` on `dispose()`).
-  - Applies Frame-0 optimistic flipping in `SetSwitchItem`, memoizes `ColorSelectPage` `ColorScheme` previews and swatches with double-tap protection and `RepaintBoundary` isolation, scopes UI-translate settings rebuilds to `StatefulBuilder`, and skips unused mobile `Matrix4` allocations in `PressableScale`.
-- **Subtitle & Danmaku 5-Point Translation Speedup**:
-  - Routes active playback subtitles and danmaku pretranslation through `fastLane: true` (`Index-Translate-2B` in `auto` mode instead of slow `9B`/`35B`).
-  - Adds `initialChunkSize: 8` playhead micro-chunking (splits only the anchor cue block while keeping `chunkSize: 20` elsewhere, with full backward compatibility for legacy checkpoints without `chunkRanges`).
-  - Replaces all-or-nothing batch JSON parsing with `parseBuiltinBatchJson` partial rescue so only blank/invalid lines are retried.
-  - Routes the active playback micro-chunk to `AiStreamPool.interactive` (12-socket pool, `12s` timeout) and tightens danmaku pretranslation to `fastLane: true` + `12s` timeout.
+- **UP Profile Tab Disambiguation & Reactive Refresh**:
+  - Adds pinned short translations for `'主页'`, `'动态'`, and `'投稿'` across 10 languages in `_pinnedTranslations` (e.g., `ja`: `ホーム` / `フィード` / `投稿`, `en`: `Home` / `Feed` / `Uploads`, `ko`: `홈` / `피드` / `업로드`, `zh-Hant`: `主頁` / `動態` / `投稿`), eliminating the duplicate `投稿` collision and `主页` clipping without bumping `promptRevision`.
+  - Makes `MemberPage` tabs and `UserInfoCard` subscribe reactively to `UiTranslateService.to.revision`, and wraps `officialVerify`, `prInfo`, reservation sheet copy, and charge/guard templates (`uiTxP`).
+- **Full Audit & Wiring of Untranslated UI Strings**:
+  - Audits changes since `v3.9.0` and wires remaining raw Chinese literals across 17+ files into `uiTx` / `uiTxP`: danmaku merge descriptions, filter counts, scale/transition subtitles, log toggle SnackBar, SponsorBlock region labels, subtitle spacing/opacity, picture parameters & audio delay, interactive video choices, `ReasonType.desc`, video popup menu, incognito dialog, login privacy disclaimer & SMS/captcha error toasts, dynamic `全文`, `@me` / `reply_me` templates, PGC follow headers, opus error text, and accessibility labels.
+- **Full Android Phone Landscape Adaptation (`AppLayoutMetrics`)**:
+  - Enables Android phone landscape by default with a one-time `phoneHorizontalMigrated` upgrade migration (respecting subsequent manual toggles).
+  - Reuses the tablet unified bubble UI with compact vertical sizing (`36px` top row circles, `52px` floating bottom bar with zero overflow on `844×390` and `720×360`, `76px` feed bottom padding, auto left-fixed UP panel on Dynamics, side-by-side profile/actions header on Mine, and `240dp` minimum right pane clamp on Video).
+- **Synchronized Top-Bar Parabolic Collapse / Expand Across All Platforms**:
+  - Adds `FloatingBubbleMotion.evaluateTopBar(...)` mirroring the exact bottom-bubble keyframes (`0.24` / `0.34` / `0.56`).
+  - Synchronizes the portrait search bar + bell + avatar (and wide-screen top-left 3 circular bubble buttons on Android tablet, phone landscape, Windows, and Linux) with the bottom 3-button bubble through the shared `barOffset` / `showBottomBar` / `showTopBar` signals.
 
 #### Upgrade & Verification Notes
 - **Translation cache preserved**: `promptRevision` remains `11`; existing caches carry over untouched.
-- **Verification**: Full Flutter test suite passed (`568/568`); all 45 language READMEs updated with `3.13.3`.
+- **Verification**: Analyzer clean (`0 issues` across 36 modified/new files); test suite passed (**575/575**); all 45 language READMEs updated with `3.13.4`.

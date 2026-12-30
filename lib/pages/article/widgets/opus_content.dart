@@ -865,7 +865,7 @@ CoverTranslateButton(cover: e.cover),
           }
         } catch (e, s) {
           return Text(
-            '错误的类型 $e${kDebugMode ? '\n$s' : ''}',
+            uiTxP('错误的类型 {0}', ['$e${kDebugMode ? '\n$s' : ''}']),
             style: const TextStyle(
               fontWeight: .bold,
               color: Colors.red,

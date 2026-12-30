@@ -1710,8 +1710,10 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                   ] else
                     ...sliderRow(
-                      title:
-                          '与主字幕间距 ${plPlayerController.subtitleSecondarySpacing.toStringAsFixed(1)}',
+                      title: uiTxP('与主字幕间距 {0}', [
+                        plPlayerController.subtitleSecondarySpacing
+                            .toStringAsFixed(1),
+                      ]),
                       reset: resetBtn(
                         theme,
                         4.0,
@@ -1726,7 +1728,9 @@ class HeaderControlState extends State<HeaderControl>
                       onChanged: updateSecondarySpacing,
                     ),
                   ...sliderRow(
-                    title: '背景不透明度 ${(bgOpacity * 100).toStringAsFixed(1)}%',
+                    title: uiTxP('背景不透明度 {0}%', [
+                      (bgOpacity * 100).toStringAsFixed(1),
+                    ]),
                     reset: resetBtn(theme, '67%', () => updateOpacity(0.67)),
                     min: 0,
                     max: 1,

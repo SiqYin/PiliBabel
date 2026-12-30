@@ -1595,9 +1595,12 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   Widget childSplit(double ratio) {
     final double videoHeight = maxHeight - padding.vertical;
-    final double width = videoHeight * ratio;
+    final double availableWidth = max(0.0, maxWidth - padding.horizontal);
+    final double width = availableWidth > 240.0
+        ? min(videoHeight * ratio, availableWidth - 240.0)
+        : availableWidth * 0.5;
     final videoWidth = isFullScreen ? maxWidth : width;
-    final introWidth = maxWidth - width - padding.horizontal;
+    final introWidth = max(0.0, availableWidth - width);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2625,7 +2628,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                                 );
                                 videoDetailController.getSteinEdgeInfo(item.id);
                               },
-                              child: Text(item.option!),
+                              child: Obx(() => Text(uiTx(item.option!))),
                             );
                           })
                           .toList(),

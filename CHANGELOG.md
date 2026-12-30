@@ -1,3 +1,24 @@
+## 3.13.4（2026-12-30）
+
+**修復 UP 主個人頁切換按鈕同譯碰撞、全面補齊過去多版本遺漏的 AI 翻譯字串、新增 Android 手機橫置全量適配，並實現全平台頂部操作列與底部氣泡同步鏡像拋物線收合／展開（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **UP 主個人頁切換按鈕消歧與響應式刷新**（`ui_translate_service.dart`、`member/controller.dart`、`member/view.dart`、`user_info_card.dart`）：
+  - 在 `_pinnedTranslations` 釘住 10 語 `'主页'`／`'动态'`／`'投稿'` 短譯（例：日文 `ホーム`／`フィード`／`投稿`、英文 `Home`／`Feed`／`Uploads`、韓文 `홈`／`피드`／`업로드`、繁中 `主頁`／`動態`／`投稿`），徹底消除「動態／投稿」同譯碰撞與「主頁」截斷；
+  - UP 主頁 Tab 列與 `UserInfoCard` 頂層 `Obx` 訂閱 `UiTranslateService.to.revision`，非同步譯文到位後即時更新；錯誤回退 Tab 改存原文避免雙重 `uiTx`；
+  - 補接官方認證標題、公告欄、統計 Toast、預約彈窗文案的 `uiTx`，充電／大航海改用完整模板 `uiTxP('{0}人为TA充电', ...)`／`uiTxP('{0}人加入大航海', ...)`。
+- **過去多版本新增未譯文字全面徹查與補接**（17+ 檔）：
+  - 設定與工具：`danmaku_merge_setting.dart`（4 條相似度說明）、`setting/models/model.dart`（已屏蔽人數 `uiTxP`）、`style_settings.dart`（縮放比例與過渡動畫副標題）、`logs.dart`（日誌開關提示）、`sponsor_block_server_store.dart`（地區標籤）；
+  - 播放器與影片：`header_control.dart`（副字幕間距與背景不透明度）、`header_mixin.dart`（彩色／進階、畫面參數與音訊延遲）、`video/view.dart`（互動影片選項響應式翻譯）、`reply_reply/tree.dart`（`ReasonType.desc` getter）、`video_popup_menu.dart`（dislike 提示與拉黑確認彈窗）；
+  - 社群、登入與無障礙：`mine/controller.dart`（無痕模式說明）、`login/view.dart` 與 `login/controller.dart`（隱私聲明與全部登入／驗證錯誤 Toast）、`rich_node_panel.dart`（動態「全文」）、`at_me/view.dart` 與 `reply_me/view.dart`（消息範本）、`pgc/view.dart`（最近追番／追劇）、`opus_content.dart`（錯誤提示）與 `home/view.dart`（無障礙標籤）。
+- **Android 手機橫置全量適配**（`layout_metrics.dart`、`storage_key.dart`、`storage_pref.dart`、`home/view.dart`、`floating_navigation_bar.dart`、`rcmd/view.dart`、`dynamics/view.dart`、`dynamics_tab/view.dart`、`mine/view.dart`、`video/view.dart`）：
+  - 新增 `AppLayoutMetrics` 精準識別手機橫置（`width >= 600 && height < 500 && shortestSide < 600`）；
+  - Android 手機預設開啟橫置並透過 `phoneHorizontalMigrated` 進行一次性升級遷移（後續手動關閉不覆寫），`fullScreenMode` 維持手機全屏自動旋轉；
+  - 沿用平板統一氣泡介面並自動收緊垂直尺寸：頂列按鈕 `36px`、懸浮底欄 `52px`（圖示 `20px`／字號 `11px`／動態槽寬 `84..124px`）、資訊流底部留白 `76px`、動態頁頂部 UP 主欄自動左置且頂欄 `44px`、我的頁改為個人資訊卡＋快捷列左右並排、影片頁橫置分欄保護右側最小寬度 `240dp`。
+- **全平台頂部操作列與底部三按鈕氣泡同步拋物線收合／展開**（`floating_bubble_motion.dart`、`home/view.dart`、`main/controller.dart`）：
+  - 新增 `FloatingTopBarFrame` 與 `FloatingBubbleMotion.evaluateTopBar(...)`，共用底部氣泡關鍵影格（`0.24` / `0.34` / `0.56`），初段微沉蓄力、後段上拋淡出，展開時鏡像回彈；
+  - 手機直屏整列搜尋框（佔位文字同步淡出）＋通知鈴鐺＋頭像、寬螢幕（Android 平板／手機橫置／Windows／Linux）左側 3 顆圓形氣泡按鈕組，與底部懸浮氣泡完全同步；桌面滾輪活動同步更新 `showTopBar` 與 `barOffset`。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.3（2026-12-29）
 
 **修正寬螢幕左上角圓形按鈕位置與消息鈴鐺置中、加速平板與桌面冷啟動首頁載入、最佳化「動態取色／色彩自動輪換」切換及全應用多動畫聯動流暢度，並導入字幕與彈幕 5 項翻譯提速（保留既有翻譯快取，`promptRevision = 11`）。**

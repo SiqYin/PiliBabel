@@ -119,6 +119,13 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
   Widget build(BuildContext context) {
     super.build(context);
     final colorScheme = ColorScheme.of(context);
+    final isPhoneLandscape = AppLayoutMetrics.isPhoneLandscape(
+      MediaQuery.sizeOf(context),
+    );
+    final effectiveUpPos =
+        (isPhoneLandscape && upPanelPosition == UpPanelPosition.top)
+        ? UpPanelPosition.leftFixed
+        : upPanelPosition;
 
     Widget? drawer;
     Widget? endDrawer;
@@ -133,7 +140,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
           .toList(),
     );
 
-    switch (upPanelPosition) {
+    switch (effectiveUpPos) {
       case .top:
         child = Column(
           children: [
@@ -173,7 +180,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.transparent,
       appBar: PreferredSize(
-        preferredSize: const .fromHeight(50),
+        preferredSize: .fromHeight(isPhoneLandscape ? 44 : 50),
         child: Row(
           children: [
             ?leading,

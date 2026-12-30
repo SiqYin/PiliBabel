@@ -359,7 +359,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
       children: [
         Obx(
           () => Text(
-            '最近${widget.tabType == HomeTabType.bangumi ? '追番' : '追剧'}${controller.followCount.value == -1 ? '' : ' ${controller.followCount.value}'}',
+            '${uiTx(widget.tabType == HomeTabType.bangumi ? '最近追番' : '最近追剧')}${controller.followCount.value == -1 ? '' : ' ${controller.followCount.value}'}',
             style: theme.textTheme.titleMedium,
           ),
         ),
@@ -423,7 +423,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
               )
             : Center(
                 child: Text(
-                  '还没有${widget.tabType == HomeTabType.bangumi ? '追番' : '追剧'}',
+                  uiTx(widget.tabType == HomeTabType.bangumi ? '还没有追番' : '还没有追剧'),
                 ),
               ),
       Error(:final errMsg) => Container(

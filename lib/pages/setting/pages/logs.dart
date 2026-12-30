@@ -134,7 +134,7 @@ class _LogsPageState extends State<LogsPage> {
                   GStorage.setting.put(SettingBoxKey.enableLog, enableLog);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('已${enableLog ? '开启' : '关闭'}，重启生效'),
+                      content: Text(uiTx(enableLog ? '已开启，重启生效' : '已关闭，重启生效')),
                       duration: _snackBarDisplayDuration,
                     ),
                   );

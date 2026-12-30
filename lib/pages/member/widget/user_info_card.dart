@@ -87,12 +87,17 @@ class UserInfoCard extends StatelessWidget {
     final isLight = colorScheme.isLight;
     final width = context.width;
     final isPortrait = width < 600;
-    return ViewSafeArea(
-      top: !isPortrait,
-      child: isPortrait
-          ? _buildV(context, colorScheme, isLight, width)
-          : _buildH(context, colorScheme, isLight),
-    );
+    return Obx(() {
+      if (Get.isRegistered<UiTranslateService>()) {
+        UiTranslateService.to.revision.value;
+      }
+      return ViewSafeArea(
+        top: !isPortrait,
+        child: isPortrait
+            ? _buildV(context, colorScheme, isLight, width)
+            : _buildH(context, colorScheme, isLight),
+      );
+    });
   }
 
   Widget _countWidget({
@@ -118,7 +123,7 @@ class UserInfoCard extends StatelessWidget {
         count = card.likes?.likeNum;
     }
     void onShowCount() => SmartDialog.showToast(
-      '${type.title}: $count',
+      '${uiTx(type.title)}: $count',
       alignment: const Alignment(0.0, -0.8),
     );
     return GestureDetector(
@@ -304,7 +309,7 @@ class UserInfoCard extends StatelessWidget {
               const TextSpan(text: ' '),
             ],
             TextSpan(
-              text: card.officialVerify!.spliceTitle!,
+              text: uiTx(card.officialVerify!.spliceTitle!),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: .bold,
@@ -785,7 +790,7 @@ class UserInfoCard extends StatelessWidget {
           ],
           Expanded(
             child: Text(
-              card.prInfo!.content!,
+              uiTx(card.prInfo!.content!),
               style: TextStyle(fontSize: 13, color: textColor),
             ),
           ),
@@ -851,7 +856,7 @@ class UserInfoCard extends StatelessWidget {
     ColorScheme colorScheme,
     List<Owner>? list,
     Object? count,
-    String desc,
+    String descTemplate,
     VoidCallback onTap,
   ) {
     return GestureDetector(
@@ -865,24 +870,11 @@ class UserInfoCard extends StatelessWidget {
             users: list!.take(3),
           ),
           const SizedBox(width: 4),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: NumUtils.numFormat(count),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                TextSpan(
-                  text: uiTx(desc),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colorScheme.outline,
-                  ),
-                ),
-              ],
+          Text(
+            uiTxP(descTemplate, [NumUtils.numFormat(count)]),
+            style: TextStyle(
+              fontSize: 13,
+              color: colorScheme.outline,
             ),
           ),
           Icon(
@@ -902,7 +894,7 @@ class UserInfoCard extends StatelessWidget {
           colorScheme,
           charges,
           chargeCount,
-          '人为TA充电',
+          '{0}人为TA充电',
           () => UpowerRankPage.toUpowerRank(
             mid: card.mid!,
             name: card.name!,
@@ -914,7 +906,7 @@ class UserInfoCard extends StatelessWidget {
           colorScheme,
           guards,
           guardCount,
-          '人加入大航海',
+          '{0}人加入大航海',
           () => MemberGuard.toMemberGuard(
             mid: card.mid!,
             name: card.name!,

@@ -39,7 +39,10 @@ class _HomePageState extends CommonPageState<HomePage>
       MediaQuery.sizeOf(context).width >= 600;
 
   @override
-  bool get needsCorrection => _homeController.hideTopBar && !_useWideUnifiedTopBar;
+  bool get needsCorrection =>
+      !AppDesignConfig.isExpressive &&
+      _homeController.hideTopBar &&
+      !_useWideUnifiedTopBar;
 
   @override
   bool get wantKeepAlive => true;
@@ -50,13 +53,16 @@ class _HomePageState extends CommonPageState<HomePage>
     _colorScheme = ColorScheme.of(context);
   }
 
-  Widget _buildBubbleTabBar({EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(12, 4, 12, 4)}) {
+  Widget _buildBubbleTabBar({
+    EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(12, 4, 12, 4),
+    double height = 38,
+  }) {
     if (_homeController.tabs.length <= 1) {
       return const SizedBox(height: 6);
     }
     return BubbleTabBar(
       controller: _homeController.tabController,
-      height: 38,
+      height: height,
       margin: margin,
       isScrollable: true,
       tabAlignment: TabAlignment.center,
@@ -81,14 +87,14 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
-  Widget _circleBubbleShell({required Widget child}) {
+  Widget _circleBubbleShell({required Widget child, double size = 38}) {
     final isDark = _colorScheme.brightness == Brightness.dark;
     return PressableScale(
       pressedScale: 0.92,
       enableHoverLift: false,
       child: Container(
-        width: 38,
-        height: 38,
+        width: size,
+        height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -105,24 +111,31 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget _wideUnifiedTopRow() {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final rowPadding = screenWidth >= 900
+    final screenSize = MediaQuery.sizeOf(context);
+    final screenWidth = screenSize.width;
+    final isPhoneLandscape = AppLayoutMetrics.isPhoneLandscape(screenSize);
+    final circleSize = isPhoneLandscape ? 36.0 : 38.0;
+    final rowPadding = isPhoneLandscape
+        ? const EdgeInsets.fromLTRB(16, 4, 16, 2)
+        : screenWidth >= 900
         ? const EdgeInsets.fromLTRB(28, 6, 24, 4)
         : const EdgeInsets.fromLTRB(20, 6, 16, 4);
     final useHero =
         !widget.preview &&
         AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off;
     final showCloseBtn = PlatformUtils.isDesktop && !Pref.showWindowTitleBar;
+    final btnExtent = isPhoneLandscape ? 34.0 : 36.0;
     final compactBtnStyle = IconButton.styleFrom(
       padding: EdgeInsets.zero,
-      minimumSize: const Size(36, 36),
+      minimumSize: Size(btnExtent, btnExtent),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
     final searchBtn = _circleBubbleShell(
+      size: circleSize,
       child: IconButton(
         key: const ValueKey('wide_home_search_button'),
         padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+        constraints: BoxConstraints.tightFor(width: btnExtent, height: btnExtent),
         style: compactBtnStyle,
         tooltip: uiTx('搜索'),
         onPressed: () => Get.toNamed(
@@ -134,18 +147,20 @@ class _HomePageState extends CommonPageState<HomePage>
         ),
         icon: Icon(
           Icons.search_outlined,
-          size: 20,
+          size: isPhoneLandscape ? 19 : 20,
           color: _colorScheme.onSurface,
         ),
       ),
     );
 
-    final row = Row(
+    Widget leftActionButtons = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         // 左側三個獨立圓形氣泡小按鈕：頭像 / 消息 / 搜索
         KeyedSubtree(
           key: const ValueKey('wide_home_avatar_button'),
           child: _circleBubbleShell(
+            size: circleSize,
             child: userAvatar(
               colorScheme: _colorScheme,
               mainController: _mainController,
@@ -162,6 +177,7 @@ class _HomePageState extends CommonPageState<HomePage>
             child: KeyedSubtree(
               key: const ValueKey('wide_home_msg_button'),
               child: _circleBubbleShell(
+                size: circleSize,
                 child: msgBadge(_mainController, compact: true),
               ),
             ),
@@ -177,6 +193,50 @@ class _HomePageState extends CommonPageState<HomePage>
                 ),
               )
             : searchBtn,
+      ],
+    );
+
+    if (_mainController.hideBottomBar || _homeController.hideTopBar) {
+      leftActionButtons = FloatingBubbleHideAnimator(
+        barOffset: _mainController.barOffset,
+        showBottomBar:
+            _mainController.showBottomBar ?? _homeController.showTopBar,
+        topBarHeight: Style.topBarHeight,
+        classicBuilder: (_) => leftActionButtons,
+        builder: (context, progress) {
+          final frame = FloatingBubbleMotion.evaluateTopBar(
+            progress,
+            fullHeight: circleSize,
+            reduced:
+                AppDesignConfig.effectiveMotion(context) ==
+                AppMotionLevel.reduced,
+          );
+          if (frame.shellOpacity <= 0.001) {
+            return IgnorePointer(
+              child: Opacity(opacity: 0.0, child: leftActionButtons),
+            );
+          }
+          return IgnorePointer(
+            ignoring: frame.ignorePointer,
+            child: Transform.translate(
+              offset: Offset(0, frame.dy),
+              child: Transform.scale(
+                scale: frame.scale,
+                alignment: Alignment.center,
+                child: Opacity(
+                  opacity: frame.shellOpacity,
+                  child: leftActionButtons,
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    final row = Row(
+      children: [
+        leftActionButtons,
         const SizedBox(width: 12),
         Expanded(
           child: showCloseBtn
@@ -188,22 +248,32 @@ class _HomePageState extends CommonPageState<HomePage>
                     ),
                     Align(
                       alignment: Alignment.center,
-                      child: _buildBubbleTabBar(margin: EdgeInsets.zero),
+                      child: _buildBubbleTabBar(
+                        margin: EdgeInsets.zero,
+                        height: circleSize,
+                      ),
                     ),
                   ],
                 )
               : Align(
                   alignment: Alignment.center,
-                  child: _buildBubbleTabBar(margin: EdgeInsets.zero),
+                  child: _buildBubbleTabBar(
+                    margin: EdgeInsets.zero,
+                    height: circleSize,
+                  ),
                 ),
         ),
         if (showCloseBtn) ...[
           const SizedBox(width: 12),
           _circleBubbleShell(
+            size: circleSize,
             child: IconButton(
               key: const ValueKey('wide_home_close_button'),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+              constraints: BoxConstraints.tightFor(
+                width: btnExtent,
+                height: btnExtent,
+              ),
               style: compactBtnStyle,
               tooltip: uiTx('关闭窗口'),
               onPressed: windowManager.close,
@@ -221,7 +291,7 @@ class _HomePageState extends CommonPageState<HomePage>
     return Padding(
       key: const ValueKey('wide_unified_top_row'),
       padding: rowPadding,
-      child: SizedBox(height: 38, child: row),
+      child: SizedBox(height: circleSize, child: row),
     );
   }
 
@@ -260,9 +330,9 @@ class _HomePageState extends CommonPageState<HomePage>
 
   Widget customAppBar() {
     const padding = EdgeInsets.fromLTRB(14, 6, 14, 0);
-    final child = Row(
+    Widget buildRow({double contentReveal = 1.0}) => Row(
       children: [
-        searchBar(),
+        searchBar(contentReveal: contentReveal),
         const SizedBox(width: 4),
         PressableScale(
           pressedScale: 0.92,
@@ -280,54 +350,110 @@ class _HomePageState extends CommonPageState<HomePage>
         ),
       ],
     );
-    if (_homeController.hideTopBar) {
-      if (_mainController.barOffset case final barOffset?) {
-        return Obx(
-          () {
-            final offset = barOffset.value;
-            return CustomHeightWidget(
-              offset: Offset(0, -offset),
-              height: Style.topBarHeight - offset,
-              child: Padding(
-                padding: padding,
-                child: child,
+    Widget classicBar() {
+      final child = buildRow();
+      if (_homeController.hideTopBar) {
+        if (_mainController.barOffset case final barOffset?) {
+          return Obx(
+            () {
+              final offset = barOffset.value;
+              return CustomHeightWidget(
+                offset: Offset(0, -offset),
+                height: Style.topBarHeight - offset,
+                child: Padding(
+                  padding: padding,
+                  child: child,
+                ),
+              );
+            },
+          );
+        }
+        if (_homeController.showTopBar case final showTopBar?) {
+          final bar = Container(
+            height: Style.topBarHeight,
+            padding: padding,
+            child: child,
+          );
+          return Obx(() {
+            final showSearchBar = showTopBar.value;
+            return AnimatedOpacity(
+              opacity: showSearchBar ? 1 : 0,
+              duration: const Duration(milliseconds: 300),
+              child: ClipRect(
+                child: AnimatedAlign(
+                  alignment: Alignment.bottomCenter,
+                  curve: Curves.easeInOutCubicEmphasized,
+                  duration: const Duration(milliseconds: 500),
+                  heightFactor: showSearchBar ? 1 : 0,
+                  child: bar,
+                ),
               ),
             );
-          },
-        );
+          });
+        }
       }
-      if (_homeController.showTopBar case final showTopBar?) {
-        final bar = Container(
-          height: Style.topBarHeight,
-          padding: padding,
-          child: child,
-        );
-        return Obx(() {
-          final showSearchBar = showTopBar.value;
-          return AnimatedOpacity(
-            opacity: showSearchBar ? 1 : 0,
-            duration: const Duration(milliseconds: 300),
-            child: ClipRect(
-              child: AnimatedAlign(
-                alignment: Alignment.bottomCenter,
-                curve: Curves.easeInOutCubicEmphasized,
-                duration: const Duration(milliseconds: 500),
-                heightFactor: showSearchBar ? 1 : 0,
-                child: bar,
+      return Container(
+        height: Style.topBarHeight,
+        padding: padding,
+        child: child,
+      );
+    }
+
+    final shouldSyncHide =
+        _homeController.hideTopBar || _mainController.hideBottomBar;
+    if (shouldSyncHide &&
+        (_mainController.barOffset != null ||
+            _mainController.showBottomBar != null ||
+            _homeController.showTopBar != null)) {
+      return FloatingBubbleHideAnimator(
+        barOffset: _mainController.barOffset,
+        showBottomBar:
+            _mainController.showBottomBar ?? _homeController.showTopBar,
+        topBarHeight: Style.topBarHeight,
+        classicBuilder: (_) => classicBar(),
+        builder: (context, progress) {
+          final frame = FloatingBubbleMotion.evaluateTopBar(
+            progress,
+            fullHeight: Style.topBarHeight,
+            reduced:
+                AppDesignConfig.effectiveMotion(context) ==
+                AppMotionLevel.reduced,
+          );
+          if (frame.shellOpacity <= 0.001) {
+            return SizedBox(height: frame.slotHeight);
+          }
+          return SizedBox(
+            height: frame.slotHeight,
+            child: OverflowBox(
+              minHeight: 0,
+              maxHeight: Style.topBarHeight,
+              alignment: Alignment.topCenter,
+              child: IgnorePointer(
+                ignoring: frame.ignorePointer,
+                child: Transform.translate(
+                  offset: Offset(0, frame.dy),
+                  child: Transform.scale(
+                    scale: frame.scale,
+                    alignment: Alignment.center,
+                    child: Opacity(
+                      opacity: frame.shellOpacity,
+                      child: Padding(
+                        padding: padding,
+                        child: buildRow(contentReveal: frame.contentReveal),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           );
-        });
-      }
+        },
+      );
     }
-    return Container(
-      height: Style.topBarHeight,
-      padding: padding,
-      child: child,
-    );
+    return classicBar();
   }
 
-  Widget searchBar() {
+  Widget searchBar({double contentReveal = 1.0}) {
     return Expanded(
       child: Obx(() {
         final isExpressive = AppDesignConfig.isExpressive;
@@ -379,12 +505,15 @@ class _HomePageState extends CommonPageState<HomePage>
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Obx(
-                      () => Text(
-                        _homeController.defaultSearch.value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: _colorScheme.outline),
+                    child: Opacity(
+                      opacity: contentReveal,
+                      child: Obx(
+                        () => Text(
+                          _homeController.defaultSearch.value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: _colorScheme.outline),
+                        ),
                       ),
                     ),
                   ),
@@ -420,7 +549,7 @@ Widget userAvatar({
   bool compact = false,
 }) {
   return Semantics(
-    label: "我的",
+    label: uiTx('我的'),
     child: Obx(
       () {
         if (mainController.accountService.isLogin.value) {

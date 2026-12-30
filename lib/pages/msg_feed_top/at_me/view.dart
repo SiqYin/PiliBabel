@@ -136,7 +136,7 @@ class _AtMePageState extends State<AtMePage> {
                         ),
                       ),
                       TextSpan(
-                        text: " 在${item.item?.business}中@了我",
+                        text: ' ${uiTxP('在{0}中@了我', [uiTx(item.item?.business ?? '')])}',
                         style: theme.textTheme.titleSmall!.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.3
+## Talaan ng pagbabago: 2.6.x → 3.13.4
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -179,6 +179,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.1** — Pinapalitan ang puwang na kasing-laki ng card na “Huling nakita rito, i-tap para mag-refresh” sa home feed ng manipis na pahalang na bubble divider (`RcmdLastSeenDivider` gamit ang `SliverMainAxisGroup`) na may reactive na `uiTx` translation at prewarming, at ina-update ang 9 na demo screenshot para sa EN/ZH/JA (`promptRevision = 11` panatili).
 - **3.13.2** — Nagdaragdag ng awtomatikong pag-ikot ng kulay ayon sa spectrum (naka-on bilang default, nagpapalit sa pagbukas at pagbalik, 1–100 hakbang, mode na Hindi Nauulit at pag-reset ng pinagmulan sa muling pag-tap), at pinag-iisa ang PiliBabel bubble UI sa Android tablet, Windows at Linux (pabilog na button sa itaas-kaliwa, gitnang lumulutang na bar na umaangkop ang lapad, 6 na column at parabolic na pagtiklop/pagbuka sa mouse wheel; `promptRevision = 11` panatili).
 - **3.13.3** — Inaayos ang pwesto ng mga pabilog na button sa itaas-kaliwa at iginagitna ang notification bell sa Android tablet, Windows at Linux; pinabibilis ang unang pag-load ng feed gamit ang reuse ng prefetch, sabayang pag-load sa wide screen at naantalang WebView2 init; pinakikinis ang magkakasabay na animation at pagpapalit ng kulay (`AppTransitionScheduler`, `RepaintBoundary`); at pinabibilis ang pagsasalin ng subtitle at danmaku gamit ang `2B` fast-lane, 8-linyang micro-chunk, bahagyang JSON rescue at interactive pool (`promptRevision = 11` panatili).
+- **3.13.4** — Inaayos ang banggaan ng salin sa mga tab ng profile (naka-pin na maiikling salin sa 10 wika at reactive refresh ng `MemberPage` / `UserInfoCard`); ikinokonekta sa AI translation ang 17+ na-audit na file; nagdaragdag ng buong landscape support sa Android phone (naka-on bilang default na may one-time migration, compact na `52px` bar); at isinisynchronize ang parabolic collapse/expand ng top bar at bottom bubble sa lahat ng platform (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

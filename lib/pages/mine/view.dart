@@ -104,10 +104,13 @@ class _MediaPageState extends CommonPageState<MinePage>
     super.build(context);
     final theme = Theme.of(context);
     final secondary = theme.colorScheme.secondary;
+    final screenSize = MediaQuery.sizeOf(context);
+    final isPhoneLandscape = AppLayoutMetrics.isPhoneLandscape(screenSize);
+    final bottomPad = AppLayoutMetrics.bottomFeedPadding(screenSize);
     return Column(
       children: [
         Padding(
-          padding: const .symmetric(vertical: 10),
+          padding: EdgeInsets.symmetric(vertical: isPhoneLandscape ? 4 : 10),
           child: _buildHeaderActions,
         ),
         Expanded(
@@ -118,11 +121,27 @@ class _MediaPageState extends CommonPageState<MinePage>
               onRefresh: controller.onRefresh,
               child: onBuild(
                 ListView(
-                  padding: const .only(bottom: 100),
+                  padding: EdgeInsets.only(bottom: bottomPad),
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    _buildUserInfo(theme, secondary),
-                    _buildActions(secondary),
+                    if (isPhoneLandscape)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: _buildUserInfo(theme, secondary),
+                          ),
+                          Expanded(
+                            flex: 5,
+                            child: _buildActions(secondary),
+                          ),
+                        ],
+                      )
+                    else ...[
+                      _buildUserInfo(theme, secondary),
+                      _buildActions(secondary),
+                    ],
                     for (final card in _mineCards)
                       switch (card) {
                         MineCardType.history => Obx(

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.3
+## Cronologia delle modifiche: 2.6.x → 3.13.4
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -179,6 +179,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.1** — Sostituisce lo spazio grande quanto una scheda «Visto qui l'ultima volta» nella home con un sottile divisore a bolla orizzontale (`RcmdLastSeenDivider` via `SliverMainAxisGroup`) con traduzione reattiva `uiTx` e precaricamento, e aggiorna tutti i 9 screenshot dimostrativi EN/ZH/JA (`promptRevision = 11` mantenuto).
 - **3.13.2** — Aggiunge la rotazione automatica del colore sullo spettro (attiva per impostazione predefinita, all'avvio e alla ripresa, ciclo di 1–100 passi, modalità Mai ripetere e reset dell'origine toccando di nuovo il colore) e unifica l'UI a bolle PiliBabel su tablet Android, Windows e Linux (pulsanti circolari in alto a sinistra, barra fluttuante centrale a larghezza dinamica, griglia a 6 colonne e chiusura/apertura parabolica con la rotella del mouse; `promptRevision = 11` mantenuto).
 - **3.13.3** — Corregge la posizione dei pulsanti circolari in alto a sinistra e centra la campanella delle notifiche su tablet Android, Windows e Linux; velocizza il caricamento iniziale del feed (riuso prefetch, caricamento parallelo su schermo largo, init WebView2 differito); rende fluide le animazioni simultanee e il passaggio tra colore dinamico e rotazione (`AppTransitionScheduler`, `RepaintBoundary`); e accelera sottotitoli e danmaku con corsia rapida `2B`, microblocchi da 8 righe, recupero JSON parziale e pool interattivo (`promptRevision = 11` mantenuto).
+- **3.13.4** — Corregge le collisioni di traduzione nelle schede profilo (traduzioni brevi fissate in 10 lingue e aggiornamento reattivo di `MemberPage` / `UserInfoCard`), collega alla traduzione IA oltre 17 file verificati, aggiunge il supporto completo alla modalità orizzontale su smartphone Android (attivo di default con migrazione unica, barra compatta da `52px`, intestazione affiancata) e sincronizza la chiusura/apertura parabolica tra barra superiore e bolla inferiore su tutte le piattaforme (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

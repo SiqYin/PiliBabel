@@ -1242,11 +1242,24 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.optTabletNav, defaultValue: true);
 
   static bool get horizontalScreen {
+    // 升級遷移：Android 手機首次升級到支援橫置的版本時自動開啟一次，
+    // 後續若用戶手動關閉則嚴格尊重用戶設定，不再覆寫。
+    if (Platform.isAndroid &&
+        !DeviceUtils.isTablet &&
+        _setting.get(SettingBoxKey.phoneHorizontalMigrated) != true) {
+      _setting
+        ..put(SettingBoxKey.horizontalScreen, true)
+        ..put(SettingBoxKey.phoneHorizontalMigrated, true);
+      return true;
+    }
     bool? horizontalScreen = _setting.get(SettingBoxKey.horizontalScreen);
     if (horizontalScreen == null) {
-      final isTablet = DeviceUtils.isTablet;
-      _setting.put(SettingBoxKey.horizontalScreen, isTablet);
-      return isTablet;
+      final defaultEnabled = Platform.isAndroid || DeviceUtils.isTablet;
+      _setting.put(SettingBoxKey.horizontalScreen, defaultEnabled);
+      if (Platform.isAndroid && !DeviceUtils.isTablet) {
+        _setting.put(SettingBoxKey.phoneHorizontalMigrated, true);
+      }
+      return defaultEnabled;
     }
     return horizontalScreen;
   }
