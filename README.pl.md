@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.12
+## Dziennik zmian: 2.6.x → 3.13.13
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -188,6 +188,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.10** — Usuwa biały szklany pierścień wokół awatara zalogowanego użytkownika, dopasowując jego pole dokładnie do przycisku powiadomień (`42×42` / `38×38` / `36×36`), i przyspiesza górny pasek (`280/300 ms`, ograniczony `150/165 ms`), aby zwijanie i rozwijanie kończyły się przed dolną bańką (`360/390 ms`; `promptRevision = 11` zachowane).
 - **3.13.11** — Dodaje asymetryczną paraboliczną krzywą grawitacji do górnego paska na wszystkich platformach i orientacjach (`280/300 ms`), ulepsza matowe szkło do ultraprzejrzystego kryształu 3. generacji (`0.10–0.22`) i potwierdza równe średnice awatara oraz powiadomień (`42/38/36`; `promptRevision = 11` zachowane).
 - **3.13.12** — Globalny audyt matowego szkła: przywraca przezroczystość wszystkim pierwotnie przezroczystym nakładkom (paski `AppBarAni`, wskaźnik `GalleryViewer`, sterowanie/tło `AudioPage`, paski `DynamicsPage`/`MinePage`, rozmycie tła dialogów), zostawiając szkło tylko na nieprzezroczystych powierzchniach. Przywraca też natywne zachowanie trybu poziomego na telefonach Android (automatyczny pełny ekran w wideo/na żywo; `promptRevision = 11` zachowane).
+- **3.13.13** — Naprawia 5 blokad obrotu poziomego na stronach przeglądania (Główna, Dynamika, Ja) na telefonach Android przy zachowaniu automatycznego pełnego ekranu w wideo/na żywo. Przywraca szkło na nieprzezroczystych nagłówkach `DynamicsPage`/`MinePage` oraz angielskie `.github/release-notes.md` (`promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

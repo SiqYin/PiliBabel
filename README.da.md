@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.13.12
+## Ændringslog: 2.6.x → 3.13.13
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -188,6 +188,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.13.10** — Fjerner den hvide glasring om logget ind-avataren, så den har nøjagtig samme areal som notifikationsknappen (`42×42` / `38×38` / `36×36`), og gør topbjælken hurtigere (`280/300 ms`, reduceret `150/165 ms`), så både sammen- og udfoldning afsluttes før den nederste boble (`360/390 ms`; `promptRevision = 11` bevaret).
 - **3.13.11** — Tilføjer den asymmetriske paraboliske tyngdekraftkurve til topbjælken på alle platforme og retninger (`280/300 ms`), opgraderer matteret glas til ultragennemsigtigt krystalglas gen 3 (`0.10–0.22`) og bekræfter ens diametre for avatar og notifikation (`42/38/36`; `promptRevision = 11` bevaret).
 - **3.13.12** — Global gennemgang af matteret glas: gendanner alle oprindeligt gennemsigtige overlays (`AppBarAni`-bjælker, `GalleryViewer`-indikator, `AudioPage`-kontroller/baggrund, `DynamicsPage`/`MinePage`-topbjælker, dialog-sløring) til gennemsigtige og beholder kun glas på uigennemsigtige flader. Gendanner også oprindelig liggende adfærd på Android-telefoner (automatisk fuld skærm i video/live; `promptRevision = 11` bevaret).
+- **3.13.13** — Retter 5 orienteringslåse, der forhindrede liggende tilstand på Hjem, Dynamik og Mig på Android-telefoner, mens automatisk fuld skærm i video/live bevares. Gendanner krystalglas på de uigennemsigtige topbjælker på `DynamicsPage`/`MinePage` og gendanner `.github/release-notes.md` på engelsk (`promptRevision = 11` bevaret).
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

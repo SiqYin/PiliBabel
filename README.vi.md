@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.12
+## Nhật ký thay đổi: 2.6.x → 3.13.13
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -188,6 +188,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.10** — Xóa viền kính trắng quanh ảnh đại diện đã đăng nhập để có diện tích bằng hệt nút thông báo bên cạnh (`42×42` / `38×38` / `36×36`), và tăng tốc hoạt ảnh thanh trên (`280/300ms`, giảm chuyển động `150/165ms`) để cả thu gọn lẫn mở rộng đều xong trước bong bóng phía dưới (`360/390ms`; `promptRevision = 11` giữ nguyên).
 - **3.13.11** — Thêm đường cong trọng lực parabol bất đối xứng cho thanh trên ở mọi nền tảng và hướng xoay (`280/300ms`), nâng cấp kính mờ lên kính pha lê siêu trong thế hệ 3 (`0.10–0.22`) và xác nhận đường kính ảnh đại diện bằng hệt nút thông báo (`42/38/36`; `promptRevision = 11` giữ nguyên).
 - **3.13.12** — Kiểm toán kính mờ toàn cục: khôi phục trong suốt cho mọi lớp phủ vốn trong suốt (thanh `AppBarAni`, chỉ báo `GalleryViewer`, nút/nền `AudioPage`, dải đầu `DynamicsPage`/`MinePage`, làm mờ nền hộp thoại) và chỉ giữ kính trên bề mặt đặc. Đồng thời khôi phục hành vi xoay ngang gốc trên điện thoại Android (tự toàn màn hình ở video/live; `promptRevision = 11` giữ nguyên).
+- **3.13.13** — Sửa 5 lỗi khóa hướng khiến các trang duyệt (Trang chủ/Động/Tôi) trên điện thoại Android không xoay ngang được, vẫn giữ tự động toàn màn hình ở video/live. Khôi phục kính pha lê trên thanh đầu đặc của `DynamicsPage`/`MinePage` và khôi phục `.github/release-notes.md` tiếng Anh (`promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

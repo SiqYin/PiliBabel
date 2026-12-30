@@ -1,3 +1,22 @@
+## 3.13.13（2026-12-31）
+
+**修復 Android 手機端瀏覽頁（首頁／動態／我的）在 `v3.13.12` 無法橫置的 5 處方向鎖定連鎖問題（完整保留影片詳情與直播間原版橫置自動全屏）、補回過度回滾的動態頁與我的頁實色頂欄水晶毛玻璃（原本透明覆層嚴格維持純透明），並將 `.github/release-notes.md` 恢復為英文撰寫（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **修復 Android 手機瀏覽頁（首頁／動態／我的）橫置鎖死**（`fullscreen.dart`、`pl_player/controller.dart`、`video/view.dart`、`live_room/view.dart`、`main/view.dart`）：
+  1. `_setPreferredOrientations`／`portraitUpMode`／`fullMode`／`defaultBrowseOrientationMode` 支援 `force: true`，且 `defaultBrowseOrientationMode` 在 Android 不再依賴啟動前尚未穩定的 `DeviceUtils.isTablet` 閘門，確保啟動與返回瀏覽頁時確實解鎖自由旋轉。
+  2. 新增 `shouldPlPlayerHandleOrientation(...)` 並接入 `PlPlayerController._onOrientationChanged`：當 Android 非平板橫屏模式（`horizontalScreen == false`）下無前景播放頁作用域且非全屏時（例如首頁上懸浮著應用內小窗），播放器感測器絕不再搶佔方向或將首頁鎖回豎屏。
+  3. 修正 `PlPlayerController.resetScreenRotation()`：離開播放頁（`!hasActivePhonePlayerOrientationScope`）後關閉小窗或銷毀播放器時改回呼叫 `defaultBrowseOrientationMode(force: true)`，避免把瀏覽頁永久鎖回豎屏；在播放頁內退出全屏仍完全維持原版 `portraitUpMode()`。
+  4. 為 `VideoDetailPageV` 與 `LiveRoomPage` 補齊冪等的 `didPop()`（返回首頁 T=0ms 立即釋放，不等 300ms `dispose()`）、`didPushNext()`（推入個人頁／搜尋／設定等瀏覽頁時釋放）與 `didPopNext()`（回到播放頁時重新獲取作用域）。
+  5. `MainApp` 於首幀 `postFrameCallback`、`didPopNext()` 與 `resumed` 在無活躍播放頁作用域時執行 `defaultBrowseOrientationMode(force: true)` 雙重保險。
+- **修正毛玻璃過度回滾**（`dynamics/view.dart`、`mine/view.dart`）：
+  - 補回 `DynamicsPage` 頂條與 `MinePage` 頭部（原本為實色不透光遮擋捲動內容的頂欄區域）的水晶毛玻璃 `GlassSurface(tier: GlassTier.standard)` 與 `BackdropGroup`。
+  - 嚴格保持所有原本透明覆層為純透明（`AppBarAni` 播放控制列、`GalleryViewer` 頁碼指示器、`AudioPage` 無框控制區與背景、`showExpressiveDialog` 暗色遮罩）。
+- **修正 Release Note 語言規範**（`.github/release-notes.md`）：
+  - 改回嚴格使用英文撰寫，且僅包含當版 `v3.13.13` 內容。
+- **測試與驗證**（`phone_landscape_and_translation_test.dart`）：
+  - 新增 `shouldPlPlayerHandleOrientation` 守衛測試與冪等雙重釋放測試；`dart analyze`（8 檔）**`No issues found!`**、全量測試 **620/620 全部通過**。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.12（2026-12-31）
 
 **全局毛玻璃邊界稽核與回滾（所有原本透明／漸層／無框覆層全數恢復純透明，僅於原本實色不透光元件保留水晶毛玻璃），並完整恢復 Android 手機端原版橫置行為（影片詳情／直播間橫置自動全屏而非平板分欄；保留既有翻譯快取，`promptRevision = 11`）。**

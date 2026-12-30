@@ -958,9 +958,22 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   @override
+  void didPop() {
+    exitPhonePlayerOrientationScope(
+      enteredScope: _enteredPhonePlayerOrientationScope,
+    );
+    _enteredPhonePlayerOrientationScope = false;
+    super.didPop();
+  }
+
+  @override
   // 离开当前页面时
   void didPushNext() {
     super.didPushNext();
+    exitPhonePlayerOrientationScope(
+      enteredScope: _enteredPhonePlayerOrientationScope,
+    );
+    _enteredPhonePlayerOrientationScope = false;
     _paneResizerKey.currentState?.cancelEditing();
     isShowing = false;
 
@@ -1044,10 +1057,17 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     isShowing = true;
 
-    restorePhonePlayerOrientationIfNeeded(
-      enteredScope: _enteredPhonePlayerOrientationScope,
-      isFullScreen: isFullScreen,
-    );
+    if (!_enteredPhonePlayerOrientationScope) {
+      _enteredPhonePlayerOrientationScope = enterPhonePlayerOrientationScope(
+        horizontalScreen: videoDetailController.horizontalScreen,
+        isFullScreen: isFullScreen,
+      );
+    } else {
+      restorePhonePlayerOrientationIfNeeded(
+        enteredScope: _enteredPhonePlayerOrientationScope,
+        isFullScreen: isFullScreen,
+      );
+    }
 
     addObserverMobile(this);
 

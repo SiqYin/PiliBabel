@@ -404,5 +404,77 @@ void main() {
     );
     expect(hasActivePhonePlayerOrientationScope, isFalse);
     expect(restoreCalls, 1);
+
+    // Double-exit (e.g. didPop followed by dispose) is strictly idempotent
+    exitPhonePlayerOrientationScope(
+      enteredScope: false,
+      onRestoreBrowse: () => restoreCalls++,
+    );
+    expect(hasActivePhonePlayerOrientationScope, isFalse);
+    expect(restoreCalls, 1);
+  });
+
+  test('shouldPlPlayerHandleOrientation guards browse pages against PiP portrait lock', () {
+    resetPhonePlayerOrientationScopeForTest();
+
+    // On Android phone browse pages (no player scope, not fullscreen), player sensor must NOT override orientation
+    expect(
+      shouldPlPlayerHandleOrientation(
+        horizontalScreen: false,
+        isFullScreen: false,
+        isAndroidOverride: true,
+      ),
+      isFalse,
+    );
+
+    // When fullscreen is active, player handles orientation
+    expect(
+      shouldPlPlayerHandleOrientation(
+        horizontalScreen: false,
+        isFullScreen: true,
+        isAndroidOverride: true,
+      ),
+      isTrue,
+    );
+
+    // When horizontalScreen=true (tablet/foldable), player handles orientation
+    expect(
+      shouldPlPlayerHandleOrientation(
+        horizontalScreen: true,
+        isFullScreen: false,
+        isAndroidOverride: true,
+      ),
+      isTrue,
+    );
+
+    // When a video/live detail page holds the scope, player sensor handles auto-fullscreen
+    final entered = enterPhonePlayerOrientationScope(
+      horizontalScreen: false,
+      isFullScreen: false,
+      isAndroidOverride: true,
+      isTabletOverride: false,
+      onLockPortrait: () {},
+    );
+    expect(entered, isTrue);
+    expect(
+      shouldPlPlayerHandleOrientation(
+        horizontalScreen: false,
+        isFullScreen: false,
+        isAndroidOverride: true,
+      ),
+      isTrue,
+    );
+    exitPhonePlayerOrientationScope(
+      enteredScope: entered,
+      onRestoreBrowse: () {},
+    );
+    expect(
+      shouldPlPlayerHandleOrientation(
+        horizontalScreen: false,
+        isFullScreen: false,
+        isAndroidOverride: true,
+      ),
+      isFalse,
+    );
   });
 }

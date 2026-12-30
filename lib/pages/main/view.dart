@@ -82,6 +82,9 @@ class _MainAppState extends PopScopeState<MainApp>
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (PlatformUtils.isMobile && !hasActivePhonePlayerOrientationScope) {
+        defaultBrowseOrientationMode(force: true);
+      }
       final langCode = Pref.uiTranslateLang;
       final packId = TransliteratorPackManager.packForLanguage(langCode);
       if (packId != null) {
@@ -140,7 +143,7 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void didPopNext() {
     if (PlatformUtils.isMobile && !hasActivePhonePlayerOrientationScope) {
-      defaultBrowseOrientationMode();
+      defaultBrowseOrientationMode(force: true);
     }
     addObserverMobile(this);
     _mainController
@@ -159,6 +162,9 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (PlatformUtils.isMobile && !hasActivePhonePlayerOrientationScope) {
+        defaultBrowseOrientationMode(force: true);
+      }
       _mainController
         ..checkUnreadDynamic()
         ..checkDefaultSearch(true)

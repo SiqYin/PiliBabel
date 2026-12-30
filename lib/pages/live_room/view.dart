@@ -273,10 +273,17 @@ class _LiveRoomPageState extends State<LiveRoomPage>
 
   @override
   Future<void> didPopNext() async {
-    restorePhonePlayerOrientationIfNeeded(
-      enteredScope: _enteredPhonePlayerOrientationScope,
-      isFullScreen: isFullScreen,
-    );
+    if (!_enteredPhonePlayerOrientationScope) {
+      _enteredPhonePlayerOrientationScope = enterPhonePlayerOrientationScope(
+        horizontalScreen: plPlayerController.horizontalScreen,
+        isFullScreen: isFullScreen,
+      );
+    } else {
+      restorePhonePlayerOrientationIfNeeded(
+        enteredScope: _enteredPhonePlayerOrientationScope,
+        isFullScreen: isFullScreen,
+      );
+    }
     addObserverMobile(this);
 
     // 如果返回当前页面时应用内小窗正在运行，且房间号匹配，说明是从正在小窗播放的页面返回
@@ -373,7 +380,20 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   }
 
   @override
+  void didPop() {
+    exitPhonePlayerOrientationScope(
+      enteredScope: _enteredPhonePlayerOrientationScope,
+    );
+    _enteredPhonePlayerOrientationScope = false;
+    super.didPop();
+  }
+
+  @override
   void didPushNext() {
+    exitPhonePlayerOrientationScope(
+      enteredScope: _enteredPhonePlayerOrientationScope,
+    );
+    _enteredPhonePlayerOrientationScope = false;
     removeObserverMobile(this);
     plPlayerController.removeStatusLister(playerListener);
 

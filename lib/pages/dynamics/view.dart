@@ -244,17 +244,65 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
       ],
     );
 
+    final isExpressive = AppDesignConfig.isExpressive;
+    final bodyChild = onBuild(child);
+    if (!isExpressive) {
+      return Scaffold(
+        primary: false,
+        resizeToAvoidBottomInset: false,
+        backgroundColor: Colors.transparent,
+        appBar: PreferredSize(
+          preferredSize: .fromHeight(topBarHeight),
+          child: topBarRow,
+        ),
+        drawer: drawer,
+        endDrawer: endDrawer,
+        body: bodyChild,
+      );
+    }
+
+    final useOverlayTopInset = effectiveUpPos != .top;
     return Scaffold(
       primary: false,
       resizeToAvoidBottomInset: false,
+      extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
-      appBar: PreferredSize(
-        preferredSize: .fromHeight(topBarHeight),
-        child: topBarRow,
-      ),
       drawer: drawer,
       endDrawer: endDrawer,
-      body: onBuild(child),
+      body: BackdropGroup(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: useOverlayTopInset
+                  ? GlassOverlayScope(topInset: topBarHeight, child: bodyChild)
+                  : Padding(
+                      padding: EdgeInsets.only(top: topBarHeight),
+                      child: bodyChild,
+                    ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: topBarHeight,
+              child: GlassSurface(
+                tier: GlassTier.standard,
+                compact: isPhoneLandscape,
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(
+                  color: colorScheme.outlineVariant.withValues(
+                    alpha: colorScheme.brightness == Brightness.dark
+                        ? 0.16
+                        : 0.24,
+                  ),
+                  width: 0.5,
+                ),
+                child: topBarRow,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

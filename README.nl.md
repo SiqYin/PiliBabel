@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.12
+## Wijzigingslog: 2.6.x → 3.13.13
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -188,6 +188,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.10** — Verwijdert de witte glasrand om de ingelogde avatar zodat deze precies even groot is als de meldingsknop (`42×42` / `38×38` / `36×36`), en versnelt de bovenbalk (`280/300 ms`, beperkt `150/165 ms`) zodat in- en uitklappen eerder klaar zijn dan de onderste bubbel (`360/390 ms`; `promptRevision = 11` behouden).
 - **3.13.11** — Voegt de asymmetrische parabolische zwaartekrachtcurve toe aan de bovenbalk op alle platformen en standen (`280/300 ms`), tilt matglas naar ultratransparant kristalglas van de 3e generatie (`0.10–0.22`) en bevestigt gelijke diameters voor avatar en melding (`42/38/36`; `promptRevision = 11` behouden).
 - **3.13.12** — Globale matglas-audit: zet alle oorspronkelijk transparante overlays (`AppBarAni`-balken, `GalleryViewer`-indicator, `AudioPage`-bediening/achtergrond, `DynamicsPage`/`MinePage`-kopbalken, dialoog-vervaging) terug naar transparant en behoudt kristalglas alleen op ondoorzichtige vlakken. Herstelt ook het oorspronkelijke liggende gedrag op Android-telefoons (automatisch volledig scherm bij video/live; `promptRevision = 11` behouden).
+- **3.13.13** — Verhelpt 5 oriëntatieblokkades waardoor Start, Dynamiek en Ik op Android-telefoons niet konden draaien, met behoud van automatisch volledig scherm bij video/live. Herstelt kristalglas op de opake kopbalken van `DynamicsPage`/`MinePage` (transparante overlays blijven transparant) en zet `.github/release-notes.md` terug in het Engels (`promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

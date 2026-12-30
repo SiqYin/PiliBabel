@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.12
+## Ändringslogg: 2.6.x → 3.13.13
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -188,6 +188,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.10** — Tar bort den vita glasringen runt inloggad avatar så att den har exakt samma yta som aviseringsknappen (`42×42` / `38×38` / `36×36`), och snabbar upp toppfältet (`280/300 ms`, reducerat `150/165 ms`) så att både hop- och utfällning avslutas före den nedre bubblan (`360/390 ms`; `promptRevision = 11` bevarad).
 - **3.13.11** — Lägger till den asymmetriska paraboliska gravitationskurvan i toppfältet på alla plattformar och lägen (`280/300 ms`), uppgraderar frostat glas till ultragenomskinligt kristallglas gen 3 (`0.10–0.22`) och bekräftar lika diametrar för avatar och avisering (`42/38/36`; `promptRevision = 11` bevarad).
 - **3.13.12** — Global granskning av frostat glas: återställer alla ursprungligen transparenta överlägg (`AppBarAni`-lister, `GalleryViewer`-indikator, `AudioPage`-kontroller/bakgrund, `DynamicsPage`/`MinePage`-huvuden, dialog-oskärpa) till transparent och behåller kristallglas endast på opaka ytor. Återställer även ursprungligt liggande läge på Android-telefoner (automatisk helskärm för video/live; `promptRevision = 11` bevarad).
+- **3.13.13** — Åtgärdar 5 orienteringslås som hindrade liggande läge på Hem, Dynamik och Mig på Android-telefoner med bibehållen automatisk helskärm i video/live. Återställer kristallglas i de opaka rubrikerna på `DynamicsPage`/`MinePage` och återställer `.github/release-notes.md` till engelska (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

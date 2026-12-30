@@ -34,16 +34,19 @@ Future<void> exitDesktopFullScreen() async {
 }
 
 List<DeviceOrientation>? _lastOrientation;
-Future<void>? _setPreferredOrientations(List<DeviceOrientation> orientations) {
-  if (_lastOrientation == orientations) {
+Future<void>? _setPreferredOrientations(
+  List<DeviceOrientation> orientations, {
+  bool force = false,
+}) {
+  if (!force && _lastOrientation == orientations) {
     return null;
   }
   _lastOrientation = orientations;
   return SystemChrome.setPreferredOrientations(orientations);
 }
 
-Future<void>? portraitUpMode() {
-  return _setPreferredOrientations(const [.portraitUp]);
+Future<void>? portraitUpMode({bool force = false}) {
+  return _setPreferredOrientations(const [.portraitUp], force: force);
 }
 
 Future<void>? portraitDownMode() {
@@ -58,29 +61,46 @@ Future<void>? landscapeRightMode() {
   return _setPreferredOrientations(const [.landscapeRight]);
 }
 
-Future<void>? fullMode() {
+Future<void>? fullMode({bool force = false}) {
   return _setPreferredOrientations(
     const [.portraitUp, .portraitDown, .landscapeLeft, .landscapeRight],
+    force: force,
   );
 }
 
-/// Android 手機在未開啟平板分欄橫屏 (`Pref.horizontalScreen == false`) 時，
-/// 允許在原版僅支援豎屏的瀏覽頁（首頁/動態/我的等）自由橫置旋轉。
+/// Android 手機瀏覽頁（首頁/動態/我的等原版僅支援豎屏的頁面）允許自由旋轉。
 bool get allowBrowsePhoneLandscape =>
-    Platform.isAndroid && !DeviceUtils.isTablet && !Pref.horizontalScreen;
+    Platform.isAndroid && !Pref.horizontalScreen;
 
-/// 瀏覽頁預設螢幕方向：平板/已開啟橫屏適配/Android 手機瀏覽頁均允許旋轉；其餘維持豎屏。
-Future<void>? defaultBrowseOrientationMode() {
-  if (Pref.horizontalScreen || allowBrowsePhoneLandscape) {
-    return fullMode();
+/// 瀏覽頁預設螢幕方向：Android（不論手機或平板）與已開啟橫屏適配的裝置一律允許旋轉；其餘維持豎屏。
+Future<void>? defaultBrowseOrientationMode({bool force = false}) {
+  if (Platform.isAndroid || Pref.horizontalScreen) {
+    return fullMode(force: force);
   }
-  return portraitUpMode();
+  return portraitUpMode(force: force);
 }
 
 int _phonePlayerOrientationScopeCount = 0;
 
 bool get hasActivePhonePlayerOrientationScope =>
     _phonePlayerOrientationScopeCount > 0;
+
+/// 在 Android 非平板橫屏模式下，僅當影片/直播詳情頁位於前台作用域或正在全屏時，
+/// 才允許播放器感測器接管系統方向（避免應用內小窗駐留首頁時把首頁鎖回豎屏）。
+bool shouldPlPlayerHandleOrientation({
+  required bool horizontalScreen,
+  required bool isFullScreen,
+  bool? isAndroidOverride,
+}) {
+  final isAndroid = isAndroidOverride ?? Platform.isAndroid;
+  if (isAndroid &&
+      !horizontalScreen &&
+      !hasActivePhonePlayerOrientationScope &&
+      !isFullScreen) {
+    return false;
+  }
+  return true;
+}
 
 /// 進入原版已有手機橫屏邏輯的媒體播放頁（影片詳情/直播間）時呼叫：
 /// 在 Android 手機非平板模式下暫時恢復原版 `portraitUpMode()`，交由播放器感測器接管橫置自動全屏。
@@ -121,7 +141,7 @@ void restorePhonePlayerOrientationIfNeeded({
   }
 }
 
-/// 離開媒體播放頁 (`dispose`) 時釋放計數；全部媒體頁退出後恢復瀏覽頁自由旋轉。
+/// 離開媒體播放頁 (`didPop`/`didPushNext`/`dispose`) 時釋放計數；全部媒體頁退出後強制恢復瀏覽頁自由旋轉。
 void exitPhonePlayerOrientationScope({
   required bool enteredScope,
   VoidCallback? onRestoreBrowse,
@@ -134,7 +154,7 @@ void exitPhonePlayerOrientationScope({
     if (onRestoreBrowse != null) {
       onRestoreBrowse();
     } else {
-      defaultBrowseOrientationMode();
+      defaultBrowseOrientationMode(force: true);
     }
   }
 }

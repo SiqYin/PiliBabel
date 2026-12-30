@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.12
+## Değişiklik günlüğü: 2.6.x → 3.13.13
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -188,6 +188,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.10** — Giriş yapılmış avatarın dışındaki beyaz cam halkayı kaldırarak yanındaki bildirim düğmesiyle birebir aynı alana getirir (`42×42` / `38×38` / `36×36`), ve üst çubuğu hızlandırır (`280/300 ms`, azaltılmış `150/165 ms`) böylece açılma ve kapanma alt balondan (`360/390 ms`) daha erken biter (`promptRevision = 11` korundu).
 - **3.13.11** — Tüm platform ve yönlerde üst çubuğa asimetrik parabolik yerçekimi eğrisini ekler (`280/300 ms`), buzlu camı 3. nesil ultra şeffaf kristal cama yükseltir (`0.10–0.22`) ve avatar ile bildirim düğmesi çaplarının birebir eşit olduğunu doğrular (`42/38/36`; `promptRevision = 11` korundu).
 - **3.13.12** — Küresel buzlu cam denetimi: başlangıçta şeffaf olan tüm katmanları (`AppBarAni` çubukları, `GalleryViewer` göstergesi, `AudioPage` kontrolleri/arka planı, `DynamicsPage`/`MinePage` üst şeritleri, diyalog bulanıklığı) yeniden şeffaf hâle getirir ve kristal camı yalnızca opak yüzeylerde tutar. Ayrıca Android telefonlarda yerel yatay davranışı (video/canlıda otomatik tam ekran) geri yükler (`promptRevision = 11` korundu).
+- **3.13.13** — Android telefonlarda Ana Sayfa, Akış ve Ben sayfalarında yatay dönüşü engelleyen 5 yön kilidi sorununu giderir ve video/canlıda otomatik tam ekranı korur. Opak `DynamicsPage`/`MinePage` üst şeritlerine kristal camı geri getirir ve `.github/release-notes.md` dosyasını yeniden İngilizce yapar (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

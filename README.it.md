@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.12
+## Cronologia delle modifiche: 2.6.x → 3.13.13
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -188,6 +188,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.10** — Rimuove il bordo bianco esterno dall'avatar connesso per avere esattamente la stessa area del pulsante notifiche (`42×42` / `38×38` / `36×36`) e velocizza la barra superiore (`280/300 ms`, ridotto `150/165 ms`) così chiusura e apertura terminano prima della bolla inferiore (`360/390 ms`; `promptRevision = 11` mantenuto).
 - **3.13.11** — Applica la curva parabolica gravitazionale asimmetrica alla barra superiore su tutte le piattaforme e orientamenti (`280/300 ms`), evolve il vetro smerigliato a cristallo ultratrasparente di 3ª generazione (`0.10–0.22`) e conferma diametri identici tra avatar e notifiche (`42/38/36`; `promptRevision = 11` mantenuto).
 - **3.13.12** — Audit globale del vetro smerigliato: ripristina la trasparenza su tutte le sovrapposizioni originariamente trasparenti (barre `AppBarAni`, indicatore `GalleryViewer`, controlli/sfondo `AudioPage`, barre di `DynamicsPage`/`MinePage`, sfocatura dello sfondo dialoghi) mantenendo il cristallo solo sulle superfici opache. Ripristina anche il comportamento orizzontale nativo su telefoni Android (schermo intero automatico in video/live; `promptRevision = 11` mantenuto).
+- **3.13.13** — Corregge 5 blocchi di orientamento che impedivano la rotazione orizzontale su Home, Dinamiche e Profilo su telefoni Android, mantenendo lo schermo intero automatico in video/live. Ripristina il vetro sulle intestazioni opache di `DynamicsPage`/`MinePage` (i livelli trasparenti restano trasparenti) e ripristina `.github/release-notes.md` in inglese (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

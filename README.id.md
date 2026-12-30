@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.12
+## Catatan perubahan: 2.6.x → 3.13.13
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -188,6 +188,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.10** — Menghapus bingkai kaca putih di luar avatar masuk agar luasnya sama persis dengan tombol notifikasi di sebelahnya (`42×42` / `38×38` / `36×36`), dan mempercepat animasi bilah atas (`280/300ms`, gerak dikurangi `150/165ms`) agar ciut dan kembang selesai lebih dulu dari gelembung bawah (`360/390ms`; `promptRevision = 11` dipertahankan).
 - **3.13.11** — Menambahkan kurva gravitasi parabola asimetris pada bilah atas di semua platform dan orientasi (`280/300ms`), meningkatkan kaca buram ke kristal super-transparan generasi ke-3 (`0.10–0.22`), serta mengonfirmasi diameter avatar dan tombol notifikasi identik (`42/38/36`; `promptRevision = 11` dipertahankan).
 - **3.13.12** — Audit kaca buram global: mengembalikan semua overlay yang semula transparan (bilah `AppBarAni`, indikator `GalleryViewer`, kontrol/latar `AudioPage`, bilah atas `DynamicsPage`/`MinePage`, blur latar dialog) ke transparan dan hanya mempertahankan kaca pada permukaan padat. Juga memulihkan perilaku lanskap asli ponsel Android (layar penuh otomatis di video/live; `promptRevision = 11` dipertahankan).
+- **3.13.13** — Memperbaiki 5 kebocoran kunci orientasi yang membuat halaman jelajah (Beranda/Dinamika/Saya) di ponsel Android gagal berputar lanskap sambil tetap menjaga layar penuh otomatis di video/live. Memulihkan kaca kristal pada header padat `DynamicsPage`/`MinePage` dan mengembalikan `.github/release-notes.md` ke bahasa Inggris (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

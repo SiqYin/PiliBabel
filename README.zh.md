@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.12
+## 更新記錄：2.6.x → 3.13.13
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.13.10** — 移除首頁已登入用戶頭像外圍的白色毛玻璃圓框，並放大至與左側通知按鈕完全同面積大小（豎屏 `42×42`／平板桌面 `38×38`／手機橫置 `36×36`）；同時加快首頁頂欄收合／展開動效（`280/300ms`、減弱動效 `150/165ms`），使收合與展開皆比下方三按鈕懸浮氣泡（`360/390ms`）更早完成（`promptRevision = 11` 保留快取）。
 - **3.13.11** — 全平台與全形態（Windows／Linux／Android 平板／手機豎橫屏）首頁頂欄全面加入與底部氣泡一致的非對稱拋物線引力收展曲線（`280/300ms`），推出第三代水晶清透毛玻璃質感（透明度 `0.10–0.22`、切面亮邊與更清透的導覽／Toast／分頁／HUD），並實測確認已登入頭像與通知按鈕面積完全相等（`42/38/36`；`promptRevision = 11` 保留快取）。
 - **3.13.12** — 完成全站毛玻璃邊界稽核，將所有原本透明／漸層／無框的覆層（影片播放器上下控制列 `AppBarAni`、`GalleryViewer` 頁碼指示器、音訊播放控制區與背景模糊、動態頁頂條底板、我的頁頭部底板及彈窗遮罩模糊）全面恢復為純透明，僅於原本實色不透光的元件保留水晶毛玻璃；同時回滾 Android 手機端強制開啟的 `Pref.horizontalScreen`，讓影片詳情與直播間完全恢復原版手機橫置自動全屏（絕非平板分欄），僅在原版僅支援豎屏的瀏覽頁保留橫置適配（`promptRevision = 11` 保留快取）。
+- **3.13.13** — 修復 Android 手機端瀏覽頁（首頁／動態／我的）無法橫置的 5 處方向鎖定連鎖問題（移除 `DeviceUtils.isTablet` 誤鎖、`PlPlayerController` 僅於播放頁或全屏接管感測器、`resetScreenRotation()` 離開播放頁後恢復旋轉、`VideoDetailPageV`／`LiveRoomPage` 即時 `didPop`／`didPushNext`／`didPopNext` 作用域切換與 `MainApp` 強制同步），完整保留影片與直播間原版橫置自動全屏；補回動態頁與我的頁實色頂欄的水晶毛玻璃（透明覆層維持純透明），並將 Release Note 恢復為英文撰寫（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

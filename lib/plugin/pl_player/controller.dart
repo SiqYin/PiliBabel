@@ -881,6 +881,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (Platform.isIOS && !visible) return;
     final orientation = param.orientation;
     final isFullScreen = this.isFullScreen.value;
+    if (!shouldPlPlayerHandleOrientation(
+      horizontalScreen: horizontalScreen,
+      isFullScreen: isFullScreen,
+    )) {
+      return;
+    }
     if (checkIsAutoRotate &&
         param.isAutoRotate != true &&
         (!isFullScreen ||
@@ -3596,6 +3602,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Future<void>? resetScreenRotation() {
     if (horizontalScreen) {
       return fullMode();
+    } else if (Platform.isAndroid && !hasActivePhonePlayerOrientationScope) {
+      return defaultBrowseOrientationMode(force: true);
     } else {
       return portraitUpMode();
     }

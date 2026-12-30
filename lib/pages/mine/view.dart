@@ -107,15 +107,21 @@ class _MediaPageState extends CommonPageState<MinePage>
     final screenSize = MediaQuery.sizeOf(context);
     final isPhoneLandscape = AppLayoutMetrics.isPhoneLandscape(screenSize);
     final bottomPad = AppLayoutMetrics.bottomFeedPadding(screenSize);
+    final isExpressive = AppDesignConfig.isExpressive;
     final headerVertPad = isPhoneLandscape ? 4.0 : 10.0;
+    final headerOverlayHeight = (isPhoneLandscape ? 38.0 : 42.0) + headerVertPad * 2;
     final listBody = Material(
       type: .transparency,
       child: refreshIndicator(
         key: controller.refreshKey,
+        edgeOffset: isExpressive ? headerOverlayHeight : 0.0,
         onRefresh: controller.onRefresh,
         child: onBuild(
           ListView(
-            padding: EdgeInsets.only(bottom: bottomPad),
+            padding: EdgeInsets.only(
+              top: isExpressive ? headerOverlayHeight : 0.0,
+              bottom: bottomPad,
+            ),
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
                     if (isPhoneLandscape)
@@ -159,14 +165,43 @@ class _MediaPageState extends CommonPageState<MinePage>
         ),
       ),
     );
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: headerVertPad),
-          child: _buildHeaderActions,
-        ),
-        Expanded(child: listBody),
-      ],
+    if (!isExpressive) {
+      return Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: headerVertPad),
+            child: _buildHeaderActions,
+          ),
+          Expanded(child: listBody),
+        ],
+      );
+    }
+    return BackdropGroup(
+      child: Stack(
+        children: [
+          Positioned.fill(child: listBody),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: GlassSurface(
+              tier: GlassTier.standard,
+              compact: isPhoneLandscape,
+              borderRadius: BorderRadius.zero,
+              padding: EdgeInsets.symmetric(vertical: headerVertPad),
+              borderSide: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(
+                  alpha: theme.colorScheme.brightness == Brightness.dark
+                      ? 0.16
+                      : 0.24,
+                ),
+                width: 0.5,
+              ),
+              child: _buildHeaderActions,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
