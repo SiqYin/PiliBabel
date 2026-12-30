@@ -1,20 +1,21 @@
-### PiliBabel v3.13.4
+### PiliBabel v3.13.5
 
-Resolves UP profile tab translation collisions, wires audited untranslated strings across recent releases into AI translation, adds full Android phone landscape adaptation, and synchronizes top-bar parabolic collapse/expand animations with the bottom floating bubble across all platforms.
+Adds on-demand **Latin Uyghur (`ug-Latn`, ULY 2008)**, converts **Traditional Mongolian (`mn-Mong`, lexicon + `Noto Sans Mongolian` font)** into an on-demand download pack (~689 KB smaller installers), and rolls out **Frosted Glass Batch 1–2** (design foundation + core navigation & primary pages across Android, Windows, and Linux).
 
 #### What's New
-- **UP Profile Tab Disambiguation & Reactive Refresh**:
-  - Adds pinned short translations for `'主页'`, `'动态'`, and `'投稿'` across 10 languages in `_pinnedTranslations` (e.g., `ja`: `ホーム` / `フィード` / `投稿`, `en`: `Home` / `Feed` / `Uploads`, `ko`: `홈` / `피드` / `업로드`, `zh-Hant`: `主頁` / `動態` / `投稿`), eliminating the duplicate `投稿` collision and `主页` clipping without bumping `promptRevision`.
-  - Makes `MemberPage` tabs and `UserInfoCard` subscribe reactively to `UiTranslateService.to.revision`, and wraps `officialVerify`, `prInfo`, reservation sheet copy, and charge/guard templates (`uiTxP`).
-- **Full Audit & Wiring of Untranslated UI Strings**:
-  - Audits changes since `v3.9.0` and wires remaining raw Chinese literals across 17+ files into `uiTx` / `uiTxP`: danmaku merge descriptions, filter counts, scale/transition subtitles, log toggle SnackBar, SponsorBlock region labels, subtitle spacing/opacity, picture parameters & audio delay, interactive video choices, `ReasonType.desc`, video popup menu, incognito dialog, login privacy disclaimer & SMS/captcha error toasts, dynamic `全文`, `@me` / `reply_me` templates, PGC follow headers, opus error text, and accessibility labels.
-- **Full Android Phone Landscape Adaptation (`AppLayoutMetrics`)**:
-  - Enables Android phone landscape by default with a one-time `phoneHorizontalMigrated` upgrade migration (respecting subsequent manual toggles).
-  - Reuses the tablet unified bubble UI with compact vertical sizing (`36px` top row circles, `52px` floating bottom bar with zero overflow on `844×390` and `720×360`, `76px` feed bottom padding, auto left-fixed UP panel on Dynamics, side-by-side profile/actions header on Mine, and `240dp` minimum right pane clamp on Video).
-- **Synchronized Top-Bar Parabolic Collapse / Expand Across All Platforms**:
-  - Adds `FloatingBubbleMotion.evaluateTopBar(...)` mirroring the exact bottom-bubble keyframes (`0.24` / `0.34` / `0.56`).
-  - Synchronizes the portrait search bar + bell + avatar (and wide-screen top-left 3 circular bubble buttons on Android tablet, phone landscape, Windows, and Linux) with the bottom 3-button bubble through the shared `barOffset` / `showBottomBar` / `showTopBar` signals.
+- **On-Demand Latin Uyghur (`ug-Latn`, ULY 2008)**:
+  - Adds `Uyghurche (Latin)` (`ug-Latn`) directly beneath Traditional Uyghur (`ug`) with LTR non-mirrored layout and proper ULY capitalization (`é→É`, `ö→Ö`, `ü→Ü`), preserving `{0}` placeholders, URLs, and technical acronyms (`Bilibili`, `AI`, `VIP`, `UID`, etc.).
+  - Ships zero pre-bundled mapping tables: only a lightweight rule interpreter lives in the app while the full `uey_to_uly_pack.json.gz` pack (`1,573 bytes`, SHA-256 verified) downloads on demand.
+- **On-Demand Traditional Mongolian (`mn-Mong`) Lexicon + Font**:
+  - Moves both `cyrl_to_mong_lexicon.json.gz` (`353 KB`) and `NotoSansMongolian-Regular.ttf` (`328 KB`) out of pre-bundled assets into a single `mn_mong_pack.zip` pack (`469,114 bytes`, SHA-256 verified), saving ~689 KB from every build and loading the font dynamically via `FontLoader`.
+- **Zero-Confirm Smooth-Progress Downloader & Bottom Delete Manager**:
+  - Tapping `ug-Latn` or `mn-Mong` without a local pack immediately opens a frosted-glass download dialog with a smoothly animated progress bar, percentage readout, multi-CDN fallback, and SHA-256 verification (canceling or failing preserves the previous language).
+  - Adds an **Offline Transliterator Manager** card at the bottom of AI Translation settings: each pack can be deleted **only when its language is not currently active**; deleting unloads memory state and forces re-download on switch-back.
+- **Frosted Glass Batch 1–2 (Foundation + Core Navigation & Primary Pages)**:
+  - Adds `GlassSurface`, `GlassTier` (`subtle` / `standard` / `elevated`), `GlassOverlayScope`, 3 intensity presets (`subtle` / `standard` / `rich`), pure-black OLED contrast tuning, `SimpleScaffold.extendBodyBehindAppBar`, and `RefreshIndicator.edgeOffset`.
+  - Applies `BackdropGroup` + `BackdropFilter.grouped` (single blur pass for Skia efficiency) across `FloatingNavigationBar`, `BubbleTabBar`, `HomePage` (portrait, phone landscape, tablet, desktop) + all 5 tabs, fallback sidebar, `DynamicsPage`, `MinePage`, `SearchPage`, and `MemberPage`. *(Batch 3–5 overlays, secondary pages, and media immersion will follow in `v3.13.6`.)*
 
 #### Upgrade & Verification Notes
 - **Translation cache preserved**: `promptRevision` remains `11`; existing caches carry over untouched.
-- **Verification**: Analyzer clean (`0 issues` across 36 modified/new files); test suite passed (**575/575**); all 45 language READMEs updated with `3.13.4`.
+- **Compatibility**: `flutter: 3.47.2` strictly pinned.
+- **Note**: Transliterator packs are served from `packs/transliterators/v1/` on `main` via multi-CDN mirrors.

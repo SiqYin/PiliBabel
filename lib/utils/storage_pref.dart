@@ -2555,6 +2555,11 @@ static set glossaryDefaultsApplied(bool value) =>
   static set motionBlurEnabled(bool value) =>
       _setting.put(SettingBoxKey.motionBlurEnabled, value);
 
+  static int get glassIntensity =>
+      _setting.get(SettingBoxKey.glassIntensity, defaultValue: 1);
+  static set glassIntensity(int value) =>
+      _setting.put(SettingBoxKey.glassIntensity, value);
+
   static bool get enableLiveUpdates =>
       _setting.get(SettingBoxKey.enableLiveUpdates, defaultValue: true);
   static set enableLiveUpdates(bool value) =>

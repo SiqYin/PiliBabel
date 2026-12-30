@@ -14,6 +14,8 @@ import 'package:PiliPlus/services/ui_translate/mongolian_converter/mongolian_con
 import 'package:PiliPlus/services/ui_translate/mongolian_ui_translations.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/translation_queue_policy.dart';
+import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
+import 'package:PiliPlus/services/ui_translate/uyghur_converter/uyghur_uey_to_uly_converter.dart';
 import 'package:PiliPlus/services/ui_translate/vietnamese_ui_translations.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
@@ -669,6 +671,10 @@ class UiTranslateService extends GetxService {
       final offline = mongolianUiTranslation(src);
       if (offline != null) return offline;
     }
+    if (currentLanguage.code == 'ug-Latn') {
+      final offline = UyghurUeyToUlyConverter.lookupOfflineUi(src);
+      if (offline != null) return offline;
+    }
     final glossary = _glossaryTranslate(src, currentLanguage.code, width);
     if (glossary != null) return glossary;
     return _cache[src] ?? src;
@@ -694,6 +700,9 @@ class UiTranslateService extends GetxService {
     if (pinned != null) return pinned;
     if (langCode == 'vi') return vietnameseUiTranslation(src);
     if (langCode == 'mn-Mong') return mongolianUiTranslation(src);
+    if (langCode == 'ug-Latn') {
+      return UyghurUeyToUlyConverter.lookupOfflineUi(src);
+    }
     return null;
   }
 
@@ -744,6 +753,10 @@ class UiTranslateService extends GetxService {
       if (_pinnedTranslations[src]?[langCode] != null) continue;
       if (langCode == 'vi' && vietnameseUiTranslation(src) != null) continue;
       if (langCode == 'mn-Mong' && mongolianUiTranslation(src) != null) continue;
+      if (langCode == 'ug-Latn' &&
+          UyghurUeyToUlyConverter.lookupOfflineUi(src) != null) {
+        continue;
+      }
       if (looksLikeNativeScript(src, nativeScript)) continue;
       if (service._inFlight.contains(src) ||
           service._pending.contains(src) ||
@@ -824,6 +837,10 @@ class UiTranslateService extends GetxService {
     }
     if (currentLanguage.code == 'mn-Mong') {
       final offline = mongolianUiTranslation(src);
+      if (offline != null) return offline;
+    }
+    if (currentLanguage.code == 'ug-Latn') {
+      final offline = UyghurUeyToUlyConverter.lookupOfflineUi(src);
       if (offline != null) return offline;
     }
     // 术语表优先于缓存（3.6.5.1 修回）。
@@ -907,6 +924,10 @@ class UiTranslateService extends GetxService {
     }
     if (currentLanguage.code == 'mn-Mong') {
       final offline = mongolianUiTranslation(src);
+      if (offline != null) return offline;
+    }
+    if (currentLanguage.code == 'ug-Latn') {
+      final offline = UyghurUeyToUlyConverter.lookupOfflineUi(src);
       if (offline != null) return offline;
     }
     final hit = _cache[src];
@@ -1861,9 +1882,16 @@ class UiTranslateService extends GetxService {
   }) async {
     final bridgeMongolian =
         usingBuiltinTranslate && currentLanguage.code == 'mn-Mong';
-    final lang = bridgeMongolian ? appLanguageByCode('mn').toModel : targetLang;
+    final bridgeUyghurLatin = currentLanguage.uyghurLatinScriptOnly;
+    final lang = bridgeMongolian
+        ? appLanguageByCode('mn').toModel
+        : (bridgeUyghurLatin ? appLanguageByCode('ug').toModel : targetLang);
     if (bridgeMongolian) {
       await MongolianConverter.ensureLoaded();
+    } else if (bridgeUyghurLatin) {
+      await TransliteratorPackManager.ensureLoadedIfInstalled(
+        TransliteratorPackId.ueyToUly,
+      );
     }
     final rule = currentLanguage.scriptRule;
     final labelRule = _japaneseLabelRule;
@@ -1968,9 +1996,9 @@ class UiTranslateService extends GetxService {
       }
       results = slots.cast<String>();
     }
-    return _finalizeMongolianOutputs(
+    return _finalizeTransliteratedOutputs(
       _normalizeScripts(results, currentLanguage.script),
-      currentLanguage.mongolianScriptOnly,
+      currentLanguage,
     );
   }
 
@@ -2017,28 +2045,56 @@ class UiTranslateService extends GetxService {
     return _stripMetaNotes(buf.toString()).trim();
   }
 
-  /// 对 `mn-Mong` 译文执行本地收口：内置两段流水线先产出西里尔蒙文 `mn`，
-  /// 自备大模型偶发漏出西里尔词片段，均在此零请求转成纯传统蒙文（U+1800–U+18AF）。
-  static Future<List<String>> _finalizeMongolianOutputs(
+  /// 对需要离线转写收口的目标语言（`mn-Mong` / `ug-Latn`）执行本地转换。
+  static Future<List<String>> _finalizeTransliteratedOutputs(
     List<String> values,
-    bool mongolianScriptOnly,
+    AppLanguage language,
   ) async {
-    if (!mongolianScriptOnly) return values;
-    var needsConvert = false;
-    for (final v in values) {
-      if (containsCyrillic(v)) {
-        needsConvert = true;
-        break;
+    if (language.mongolianScriptOnly) {
+      var needsConvert = false;
+      for (final v in values) {
+        if (containsCyrillic(v)) {
+          needsConvert = true;
+          break;
+        }
       }
+      if (!needsConvert) return values;
+      await MongolianConverter.ensureLoaded();
+      if (!MongolianConverter.isLoaded) return values;
+      return [
+        for (final v in values)
+          containsCyrillic(v)
+              ? MongolianConverter.localizeSymbols(
+                  MongolianConverter.convert(v),
+                )
+              : v,
+      ];
     }
-    if (!needsConvert) return values;
-    await MongolianConverter.ensureLoaded();
-    return [
-      for (final v in values)
-        containsCyrillic(v)
-            ? MongolianConverter.localizeSymbols(MongolianConverter.convert(v))
-            : v,
-    ];
+    if (language.uyghurLatinScriptOnly) {
+      var needsConvert = false;
+      for (final v in values) {
+        if (containsArabicScript(v)) {
+          needsConvert = true;
+          break;
+        }
+      }
+      if (!needsConvert) return values;
+      await TransliteratorPackManager.ensureLoadedIfInstalled(
+        TransliteratorPackId.ueyToUly,
+      );
+      if (!UyghurUeyToUlyConverter.isLoaded) return values;
+      return [
+        for (final v in values)
+          containsArabicScript(v)
+              ? UyghurUeyToUlyConverter.convert(
+                  v,
+                  preserveQuotes: true,
+                  capitalizeSentences: true,
+                )
+              : v,
+      ];
+    }
+    return values;
   }
 
   /// 用内置多模态能力描述一张图片（视频封面）上的文字。
@@ -2574,6 +2630,10 @@ class UiTranslateService extends GetxService {
       if (_pinnedTranslations[src]?[langCode] != null) continue;
       if (langCode == 'vi' && vietnameseUiTranslation(src) != null) continue;
       if (langCode == 'mn-Mong' && mongolianUiTranslation(src) != null) continue;
+      if (langCode == 'ug-Latn' &&
+          UyghurUeyToUlyConverter.lookupOfflineUi(src) != null) {
+        continue;
+      }
       if (looksLikeNativeScript(src, nativeScript)) continue;
       batch.add(src);
     }
@@ -2667,8 +2727,12 @@ class UiTranslateService extends GetxService {
     final language = currentLanguage;
     final bridgeMongolian =
         usingBuiltinTranslate && language.code == 'mn-Mong';
-    final effectiveToModel =
-        bridgeMongolian ? appLanguageByCode('mn').toModel : language.toModel;
+    final bridgeUyghurLatin = language.uyghurLatinScriptOnly;
+    final effectiveToModel = bridgeMongolian
+        ? appLanguageByCode('mn').toModel
+        : (bridgeUyghurLatin
+              ? appLanguageByCode('ug').toModel
+              : language.toModel);
     final contextJson = jsonEncode(contextLines);
     final sourcesJson = jsonEncode(sources);
     // 字幕／弹幕同样接入术语表：把本批原文命中的术语作为强制译法注入提示词。
@@ -2765,9 +2829,9 @@ class UiTranslateService extends GetxService {
           if (parsed[i] == null) i,
       ];
       if (missingPositions.isEmpty) {
-        return await _finalizeMongolianOutputs(
+        return await _finalizeTransliteratedOutputs(
           _normalizeScripts(parsed.cast<String>(), language.script),
-          language.mongolianScriptOnly,
+          language,
         );
       }
       if (!enabled) throw StateError('Translation is disabled');
@@ -2803,9 +2867,9 @@ class UiTranslateService extends GetxService {
       for (var k = 0; k < missingPositions.length; k++) {
         outList[missingPositions[k]] = rescued[k];
       }
-      return await _finalizeMongolianOutputs(
+      return await _finalizeTransliteratedOutputs(
         outList,
-        language.mongolianScriptOnly,
+        language,
       );
     }
     // 有些单文本接口不守数组契约：以有界并发退回逐条模板（并透传代理与取消令牌）。
@@ -2904,10 +2968,17 @@ class UiTranslateService extends GetxService {
     final language = currentLanguage;
     final bridgeMongolian =
         usingBuiltinTranslate && language.code == 'mn-Mong';
+    final bridgeUyghurLatin = language.uyghurLatinScriptOnly;
     if (bridgeMongolian) {
       await MongolianConverter.ensureLoaded();
+    } else if (bridgeUyghurLatin) {
+      await TransliteratorPackManager.ensureLoadedIfInstalled(
+        TransliteratorPackId.ueyToUly,
+      );
     }
-    final lang = bridgeMongolian ? appLanguageByCode('mn').toModel : targetLang;
+    final lang = bridgeMongolian
+        ? appLanguageByCode('mn').toModel
+        : (bridgeUyghurLatin ? appLanguageByCode('ug').toModel : targetLang);
     final rule = language.scriptRule;
     final labelRule = _japaneseLabelRule;
     final hasAnyPlaceholder = transSources.any(_placeholderRe.hasMatch);
@@ -2991,9 +3062,9 @@ class UiTranslateService extends GetxService {
           if (parsed[i] == null) i,
       ];
       if (missingPositions.isEmpty) {
-        finalized = await _finalizeMongolianOutputs(
+        finalized = await _finalizeTransliteratedOutputs(
           _normalizeScripts(parsed.cast<String>(), language.script),
-          language.mongolianScriptOnly,
+          language,
         );
       } else {
         if (!enabled) throw StateError('Translation is disabled');
@@ -3026,9 +3097,9 @@ class UiTranslateService extends GetxService {
         for (var k = 0; k < missingPositions.length; k++) {
           outList[missingPositions[k]] = rescued[k];
         }
-        finalized = await _finalizeMongolianOutputs(
+        finalized = await _finalizeTransliteratedOutputs(
           outList,
-          language.mongolianScriptOnly,
+          language,
         );
       }
     } else {
@@ -3191,7 +3262,7 @@ class UiTranslateService extends GetxService {
     )) {
       buf.write(chunk);
     }
-    return _finalizeMongolianOutputs(
+    return _finalizeTransliteratedOutputs(
       _normalizeScripts(
         _parseArray(
           buf.toString(),
@@ -3200,7 +3271,7 @@ class UiTranslateService extends GetxService {
         ),
         currentLanguage.script,
       ),
-      currentLanguage.mongolianScriptOnly,
+      currentLanguage,
     );
   }
 
@@ -3369,6 +3440,11 @@ class UiTranslateService extends GetxService {
     if (lang == 'mn-Mong' &&
         _hasTranslatableText(src) &&
         (containsCyrillic(d) || containsHan(d) || !containsMongolianScript(d))) {
+      return true;
+    }
+    if (lang == 'ug-Latn' &&
+        _hasTranslatableText(src) &&
+        (containsArabicScript(d) || containsHan(d))) {
       return true;
     }
     if (looksSelfLooped(d)) return true;

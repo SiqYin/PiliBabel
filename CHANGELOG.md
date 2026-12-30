@@ -1,3 +1,25 @@
+## 3.13.5（2026-12-30）
+
+**新增按需下載的拉丁維文（`ug-Latn`，ULY 2008 規範、LTR 非鏡像介面）、將傳統蒙文（`mn-Mong` 詞典＋`Noto Sans Mongolian` 字體，安裝包瘦身約 689 KB）一併改為按需下載包，並推出全站／全平台／全形態毛玻璃 Batch 1–2（設計底座＋核心導覽與一級頁面；保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **按需下載維吾爾拉丁文（`UEY → ULY`）轉寫器與 `ug-Latn` 語言支援**（`tool/build_transliterator_packs.py`、`packs/transliterators/v1/uey_to_uly_pack.json.gz`、`uyghur_uey_to_uly_converter.dart`、`app_language.dart`、`language_search.dart`、`ui_translate_service.dart`）：
+  - 在語言選擇器中緊鄰傳統維文（`ug`）下方新增 `Uyghurche (Latin)`（`ug-Latn`），採 LTR 非鏡像排版，並附上藍色拉丁維文按需轉寫說明；
+  - 採零預裝資料包解耦架構：App 內僅保留純規則解釋器，完整 ULY 2008 映射表（含阿/波同形字清洗、詞首/詞中 `ئ` 哈姆扎、雙字母消歧 `n’gh`/`n’g`/`z’h`、標點映射）、專名／縮寫大小寫保護與離線高頻 UI 詞表均自 `uey_to_uly_pack.json.gz`（`1,573 bytes`）動態載入；
+  - 翻譯管線先由 AI 產出傳統維文再於本地即時轉為 ULY 2008（句首支援 `é→É`／`ö→Ö`／`ü→Ü` 大寫並保留 `{0}`、URL 與英文縮寫），並透過 `isStaleTranslation` 攔截殘留阿文／漢字。
+- **傳統蒙文（`mn-Mong`）詞典與字體一併改為按需下載**（`packs/transliterators/v1/mn_mong_pack.zip`、`pubspec.yaml`、`lexicon_store.dart`、`mongolian_converter.dart`、`mongolian_ui_translations.dart`、`about/view.dart`）：
+  - 將 `cyrl_to_mong_lexicon.json.gz`（`353,082 bytes`）與 `NotoSansMongolian-Regular.ttf`（`335,932 bytes`）打包為單一 `mn_mong_pack.zip`（`469,114 bytes`），自 `pubspec.yaml` 移除預裝資產與字體（安裝包淨省約 **689 KB**）；
+  - 下載後由 Flutter `FontLoader` 動態註冊 `Noto Sans Mongolian` 並立即刷新主題；卸載後清空記憶體詞典索引與離線查表。
+- **零二次確認平滑進度條直下彈窗與離線轉寫器管理**（`transliterator_pack_manager.dart`、`transliterator_download_dialog.dart`、`ui_translate/view.dart`、`main/view.dart`）：
+  - 點選 `ug-Latn` 或 `mn-Mong` 時若本地缺包，立即彈出毛玻璃下載彈窗直接下載（多源 CDN 鏡像回退＋SHA-256 校驗＋`.tmp` 原子落盤，附平滑插值進度條與即時百分比；取消／失敗保留原語言不變）；
+  - 冷啟動自動補檢當前語言轉寫包；
+  - 在「AI 翻譯」設定頁最底部新增「離線轉寫器管理」卡片，顯示下載狀態與磁碟大小；**僅在未選用該語言時可點擊刪除**，刪除後再切回強制重新下載。
+- **毛玻璃 Batch 1 — 設計底座**（`glass_surface.dart`、`app_design_config.dart`、`storage_key.dart`、`storage_pref.dart`、`layout_motion_setting.dart`、`simple_scaffold.dart`）：
+  - 新增 `GlassSurface`、`GlassTier`（`subtle`／`standard`／`elevated`）、`GlassStyle` 與 `GlassOverlayScope`，動態派生自 `ColorScheme`（含純黑 OLED 專項適配與頂部鏡面高光描邊），並於設定頁「氣泡毛玻璃效果」下新增三檔「毛玻璃強度」（輕柔／標準／濃郁）；
+  - 為 `SimpleScaffold`／`ScaffoldLayout` 擴充 `extendBodyBehindAppBar`，並為 `RefreshIndicator`／`RefreshLayout` 補齊 `edgeOffset` 支援。
+- **毛玻璃 Batch 2 — 核心導覽與一級頁面**（`floating_navigation_bar.dart`、`bubble_tab_bar.dart`、`home/view.dart`、`main/view.dart`、`rcmd/view.dart`、`hot/view.dart`、`live/view.dart`、`rank/view.dart`、`rank/zone/view.dart`、`pgc/view.dart`、`dynamics/view.dart`、`dynamics_tab/view.dart`、`mine/view.dart`、`search/view.dart`、`member/view.dart`）：
+  - 統一使用 `BackdropGroup` + `BackdropFilter.grouped`（降低 Skia 離屏模糊開銷）覆蓋全形態首頁頂列與 5 個分頁、懸浮氣泡底欄、回退側欄、動態、我的、搜尋與 UP 主頁；滾動列表卡片本體維持無模糊高質感設計。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.4（2026-12-30）
 
 **修復 UP 主個人頁切換按鈕同譯碰撞、全面補齊過去多版本遺漏的 AI 翻譯字串、新增 Android 手機橫置全量適配，並實現全平台頂部操作列與底部氣泡同步鏡像拋物線收合／展開（保留既有翻譯快取，`promptRevision = 11`）。**

@@ -26,6 +26,18 @@ enum AppMotionLevel {
   off,
 }
 
+/// 毛玻璃强度档位（仅在 [AppUiStyle.pilibabel] 且开启毛玻璃时生效）。
+enum AppGlassIntensity {
+  /// 轻柔：更低的模糊半径与略高的透明度
+  subtle,
+
+  /// 标准：兼顾通透感、可读性与 GPU 开销（默认）
+  standard,
+
+  /// 浓郁：更高的模糊半径与更明显的磨砂层次
+  rich,
+}
+
 /// 全局响应式设计语言与动效配置中心。
 ///
 /// 独立于主题配色系统（保留既有 Material You ColorScheme / 动态取色 / 变体 / 纯黑 OLED）。
@@ -34,6 +46,8 @@ abstract final class AppDesignConfig {
   static final Rx<AppUiStyle> style = AppUiStyle.pilibabel.obs;
   static final Rx<AppMotionLevel> motionLevel = AppMotionLevel.full.obs;
   static final RxBool blurEnabled = true.obs;
+  static final Rx<AppGlassIntensity> glassIntensity =
+      AppGlassIntensity.standard.obs;
   static final RxBool followSystemReduce = true.obs;
 
   static void initFromPref() {
@@ -50,6 +64,11 @@ abstract final class AppDesignConfig {
           : AppMotionLevel.full;
 
       blurEnabled.value = Pref.motionBlurEnabled;
+      final glassIdx = Pref.glassIntensity;
+      glassIntensity.value =
+          glassIdx >= 0 && glassIdx < AppGlassIntensity.values.length
+          ? AppGlassIntensity.values[glassIdx]
+          : AppGlassIntensity.standard;
       followSystemReduce.value = Pref.motionFollowSystemReduce;
     } catch (_) {
       // Hive 尚未初始化（例如独立单元测试）时保持默认值
@@ -115,6 +134,13 @@ abstract final class AppDesignConfig {
     } catch (_) {}
   }
 
+  static Future<void> setGlassIntensity(AppGlassIntensity value) async {
+    glassIntensity.value = value;
+    try {
+      await GStorage.setting.put(SettingBoxKey.glassIntensity, value.index);
+    } catch (_) {}
+  }
+
   static Future<void> setFollowSystemReduce(bool value) async {
     followSystemReduce.value = value;
     try {
@@ -130,11 +156,13 @@ abstract final class AppDesignConfig {
     AppUiStyle style = AppUiStyle.pilibabel,
     AppMotionLevel motionLevel = AppMotionLevel.full,
     bool blurEnabled = true,
+    AppGlassIntensity glassIntensity = AppGlassIntensity.standard,
     bool followSystemReduce = true,
   }) {
     AppDesignConfig.style.value = style;
     AppDesignConfig.motionLevel.value = motionLevel;
     AppDesignConfig.blurEnabled.value = blurEnabled;
+    AppDesignConfig.glassIntensity.value = glassIntensity;
     AppDesignConfig.followSystemReduce.value = followSystemReduce;
   }
 }

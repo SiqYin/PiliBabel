@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.4
+## 更新記錄：2.6.x → 3.13.5
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -199,6 +199,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.2** — 新增光譜「色彩自動輪換」（預設開啟、冷啟動 kap 後台轉來自動換色、1–100 步循環、「永不重複」開關 kap 色塊重按重設起點），並統一 Android 平板、Windows kap Linux 寬螢幕 PiliBabel 新版氣泡介面（頂列倒手爿圓形按鈕組、底部置中動態闊度懸浮氣泡、6 列影片流，kap 桌面滑鼠滾輪拋物線收起／停滾展開；`promptRevision = 11` 保留快取）。
 - **3.13.3** — 修正 Android 平板、Windows kap Linux 寬螢幕頂列倒手爿圓形按鈕組位置 kap 消息鐘仔置中；加速平板 kap 桌面冷啟動首頁載入（預取接續、寬螢幕首頁並行、Windows WebView2 延遲初始化）；最佳化「動態取色／色彩自動輪換」切換 kap 全 App 多動畫聯動流暢度（`AppTransitionScheduler`、`RepaintBoundary`）；kap 為字幕 kap 彈幕加入 5 項翻譯提速（`2B` 快車道、8 句微塊、局部 JSON 救援 kap 互動連接池，`promptRevision = 11` 保留快取）。
 - **3.13.4** — 修復 UP 主個人頁切換按鈕撞譯（釘住 10 語 `'主页'`／`'动态'`／`'投稿'` 短譯 kap 予 Tab 列 kap `UserInfoCard` 即時刷新）；全面清查並補接過去多版本 17 檔以上未譯文字入 AI 翻譯；新增 Android 手機橫置全量適配（預設開啟 kap 一次性遷移、緊湊 `52px` 懸浮底欄 kap `36px` 頂列、動態頁倒手爿 UP 主欄、我的頁橫置雙欄抬頭）；kap 予全平台（手機直／橫屏、平板、Windows、Linux）頂部操作列 kap 底部氣泡同步拋物線收起／展開（`promptRevision = 11` 保留快取）。
+- **3.13.5** — 新增按需下載 ê 拉丁維文（`ug-Latn`，ULY 2008、LTR 非鏡像 kap 標準大小寫），並將傳統蒙文（`mn-Mong` 詞典 kap `Noto Sans Mongolian` 字體，省約 689 KB）改做按需下載包，點選隨跳出流暢進度條直下視窗（多源＋SHA-256 校驗），設定頁尾新增刪除管理區（使用中 bē-tàng 刪）；同步落地毛玻璃 Batch 1–2（`GlassSurface`、三檔強度、OLED 適配 kap `BackdropGroup` 覆蓋首頁、底欄、側欄、動態、我的、搜尋 kap UP 主頁；`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

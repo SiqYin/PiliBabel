@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/pages/live/widgets/sliver_pinned_header.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -54,20 +55,22 @@ class _LivePageState extends State<LivePage>
   Widget build(BuildContext context) {
     super.build(context);
     final ThemeData theme = Theme.of(context);
+    final topGlassInset = GlassOverlayScope.topInsetOf(context);
     return Container(
       clipBehavior: Clip.hardEdge,
       margin: const EdgeInsets.symmetric(horizontal: Style.safeSpace),
       decoration: const BoxDecoration(borderRadius: Style.mdRadius),
       child: refreshIndicator(
         key: HomePreviewScope.of(context) ? null : controller.refreshKey,
+        edgeOffset: topGlassInset,
         onRefresh: controller.onRefresh,
         child: CustomScrollView(
           controller: controller.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.only(
-                top: Style.cardSpace,
+              padding: EdgeInsets.only(
+                top: Style.cardSpace + topGlassInset,
                 bottom: 100,
               ),
               sliver: SliverMainAxisGroup(

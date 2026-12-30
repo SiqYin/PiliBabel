@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -84,8 +85,10 @@ class _HotPageState extends State<HotPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final topGlassInset = GlassOverlayScope.topInsetOf(context);
     return refreshIndicator(
       key: HomePreviewScope.of(context) ? null : controller.refreshKey,
+      edgeOffset: topGlassInset,
       onRefresh: controller.onRefresh,
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
@@ -116,6 +119,8 @@ class _HotPageState extends State<HotPage>
           physics: const AlwaysScrollableScrollPhysics(),
           controller: controller.scrollController,
           slivers: [
+            if (topGlassInset > 0)
+              SliverPadding(padding: EdgeInsets.only(top: topGlassInset)),
             if (Pref.showHotRcmd)
               SliverToBoxAdapter(
                 child: Padding(

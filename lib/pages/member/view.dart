@@ -99,7 +99,8 @@ class _MemberPageState extends State<MemberPage> {
       child: Obx(
         () => switch (_userController.loadingState.value) {
           Loading() => m3eLoading,
-          Success(:final response) => ExtendedNestedScrollView(
+          Success(:final response) => BackdropGroup(
+            child: ExtendedNestedScrollView(
             onlyOneScrollInBody: true,
             key: _userController.scrollKey,
             scrollBehavior: const NoOverscrollIndicator(),
@@ -190,6 +191,7 @@ class _MemberPageState extends State<MemberPage> {
                     ),
                   )
                 : scrollableError,
+          ),
           ),
           Error(:final errMsg) => scrollErrorWidget(
             errMsg: errMsg,

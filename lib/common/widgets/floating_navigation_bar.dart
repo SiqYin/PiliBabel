@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 import 'dart:math' as math;
-import 'dart:ui' as ui show ImageFilter, lerpDouble;
+import 'dart:ui' as ui show lerpDouble;
 
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
@@ -348,45 +348,31 @@ class FloatingNavigationBar extends StatelessWidget {
               ),
             );
 
-            Widget barContent = ClipRRect(
+            Widget barContent = GlassSurface(
+              tier: GlassTier.elevated,
+              compact: isPhoneLandscape,
               borderRadius: dynamicRadius,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: pillBg,
-                  shape: RoundedSuperellipseBorder(
-                    side: pillBorder,
-                    borderRadius: dynamicRadius,
-                  ),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (frame.glowOpacity > 0.001)
-                      IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: dynamicRadius,
-                            color: colorScheme.primary.withValues(
-                              alpha: (isDark ? 0.12 : 0.08) * frame.glowOpacity,
-                            ),
+              enabled: useBlur,
+              overrideColor: pillBg,
+              borderSide: pillBorder,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (frame.glowOpacity > 0.001)
+                    IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: dynamicRadius,
+                          color: colorScheme.primary.withValues(
+                            alpha: (isDark ? 0.12 : 0.08) * frame.glowOpacity,
                           ),
                         ),
                       ),
-                    unifiedDestinations,
-                  ],
-                ),
+                    ),
+                  unifiedDestinations,
+                ],
               ),
             );
-
-            if (useBlur) {
-              barContent = ClipRRect(
-                borderRadius: dynamicRadius,
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: barContent,
-                ),
-              );
-            }
 
             final capsule = Container(
               height: frame.height,

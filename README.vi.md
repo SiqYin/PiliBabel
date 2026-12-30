@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.4
+## Nhật ký thay đổi: 2.6.x → 3.13.5
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -180,6 +180,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.2** — Thêm xoay màu tự động theo quang phổ (mặc định bật, đổi khi mở mới và quay lại ứng dụng, chu kỳ 1–100 bước, chế độ Không lặp lại và chạm lại màu để đặt lại gốc) đồng thời thống nhất giao diện bong bóng PiliBabel trên máy tính bảng Android, Windows và Linux (cụm nút tròn góc trên trái, thanh nổi giữa bên dưới tự co giãn độ rộng, lưới 6 cột và thu/mở parabol theo con lăn chuột; `promptRevision = 11` được giữ nguyên).
 - **3.13.3** — Sửa vị trí cụm nút tròn góc trên trái và căn giữa chuông thông báo trên máy tính bảng Android, Windows và Linux; tăng tốc tải trang chủ khi mở lạnh nhờ tái sử dụng tiền nạp, tải song song màn hình rộng và trì hoãn khởi tạo WebView2; làm mượt nhiều hiệu ứng chuyển động đồng thời và chuyển đổi màu động/xoay màu (`AppTransitionScheduler`, `RepaintBoundary`); đồng thời tăng tốc dịch phụ đề & danmaku bằng làn nhanh `2B`, khối nhỏ 8 dòng, cứu JSON từng phần và ưu tiên nhóm kết nối tương tác (`promptRevision = 11` giữ nguyên).
 - **3.13.4** — Sửa trùng lặp bản dịch tab trang cá nhân (ghim bản dịch ngắn 10 ngôn ngữ và cập nhật phản ứng cho `MemberPage` / `UserInfoCard`); rà soát và kết nối hơn 17 tệp văn bản chưa dịch vào dịch AI; bổ sung thích ứng ngang đầy đủ cho điện thoại Android (bật mặc định kèm di chuyển một lần, thanh nổi gọn `52px`); và đồng bộ hiệu ứng thu/mở parabol giữa thanh trên và bong bóng dưới trên mọi nền tảng (`promptRevision = 11` giữ nguyên).
+- **3.13.5** — Thêm tiếng Duy Ngô Nhĩ Latin tải theo yêu cầu (`ug-Latn`, ULY 2008, LTR viết hoa chuẩn) và chuyển tiếng Mông Cổ truyền thống (`mn-Mong`, từ điển + phông `Noto Sans Mongolian`, giảm ~689 KB) sang gói tải theo yêu cầu với thanh tiến trình mượt, nhiều CDN, xác minh SHA-256 và xóa khi không dùng; đồng thời triển khai kính mờ Đợt 1–2 (`GlassSurface`, 3 mức, OLED, `BackdropGroup`) cho trang chủ, 5 tab, điều hướng, động thái, hồ sơ và tìm kiếm (`promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

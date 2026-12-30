@@ -15,10 +15,13 @@ import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
+import 'package:PiliPlus/pages/setting/ui_translate/transliterator_download_dialog.dart';
+import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/extension/context_ext.dart';
+import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/update.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
@@ -76,6 +79,24 @@ class _MainAppState extends PopScopeState<MainApp>
       // FlutterSmartDialog throws
       PiliScheme.init();
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final langCode = Pref.uiTranslateLang;
+      final packId = TransliteratorPackManager.packForLanguage(langCode);
+      if (packId != null) {
+        if (TransliteratorPackManager.isInstalled(packId)) {
+          TransliteratorPackManager.ensureLoadedIfInstalled(packId).then((ok) {
+            if (ok &&
+                packId == TransliteratorPackId.cyrlToMong &&
+                mounted) {
+              Get.updateMyAppTheme();
+            }
+          });
+        } else {
+          ensureTransliteratorPackReady(context, langCode);
+        }
+      }
+    });
   }
 
   bool _shouldUseBottomNav(Size size) {
@@ -661,7 +682,6 @@ class _MainAppState extends PopScopeState<MainApp>
             child: _sideBar(),
           );
         } else {
-          final isDark = _colorScheme.brightness == Brightness.dark;
           final level = AppDesignConfig.effectiveMotion(context);
           sideBar = Padding(
             padding: EdgeInsets.fromLTRB(
@@ -670,36 +690,16 @@ class _MainAppState extends PopScopeState<MainApp>
               4,
               8 + _padding.bottom,
             ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: _colorScheme.surfaceContainerLow,
-                borderRadius: const BorderRadius.all(Radius.circular(24)),
-                border: Border.all(
-                  color: _colorScheme.outlineVariant.withValues(
-                    alpha: isDark ? 0.22 : 0.34,
-                  ),
-                ),
-                boxShadow: level == AppMotionLevel.off
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: _colorScheme.shadow.withValues(
-                            alpha: isDark ? 0.24 : 0.08,
-                          ),
-                          blurRadius: 16,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-              ),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(24)),
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeLeft: true,
-                  removeTop: true,
-                  removeBottom: true,
-                  child: _sideBar(),
-                ),
+            child: GlassSurface(
+              tier: GlassTier.standard,
+              borderRadius: const BorderRadius.all(Radius.circular(24)),
+              showShadow: level != AppMotionLevel.off,
+              child: MediaQuery.removePadding(
+                context: context,
+                removeLeft: true,
+                removeTop: true,
+                removeBottom: true,
+                child: _sideBar(),
               ),
             ),
           );

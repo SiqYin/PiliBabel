@@ -61,14 +61,23 @@ class _SearchPageState extends State<SearchPage> {
         ? _buildHotSearch(isTrending: false)
         : null;
 
-    return SimpleScaffold(
-      appBar: _buildAppBar,
-      body: Padding(
-        padding: .only(left: padding.left, right: padding.right),
-        child: ViewInsetsSafeArea(
-          child: CustomScrollView(
-            slivers: [
-              if (_searchController.searchSuggestion) _buildSearchSuggest(),
+    final isExpressive = AppDesignConfig.isExpressive;
+    final appBarTopInset = isExpressive
+        ? kToolbarHeight + padding.top
+        : 0.0;
+
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: isExpressive,
+        appBar: _buildAppBar,
+        body: Padding(
+          padding: .only(left: padding.left, right: padding.right),
+          child: ViewInsetsSafeArea(
+            child: CustomScrollView(
+              slivers: [
+                if (appBarTopInset > 0)
+                  SliverPadding(padding: EdgeInsets.only(top: appBarTopInset)),
+                if (_searchController.searchSuggestion) _buildSearchSuggest(),
               if (isPortrait) ...[
                 ?trending,
                 _buildHistory,
@@ -86,6 +95,7 @@ class _SearchPageState extends State<SearchPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -107,21 +117,12 @@ class _SearchPageState extends State<SearchPage> {
     );
     if (!AppDesignConfig.isExpressive) return field;
 
-    final colorScheme = theme.colorScheme;
-    final isDark = colorScheme.brightness == Brightness.dark;
-    Widget pill = Container(
+    Widget pill = GlassSurface(
+      tier: GlassTier.subtle,
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: AppShapes.pillBorderRadius,
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(
-            alpha: isDark ? 0.24 : 0.36,
-          ),
-        ),
-      ),
+      borderRadius: AppShapes.pillBorderRadius,
       child: field,
     );
     if (_useSearchHero &&
@@ -134,14 +135,31 @@ class _SearchPageState extends State<SearchPage> {
     return pill;
   }
 
-  PreferredSizeWidget get _buildAppBar => AppBar(
-    shape: Border(
-      bottom: BorderSide(
-        color: theme.dividerColor.withValues(alpha: 0.08),
-        width: 1,
-      ),
-    ),
-    actions: [
+  PreferredSizeWidget get _buildAppBar {
+    final isExpressive = AppDesignConfig.isExpressive;
+    return AppBar(
+      backgroundColor: isExpressive ? Colors.transparent : null,
+      surfaceTintColor: isExpressive ? Colors.transparent : null,
+      flexibleSpace: isExpressive
+          ? GlassSurface(
+              tier: GlassTier.standard,
+              borderRadius: BorderRadius.zero,
+              borderSide: BorderSide(
+                color: theme.dividerColor.withValues(alpha: 0.12),
+                width: 0.5,
+              ),
+              child: const SizedBox.expand(),
+            )
+          : null,
+      shape: isExpressive
+          ? null
+          : Border(
+              bottom: BorderSide(
+                color: theme.dividerColor.withValues(alpha: 0.08),
+                width: 1,
+              ),
+            ),
+      actions: [
       Obx(
         () => _searchController.showUidBtn.value
             ? IconButton(
@@ -165,8 +183,9 @@ class _SearchPageState extends State<SearchPage> {
       ),
       const SizedBox(width: 10),
     ],
-    title: _buildSearchField(),
-  );
+      title: _buildSearchField(),
+    );
+  }
 
   Widget _buildSearchSuggest() {
     return Obx(() {

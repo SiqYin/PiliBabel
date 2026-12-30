@@ -35,12 +35,15 @@ class _RcmdPageState extends State<RcmdPage>
   Widget build(BuildContext context) {
     super.build(context);
     final colorScheme = ColorScheme.of(context);
+    final screenSize = MediaQuery.sizeOf(context);
+    final topGlassInset = GlassOverlayScope.topInsetOf(context);
     final child = Container(
       clipBehavior: .hardEdge,
       margin: const .symmetric(horizontal: Style.safeSpace),
       decoration: const BoxDecoration(borderRadius: Style.mdRadius),
       child: refreshIndicator(
         key: HomePreviewScope.of(context) ? null : controller.refreshKey,
+        edgeOffset: topGlassInset,
         onRefresh: controller.onRefresh,
         child: CustomScrollView(
           controller: controller.scrollController,
@@ -48,10 +51,8 @@ class _RcmdPageState extends State<RcmdPage>
           slivers: [
             SliverPadding(
               padding: .only(
-                top: Style.cardSpace,
-                bottom: AppLayoutMetrics.bottomFeedPadding(
-                  MediaQuery.sizeOf(context),
-                ),
+                top: Style.cardSpace + topGlassInset,
+                bottom: AppLayoutMetrics.bottomFeedPadding(screenSize),
               ),
               sliver: Obx(
                 () => _buildBody(colorScheme, controller.loadingState.value),

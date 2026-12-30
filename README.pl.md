@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.4
+## Dziennik zmian: 2.6.x → 3.13.5
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -180,6 +180,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.2** — Dodaje automatyczną rotację kolorów po spektrum (domyślnie włączona, przy starcie i wznowieniu, cykl 1–100 kroków, tryb „Nigdy nie powtarzaj” i reset koloru początkowego ponownym kliknięciem) oraz ujednolica interfejs bąbelkowy PiliBabel na tabletach Android, Windows i Linux (okrągłe przyciski w lewym górnym rogu, wyśrodkowany pasek pływający o dynamicznej szerokości, 6 kolumn i paraboliczne chowanie/rozwijanie kółkiem myszy; `promptRevision = 11` zachowane).
 - **3.13.3** — Poprawia położenie okrągłych przycisków w lewym górnym rogu i centruje dzwonek powiadomień na tabletach Android, Windows i Linux; przyspiesza zimny start feedu (ponowne użycie prefetchu, równoległe ładowanie na szerokim ekranie, opóźniona inicjalizacja WebView2); upłynnia jednoczesne animacje oraz przełączanie koloru dynamicznego/rotacji (`AppTransitionScheduler`, `RepaintBoundary`); i przyspiesza tłumaczenie napisów oraz danmaku (szybki pas `2B`, mikroczanki po 8 linii, częściowe odzyskiwanie JSON i pula interaktywna; `promptRevision = 11` zachowane).
 - **3.13.4** — Naprawia kolizję tłumaczeń zakładek profilu (przypięte krótkie tłumaczenia w 10 językach i reaktywne odświeżanie `MemberPage` / `UserInfoCard`), podpina pod tłumaczenie AI ponad 17 sprawdzonych plików, dodaje pełne dopasowanie trybu poziomego na telefonach Android (domyślnie włączone z jednorazową migracją, kompaktowy pasek `52px`) oraz synchronizuje paraboliczne chowanie/rozwijanie górnego paska i dolnego bąbelka na wszystkich platformach (`promptRevision = 11` zachowane).
+- **3.13.5** — Dodaje łaciński ujgurski na żądanie (`ug-Latn`, ULY 2008, LTR z poprawną wielkością liter) oraz przenosi tradycyjny mongolski (`mn-Mong`, słownik + `Noto Sans Mongolian`, ~689 KB mniej) do pakietów pobieranych na żądanie z płynnym postępem, multi-CDN, SHA-256 i usuwaniem nieużywanych; wdraża też matowe szkło Etapy 1–2 (`GlassSurface`, 3 poziomy, OLED, `BackdropGroup`) na ekranie głównym, 5 kartach, nawigacji, dynamice, profilu i wyszukiwarce (`promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

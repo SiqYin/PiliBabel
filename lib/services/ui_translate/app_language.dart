@@ -82,6 +82,9 @@ class AppLanguage {
   /// 界面与字幕翻译拿到译文后会据此复核并重发纠正一次。
   bool get mongolianScriptOnly => code == 'mn-Mong';
 
+  /// 是否为**拉丁维文（ULY 2008）**目标语言（LTR 从左向右显示，经按需转写器自传统维文转写）。
+  bool get uyghurLatinScriptOnly => code == 'ug-Latn';
+
   /// 追加到系统提示词里的**字形硬约束**，用目标字形本身书写。
   ///
   /// 为什么要单独写一段：系统提示词通篇是简体，翻繁體目标时会把模型带偏，
@@ -321,6 +324,22 @@ bool containsCyrillic(String text) {
   return false;
 }
 
+/// 文本里是否出现阿拉伯/维吾尔字母（含扩展区与表现形式，不含纯标点/数字）。
+bool containsArabicScript(String text) {
+  for (final rune in text.runes) {
+    if ((rune >= 0x0620 && rune <= 0x064A) ||
+        (rune >= 0x066E && rune <= 0x06D3) ||
+        (rune >= 0x06D5 && rune <= 0x06FF) ||
+        (rune >= 0x0750 && rune <= 0x077F) ||
+        (rune >= 0x08A0 && rune <= 0x08FF) ||
+        (rune >= 0xFB50 && rune <= 0xFDFF) ||
+        (rune >= 0xFE70 && rune <= 0xFEFC)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /// 判断文本是不是简体中文写的。
 ///
 /// 口径：含汉字，且不含日文假名或韩文谚文，也不含繁体专属字形或日文汉字
@@ -552,6 +571,13 @@ const List<AppLanguage> appLanguages = <AppLanguage>[
   AppLanguage('bo', 'བོད་སྐད་', 'བོད་སྐད་ (Tibetan)', nativeScript: 'tibetan'),
   AppLanguage('tr', 'Türkçe', 'Türkçe'),
   AppLanguage('ug', 'ئۇيغۇرچە', 'ئۇيغۇرچە (Uyghur)'),
+  AppLanguage(
+    'ug-Latn',
+    'Uyghurche (Latin)',
+    'ئۇيغۇرچە (Uyghur)',
+    official: false,
+    variantOf: 'ئۇيغۇرچە',
+  ),
   AppLanguage('vi', 'Tiếng Việt', 'Tiếng Việt'),
   AppLanguage('za', 'Vahcuengh', 'Vahcuengh (Zhuang)', official: false),
 
@@ -715,6 +741,7 @@ const AppLanguage defaultAppLanguage = AppLanguage(
 const Set<String> kAliasRequiredCodes = <String>{
   'nan-TW-latn', // Tâi-gí：â / í 带调号，普通键盘打不出来
   'mn-Mong', // 传统蒙文：ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ 普通键盘打不出来
+  'ug-Latn', // 拉丁维文（ULY）
 };
 const Map<String, List<String>> kLanguageSearchAliases = {
   'mn': ['mongolian', 'cyrillic mongolian', 'khalkha', '蒙古语', '西里尔蒙文', '蒙语'],
@@ -734,6 +761,16 @@ const Map<String, List<String>> kLanguageSearchAliases = {
   'ar': ['arabic', 'arabiya', '阿拉伯语', '阿拉伯'],
   'he': ['hebrew', '希伯来语', '希伯来'],
   'ug': ['uyghur', 'uighur', 'uyghurche', '维吾尔语', '维吾尔'],
+  'ug-Latn': [
+    'uyghur latin',
+    'uly',
+    'uyghurche',
+    'uyghur',
+    'uighur',
+    '拉丁维文',
+    '维吾尔语拉丁',
+    '维文拉丁',
+  ],
   'fas-arab': ['persian', 'farsi', '波斯语', '波斯'],
   'urd-arab': ['urdu', '乌尔都语'],
   'urd-latn': ['urdu', '乌尔都语'],

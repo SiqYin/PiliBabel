@@ -51,8 +51,10 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final topGlassInset = GlassOverlayScope.topInsetOf(context);
     return refreshIndicator(
       key: controller.refreshKey,
+      edgeOffset: topGlassInset,
       onRefresh: onRefresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -60,6 +62,7 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
         slivers: [
           SliverPadding(
             padding: EdgeInsets.only(
+              top: topGlassInset,
               bottom: AppLayoutMetrics.bottomFeedPadding(
                 MediaQuery.sizeOf(context),
               ),

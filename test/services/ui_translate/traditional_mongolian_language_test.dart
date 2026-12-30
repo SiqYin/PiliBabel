@@ -26,7 +26,7 @@ void main() {
 
     test('官方与清单外语言计数更新', () {
       expect(kOfficialLanguageCount, 150);
-      expect(kUnofficialLanguageCount, 7);
+      expect(kUnofficialLanguageCount, 8);
     });
 
     test('脚本判定：传统蒙文字母 / 西里尔字母 / 原生脚本跳过与双向 LTR', () {

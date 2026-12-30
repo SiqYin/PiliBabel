@@ -412,6 +412,7 @@ abstract final class SettingBoxKey {
   static const String appUiStyle = 'appUiStyle',
       motionLevel = 'motionLevel',
       motionBlurEnabled = 'motionBlurEnabled',
+      glassIntensity = 'glassIntensity',
       motionFollowSystemReduce = 'motionFollowSystemReduce',
       lowSpecDeviceChecked = 'lowSpecDeviceChecked',
       lowSpecMotionPromptPending = 'lowSpecMotionPromptPending',

@@ -266,7 +266,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
             onTap: () => PageUtils.launchURL(AppFont.bundledMongolianHomepage),
             leading: const Icon(Icons.translate),
             title: Text(
-              uiTxP('内置字体：{0}', [AppFont.bundledMongolianLabel]),
+              uiTxP('按需字体：{0}', [AppFont.bundledMongolianLabel]),
             ),
             subtitle: Text(
               'Noto Sans Mongolian · SIL Open Font License 1.1',

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:archive/archive.dart';
 import 'package:PiliPlus/models/common/danmaku/danmaku_font_sync_mode.dart';
 import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
@@ -100,16 +101,23 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory tempDir;
+  late Uint8List mongolianFontBytes;
 
   setUpAll(() async {
     tempDir = await Directory.systemTemp.createTemp('pilibabel-font-test-');
     Hive.init(tempDir.path);
     GStorage.setting = await Hive.openBox('setting');
     await _loadFontFile(AppFont.bundledFamily, 'assets/fonts/LXGWWenKai-Regular.ttf');
-    await _loadFontFile(
-      AppFont.bundledMongolianFamily,
-      'assets/fonts/NotoSansMongolian-Regular.ttf',
+    final zipBytes = File(
+      'packs/transliterators/v1/mn_mong_pack.zip',
+    ).readAsBytesSync();
+    final archive = ZipDecoder().decodeBytes(zipBytes);
+    mongolianFontBytes = Uint8List.fromList(
+      archive.findFile('NotoSansMongolian-Regular.ttf')!.content as List<int>,
     );
+    final loader = FontLoader(AppFont.bundledMongolianFamily)
+      ..addFont(Future<ByteData>.value(ByteData.sublistView(mongolianFontBytes)));
+    await loader.load();
   });
 
   tearDown(() async {
@@ -122,9 +130,11 @@ void main() {
   });
 
   group('弹幕与全应用字体回归校验', () {
-    test('NotoSansMongolian 仅包含蒙文相关码位，不含 ASCII/拉丁/CJK 标点', () {
-      final bytes = File('assets/fonts/NotoSansMongolian-Regular.ttf').readAsBytesSync();
-      final cps = _readTtfCodePoints(bytes);
+    test('NotoSansMongolian 仅包含蒙文相关码位，不含 ASCII/拉丁/CJK 标点，且未预装进 pubspec', () {
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      expect(pubspec.contains('NotoSansMongolian-Regular.ttf'), isFalse);
+      expect(pubspec.contains('cyrl_to_mong_lexicon.json.gz'), isFalse);
+      final cps = _readTtfCodePoints(mongolianFontBytes);
       expect(cps, contains(0x1820));
       expect(cps, contains(0x180E));
       expect(cps, contains(0x202F));

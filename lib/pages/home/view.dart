@@ -88,23 +88,19 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget _circleBubbleShell({required Widget child, double size = 38}) {
-    final isDark = _colorScheme.brightness == Brightness.dark;
+    final isPhoneLandscape = AppLayoutMetrics.isPhoneLandscape(
+      MediaQuery.sizeOf(context),
+    );
     return PressableScale(
       pressedScale: 0.92,
       enableHoverLift: false,
-      child: Container(
+      child: GlassSurface(
+        tier: GlassTier.standard,
+        compact: isPhoneLandscape,
+        shape: BoxShape.circle,
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: _colorScheme.surfaceContainerHigh,
-          border: Border.all(
-            color: _colorScheme.outlineVariant.withValues(
-              alpha: isDark ? 0.24 : 0.36,
-            ),
-          ),
-        ),
         child: child,
       ),
     );
@@ -300,31 +296,67 @@ class _HomePageState extends CommonPageState<HomePage>
     super.build(context);
     return HomePreviewScope(
       enabled: widget.preview,
-      child: Column(
-        children: [
-          Obx(() {
-            AppDesignConfig.style.value;
-            if (_useWideUnifiedTopBar) {
-              return _wideUnifiedTopRow();
-            }
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_mainController.useBottomNav) customAppBar(),
-                _buildBubbleTabBar(),
-              ],
-            );
-          }),
-          Expanded(
-            child: onBuild(
-              tabBarView(
-                controller: _homeController.tabController,
-                children: _homeController.tabs.map((e) => e.page).toList(),
-              ),
-            ),
+      child: Obx(() {
+        final isExpressive = AppDesignConfig.isExpressive;
+        final isWideTop = _useWideUnifiedTopBar;
+        final screenSize = MediaQuery.sizeOf(context);
+        final isPhoneLandscape = AppLayoutMetrics.isPhoneLandscape(screenSize);
+        final double topOverlayHeight;
+        if (isWideTop) {
+          final circleSize = isPhoneLandscape ? 36.0 : 38.0;
+          final verticalPad = isPhoneLandscape ? 6.0 : 10.0;
+          topOverlayHeight = circleSize + verticalPad;
+        } else {
+          topOverlayHeight =
+              (_mainController.useBottomNav ? Style.topBarHeight : 0.0) +
+              (_homeController.tabs.length > 1 ? 46.0 : 6.0);
+        }
+
+        final topBarWidget = isWideTop
+            ? _wideUnifiedTopRow()
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_mainController.useBottomNav) customAppBar(),
+                  _buildBubbleTabBar(),
+                ],
+              );
+
+        final tabsContent = onBuild(
+          tabBarView(
+            controller: _homeController.tabController,
+            children: _homeController.tabs.map((e) => e.page).toList(),
           ),
-        ],
-      ),
+        );
+
+        if (!isExpressive) {
+          return Column(
+            children: [
+              topBarWidget,
+              Expanded(child: tabsContent),
+            ],
+          );
+        }
+
+        return BackdropGroup(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: GlassOverlayScope(
+                  topInset: topOverlayHeight,
+                  child: tabsContent,
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: topBarWidget,
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 
@@ -457,7 +489,6 @@ class _HomePageState extends CommonPageState<HomePage>
     return Expanded(
       child: Obx(() {
         final isExpressive = AppDesignConfig.isExpressive;
-        final isDark = _colorScheme.brightness == Brightness.dark;
         final borderRadius = isExpressive
             ? AppShapes.pillBorderRadius
             : const BorderRadius.all(Radius.circular(25));
@@ -466,63 +497,63 @@ class _HomePageState extends CommonPageState<HomePage>
             !widget.preview &&
             AppDesignConfig.effectiveMotion(context) != AppMotionLevel.off;
 
-        Widget bar = SizedBox(
-          height: isExpressive ? 42 : 44,
-          child: Material(
-            borderRadius: isExpressive ? null : borderRadius,
-            color: isExpressive
-                ? _colorScheme.surfaceContainerHigh
-                : _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
-            shape: isExpressive
-                ? RoundedRectangleBorder(
-                    borderRadius: borderRadius,
-                    side: BorderSide(
-                      color: _colorScheme.outlineVariant.withValues(
-                        alpha: isDark ? 0.24 : 0.36,
-                      ),
-                    ),
-                  )
-                : null,
-            child: InkWell(
-              borderRadius: borderRadius,
-              splashColor: _colorScheme.primaryContainer.withValues(
-                alpha: 0.3,
-              ),
-              onTap: () => Get.toNamed(
-                '/search',
-                parameters: _homeController.enableSearchWord
-                    ? {'hintText': _homeController.defaultSearch.value}
-                    : null,
-                arguments: useHero ? const {'heroSearchBar': true} : null,
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 14),
-                  Icon(
-                    Icons.search_outlined,
-                    color: _colorScheme.onSecondaryContainer,
-                    semanticLabel: uiTx('搜索'),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Opacity(
-                      opacity: contentReveal,
-                      child: Obx(
-                        () => Text(
-                          _homeController.defaultSearch.value,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: _colorScheme.outline),
-                        ),
+        final innerRow = Material(
+          type: isExpressive ? MaterialType.transparency : MaterialType.canvas,
+          borderRadius: isExpressive ? null : borderRadius,
+          color: isExpressive
+              ? null
+              : _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+          child: InkWell(
+            borderRadius: borderRadius,
+            splashColor: _colorScheme.primaryContainer.withValues(
+              alpha: 0.3,
+            ),
+            onTap: () => Get.toNamed(
+              '/search',
+              parameters: _homeController.enableSearchWord
+                  ? {'hintText': _homeController.defaultSearch.value}
+                  : null,
+              arguments: useHero ? const {'heroSearchBar': true} : null,
+            ),
+            child: Row(
+              children: [
+                const SizedBox(width: 14),
+                Icon(
+                  Icons.search_outlined,
+                  color: _colorScheme.onSecondaryContainer,
+                  semanticLabel: uiTx('搜索'),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Opacity(
+                    opacity: contentReveal,
+                    child: Obx(
+                      () => Text(
+                        _homeController.defaultSearch.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: _colorScheme.outline),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 5),
-                ],
-              ),
+                ),
+                const SizedBox(width: 5),
+              ],
             ),
           ),
         );
+
+        Widget bar = isExpressive
+            ? GlassSurface(
+                tier: GlassTier.standard,
+                height: 42,
+                borderRadius: borderRadius,
+                child: innerRow,
+              )
+            : SizedBox(
+                height: 44,
+                child: innerRow,
+              );
 
         if (isExpressive) {
           bar = PressableScale(

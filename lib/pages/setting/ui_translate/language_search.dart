@@ -11,9 +11,13 @@ final int kOfficialLanguageCount = appLanguages.where((e) => e.official).length;
 final int kUnofficialLanguageCount =
     appLanguages.where((e) => !e.official).length;
 
-/// 传统蒙文语言项下方的蓝字说明（传统蒙文，意为「传统蒙文使用内置转写器自西里尔蒙文转写」）。
+/// 传统蒙文语言项下方的蓝字说明（传统蒙文，意为「传统蒙文使用按需下载的转写器自西里尔蒙文转写」）。
 const String kMongolianTransliteratorNote =
     'ᠤᠯᠠᠮᠵᠢᠯᠠᠯᠲᠤ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ ᠨᠢ ᠳᠣᠲᠤᠭᠠᠳᠤ ᠬᠥᠷᠪᠡᠭᠦᠯᠦᠭᠴᠢ ᠠᠰᠢᠭᠯᠠᠨ ᠻᠢᠷᠢᠯᠯ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ\u202Fᠡᠴᠡ ᠬᠥᠷᠪᠡᠭᠦᠯᠦᠨ\u180Eᠡ';
+
+/// 拉丁维文语言项下方的蓝字说明（ULY 2008）。
+const String kUyghurLatinTransliteratorNote =
+    'Uyghurche (ULY) — Koné yéziqtin (UEY) ihtiyariy chüshürülidighan aylandurghuch bilen aylandurulidu';
 
 /// 列表顺序：1.0.0 之前内置的那 29 种（还没接 B 站官方翻译时的清单）按当年的
 /// 先后排在最前，其余按原有顺序（英文名 A–Z）跟在后面。常用语言始终在列表上方，
@@ -48,6 +52,7 @@ const List<String> _legacyLanguageOrder = <String>[
   'bo',
   'tr',
   'ug',
+  'ug-Latn',
   'vi',
   'za',
 ];
@@ -266,7 +271,7 @@ class _LanguageSearchListState extends State<LanguageSearchList> {
                   dense: true,
                   selected: selected,
                   // 官方清单外的几种提醒一句：它们能选，但想要好效果得自备模型；
-                  // 传统蒙文（mn-Mong）改走内置西里尔→传统蒙文离线转写，用蓝色蒙文标注说明。
+                  // 传统蒙文（mn-Mong）与拉丁维文（ug-Latn）走按需下载离线转写器，用蓝字标注说明。
                   subtitle: language.code == 'mn-Mong'
                       ? Text(
                           kMongolianTransliteratorNote,
@@ -276,6 +281,16 @@ class _LanguageSearchListState extends State<LanguageSearchList> {
                                 ? const Color(0xFF64B5F6)
                                 : const Color(0xFF1565C0),
                             fontFamilyFallback: AppFont.bundledFontFallback,
+                          ),
+                        )
+                      : language.code == 'ug-Latn'
+                      ? Text(
+                          kUyghurLatinTransliteratorNote,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF64B5F6)
+                                : const Color(0xFF1565C0),
                           ),
                         )
                       : language.official

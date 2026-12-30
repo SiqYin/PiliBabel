@@ -23,6 +23,9 @@ abstract final class MongolianConverter {
   static void loadFromGzipBytes(Uint8List gzipBytes) =>
       MongolianLexiconStore.loadFromGzipBytes(gzipBytes);
 
+  /// Clears loaded lexicon data from memory.
+  static void unload() => MongolianLexiconStore.unload();
+
   /// Fallback transliteration guaranteed never to emit Cyrillic letters even for
   /// isolated signs (`ь`/`ъ`) or unusual Cyrillic letter sequences.
   static String _forceFallback(String word) {

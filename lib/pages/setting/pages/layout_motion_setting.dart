@@ -109,6 +109,7 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
         final isExpressive = currentStyle == AppUiStyle.pilibabel;
         final motionLevel = AppDesignConfig.motionLevel.value;
         final blurEnabled = AppDesignConfig.blurEnabled.value;
+        final glassIntensity = AppDesignConfig.glassIntensity.value;
         final followSystem = AppDesignConfig.followSystemReduce.value;
 
         return ListView(
@@ -282,10 +283,65 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
                         onChanged: AppDesignConfig.setBlurEnabled,
                         title: Text(uiTx('气泡毛玻璃效果')),
                         subtitle: Text(
-                          uiTx('仅在静态浮层与弹窗遮罩启用，精简或关闭模式下自动停用'),
+                          uiTx('仅在悬浮浮层、导航栏与弹窗启用，精简或关闭模式下自动停用'),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.outline,
                           ),
+                        ),
+                      ),
+                      RepaintBoundary(
+                        child: AnimatedSwitcher(
+                          duration: AppMotion.duration(
+                            AppMotion.short,
+                            context,
+                          ),
+                          switchInCurve: AppMotion.emphasized,
+                          switchOutCurve: AppMotion.soft,
+                          child: blurEnabled
+                              ? Padding(
+                                  key: const ValueKey('glass_intensity_on'),
+                                  padding: const EdgeInsets.only(
+                                    top: 4,
+                                    bottom: 6,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        uiTx('毛玻璃强度'),
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      BubbleSegmentedControl<AppGlassIntensity>(
+                                        selectedValue: glassIntensity,
+                                        onChanged:
+                                            AppDesignConfig.setGlassIntensity,
+                                        options: [
+                                          BubbleSegmentOption(
+                                            value: AppGlassIntensity.subtle,
+                                            label: uiTx('轻柔'),
+                                          ),
+                                          BubbleSegmentOption(
+                                            value: AppGlassIntensity.standard,
+                                            label: uiTx('标准'),
+                                          ),
+                                          BubbleSegmentOption(
+                                            value: AppGlassIntensity.rich,
+                                            label: uiTx('浓郁'),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : const SizedBox.shrink(
+                                  key: ValueKey('glass_intensity_off'),
+                                ),
                         ),
                       ),
                     ],

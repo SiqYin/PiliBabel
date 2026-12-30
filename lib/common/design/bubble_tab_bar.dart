@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/design/app_design_config.dart';
 import 'package:PiliPlus/common/design/app_shapes.dart';
+import 'package:PiliPlus/common/design/glass_surface.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
@@ -26,6 +27,7 @@ class BubbleTabBar extends StatelessWidget {
     this.height = 40.0,
     this.margin = const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     this.compact = false,
+    this.useGlass = true,
     this.classicTabBarBuilder,
   });
 
@@ -41,6 +43,7 @@ class BubbleTabBar extends StatelessWidget {
   final double height;
   final EdgeInsetsGeometry margin;
   final bool compact;
+  final bool useGlass;
   final Widget Function(BuildContext context)? classicTabBarBuilder;
 
   static bool _isExpandedText() {
@@ -90,19 +93,7 @@ class BubbleTabBar extends StatelessWidget {
           TabBarTheme.of(context).unselectedLabelStyle ??
           TextStyle(fontSize: compact ? 12.5 : 13);
 
-      final track = Container(
-        height: effectiveHeight,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHigh,
-          borderRadius: AppShapes.pillBorderRadius,
-          border: Border.all(
-            color: colorScheme.outlineVariant.withValues(
-              alpha: isDark ? 0.2 : 0.34,
-            ),
-          ),
-        ),
-        child: TabBar(
+      final innerTabBar = TabBar(
           controller: controller,
           tabs: tabs,
           isScrollable: isScrollable,
@@ -145,8 +136,31 @@ class BubbleTabBar extends StatelessWidget {
                   ],
           ),
           onTap: onTap,
-        ),
-      );
+        );
+
+      final track = useGlass
+          ? GlassSurface(
+              tier: GlassTier.standard,
+              compact: compact,
+              height: effectiveHeight,
+              padding: const EdgeInsets.all(3),
+              borderRadius: AppShapes.pillBorderRadius,
+              child: innerTabBar,
+            )
+          : Container(
+              height: effectiveHeight,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHigh,
+                borderRadius: AppShapes.pillBorderRadius,
+                border: Border.all(
+                  color: colorScheme.outlineVariant.withValues(
+                    alpha: isDark ? 0.2 : 0.34,
+                  ),
+                ),
+              ),
+              child: innerTabBar,
+            );
 
       final wrapped = Padding(padding: margin, child: track);
       if (!isScrollable) return wrapped;

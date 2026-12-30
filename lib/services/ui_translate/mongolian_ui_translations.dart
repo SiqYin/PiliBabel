@@ -1,3 +1,6 @@
+import 'mongolian_converter/lexicon_store.dart';
+import 'transliterator_pack_manager.dart';
+
 /// Fast, offline Traditional Mongolian (mn-Mong) translations for the
 /// core Bilibili interface labels.
 ///
@@ -94,5 +97,10 @@ const Map<String, String> mongolianUiTranslations = <String, String>{
   '关闭': 'ᠬᠠᠭᠠᠬᠤ',
 };
 
-String? mongolianUiTranslation(String source) =>
-    mongolianUiTranslations[source];
+String? mongolianUiTranslation(String source) {
+  if (!MongolianLexiconStore.isLoaded &&
+      !TransliteratorPackManager.isInstalled(TransliteratorPackId.cyrlToMong)) {
+    return null;
+  }
+  return mongolianUiTranslations[source];
+}

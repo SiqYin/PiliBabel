@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.4
+## Senarai perubahan: 2.6.x → 3.13.5
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -180,6 +180,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.2** — Menambah putaran warna automatik berasaskan spektrum (aktif lalai, bertukar semasa mula & kembali, kitaran 1–100 langkah, mod Tidak Berulang dan tetapan semula titik mula dengan menekan semula warna) serta menyatukan UI gelembung PiliBabel pada tablet Android, Windows dan Linux (butang bulat atas kiri, bar terapung tengah berlebar dinamik, grid 6 lajur dan tutup/buka parabola dengan roda tetikus; `promptRevision = 11` dikekalkan).
 - **3.13.3** — Membetulkan kedudukan butang bulat atas kiri dan menengahkan loceng pemberitahuan pada tablet Android, Windows dan Linux; mempercepat muatan awal utama melalui guna semula prefetch, muatan selari skrin lebar dan permulaan WebView2 tertunda; melancarkan animasi serentak serta pertukaran warna dinamik/putaran (`AppTransitionScheduler`, `RepaintBoundary`); dan mempercepat terjemahan sari kata serta danmaku dengan lorong pantas `2B`, mikro-blok 8 baris, pemulihan JSON separa dan kolam interaktif (`promptRevision = 11` dikekalkan).
 - **3.13.4** — Membetulkan pertindihan terjemahan tab profil (terjemahan pendek dipin untuk 10 bahasa dan kemas kini reaktif `MemberPage` / `UserInfoCard`); menyambung 17+ fail teks belum diterjemah ke terjemahan AI; menambah penyesuaian landskap penuh telefon Android (aktif lalai dengan migrasi sekali, bar padat `52px`); dan menyegerakkan tutup/buka parabola bar atas dan buih bawah di semua platform (`promptRevision = 11` dikekalkan).
+- **3.13.5** — Menambah Uighur Latin atas permintaan (`ug-Latn`, ULY 2008, LTR dengan huruf besar tepat) dan menukar Mongolia Tradisional (`mn-Mong`, kamus + `Noto Sans Mongolian`, jimat ~689 KB) kepada pek muat turun atas permintaan dengan kemajuan lancar, multi-CDN, semakan SHA-256 dan pemadaman apabila tidak digunakan; turut melancarkan kaca kabur Fasa 1–2 (`GlassSurface`, 3 tahap, OLED, `BackdropGroup`) pada utama, 5 tab, navigasi, dinamik, profil dan carian (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

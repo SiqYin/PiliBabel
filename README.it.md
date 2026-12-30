@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.4
+## Cronologia delle modifiche: 2.6.x → 3.13.5
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -180,6 +180,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.2** — Aggiunge la rotazione automatica del colore sullo spettro (attiva per impostazione predefinita, all'avvio e alla ripresa, ciclo di 1–100 passi, modalità Mai ripetere e reset dell'origine toccando di nuovo il colore) e unifica l'UI a bolle PiliBabel su tablet Android, Windows e Linux (pulsanti circolari in alto a sinistra, barra fluttuante centrale a larghezza dinamica, griglia a 6 colonne e chiusura/apertura parabolica con la rotella del mouse; `promptRevision = 11` mantenuto).
 - **3.13.3** — Corregge la posizione dei pulsanti circolari in alto a sinistra e centra la campanella delle notifiche su tablet Android, Windows e Linux; velocizza il caricamento iniziale del feed (riuso prefetch, caricamento parallelo su schermo largo, init WebView2 differito); rende fluide le animazioni simultanee e il passaggio tra colore dinamico e rotazione (`AppTransitionScheduler`, `RepaintBoundary`); e accelera sottotitoli e danmaku con corsia rapida `2B`, microblocchi da 8 righe, recupero JSON parziale e pool interattivo (`promptRevision = 11` mantenuto).
 - **3.13.4** — Corregge le collisioni di traduzione nelle schede profilo (traduzioni brevi fissate in 10 lingue e aggiornamento reattivo di `MemberPage` / `UserInfoCard`), collega alla traduzione IA oltre 17 file verificati, aggiunge il supporto completo alla modalità orizzontale su smartphone Android (attivo di default con migrazione unica, barra compatta da `52px`, intestazione affiancata) e sincronizza la chiusura/apertura parabolica tra barra superiore e bolla inferiore su tutte le piattaforme (`promptRevision = 11` mantenuto).
+- **3.13.5** — Aggiunge uiguro latino su richiesta (`ug-Latn`, ULY 2008, LTR con maiuscole corrette) e converte mongolo tradizionale (`mn-Mong`, lessico + font `Noto Sans Mongolian`, ~689 KB risparmiati) in pacchetti scaricabili con progresso fluido, multi-CDN, verifica SHA-256 e rimozione quando inattivi; introduce inoltre vetro smerigliato Lotti 1–2 (`GlassSurface`, 3 intensità, OLED, `BackdropGroup`) su home, 5 schede, navigazione, dinamiche, profilo e ricerca (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

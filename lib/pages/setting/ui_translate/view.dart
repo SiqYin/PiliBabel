@@ -4,12 +4,15 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/glossary_tables.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/language_search.dart';
+import 'package:PiliPlus/pages/setting/ui_translate/transliterator_download_dialog.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/onboarding.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/translate_provider.dart';
+import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/game_glossary.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -166,8 +169,11 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
         controller.uiTranslateLang.value,
         autoPick: target,
       );
-      if (picked != null) {
-        controller.saveUiTranslateLang(picked);
+      if (picked != null && mounted) {
+        final ready = await ensureTransliteratorPackReady(context, picked);
+        if (ready && mounted) {
+          controller.saveUiTranslateLang(picked);
+        }
       }
     }
   }
@@ -196,8 +202,11 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
       controller.uiTranslateLang.value,
       autoPick: target,
     );
-    if (picked != null) {
-      controller.saveUiTranslateLang(picked);
+    if (picked != null && mounted) {
+      final ready = await ensureTransliteratorPackReady(context, picked);
+      if (ready && mounted) {
+        controller.saveUiTranslateLang(picked);
+      }
     }
   }
 
@@ -556,8 +565,14 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                           context,
                           lang.code,
                         );
-                        if (selected != null) {
-                          controller.saveUiTranslateLang(selected);
+                        if (selected != null && mounted) {
+                          final ready = await ensureTransliteratorPackReady(
+                            context,
+                            selected,
+                          );
+                          if (ready && mounted) {
+                            controller.saveUiTranslateLang(selected);
+                          }
                         }
                       },
                       child: Padding(
@@ -967,6 +982,8 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            _TransliteratorManagerCard(controller: controller),
             const SizedBox(height: 100),
           ],
         );
@@ -975,6 +992,152 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
   }
 }
 
+
+class _TransliteratorManagerCard extends StatelessWidget {
+  const _TransliteratorManagerCard({required this.controller});
+
+  final AiSettingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Obx(() {
+      TransliteratorPackManager.stateRevision.value;
+      touchUiTranslateRevision();
+      final activeLang = controller.uiTranslateLang.value;
+
+      return Card(
+        color: colorScheme.surfaceContainerLow,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.offline_pin_outlined,
+                    size: 18,
+                    color: colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    uiTx('离线转写器管理'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                uiTx('拉丁维文与传统蒙文转写器均为按需下载，不预装在安装包内；删除后切回对应语言将自动重新下载。'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              for (final id in TransliteratorPackId.values) ...[
+                _TransliteratorRow(
+                  id: id,
+                  activeLang: activeLang,
+                ),
+                if (id != TransliteratorPackId.values.last)
+                  const Divider(height: 18),
+              ],
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _TransliteratorRow extends StatelessWidget {
+  const _TransliteratorRow({
+    required this.id,
+    required this.activeLang,
+  });
+
+  final TransliteratorPackId id;
+  final String activeLang;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final installed = TransliteratorPackManager.isInstalled(id);
+    final inUse = activeLang == id.languageCode;
+    final bytes = installed
+        ? TransliteratorPackManager.installedBytes(id)
+        : 0;
+    final canDelete = installed && !inUse;
+
+    final String subtitle;
+    if (!installed) {
+      subtitle = uiTx('未下载');
+    } else if (inUse) {
+      subtitle = uiTxP(
+        '已下载（{0}）· 当前正在使用此语言，切换到其他语言后可删除',
+        [TransliteratorPackManager.formatBytes(bytes)],
+      );
+    } else {
+      subtitle = uiTxP(
+        '已下载（{0}）',
+        [TransliteratorPackManager.formatBytes(bytes)],
+      );
+    }
+
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                uiTx(id.title),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: inUse
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        OutlinedButton.icon(
+          key: ValueKey('delete_transliterator_${id.dirName}'),
+          icon: const Icon(Icons.delete_outline, size: 16),
+          label: Text(uiTx('删除')),
+          onPressed: canDelete
+              ? () async {
+                  final ok = await TransliteratorPackManager.deletePack(
+                    id,
+                    activeLanguageCode: activeLang,
+                  );
+                  if (ok) {
+                    SmartDialog.showToast(
+                      uiTxP('已删除：{0}', [uiTx(id.title)]),
+                    );
+                  }
+                }
+              : null,
+        ),
+      ],
+    );
+  }
+}
 
 /// 翻译引擎选择器（内置官方模型 / 自备 API）。
 /// [autoPick] 非空时（官方接口故障 / 恢复引导）会替用户做决定：弹窗照常打开，

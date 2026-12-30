@@ -17,7 +17,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 # update when release
-version: 3.13.4+1
+version: 3.13.5+1
 environment:
   sdk: ">=3.13.0"
   flutter: 3.47.2
@@ -308,8 +308,7 @@ flutter:
     - assets/fonts/LXGWWenKai-OFL.txt
     # Noto Sans Mongolian 为 SIL OFL 1.1 授权，随字体一并分发许可文本
     - assets/fonts/NotoSansMongolian-OFL.txt
-    # gege-converter (MIT) 西里尔蒙文→传统蒙文词典资源与许可文本
-    - assets/mongolian/cyrl_to_mong_lexicon.json.gz
+    # gege-converter (MIT) 西里尔蒙文→传统蒙文词典已改为按需下载（packs/transliterators/v1/），此处仅随包分发许可文本
     - assets/mongolian/GEGE-LICENSE.txt
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
@@ -327,7 +326,4 @@ flutter:
     - family: LXGW WenKai
       fonts:
         - asset: assets/fonts/LXGWWenKai-Regular.ttf
-    # 内置传统蒙文无衬线（黑体）回退字体：Noto Sans Mongolian (SIL OFL 1.1)
-    - family: Noto Sans Mongolian
-      fonts:
-        - asset: assets/fonts/NotoSansMongolian-Regular.ttf
+    # Noto Sans Mongolian 已与词典一并改为按需下载（选择传统蒙文时下载并动态加载）。

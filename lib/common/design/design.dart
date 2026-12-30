@@ -9,6 +9,7 @@ export 'bubble_tab_bar.dart';
 export 'cover_tap_feedback.dart';
 export 'device_perf_detector.dart';
 export 'floating_bubble_motion.dart';
+export 'glass_surface.dart';
 export 'layout_metrics.dart';
 export 'pressable_scale.dart';
 export 'smooth_transition_scheduler.dart';

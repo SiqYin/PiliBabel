@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_converter/mongolian_converter.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_ui_translations.dart';
@@ -9,10 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   setUpAll(() {
-    final bytes = File(
-      'assets/mongolian/cyrl_to_mong_lexicon.json.gz',
+    final zipBytes = File(
+      'packs/transliterators/v1/mn_mong_pack.zip',
     ).readAsBytesSync();
-    MongolianConverter.loadFromGzipBytes(Uint8List.fromList(bytes));
+    final archive = ZipDecoder().decodeBytes(zipBytes);
+    final entry = archive.findFile('cyrl_to_mong_lexicon.json.gz')!;
+    MongolianConverter.loadFromGzipBytes(
+      Uint8List.fromList(entry.content as List<int>),
+    );
   });
 
   group('MongolianConverter (Cyrillic -> Traditional Mongolian)', () {

@@ -1,12 +1,11 @@
-// Lazy-loaded compressed lexicon store for Cyrillic -> Traditional Mongolian.
+// On-demand compressed lexicon store for Cyrillic -> Traditional Mongolian.
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show gzip;
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show rootBundle;
-
+import '../transliterator_pack_manager.dart';
 import 'types.dart';
 
 class VerbStem {
@@ -22,7 +21,6 @@ class VerbStem {
 }
 
 class MongolianLexiconStore {
-  static const String assetPath = 'assets/mongolian/cyrl_to_mong_lexicon.json.gz';
   static const int _minVerbStemLength = 2;
   static final RegExp _infinitiveRegExp = RegExp(r'(qu|qü|ku|kü)$');
 
@@ -46,24 +44,27 @@ class MongolianLexiconStore {
       _harvestedIndex.containsKey(key) ||
       _toliIndex.containsKey(key);
 
-  /// Lazily loads and decompresses the bundled lexicon asset once.
+  /// Lazily loads and decompresses the on-demand downloaded lexicon if installed.
   static Future<void> ensureLoaded() {
     if (_loaded) return Future<void>.value();
-    return _loading ??= _loadFromBundle().whenComplete(() {
+    return _loading ??= _loadIfInstalled().whenComplete(() {
       _loading = null;
     });
   }
 
-  static Future<void> _loadFromBundle() async {
-    try {
-      final bd = await rootBundle.load(assetPath);
-      final bytes = bd.buffer.asUint8List(bd.offsetInBytes, bd.lengthInBytes);
-      loadFromGzipBytes(bytes);
-    } catch (_) {
-      // Safe fallback when called in environments without asset bundle:
-      // rule-based guesser still produces pure Traditional Mongolian without throwing.
-      _loaded = true;
-    }
+  static Future<void> _loadIfInstalled() async {
+    await TransliteratorPackManager.ensureLoadedIfInstalled(
+      TransliteratorPackId.cyrlToMong,
+    );
+  }
+
+  /// Clears all in-memory Mongolian lexicon indices (called when pack is deleted).
+  static void unload() {
+    _lexiconIndex.clear();
+    _harvestedIndex.clear();
+    _toliIndex.clear();
+    _verbStems.clear();
+    _loaded = false;
   }
 
   /// Decodes raw gzipped lexicon JSON bytes into memory (used by bundle loader & tests).

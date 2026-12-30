@@ -175,83 +175,134 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         actions = const EndDrawerButton();
     }
 
+    final topBarHeight = isPhoneLandscape ? 44.0 : 50.0;
+    final topBarRow = Row(
+      children: [
+        ?leading,
+        Expanded(
+          child: BubbleTabBar(
+            isScrollable: true,
+            tabAlignment: .start,
+            compact: true,
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            controller: _dynamicsController.tabController,
+            labelStyle:
+                TabBarTheme.of(context).labelStyle
+                    ?.copyWith(fontSize: 13) ??
+                const TextStyle(fontSize: 13),
+            tabs: DynamicsTabType.values
+                .map(
+                  (e) => Obx(() {
+                    UiTranslateService.to.revision.value;
+                    return Tab(text: uiTxTight(e.label));
+                  }),
+                )
+                .toList(),
+            onTap: (index) {
+              if (!_dynamicsController.tabController.indexIsChanging) {
+                if (Pref.enableCurrentPageRefresh) {
+                  _dynamicsController.toTopAndRefresh();
+                } else {
+                  _dynamicsController.animateToTop();
+                }
+              }
+            },
+            classicTabBarBuilder: (_) => TabBar(
+              dividerHeight: 0,
+              isScrollable: true,
+              tabAlignment: .start,
+              dividerColor: Colors.transparent,
+              labelColor: colorScheme.primary,
+              indicatorColor: colorScheme.primary,
+              controller: _dynamicsController.tabController,
+              unselectedLabelColor: colorScheme.onSurface,
+              labelStyle:
+                  TabBarTheme.of(context).labelStyle
+                      ?.copyWith(fontSize: 13) ??
+                  const TextStyle(fontSize: 13),
+              tabs: DynamicsTabType.values
+                  .map(
+                    (e) => Obx(() {
+                      UiTranslateService.to.revision.value;
+                      return Tab(text: uiTxTight(e.label));
+                    }),
+                  )
+                  .toList(),
+              onTap: (index) {
+                if (!_dynamicsController.tabController.indexIsChanging) {
+                  if (Pref.enableCurrentPageRefresh) {
+                    _dynamicsController.toTopAndRefresh();
+                  } else {
+                    _dynamicsController.animateToTop();
+                  }
+                }
+              },
+            ),
+          ),
+        ),
+        actions,
+      ],
+    );
+
+    final isExpressive = AppDesignConfig.isExpressive;
+    final bodyChild = onBuild(child);
+    if (!isExpressive) {
+      return Scaffold(
+        primary: false,
+        resizeToAvoidBottomInset: false,
+        backgroundColor: Colors.transparent,
+        appBar: PreferredSize(
+          preferredSize: .fromHeight(topBarHeight),
+          child: topBarRow,
+        ),
+        drawer: drawer,
+        endDrawer: endDrawer,
+        body: bodyChild,
+      );
+    }
+
+    final useOverlayTopInset = effectiveUpPos != .top;
     return Scaffold(
       primary: false,
       resizeToAvoidBottomInset: false,
+      extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
-      appBar: PreferredSize(
-        preferredSize: .fromHeight(isPhoneLandscape ? 44 : 50),
-        child: Row(
+      drawer: drawer,
+      endDrawer: endDrawer,
+      body: BackdropGroup(
+        child: Stack(
           children: [
-            ?leading,
-            Expanded(
-              child: BubbleTabBar(
-                isScrollable: true,
-                tabAlignment: .start,
-                compact: true,
-                margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                controller: _dynamicsController.tabController,
-                labelStyle:
-                    TabBarTheme.of(context).labelStyle
-                        ?.copyWith(fontSize: 13) ??
-                    const TextStyle(fontSize: 13),
-                tabs: DynamicsTabType.values
-                    .map(
-                      (e) => Obx(() {
-                        UiTranslateService.to.revision.value;
-                        return Tab(text: uiTxTight(e.label));
-                      }),
-                    )
-                    .toList(),
-                onTap: (index) {
-                  if (!_dynamicsController.tabController.indexIsChanging) {
-                    if (Pref.enableCurrentPageRefresh) {
-                      _dynamicsController.toTopAndRefresh();
-                    } else {
-                      _dynamicsController.animateToTop();
-                    }
-                  }
-                },
-                classicTabBarBuilder: (_) => TabBar(
-                  dividerHeight: 0,
-                  isScrollable: true,
-                  tabAlignment: .start,
-                  dividerColor: Colors.transparent,
-                  labelColor: colorScheme.primary,
-                  indicatorColor: colorScheme.primary,
-                  controller: _dynamicsController.tabController,
-                  unselectedLabelColor: colorScheme.onSurface,
-                  labelStyle:
-                      TabBarTheme.of(context).labelStyle
-                          ?.copyWith(fontSize: 13) ??
-                      const TextStyle(fontSize: 13),
-                  tabs: DynamicsTabType.values
-                      .map(
-                        (e) => Obx(() {
-                          UiTranslateService.to.revision.value;
-                          return Tab(text: uiTxTight(e.label));
-                        }),
-                      )
-                      .toList(),
-                  onTap: (index) {
-                    if (!_dynamicsController.tabController.indexIsChanging) {
-                      if (Pref.enableCurrentPageRefresh) {
-                        _dynamicsController.toTopAndRefresh();
-                      } else {
-                        _dynamicsController.animateToTop();
-                      }
-                    }
-                  },
+            Positioned.fill(
+              child: useOverlayTopInset
+                  ? GlassOverlayScope(topInset: topBarHeight, child: bodyChild)
+                  : Padding(
+                      padding: EdgeInsets.only(top: topBarHeight),
+                      child: bodyChild,
+                    ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: topBarHeight,
+              child: GlassSurface(
+                tier: GlassTier.standard,
+                compact: isPhoneLandscape,
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(
+                  color: colorScheme.outlineVariant.withValues(
+                    alpha: colorScheme.brightness == Brightness.dark
+                        ? 0.16
+                        : 0.24,
+                  ),
+                  width: 0.5,
                 ),
+                child: topBarRow,
               ),
             ),
-            actions,
           ],
         ),
       ),
-      drawer: drawer,
-      endDrawer: endDrawer,
-      body: onBuild(child),
     );
   }
 }
