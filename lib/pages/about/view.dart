@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
@@ -91,14 +92,21 @@ class _AboutPageState extends State<AboutPage> {
     final subTitleStyle = TextStyle(fontSize: 13, color: outline);
     final showAppBar = widget.showAppBar;
     final padding = MediaQuery.viewPaddingOf(context);
-    return SimpleScaffold(
-      appBar: showAppBar ? AppBar(title: Text(uiTx('关于'))) : null,
-      body: ListView(
-        padding: EdgeInsets.only(
-          left: showAppBar ? padding.left : 0,
-          right: showAppBar ? padding.right : 0,
-          bottom: padding.bottom + 100,
-        ),
+    final isExpressive = AppDesignConfig.isExpressive;
+    final topGlassInset = (showAppBar && isExpressive)
+        ? kToolbarHeight + padding.top
+        : 0.0;
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: showAppBar && isExpressive,
+        appBar: showAppBar ? GlassAppBar(title: Text(uiTx('关于'))) : null,
+        body: ListView(
+          padding: EdgeInsets.only(
+            left: showAppBar ? padding.left : 0,
+            right: showAppBar ? padding.right : 0,
+            top: topGlassInset,
+            bottom: padding.bottom + 100,
+          ),
         children: [
           GestureDetector(
             onTap: () {
@@ -387,6 +395,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
             ),
           ),
         ],
+      ),
       ),
     );
   }

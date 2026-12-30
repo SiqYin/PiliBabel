@@ -213,10 +213,16 @@ class _FontSettingPageState extends State<FontSettingPage> {
   @override
   Widget build(BuildContext context) {
     final customFonts = FontUtils.customFonts.keys.toList();
-    return SimpleScaffold(
-      appBar: !widget.showAppBar
-          ? null
-          : AppBar(
+    final isExpressive = AppDesignConfig.isExpressive;
+    final topGlassInset = (widget.showAppBar && isExpressive)
+        ? kToolbarHeight + MediaQuery.viewPaddingOf(context).top
+        : 0.0;
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: widget.showAppBar && isExpressive,
+        appBar: !widget.showAppBar
+            ? null
+            : GlassAppBar(
         actions: [
           Obx(
             () => TextButton(
@@ -238,7 +244,9 @@ class _FontSettingPageState extends State<FontSettingPage> {
           const SizedBox(width: 12),
         ],
       ),
-      body: SafeArea(
+      body: Padding(
+        padding: EdgeInsets.only(top: topGlassInset),
+        child: SafeArea(
         top: false,
         // 整页裹一层 Obx：译文是异步回来的，页面上所有 uiTx 都得能跟着刷新。
         // 只要这一层的构建里读过修订号（本页多处都会），GetX 就不会报「空 Obx」。
@@ -484,6 +492,8 @@ class _FontSettingPageState extends State<FontSettingPage> {
               ),
           ],
         )),
+      ),
+      ),
       ),
     );
   }

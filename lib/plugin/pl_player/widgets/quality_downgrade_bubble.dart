@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:get/get.dart';
@@ -165,23 +163,7 @@ class _QualityDowngradeBubbleState extends State<QualityDowngradeBubble>
     bool useBlur,
   ) {
     final radius = BorderRadius.circular(24);
-    final bgColor = useBlur
-        ? colorScheme.surfaceContainerHigh.withValues(
-            alpha: isDark ? 0.84 : 0.90,
-          )
-        : colorScheme.surfaceContainerHigh;
-
-    final inner = DecoratedBox(
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: radius,
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(
-            alpha: isDark ? 0.28 : 0.42,
-          ),
-        ),
-      ),
-      child: Column(
+    final inner = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -281,34 +263,14 @@ class _QualityDowngradeBubbleState extends State<QualityDowngradeBubble>
             ),
           ),
         ],
-      ),
-    );
+      );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.14),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.06),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: useBlur
-            ? BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: inner,
-              )
-            : inner,
-      ),
+    return GlassSurface(
+      tier: GlassTier.elevated,
+      borderRadius: radius,
+      showShadow: true,
+      enabled: useBlur,
+      child: inner,
     );
   }
 

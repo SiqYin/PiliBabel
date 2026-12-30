@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.5
+## Historial de cambios: 2.6.x → 3.13.6
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.3** — Corrige la posición de los botones circulares arriba a la izquierda y centra la campana de notificaciones en tabletas Android, Windows y Linux; acelera la carga inicial del feed (reutilización de precarga, carga paralela en pantalla ancha, inicio diferido de WebView2); suaviza las animaciones simultáneas y el cambio entre color dinámico y rotación (`AppTransitionScheduler`, `RepaintBoundary`); y acelera subtítulos y danmaku con carril rápido `2B`, microbloques de 8 líneas, rescate JSON parcial y pool interactivo (`promptRevision = 11` preservado).
 - **3.13.4** — Corrige la colisión de traducción en las pestañas de perfil (traducciones cortas fijadas en 10 idiomas y actualización reactiva de `MemberPage` / `UserInfoCard`), conecta a la traducción IA más de 17 archivos auditados, añade adaptación completa al modo horizontal en teléfonos Android (activado por defecto con migración única, barra compacta de `52px`, encabezado lateralizado en Perfil) y sincroniza el plegado/desplegado parabólico entre la barra superior y la burbuja inferior en todas las plataformas (`promptRevision = 11` preservado).
 - **3.13.5** — Añade uigur latino bajo demanda (`ug-Latn`, ULY 2008, LTR sin espejo con mayúsculas correctas) y pasa mongol tradicional (`mn-Mong`, léxico + fuente `Noto Sans Mongolian`, ~689 KB menos) a paquetes descargables con progreso fluido, múltiples CDN, SHA-256 y borrado al no estar en uso; despliega además cristal esmerilado Lotes 1–2 (`GlassSurface`, 3 intensidades, OLED, `BackdropGroup`) en inicio, 5 pestañas, navegación, dinámicas, perfil y búsqueda (`promptRevision = 11` preservado).
+- **3.13.6** — Completa cristal esmerilado Lotes 3–5: superposiciones, hojas, diálogos, menús, Toasts y segmentos (`GlassAppBar`), páginas secundarias y ajustes (`extendBodyBehindAppBar` + márgenes), e inmersión multimedia (HUD `AppBarAni` sin desenfoque al ocultarse, `QualityDowngradeBubble` unificado, `AudioPage` con fondo difuminado e indicador cápsula `GalleryViewer`; `promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

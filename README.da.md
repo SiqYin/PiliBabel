@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.13.5
+## Ændringslog: 2.6.x → 3.13.6
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.13.3** — Retter placeringen af de runde knapper øverst til venstre og centrerer notifikationsklokken på Android-tablets, Windows og Linux; fremskynder koldstart af feedet (genbrug af prefetch, parallel bredskærmsindlæsning, udskudt WebView2-init); udjævner samtidige animationer og skift mellem dynamisk farve/rotation (`AppTransitionScheduler`, `RepaintBoundary`); og fremskynder oversættelse af undertekster og danmaku (`2B`-hurtigbane, 8-linjers mikroblokke, delvis JSON-redning og interaktiv pool; `promptRevision = 11` bevaret).
 - **3.13.4** — Retter oversættelseskonflikter i profilfaner (fastgjorte korte oversættelser på 10 sprog og reaktiv opdatering af `MemberPage` / `UserInfoCard`), kobler 17+ gennemgåede filer til AI-oversættelse, tilføjer fuld liggende tilpasning til Android-telefoner (slået til som standard med engangsmigrering, kompakt `52px`-bjælke) og synkroniserer parabolsk skjul/udfold mellem top- og bundboble på alle platforme (`promptRevision = 11` bevaret).
 - **3.13.5** — Tilføjer latinsk uighurisk efter behov (`ug-Latn`, ULY 2008, LTR med korrekt brug af store bogstaver) og flytter traditionel mongolsk (`mn-Mong`, leksikon + `Noto Sans Mongolian`, ~689 KB sparet) til downloadpakker med glidende fremdrift, multi-CDN, SHA-256 og sletning når den ikke er i brug; introducerer også matteret glas trin 1–2 (`GlassSurface`, 3 styrker, OLED, `BackdropGroup`) på hjem, 5 faner, navigation, dynamik, profil og søgning (`promptRevision = 11` bevaret).
+- **3.13.6** — Fuldfører matteret glas trin 3–5: overlays, sheets, dialoger, menuer, Toasts og segmenter (`GlassAppBar`), sekundære og indstillingssider (`extendBodyBehindAppBar` + marginer) og medie-HUD (`AppBarAni` uden sløring når skjult, ensartet `QualityDowngradeBubble`, `AudioPage` med sløret baggrund og kapselindikator i `GalleryViewer`; `promptRevision = 11` bevaret).
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

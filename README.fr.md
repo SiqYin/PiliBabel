@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.5
+## Journal des modifications : 2.6.x → 3.13.6
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.3** — Corrige l'alignement des boutons circulaires en haut à gauche et centre la cloche de notifications sur tablettes Android, Windows et Linux ; accélère le chargement initial du fil (réutilisation du préchargement, chargement parallèle sur grand écran, init WebView2 différée) ; fluidifie les transitions multi-animations et le basculement Couleur dynamique/Rotation (`AppTransitionScheduler`, `RepaintBoundary`) ; et accélère la traduction des sous-titres et danmaku (voie rapide `2B`, micro-blocs de 8 répliques, récupération JSON partielle et pool interactif prioritaire ; `promptRevision = 11` préservé).
 - **3.13.4** — Corrige la collision de traduction des onglets de profil (traductions courtes épinglées en 10 langues et mise à jour réactive de `MemberPage` / `UserInfoCard`) ; intègre plus de 17 fichiers de chaînes non traduites dans la traduction IA ; ajoute l'adaptation complète du mode paysage sur téléphone Android (activé par défaut avec migration unique, barre compacte `52px`, en-tête Moi côte à côte) ; et synchronise le pliage/dépliage parabolique entre la barre supérieure et la bulle inférieure sur toutes les plateformes (`promptRevision = 11` préservé).
 - **3.13.5** — Ajoute l'ouïghour latin à la demande (`ug-Latn`, ULY 2008, LTR sans miroir avec majuscules conformes) et convertit le mongol traditionnel (`mn-Mong`, lexique + police `Noto Sans Mongolian`, ~689 Ko gagnés) en packs téléchargeables à la demande avec progression fluide, miroirs multi-CDN, vérification SHA-256 et gestion de suppression ; déploie également les lots 1–2 du verre dépoli (`GlassSurface`, 3 intensités, OLED, `BackdropGroup`) sur l'accueil, les 5 onglets, la navigation, les dynamiques, Moi, la recherche et le profil (`promptRevision = 11` préservé).
+- **3.13.6** — Finalise les lots 3–5 du verre dépoli : fenêtres/feuilles/menus/Toasts/contrôles segmentés (`GlassAppBar`), pages secondaires et réglages (`extendBodyBehindAppBar` + marges), et immersion média (HUD `AppBarAni` sans flou lorsqu'il est masqué, `QualityDowngradeBubble` unifié, `AudioPage` avec fond flouté et indicateur capsule `GalleryViewer` ; `promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

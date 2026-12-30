@@ -54,9 +54,15 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return SimpleScaffold(
-      appBar: AppBar(
-        title: Text(uiTx('我的收藏')),
+    final isExpressive = AppDesignConfig.isExpressive;
+    final topGlassInset = isExpressive
+        ? kToolbarHeight + MediaQuery.viewPaddingOf(context).top
+        : 0.0;
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: isExpressive,
+        appBar: GlassAppBar(
+          title: Text(uiTx('我的收藏')),
         actions: [
           Obx(
             () => _showVideoFavMenu.value
@@ -129,51 +135,56 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
           const SizedBox(width: 6),
         ],
       ),
-      body: ViewSafeArea(
-        child: Column(
-          children: [
-            BubbleTabBar(
-              controller: _tabController,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
-              tabs: FavTabType.values
-                  .map(
-                    (item) => Obx(() {
-                      UiTranslateService.to.revision.value;
-                      return Tab(text: uiTx(item.title));
-                    }),
-                  )
-                  .toList(),
-              onTap: (index) {
-                try {
-                  if (!_tabController.indexIsChanging) {
-                    switch (FavTabType.values[index]) {
-                      case FavTabType.video:
-                        _favController.scrollController.animToTop();
-                      case FavTabType.article:
-                        Get.find<FavArticleController>().scrollController
-                            .animToTop();
-                      case FavTabType.topic:
-                        Get.find<FavTopicController>().scrollController
-                            .animToTop();
-                      case FavTabType.cheese:
-                        Get.find<FavCheeseController>().scrollController
-                            .animToTop();
-                      default:
-                    }
-                  }
-                } catch (_) {}
-              },
-            ),
-            Expanded(
-              child: tabBarView(
+      body: Padding(
+        padding: EdgeInsets.only(top: topGlassInset),
+        child: ViewSafeArea(
+          top: !isExpressive,
+          child: Column(
+            children: [
+              BubbleTabBar(
                 controller: _tabController,
-                children: FavTabType.values.map((item) => item.page).toList(),
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+                tabs: FavTabType.values
+                    .map(
+                      (item) => Obx(() {
+                        UiTranslateService.to.revision.value;
+                        return Tab(text: uiTx(item.title));
+                      }),
+                    )
+                    .toList(),
+                onTap: (index) {
+                  try {
+                    if (!_tabController.indexIsChanging) {
+                      switch (FavTabType.values[index]) {
+                        case FavTabType.video:
+                          _favController.scrollController.animToTop();
+                        case FavTabType.article:
+                          Get.find<FavArticleController>().scrollController
+                              .animToTop();
+                        case FavTabType.topic:
+                          Get.find<FavTopicController>().scrollController
+                              .animToTop();
+                        case FavTabType.cheese:
+                          Get.find<FavCheeseController>().scrollController
+                              .animToTop();
+                        default:
+                      }
+                    }
+                  } catch (_) {}
+                },
               ),
-            ),
-          ],
+              Expanded(
+                child: tabBarView(
+                  controller: _tabController,
+                  children: FavTabType.values.map((item) => item.page).toList(),
+                ),
+              ),
+            ],
+          ),
         ),
+      ),
       ),
     );
   }

@@ -339,17 +339,24 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isExpressive = AppDesignConfig.isExpressive;
+    final topGlassInset = (widget.showAppBar && isExpressive)
+        ? kToolbarHeight + MediaQuery.viewPaddingOf(context).top
+        : 0.0;
     final padding = MediaQuery.viewPaddingOf(
       context,
     ).copyWith(top: 0, bottom: 0);
-    return SimpleScaffold(
-      appBar: widget.showAppBar
-          ? AppBar(title: Obx(() => Text(uiTx('主题与色彩'))))
-          : null,
-      body: ListView(
-        padding: .only(
-          bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
-        ),
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: widget.showAppBar && isExpressive,
+        appBar: widget.showAppBar
+            ? GlassAppBar(title: Obx(() => Text(uiTx('主题与色彩'))))
+            : null,
+        body: ListView(
+          padding: .only(
+            top: topGlassInset,
+            bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+          ),
         children: [
           // ─────────────── 主题 ───────────────
           Obx(() {
@@ -560,6 +567,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

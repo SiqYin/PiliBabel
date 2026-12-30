@@ -156,7 +156,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 
 <br/>
 
-## 更新履歴：2.6.x → 3.13.5
+## 更新履歴：2.6.x → 3.13.6
 
 各マイルストーンの要約。詳細な履歴は `CHANGELOG.md` を参照してください。
 
@@ -181,6 +181,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 - **3.13.3** — Androidタブレット・Windows・Linuxワイド画面の左上円形ボタン位置と通知ベルの中央揃えを修正し、プリフェッチ引継ぎ・ワイド初回並列取得・Windows WebView2遅延初期化で起動直後のホーム読込を高速化。動的配色／カラー自動ローテーションの切替および複数同時アニメーションの描画負荷を軽減し（`AppTransitionScheduler`・即時スイッチ反映・`RepaintBoundary`分離）、字幕・弾幕翻訳も2B高速レーン・冒頭8件マイクロチャンク・部分JSON救済・対話プール優先で大幅に高速化しました（`promptRevision = 11` 維持）。
 - **3.13.4** — 投稿者プロフィールのタブ重複翻訳（`ホーム`／`フィード`／`投稿` を10言語で固定短訳し、`MemberPage` と `UserInfoCard` をリアクティブ更新）を修正。過去バージョンの未翻訳文字列を17ファイル以上網羅点検してAI翻訳に接続し、Androidスマホ横画面に全面対応（デフォルト有効化と一度限りの移行、コンパクトな`52px`フローティングバー・`36px`上部ボタン・2段並びのマイページ）。さらにスマホ縦横・タブレット・Windows・Linuxで上部バーと下部バブルの放物線収納／展開を完全同期しました（`promptRevision = 11` 維持）。
 - **3.13.5** — オンデマンド取得のラテンウイグル語（`ug-Latn`、ULY 2008・LTR非反転・大文字規則対応）を追加し、伝統モンゴル語（`mn-Mong` 辞書＋`Noto Sans Mongolian` フォント、約689 KB削減）もオンデマンド化。選択直後に滑らかな進捗ダイアログ（マルチCDN・SHA-256検証）で自動取得し、設定画面下部に未使用時のみ削除できる管理カードを追加。さらにすりガラス第1〜2弾（`GlassSurface`・3段階強度・OLED最適化・`BackdropGroup`）をホーム/5タブ/ナビ/ダイナミック/マイ/検索/投稿者ページへ適用しました（`promptRevision = 11` 維持）。
+- **3.13.6** — すりガラス第3〜5弾を完了：オーバーレイ（`GlassAppBar`・強度連動ダイアログ／シート・Toast・メニュー・セグメント）、設定／サブページ群（`extendBodyBehindAppBar`・上部余白）、メディア没入HUD（非表示時ブラーを完全スキップする `AppBarAni`、統一 `QualityDowngradeBubble`、背景ぼかし付き `AudioPage`、カプセル型 `GalleryViewer` インジケーター；`promptRevision = 11` 維持）。
 
 ## 継承機能一覧（PiliNara / PiliPlus 由来）
 

@@ -52,6 +52,22 @@ Future<T?> showStaticPositionMenu<T>({
     ),
     Offset.zero & overlay.size,
   );
+  final glassStyle = AppDesignConfig.isExpressive && color == null
+      ? GlassStyle.resolve(context, tier: GlassTier.elevated)
+      : null;
+  final effectiveColor = color ??
+      (glassStyle != null
+          ? glassStyle.fillColor.withValues(
+              alpha: glassStyle.blurEnabled ? 0.90 : 0.98,
+            )
+          : _PopupMenuDefaultsM3(context).color);
+  final effectiveShape = shape ??
+      (glassStyle != null
+          ? RoundedRectangleBorder(
+              borderRadius: AppShapes.menuRadius,
+              side: BorderSide(color: glassStyle.borderColor),
+            )
+          : _PopupMenuDefaultsM3(context).shape);
   return showMenu<T>(
     context: context,
     position: position,
@@ -66,9 +82,9 @@ Future<T?> showStaticPositionMenu<T>({
     shadowColor: shadowColor ?? _PopupMenuDefaultsM3(context).shadowColor,
     surfaceTintColor:
         surfaceTintColor ?? _PopupMenuDefaultsM3(context).surfaceTintColor,
-    shape: shape ?? _PopupMenuDefaultsM3(context).shape,
+    shape: effectiveShape,
     menuPadding: menuPadding ?? _PopupMenuDefaultsM3(context).menuPadding,
-    color: color ?? _PopupMenuDefaultsM3(context).color,
+    color: effectiveColor,
     useRootNavigator: useRootNavigator,
     constraints: constraints,
     clipBehavior: clipBehavior,

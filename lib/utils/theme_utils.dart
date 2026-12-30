@@ -189,21 +189,39 @@ abstract final class ThemeUtils {
           color: colorScheme.onSurface,
         ),
         backgroundColor: expressive
-            ? colorScheme.surfaceContainerHigh
+            ? (isDark && colorScheme.surface == Colors.black
+                  ? const Color(0xFF1A1A1E)
+                  : colorScheme.surfaceContainerHigh)
             : colorScheme.surface,
         surfaceTintColor: expressive ? Colors.transparent : null,
         shape: expressive
-            ? const RoundedRectangleBorder(borderRadius: AppShapes.dialogRadius)
+            ? RoundedRectangleBorder(
+                borderRadius: AppShapes.dialogRadius,
+                side: BorderSide(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : colorScheme.outlineVariant.withValues(alpha: 0.36),
+                ),
+              )
             : null,
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: expressive
-            ? colorScheme.surfaceContainerLow
+            ? (isDark && colorScheme.surface == Colors.black
+                  ? const Color(0xFF17171B)
+                  : colorScheme.surfaceContainerLow)
             : colorScheme.surface,
         surfaceTintColor: expressive ? Colors.transparent : null,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: Style.bottomSheetRadius,
+          side: expressive
+              ? BorderSide(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : colorScheme.outlineVariant.withValues(alpha: 0.30),
+                )
+              : BorderSide.none,
         ),
       ),
       // ignore: deprecated_member_use

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.5
+## Ändringslogg: 2.6.x → 3.13.6
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.3** — Rättar placeringen av de runda knapparna uppe till vänster och centrerar aviseringsklockan på Android-surfplattor, Windows och Linux; snabbar upp kallstart av flödet (återanvändning av förhämtning, parallell widescreen-laddning, fördröjd WebView2-init); gör samtidiga animationer och växling mellan dynamisk färg/rotation mjukare (`AppTransitionScheduler`, `RepaintBoundary`); och snabbar upp översättning av undertexter och danmaku (`2B`-snabbfil, 8-raders mikroblock, partiell JSON-räddning och interaktiv pool; `promptRevision = 11` bevarad).
 - **3.13.4** — Åtgärdar översättningskrockar i profilflikar (fästa korta översättningar på 10 språk och reaktiv uppdatering för `MemberPage` / `UserInfoCard`), kopplar 17+ granskade filer till AI-översättning, lägger till fullständig liggande anpassning för Android-telefoner (på som standard med engångsmigrering, kompakt `52px`-list) och synkroniserar parabolisk infällning/utfällning mellan topp- och bottenbalk på alla plattformar (`promptRevision = 11` bevarad).
 - **3.13.5** — Lägger till latinsk uiguriska på begäran (`ug-Latn`, ULY 2008, LTR med korrekt versalisering) och gör traditionell mongoliska (`mn-Mong`, lexikon + `Noto Sans Mongolian`, ~689 KB mindre) nedladdningsbar på begäran med mjuk förloppsindikator, multi-CDN, SHA-256 och borttagning när den inte används; inför även frostat glas Batch 1–2 (`GlassSurface`, 3 nivåer, OLED, `BackdropGroup`) på hem, 5 flikar, navigering, dynamik, profil och sök (`promptRevision = 11` bevarad).
+- **3.13.6** — Slutför frostat glas Batch 3–5: överlägg, blad, dialoger, menyer, Toasts och segment (`GlassAppBar`), sekundära sidor och inställningar (`extendBodyBehindAppBar` + marginaler) och media-HUD (`AppBarAni` utan oskärpa när dold, enhetlig `QualityDowngradeBubble`, `AudioPage` med suddig bakgrund och kapselindikator i `GalleryViewer`; `promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

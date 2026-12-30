@@ -288,3 +288,78 @@ class GlassOverlayScope extends InheritedWidget {
   bool updateShouldNotify(GlassOverlayScope oldWidget) =>
       oldWidget.topInset != topInset;
 }
+
+/// 统一毛玻璃顶栏包装器。
+///
+/// 在 PiliBabel 新风格下将背景设为透明并在 `flexibleSpace` 铺设 `GlassSurface`
+/// （搭配祖先 `BackdropGroup` 与 `SimpleScaffold(extendBodyBehindAppBar: true)`
+/// 实现内容从顶栏背后滚过的真实磨砂效果）；在 PiliPlus 原风格下直接回退普通 `AppBar`。
+class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const GlassAppBar({
+    super.key,
+    this.leading,
+    this.title,
+    this.actions,
+    this.bottom,
+    this.centerTitle,
+    this.titleSpacing,
+    this.elevation,
+    this.scrolledUnderElevation,
+    this.toolbarHeight,
+    this.automaticallyImplyLeading = true,
+  });
+
+  final Widget? leading;
+  final Widget? title;
+  final List<Widget>? actions;
+  final PreferredSizeWidget? bottom;
+  final bool? centerTitle;
+  final double? titleSpacing;
+  final double? elevation;
+  final double? scrolledUnderElevation;
+  final double? toolbarHeight;
+  final bool automaticallyImplyLeading;
+
+  @override
+  Size get preferredSize => Size.fromHeight(
+    (toolbarHeight ?? kToolbarHeight) + (bottom?.preferredSize.height ?? 0.0),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final maxHeight = preferredSize.height + topPadding;
+    return Obx(() {
+      final isExpressive = AppDesignConfig.isExpressive;
+      final theme = Theme.of(context);
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: AppBar(
+          leading: leading,
+          title: title,
+          actions: actions,
+          bottom: bottom,
+          centerTitle: centerTitle,
+          titleSpacing: titleSpacing,
+          toolbarHeight: toolbarHeight,
+          automaticallyImplyLeading: automaticallyImplyLeading,
+          elevation: isExpressive ? 0 : elevation,
+          scrolledUnderElevation: isExpressive ? 0 : scrolledUnderElevation,
+          backgroundColor: isExpressive ? Colors.transparent : null,
+          surfaceTintColor: isExpressive ? Colors.transparent : null,
+          flexibleSpace: isExpressive
+              ? GlassSurface(
+                  tier: GlassTier.standard,
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(
+                    color: theme.dividerColor.withValues(alpha: 0.12),
+                    width: 0.5,
+                  ),
+                  child: const SizedBox.expand(),
+                )
+              : null,
+        ),
+      );
+    });
+  }
+}

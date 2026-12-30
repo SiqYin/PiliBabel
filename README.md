@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.5
+## Changelog: 2.6.x → 3.13.6
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -185,6 +185,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.3** — Refines wide-screen top-left circular button alignment and centers the message bell badge across Android tablets, Windows, and Linux; speeds up tablet and desktop cold-start home feeds via in-flight prefetch reuse, parallel wide-screen first-page loading, and lazy Windows WebView2 init; eliminates lag during simultaneous Theme/Dynamic Color toggles and app-wide multi-animation transitions (`AppTransitionScheduler`, Frame-0 switches, `RepaintBoundary` isolation); and accelerates subtitle & danmaku translation with fast-lane `2B` routing, 8-cue playhead micro-chunks, partial JSON rescue, and interactive connection-pool priority (`promptRevision = 11` preserved).
 - **3.13.4** — Fixes UP profile tab translation collisions (`'主页'` / `'动态'` / `'投稿'` pinned across 10 languages, plus reactive `MemberPage` tabs & `UserInfoCard`); wires audited untranslated strings from recent releases into AI translation across 17+ files; adds full Android phone landscape adaptation (`AppLayoutMetrics`, default-on migration, compact `52px` floating bar & `36px` top row, side-by-side Mine header, left-fixed Dynamics UP strip); and synchronizes top-bar search/bell/avatar parabolic collapse & expand with the bottom floating bubble across Android phone/tablet, Windows, and Linux (`promptRevision = 11` preserved).
 - **3.13.5** — Adds on-demand Latin Uyghur (`ug-Latn`, ULY 2008, LTR non-mirrored UI with proper capitalization) and converts Traditional Mongolian (`mn-Mong`, lexicon + `Noto Sans Mongolian` font, ~689 KB saved from installers) to on-demand download packs with zero-confirm smooth-progress dialogs, multi-CDN SHA-256 verification, and a bottom manager card to delete inactive packs; also rolls out Frosted Glass Batch 1–2 (`GlassSurface`, `GlassTier`, 3 intensity presets, OLED adaptation, `SimpleScaffold.extendBodyBehindAppBar`, `BackdropGroup` across Home/all 5 tabs, floating bottom bar, fallback sidebar, Dynamics, Mine, Search, and Member pages; `promptRevision = 11` preserved).
+- **3.13.6** — Completes Frosted Glass Batch 3–5 across overlays (`GlassAppBar`, intensity-scaled dialogs/bottom sheets, toasts, popups, segmented controls), secondary & settings pages (with `extendBodyBehindAppBar` and calibrated top insets), and media immersion (cinema `AppBarAni` HUD that skips `BackdropFilter` when hidden, unified `QualityDowngradeBubble`, ambient-blur `AudioPage`, and capsule `GalleryViewer` indicator; `promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

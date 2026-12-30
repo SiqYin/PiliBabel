@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:PiliPlus/common/design/app_design_config.dart';
 import 'package:PiliPlus/common/design/app_motion.dart';
 import 'package:PiliPlus/common/design/app_shapes.dart';
+import 'package:PiliPlus/common/design/glass_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 统一的弹性气泡弹窗入口。
@@ -67,7 +68,12 @@ Future<T?> showExpressiveDialog<T>({
       );
 
       if (useBlur) {
-        final sigma = 6.0 * animation.value;
+        final baseBarrierSigma = switch (AppDesignConfig.glassIntensity.value) {
+          AppGlassIntensity.subtle => 4.5,
+          AppGlassIntensity.standard => 6.5,
+          AppGlassIntensity.rich => 9.0,
+        };
+        final sigma = baseBarrierSigma * animation.value;
         if (sigma > 0.05) {
           content = BackdropFilter(
             filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
@@ -94,15 +100,19 @@ Future<T?> showExpressiveBottomSheet<T>({
 }) {
   final level = AppDesignConfig.effectiveMotion(context);
   final isExpressive = AppDesignConfig.isExpressive;
+  final useGlassSheet =
+      isExpressive &&
+      backgroundColor == null &&
+      AppDesignConfig.useBlur(context);
 
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
-    showDragHandle: showDragHandle,
+    showDragHandle: useGlassSheet ? false : showDragHandle,
     enableDrag: enableDrag,
-    clipBehavior: clipBehavior,
-    backgroundColor: backgroundColor,
+    clipBehavior: useGlassSheet ? Clip.antiAlias : clipBehavior,
+    backgroundColor: useGlassSheet ? Colors.transparent : backgroundColor,
     constraints: constraints,
     shape: isExpressive
         ? const RoundedRectangleBorder(borderRadius: AppShapes.sheetTopRadius)
@@ -113,6 +123,38 @@ Future<T?> showExpressiveBottomSheet<T>({
             reverseDuration: AppMotion.duration(AppMotion.short, context),
           )
         : null,
-    builder: builder,
+    builder: useGlassSheet
+        ? (sheetContext) => BackdropGroup(
+            child: GlassSurface(
+              tier: GlassTier.elevated,
+              borderRadius: AppShapes.sheetTopRadius,
+              showShadow: true,
+              child: Material(
+                type: MaterialType.transparency,
+                child: showDragHandle
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 10, bottom: 4),
+                            child: Container(
+                              width: 36,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: ColorScheme.of(
+                                  sheetContext,
+                                ).outlineVariant.withValues(alpha: 0.7),
+                                borderRadius: AppShapes.pillBorderRadius,
+                              ),
+                            ),
+                          ),
+                          Flexible(child: builder(sheetContext)),
+                        ],
+                      )
+                    : builder(sheetContext),
+              ),
+            ),
+          )
+        : builder,
   );
 }

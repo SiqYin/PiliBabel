@@ -1,3 +1,22 @@
+## 3.13.6（2026-12-30）
+
+**完成全站／全平台／全形態毛玻璃 Batch 3–5（彈層／底表／彈窗／選單／Toast／分段控制項、二級與設定頁、影音與圖集沉浸 HUD），實現播放期零模糊開銷並統一全應用毛玻璃強度與純黑 OLED 對比（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **毛玻璃 Batch 3 — 彈層、底表、彈窗、選單、Toast 與分段控制項**（`glass_surface.dart`、`app_modal.dart`、`custom_toast.dart`、`bubble_segmented.dart`、`popup_menu.dart`、`theme_utils.dart`）：
+  - 新增 `GlassAppBar`（實作 `PreferredSizeWidget`），供二級與設定頁統一承接延伸內容捲動毛玻璃頂列；
+  - `showExpressiveDialog` 遮罩模糊強度隨 `AppDesignConfig.glassIntensity` 動態調整（輕柔 `4.5`／標準 `6.5`／濃郁 `9.0`）；`showExpressiveBottomSheet` 於 `useBlur` 且未覆寫底色時改以 `BackdropGroup` + `GlassSurface(tier: elevated)` 統一渲染；
+  - `CustomToast`、`LoadingWidget`、`NotifyWarning` 全面升級為 `GlassSurface(tier: elevated, showShadow: true)`；`BubbleSegmentedControl` 外軌道預設導入 `GlassSurface(tier: subtle)`；
+  - `showStaticPositionMenu` 與 `theme_utils.dart` 的 `dialogTheme`／`bottomSheetTheme` 統一對齊毛玻璃色調、純黑 OLED 底色與頂部高光細邊。
+- **毛玻璃 Batch 4 — 二級與設定頁**（`setting/view.dart`、`common_setting.dart`、`layout_motion_setting.dart`、`color_select.dart`、`font_setting.dart`、`ui_translate/view.dart`、`about/view.dart`、`fav/view.dart`）：
+  - 為設定主頁、7 個子設定頁（含 `common_setting.dart` 共用殼層）、外觀與動效、主題與色彩、字體設定、AI 翻譯、關於與我的收藏統一導入 `BackdropGroup` + `extendBodyBehindAppBar` + `GlassAppBar`，並補齊頂部內距避免內容被頂列遮擋；
+  - `history/view.dart` 與 `later/view.dart` 維持原生 `MultiSelectAppBarWidget` 多選頂欄確保狀態行為不回歸。
+- **毛玻璃 Batch 5 — 影音與圖集沉浸 HUD**（`app_bar_ani.dart`、`pl_player/view/view.dart`、`quality_downgrade_bubble.dart`、`audio/view.dart`、`gallery_viewer.dart`）：
+  - 影片／直播播放器上下控制列 `AppBarAni` 升級為影院級毛玻璃 HUD（模糊半徑 `7.2 / 10.0 / 12.0` 上限 `12.0`，配微弱亮面邊線），並於控制列隱藏（`controller.value <= 0.01`）時**完全跳過 `BackdropFilter`**（正常播放期零 GPU 模糊開銷），外層由 `BackdropGroup` 共享離屏渲染通道；
+  - `QualityDowngradeBubble` 移除零散 `BackdropFilter(sigma: 16)`，改用統一 `GlassSurface(tier: elevated)`；
+  - 音訊播放頁新增全螢幕封面模糊環境光背景（`ImageFiltered(sigma: 36)` + 主題遮罩；停用模糊時自動回退漸層）、`GlassAppBar`、控制面板 `GlassSurface(tier: standard)` 與 `showExpressiveBottomSheet` 播放清單；
+  - 圖集檢視器 `_buildIndicator` 於表現力模式下改為置中毛玻璃膠囊計數器。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.5（2026-12-30）
 
 **新增按需下載的拉丁維文（`ug-Latn`，ULY 2008 規範、LTR 非鏡像介面）、將傳統蒙文（`mn-Mong` 詞典＋`Noto Sans Mongolian` 字體，安裝包瘦身約 689 KB）一併改為按需下載包，並推出全站／全平台／全形態毛玻璃 Batch 1–2（設計底座＋核心導覽與一級頁面；保留既有翻譯快取，`promptRevision = 11`）。**

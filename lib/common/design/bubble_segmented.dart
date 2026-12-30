@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/design/app_design_config.dart';
 import 'package:PiliPlus/common/design/app_motion.dart';
 import 'package:PiliPlus/common/design/app_shapes.dart';
+import 'package:PiliPlus/common/design/glass_surface.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
@@ -34,6 +35,7 @@ class BubbleSegmentedControl<T> extends StatefulWidget {
     this.padding = 4.0,
     this.enableHaptics = true,
     this.alwaysAnimate = false,
+    this.useGlass = true,
   }) : assert(options.length >= 2);
 
   final List<BubbleSegmentOption<T>> options;
@@ -47,6 +49,9 @@ class BubbleSegmentedControl<T> extends StatefulWidget {
   /// 确保切换入经典风格的那一帧滑块胶囊依然平滑滑移，不因风格状态瞬间变更为
   /// `AppMotionLevel.off` 而闪烁跳转。
   final bool alwaysAnimate;
+
+  /// 在 `PiliBabel` 新风格下为外轨启用轻层毛玻璃（默认开启）。
+  final bool useGlass;
 
   @override
   State<BubbleSegmentedControl<T>> createState() =>
@@ -204,70 +209,88 @@ class _BubbleSegmentedControlState<T> extends State<BubbleSegmentedControl<T>> {
               });
             },
             child: RepaintBoundary(
-              child: Container(
+              child: SizedBox(
                 height: effectiveHeight,
-                padding: EdgeInsets.all(widget.padding),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHigh,
-                  borderRadius: AppShapes.pillBorderRadius,
-                  border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(
-                      alpha: isDark ? 0.2 : 0.35,
-                    ),
-                  ),
-                ),
                 child: Stack(
-                children: [
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(end: visualIndex.toDouble()),
-                    duration: duration,
-                    curve: curve,
-                    builder: (context, animatedIndex, child) {
-                      return Positioned(
-                        key: const ValueKey('bubble_segmented_active_pill'),
-                        left: animatedIndex * segmentWidth,
-                        top: 0,
-                        bottom: 0,
-                        width: segmentWidth,
-                        child: child!,
-                      );
-                    },
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary,
-                        borderRadius: AppShapes.pillBorderRadius,
-                        boxShadow: !showPillShadow
-                            ? null
-                            : [
-                                BoxShadow(
-                                  color: colorScheme.primary.withValues(
-                                    alpha: isDark ? 0.32 : 0.26,
+                  children: [
+                    Positioned.fill(
+                      child: (AppDesignConfig.isExpressive && widget.useGlass)
+                          ? const GlassSurface(
+                              tier: GlassTier.subtle,
+                              borderRadius: AppShapes.pillBorderRadius,
+                              child: SizedBox.expand(),
+                            )
+                          : DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainerHigh,
+                                borderRadius: AppShapes.pillBorderRadius,
+                                border: Border.all(
+                                  color: colorScheme.outlineVariant.withValues(
+                                    alpha: isDark ? 0.2 : 0.35,
                                   ),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
                                 ),
-                              ],
+                              ),
+                            ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(widget.padding),
+                      child: Stack(
+                        children: [
+                          TweenAnimationBuilder<double>(
+                            tween: Tween<double>(end: visualIndex.toDouble()),
+                            duration: duration,
+                            curve: curve,
+                            builder: (context, animatedIndex, child) {
+                              return Positioned(
+                                key: const ValueKey(
+                                  'bubble_segmented_active_pill',
+                                ),
+                                left: animatedIndex * segmentWidth,
+                                top: 0,
+                                bottom: 0,
+                                width: segmentWidth,
+                                child: child!,
+                              );
+                            },
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary,
+                                borderRadius: AppShapes.pillBorderRadius,
+                                boxShadow: !showPillShadow
+                                    ? null
+                                    : [
+                                        BoxShadow(
+                                          color: colorScheme.primary.withValues(
+                                            alpha: isDark ? 0.32 : 0.26,
+                                          ),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                              ),
+                            ),
+                          ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < count; i++)
+                                Expanded(
+                                  child: _SegmentTapItem<T>(
+                                    option: widget.options[i],
+                                    selected: i == activeIndex,
+                                    maxLines: expanded ? 2 : 1,
+                                    duration: itemDuration,
+                                    curve: itemCurve,
+                                    onTap: () => _selectIndex(i),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < count; i++)
-                        Expanded(
-                          child: _SegmentTapItem(
-                            option: widget.options[i],
-                            selected: i == activeIndex,
-                            maxLines: expanded ? 2 : 1,
-                            duration: itemDuration,
-                            curve: itemCurve,
-                            onTap: () => _selectIndex(i),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+                  ],
+                ),
               ),
             ),
           ),

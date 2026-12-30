@@ -13,39 +13,38 @@ class CustomToast extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
     final expressive = AppDesignConfig.isExpressive;
+    final bottomMargin = MediaQuery.viewPaddingOf(context).bottom + 30;
+    if (expressive) {
+      return GlassSurface(
+        tier: GlassTier.elevated,
+        margin: EdgeInsets.only(bottom: bottomMargin),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+        borderRadius: AppShapes.pillBorderRadius,
+        overrideColor: colorScheme.primaryContainer.withValues(
+          alpha: (toastOpacity * 0.90).clamp(0.45, 0.96),
+        ),
+        showShadow: true,
+        child: Text(
+          msg,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onPrimaryContainer,
+          ),
+        ),
+      );
+    }
     return Container(
-      margin: .only(
-        bottom: MediaQuery.viewPaddingOf(context).bottom + 30,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: expressive ? 20 : 17,
-        vertical: expressive ? 11 : 10,
-      ),
+      margin: .only(bottom: bottomMargin),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
       decoration: BoxDecoration(
         color: colorScheme.primaryContainer.withValues(alpha: toastOpacity),
-        borderRadius: expressive
-            ? AppShapes.pillBorderRadius
-            : const .all(.circular(20)),
-        border: expressive
-            ? Border.all(
-                color: colorScheme.outlineVariant.withValues(alpha: 0.25),
-              )
-            : null,
-        boxShadow: expressive
-            ? [
-                BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.14),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : null,
+        borderRadius: const .all(.circular(20)),
       ),
       child: Text(
         msg,
         style: TextStyle(
           fontSize: 13,
-          fontWeight: expressive ? FontWeight.w500 : null,
           color: colorScheme.onPrimaryContainer,
         ),
       ),
@@ -64,30 +63,35 @@ class LoadingWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
     final expressive = AppDesignConfig.isExpressive;
+    final content = Column(
+      spacing: 20,
+      mainAxisSize: .min,
+      children: [
+        //loading animation
+        CircularProgressIndicator(
+          strokeWidth: 3,
+          valueColor: AlwaysStoppedAnimation(onSurfaceVariant),
+        ),
+        //msg
+        Text(msg, style: TextStyle(color: onSurfaceVariant)),
+      ],
+    );
+    if (expressive) {
+      return GlassSurface(
+        tier: GlassTier.elevated,
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+        borderRadius: const BorderRadius.all(Radius.circular(24)),
+        showShadow: true,
+        child: content,
+      );
+    }
     return Container(
       padding: const .symmetric(horizontal: 30, vertical: 20),
       decoration: BoxDecoration(
         color: theme.dialogTheme.backgroundColor,
-        borderRadius: .all(.circular(expressive ? 24 : 15)),
-        border: expressive
-            ? Border.all(
-                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-              )
-            : null,
+        borderRadius: const .all(.circular(15)),
       ),
-      child: Column(
-        spacing: 20,
-        mainAxisSize: .min,
-        children: [
-          //loading animation
-          CircularProgressIndicator(
-            strokeWidth: 3,
-            valueColor: AlwaysStoppedAnimation(onSurfaceVariant),
-          ),
-          //msg
-          Text(msg, style: TextStyle(color: onSurfaceVariant)),
-        ],
-      ),
+      child: content,
     );
   }
 }
@@ -102,29 +106,34 @@ class NotifyWarning extends StatelessWidget {
     final theme = Theme.of(context);
     final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
     final expressive = AppDesignConfig.isExpressive;
+    final content = Column(
+      spacing: 5,
+      mainAxisSize: .min,
+      children: [
+        Icon(
+          Icons.warning_amber_rounded,
+          size: 22,
+          color: onSurfaceVariant,
+        ),
+        Text(msg, style: TextStyle(color: onSurfaceVariant)),
+      ],
+    );
+    if (expressive) {
+      return GlassSurface(
+        tier: GlassTier.elevated,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        showShadow: true,
+        child: content,
+      );
+    }
     return Container(
       decoration: BoxDecoration(
-        borderRadius: .all(.circular(expressive ? 20 : 8)),
+        borderRadius: const .all(.circular(8)),
         color: theme.dialogTheme.backgroundColor,
-        border: expressive
-            ? Border.all(
-                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-              )
-            : null,
       ),
       padding: const .symmetric(horizontal: 20, vertical: 10),
-      child: Column(
-        spacing: 5,
-        mainAxisSize: .min,
-        children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            size: 22,
-            color: onSurfaceVariant,
-          ),
-          Text(msg, style: TextStyle(color: onSurfaceVariant)),
-        ],
-      ),
+      child: content,
     );
   }
 }

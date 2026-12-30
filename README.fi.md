@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.5
+## Muutoshistoria: 2.6.x → 3.13.6
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.3** — Korjaa vasemman yläkulman pyöreiden painikkeiden asettelun ja keskittää ilmoituskellon Android-tableteilla, Windowsissa ja Linuxissa; nopeuttaa syötteen kylmäkäynnistystä (esihaun uudelleenkäyttö, rinnakkainen laajakuvan lataus, viivästetty WebView2-alustus); tasoittaa samanaikaisia animaatioita ja väritilan vaihtoa (`AppTransitionScheduler`, `RepaintBoundary`); ja nopeuttaa tekstitysten sekä danmakun käännöstä (`2B`-pikakaista, 8 rivin mikrolohkot, osittainen JSON-pelastus ja interaktiivinen yhteysallas; `promptRevision = 11` säilytetty).
 - **3.13.4** — Korjaa profiilivälilehtien käännöstörmäykset (kiinnitetyt lyhyet käännökset 10 kielelle ja reaktiivinen päivitys `MemberPage` / `UserInfoCard`), liittää yli 17 tarkistettua tiedostoa tekoälykäännökseen, lisää täyden vaakasuunnan tuen Android-puhelimille (oletuksena päällä kertamigraatiolla, kompakti `52px`-palkki) ja synkronoi yläpalkin sekä alakuplan parabolisen piilotuksen ja avauksen kaikilla alustoilla (`promptRevision = 11` säilytetty).
 - **3.13.5** — Lisää tarvittaessa ladattavan latinalaisen uiguurin (`ug-Latn`, ULY 2008, LTR ja oikea isojen kirjainten käyttö) sekä siirtää perinteisen mongolin (`mn-Mong`, sanasto + `Noto Sans Mongolian`, ~689 Kt säästö) ladattavaksi paketiksi sulavalla edistymisellä, multi-CDN:llä, SHA-256-tarkistuksella ja poistolla; tuo myös huurrelasin erät 1–2 (`GlassSurface`, 3 tasoa, OLED, `BackdropGroup`) etusivulle, 5 välilehdelle, navigaatioon, dynaamiseen syötteeseen, profiiliin ja hakuun (`promptRevision = 11` säilytetty).
+- **3.13.6** — Viimeistelee huurrelasin erät 3–5: peittokuvat, lomakkeet, valintaikkunat, valikot, Toastit ja segmentit (`GlassAppBar`), toissijaiset ja asetussivut (`extendBodyBehindAppBar` + marginaalit) sekä media-HUD (`AppBarAni` ilman sumennusta piilotettuna, yhtenäinen `QualityDowngradeBubble`, `AudioPage` sumennetulla taustalla ja kapseli-ilmaisin `GalleryViewer`-näkymässä; `promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

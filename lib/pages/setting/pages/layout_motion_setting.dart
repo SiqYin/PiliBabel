@@ -92,28 +92,34 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
     final colorScheme = theme.colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
     final bottomPad = MediaQuery.viewPaddingOf(context).bottom + 96;
+    final isExpressive = AppDesignConfig.isExpressive;
+    final topGlassInset = (widget.showAppBar && isExpressive)
+        ? kToolbarHeight + MediaQuery.viewPaddingOf(context).top
+        : 0.0;
 
-    return SimpleScaffold(
-      appBar: widget.showAppBar
-          ? AppBar(
-              title: Get.isRegistered<UiTranslateService>()
-                  ? Obx(() {
-                      UiTranslateService.to.revision.value;
-                      return Text(uiTx('布局风格与动效'));
-                    })
-                  : const Text('布局风格与动效'),
-            )
-          : null,
-      body: Obx(() {
-        final currentStyle = AppDesignConfig.style.value;
-        final isExpressive = currentStyle == AppUiStyle.pilibabel;
-        final motionLevel = AppDesignConfig.motionLevel.value;
-        final blurEnabled = AppDesignConfig.blurEnabled.value;
-        final glassIntensity = AppDesignConfig.glassIntensity.value;
-        final followSystem = AppDesignConfig.followSystemReduce.value;
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: widget.showAppBar && isExpressive,
+        appBar: widget.showAppBar
+            ? GlassAppBar(
+                title: Get.isRegistered<UiTranslateService>()
+                    ? Obx(() {
+                        UiTranslateService.to.revision.value;
+                        return Text(uiTx('布局风格与动效'));
+                      })
+                    : const Text('布局风格与动效'),
+              )
+            : null,
+        body: Obx(() {
+          final currentStyle = AppDesignConfig.style.value;
+          final isExpressive = currentStyle == AppUiStyle.pilibabel;
+          final motionLevel = AppDesignConfig.motionLevel.value;
+          final blurEnabled = AppDesignConfig.blurEnabled.value;
+          final glassIntensity = AppDesignConfig.glassIntensity.value;
+          final followSystem = AppDesignConfig.followSystemReduce.value;
 
-        return ListView(
-          padding: EdgeInsets.fromLTRB(16, 12, 16, bottomPad),
+          return ListView(
+            padding: EdgeInsets.fromLTRB(16, 12 + topGlassInset, 16, bottomPad),
           children: [
             Center(
               child: ConstrainedBox(
@@ -399,6 +405,7 @@ class _LayoutMotionSettingPageState extends State<LayoutMotionSettingPage> {
           ],
         );
       }),
+      ),
     );
   }
 }

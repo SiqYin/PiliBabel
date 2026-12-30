@@ -139,14 +139,23 @@ void initState() {
 
   @override
   Widget build(BuildContext context) {
-    return SimpleScaffold(
-      appBar: AppBar(
-        title: _isPortrait
-            ? Text(uiTx('设置'))
-            : Obx(() => Text(uiTx(_type.title))),
-      ),
-      body: ViewSafeArea(
-        child: _isPortrait
+    final isExpressive = AppDesignConfig.isExpressive;
+    final topInset = isExpressive
+        ? kToolbarHeight + MediaQuery.viewPaddingOf(context).top
+        : 0.0;
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: isExpressive,
+        appBar: GlassAppBar(
+          title: _isPortrait
+              ? Text(uiTx('设置'))
+              : Obx(() => Text(uiTx(_type.title))),
+        ),
+        body: Padding(
+          padding: EdgeInsets.only(top: topInset),
+          child: ViewSafeArea(
+            top: !isExpressive,
+            child: _isPortrait
             ? _buildList(theme)
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,6 +235,8 @@ void initState() {
                   ),
                 ],
               ),
+          ),
+        ),
       ),
     );
   }

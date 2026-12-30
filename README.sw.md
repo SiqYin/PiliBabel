@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.5
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.6
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.3** — Inarekebisha nafasi ya vitufe duara juu kushoto na kuweka kengele ya arifa katikati kwenye kompyuta kibao za Android, Windows na Linux; inaharakisha upakiaji wa mwanzo wa ukurasa mkuu kwa kutumia tena upakiaji wa awali, upakiaji sambamba na kuchelewesha WebView2; inalainisha uhuishaji mwingi wa pamoja na ubadilishaji wa rangi (`AppTransitionScheduler`, `RepaintBoundary`); na inaharakisha tafsiri ya manukuu na danmaku kwa njia ya haraka `2B`, vipande vidogo vya mistari 8, uokoaji wa JSON kwa sehemu na dimbwi shirikishi (`promptRevision = 11` imehifadhiwa).
 - **3.13.4** — Inarekebisha mgongano wa tafsiri za vichupo vya wasifu (tafsiri fupi zilizobandikwa kwa lugha 10 na usasishaji wa papo hapo wa `MemberPage` / `UserInfoCard`); inaunganisha faili 17+ ambazo hazikutafsiriwa kwenye tafsiri ya AI; inaongeza ufaafu kamili wa mlalo kwenye simu za Android (umewashwa kwa chaguomsingi na uhamisho wa mara moja, upau mdogo `52px`); na inasawazisha kufunga/kufungua kwa upau wa juu na kiputo cha chini kwenye majukwaa yote (`promptRevision = 11` imehifadhiwa).
 - **3.13.5** — Inaongeza Kiuyghur cha Kilatini cha kupakua inapohitajika (`ug-Latn`, ULY 2008, LTR yenye herufi kubwa sahihi) na kuhamisha Kimongolia cha Jadi (`mn-Mong`, kamusi + `Noto Sans Mongolian`, kuokoa ~689 KB) kuwa kifurushi cha mahitaji chenye maendeleo laini, multi-CDN, SHA-256 na kufuta isipotumika; pia inaleta vioo vya ukungu Hatua 1–2 (`GlassSurface`, viwango 3, OLED, `BackdropGroup`) kwenye mwanzo, vichupo 5, urambazaji, wasifu na utafutaji (`promptRevision = 11` imehifadhiwa).
+- **3.13.6** — Inakamilisha vioo vya ukungu Hatua 3–5: matabaka, karatasi, visanduku, menyu, Toast na vigawanyiko (`GlassAppBar`), kurasa za mipangilio (`extendBodyBehindAppBar` + nafasi ya juu) na HUD ya media (`AppBarAni` bila ukungu inapofichwa, `QualityDowngradeBubble` moja, `AudioPage` yenye mandharinyuma yenye ukungu na kiashiria cha kapsuli cha `GalleryViewer`; `promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

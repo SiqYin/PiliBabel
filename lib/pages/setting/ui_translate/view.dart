@@ -315,16 +315,23 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      // AppBar 在下面那个 body Obx 之外，标题也得自己包一层，
-      // 否则译文到了它不会刷新（会一直停在原文）。
-      appBar: widget.showAppBar
-          ? AppBar(title: Obx(() => Text(uiTx('AI 翻译'))))
-          : null,
-      body: Obx(() {
-        UiTranslateService.to.revision.value;
-        return ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    final isExpressive = AppDesignConfig.isExpressive;
+    final topGlassInset = (widget.showAppBar && isExpressive)
+        ? kToolbarHeight + MediaQuery.viewPaddingOf(context).top
+        : 0.0;
+
+    return BackdropGroup(
+      child: Scaffold(
+        extendBodyBehindAppBar: widget.showAppBar && isExpressive,
+        // AppBar 在下面那个 body Obx 之外，标题也得自己包一层，
+        // 否则译文到了它不会刷新（会一直停在原文）。
+        appBar: widget.showAppBar
+            ? GlassAppBar(title: Obx(() => Text(uiTx('AI 翻译'))))
+            : null,
+        body: Obx(() {
+          UiTranslateService.to.revision.value;
+          return ListView(
+            padding: EdgeInsets.fromLTRB(16, 8 + topGlassInset, 16, 8),
           children: [
             // 引导流程会滚到这里，所以锚点要挂 key。
             // 「AI 视频总结」已移回 我的 → 设置 → 其它设置（与 PiliNara 同位置）；
@@ -988,6 +995,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
           ],
         );
       }),
+      ),
     );
   }
 }

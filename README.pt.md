@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.5
+## Histórico de alterações: 2.6.x → 3.13.6
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.3** — Corrige a posição dos botões circulares no topo à esquerda e centraliza o sino de notificações em tablets Android, Windows e Linux; acelera o carregamento inicial do feed (reúso de pré-busca, carregamento paralelo em tela larga, inicialização adiada do WebView2); suaviza animações simultâneas e a alternância entre cor dinâmica e rotação (`AppTransitionScheduler`, `RepaintBoundary`); e acelera legendas e danmaku com via rápida `2B`, microblocos de 8 falas, resgate JSON parcial e pool interativo (`promptRevision = 11` preservado).
 - **3.13.4** — Corrige a colisão de tradução nas abas de perfil (traduções curtas fixadas em 10 idiomas e atualização reativa de `MemberPage` / `UserInfoCard`), conecta mais de 17 arquivos auditados à tradução IA, adiciona adaptação completa ao modo paisagem em celulares Android (ativo por padrão com migração única, barra compacta de `52px`, cabeçalho lado a lado) e sincroniza o recolhimento/expansão parabólica entre a barra superior e a bolha inferior em todas as plataformas (`promptRevision = 11` preservado).
 - **3.13.5** — Adiciona uigur latino sob demanda (`ug-Latn`, ULY 2008, LTR sem espelhamento e maiúsculas corretas) e converte mongol tradicional (`mn-Mong`, léxico + fonte `Noto Sans Mongolian`, ~689 KB economizados) em pacotes sob demanda com progresso suave, multi-CDN, SHA-256 e remoção quando inativo; aplica também vidro fosco Lotes 1–2 (`GlassSurface`, 3 intensidades, OLED, `BackdropGroup`) na inicial, 5 abas, navegação, dinâmicas, perfil e busca (`promptRevision = 11` preservado).
+- **3.13.6** — Conclui vidro fosco Lotes 3–5: sobreposições, folhas, diálogos, menus, Toasts e segmentos (`GlassAppBar`), páginas secundárias e ajustes (`extendBodyBehindAppBar` + margens), e imersão de mídia (HUD `AppBarAni` sem desfoque quando oculto, `QualityDowngradeBubble` unificado, `AudioPage` com fundo desfocado e indicador cápsula `GalleryViewer`; `promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

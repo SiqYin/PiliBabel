@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.5
+## Änderungsverlauf: 2.6.x → 3.13.6
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.3** — Korrigiert die Position der runden Buttons oben links und zentriert die Benachrichtigungsglocke auf Android-Tablets, Windows und Linux; beschleunigt den Kaltstart-Feed (Prefetch-Wiederverwendung, paralleler Breitbild-Abruf, verzögertes WebView2-Init); glättet gleichzeitige Mehrfach-Animationen und Farbwechsel (`AppTransitionScheduler`, `RepaintBoundary`); und beschleunigt Untertitel- & Danmaku-Übersetzung per `2B`-Fast-Lane, 8-Zeilen-Mikroblöcken, partieller JSON-Rettung und interaktivem Verbindungspool (`promptRevision = 11` erhalten).
 - **3.13.4** — Behebt Übersetzungskollisionen bei Profil-Tabs (feste Kurzübersetzungen in 10 Sprachen plus reaktive Aktualisierung von `MemberPage` / `UserInfoCard`), bindet über 17 Dateien mit bisher unübersetzten Texten an die KI-Übersetzung an, ergänzt die vollständige Android-Smartphone-Querformatanpassung (Standard aktiv mit einmaliger Migration, kompakte `52px`-Leiste, kompakter `36px`-Kopf) und synchronisiert das parabolische Ein-/Ausklappen von oberer Leiste und unterer Blase auf allen Plattformen (`promptRevision = 11` erhalten).
 - **3.13.5** — Ergänzt Latein-Uigurisch auf Abruf (`ug-Latn`, ULY 2008, LTR ohne Spiegelung samt Großschreibung) und stellt Traditionelles Mongolisch (`mn-Mong`, Lexikon + Schrift `Noto Sans Mongolian`, ~689 KB Ersparnis) auf On-Demand-Pakete mit flüssigem Fortschrittsdialog, Multi-CDN, SHA-256-Prüfung und Löschverwaltung um; führt zudem Milchglas Stufe 1–2 (`GlassSurface`, 3 Stärken, OLED, `BackdropGroup`) auf Startseite, 5 Tabs, Navigation, Dynamik, Profil und Suche ein (`promptRevision = 11` erhalten).
+- **3.13.6** — Schließt Milchglas Stufe 3–5 ab: Overlays/Sheets/Dialoge/Menüs/Toasts/Segmente (`GlassAppBar`), Unter- und Einstellungsseiten (`extendBodyBehindAppBar` + Abstände) sowie Medien-HUD (`AppBarAni` ohne Blur im verborgenen Zustand, einheitliche `QualityDowngradeBubble`, `AudioPage` mit Hintergrundunschärfe und Kapselindikator in `GalleryViewer`; `promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

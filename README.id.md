@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.5
+## Catatan perubahan: 2.6.x → 3.13.6
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.3** — Memperbaiki posisi tombol bulat kiri atas dan menengahkan lonceng notifikasi di tablet Android, Windows, dan Linux; mempercepat muat awal beranda lewat penggunaan ulang prefetch, muat paralel layar lebar, dan inisialisasi WebView2 tertunda; menghaluskan animasi simultan serta pergantian warna dinamis/rotasi (`AppTransitionScheduler`, `RepaintBoundary`); dan mempercepat terjemahan subjudul serta danmaku dengan jalur cepat `2B`, blok mikro 8 baris, pemulihan JSON parsial, dan pool interaktif (`promptRevision = 11` dipertahankan).
 - **3.13.4** — Memperbaiki tabrakan terjemahan tab profil (terjemahan singkat tersemat untuk 10 bahasa dan pembaruan reaktif `MemberPage` / `UserInfoCard`); menyambungkan 17+ file teks yang belum diterjemahkan ke terjemahan AI; menambahkan adaptasi lanskap penuh ponsel Android (aktif default dengan migrasi sekali jalan, bilah ringkas `52px`); dan menyinkronkan lipat/buka parabola bilah atas serta gelembung bawah di semua platform (`promptRevision = 11` dipertahankan).
 - **3.13.5** — Menambahkan Uighur Latin sesuai permintaan (`ug-Latn`, ULY 2008, LTR dengan huruf kapital tepat) dan memindahkan Mongolia Tradisional (`mn-Mong`, kamus + `Noto Sans Mongolian`, hemat ~689 KB) ke paket unduhan sesuai permintaan dengan progres halus, multi-CDN, verifikasi SHA-256, dan hapus saat tidak dipakai; sekaligus menerapkan kaca buram Batch 1–2 (`GlassSurface`, 3 tingkat, OLED, `BackdropGroup`) di beranda, 5 tab, navigasi, dinamika, profil, dan pencarian (`promptRevision = 11` dipertahankan).
+- **3.13.6** — Menyelesaikan kaca buram Batch 3–5: overlay, sheet, dialog, menu, Toast, dan segmen (`GlassAppBar`), halaman sekunder dan pengaturan (`extendBodyBehindAppBar` + jarak atas), serta HUD media (`AppBarAni` tanpa blur saat tersembunyi, `QualityDowngradeBubble` terpadu, `AudioPage` latar buram, dan indikator kapsul `GalleryViewer`; `promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

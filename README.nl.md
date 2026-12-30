@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.5
+## Wijzigingslog: 2.6.x → 3.13.6
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -181,6 +181,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.3** — Corrigeert de uitlijning van de ronde knoppen linksboven en centreert de meldingsbel op Android-tablets, Windows en Linux; versnelt de koude start van de feed (hergebruik van prefetch, parallel laden op breedbeeld, uitgestelde WebView2-init); maakt gelijktijdige animaties en het wisselen tussen dynamische kleur en rotatie vloeiender (`AppTransitionScheduler`, `RepaintBoundary`); en versnelt ondertitels en danmaku met snelle `2B`-route, microblokken van 8 regels, gedeeltelijk JSON-herstel en interactieve pool (`promptRevision = 11` behouden).
 - **3.13.4** — Lost vertaalconflicten bij profieltabbladen op (vaste korte vertalingen in 10 talen en reactieve updates voor `MemberPage` / `UserInfoCard`), koppelt ruim 17 gecontroleerde bestanden aan AI-vertaling, voegt volledige liggende modus voor Android-telefoons toe (standaard aan met eenmalige migratie, compacte balk van `52px`) en synchroniseert het parabolisch inklappen/uitklappen van boven- en onderbalk op alle platformen (`promptRevision = 11` behouden).
 - **3.13.5** — Voegt Latijn-Oeigoers op aanvraag toe (`ug-Latn`, ULY 2008, LTR met juiste hoofdletters) en maakt Traditioneel Mongools (`mn-Mong`, lexicon + `Noto Sans Mongolian`, ~689 KB bespaard) op aanvraag downloadbaar met vloeiende voortgang, multi-CDN, SHA-256-controle en verwijderbeheer; introduceert ook matglas batch 1–2 (`GlassSurface`, 3 sterktes, OLED, `BackdropGroup`) op home, 5 tabs, navigatie, dynamiek, profiel en zoeken (`promptRevision = 11` behouden).
+- **3.13.6** — Rondt matglas batch 3–5 af: overlays, sheets, dialogen, menu's, Toasts en segmenten (`GlassAppBar`), secundaire en instellingenpagina's (`extendBodyBehindAppBar` + marges) en media-immersie (`AppBarAni`-HUD zonder blur wanneer verborgen, uniforme `QualityDowngradeBubble`, `AudioPage` met wazige achtergrond en capsule-indicator in `GalleryViewer`; `promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.5
+## Değişiklik günlüğü: 2.6.x → 3.13.6
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -181,6 +181,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.3** — Android tablet, Windows ve Linux geniş ekranlarında sol üstteki dairesel düğmelerin konumunu düzeltip bildirim zilini ortalar; akışın soğuk başlangıcını hızlandırır (ön yükleme yeniden kullanımı, paralel geniş ekran yüklemesi, gecikmeli WebView2 başlatma); eşzamanlı çoklu animasyonları ve dinamik renk/döndürme geçişlerini akıcılaştırır (`AppTransitionScheduler`, `RepaintBoundary`); altyazı ve danmaku çevirisini `2B` hızlı şerit, 8 satırlık mikro blok, kısmi JSON kurtarma ve etkileşimli havuzla hızlandırır (`promptRevision = 11` korundu).
 - **3.13.4** — Profil sekmesi çeviri çakışmalarını (10 dilde sabit kısa çeviriler ve reaktif `MemberPage` / `UserInfoCard` yenilemesi) giderir; denetlenen 17+ dosyadaki çevrilmemiş metinleri AI çeviriye bağlar; Android telefon yatay moduna tam uyum (varsayılan açık, tek seferlik geçiş, kompakt `52px` alt çubuk ve yan yana Profil başlığı) ekler ve tüm platformlarda üst çubuk ile alt baloncuk arasındaki parabolik gizleme/açma animasyonunu senkronize eder (`promptRevision = 11` korundu).
 - **3.13.5** — İsteğe bağlı Latin Uygurca (`ug-Latn`, ULY 2008, LTR ve doğru büyük harf kuralları) ekler; Geleneksel Moğolca (`mn-Mong`, sözlük + `Noto Sans Mongolian`, ~689 KB tasarruf) paketini akıcı ilerleme çubuğu, çoklu CDN, SHA-256 doğrulama ve kullanılmadığında silme yönetimiyle isteğe bağlı indirmeye taşır. Ayrıca buzlu cam Aşama 1–2 (`GlassSurface`, 3 yoğunluk, OLED, `BackdropGroup`) ana sayfa, 5 sekme, gezinme, dinamik, profil ve aramaya uygulandı (`promptRevision = 11` korundu).
+- **3.13.6** — Buzlu cam Aşama 3–5 tamamlandı: kaplamalar, paneller, iletişim kutuları, menüler, Toast ve segmentler (`GlassAppBar`), ikincil ve ayar sayfaları (`extendBodyBehindAppBar` + boşluklar) ve medya HUD (`AppBarAni` gizliyken sıfır bulanıklık, birleşik `QualityDowngradeBubble`, bulanık arka planlı `AudioPage` ve kapsül `GalleryViewer` göstergesi; `promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

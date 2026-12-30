@@ -31,37 +31,44 @@ class _CommonSettingState extends State<CommonSetting> {
   @override
   Widget build(BuildContext context) {
     final showAppBar = widget.showAppBar;
-    return SimpleScaffold(
-      appBar: showAppBar
-          ? AppBar(title: Text(uiTx(widget.settingType.title)))
-          : null,
-      // 列表必须在 Obx 里现取，不能像以前那样在 initState 里缓存成字段：
-      // 每个 SettingsModel 的 title/subtitle 都是**构造时**经 uiTx 取译文的，
-      // 缓存住之后就再也不会跟着刷新——关闭 AI 翻译后这些小字仍停在译文上。
-      // 放进 Obx 里现取，revision 一变（开关翻译/译文回来）就整列表重取。
-      body: Obx(() {
-        final isExpressive = AppDesignConfig.isExpressive;
-        final settings = widget.settingType.settings;
-        return ListView.builder(
-          key: ValueKey(widget.settingType),
-          padding: EdgeInsets.only(
-            left: showAppBar ? padding.left : 0,
-            right: showAppBar ? padding.right : 0,
-            top: isExpressive ? 6 : 0,
-            bottom: padding.bottom + 100,
-          ),
-          itemCount: settings.length,
-          itemBuilder: (context, index) {
-            final item = settings[index].widget;
-            if (!isExpressive) return item;
-            return BubbleCardItem(
-              index: index,
-              count: settings.length,
-              child: item,
-            );
-          },
-        );
-      }),
+    final isExpressive = AppDesignConfig.isExpressive;
+    final topGlassInset = (showAppBar && isExpressive)
+        ? kToolbarHeight + padding.top
+        : 0.0;
+    return BackdropGroup(
+      child: SimpleScaffold(
+        extendBodyBehindAppBar: showAppBar && isExpressive,
+        appBar: showAppBar
+            ? GlassAppBar(title: Text(uiTx(widget.settingType.title)))
+            : null,
+        // 列表必须在 Obx 里现取，不能像以前那样在 initState 里缓存成字段：
+        // 每个 SettingsModel 的 title/subtitle 都是**构造时**经 uiTx 取译文的，
+        // 缓存住之后就再也不会跟着刷新——关闭 AI 翻译后这些小字仍停在译文上。
+        // 放进 Obx 里现取，revision 一变（开关翻译/译文回来）就整列表重取。
+        body: Obx(() {
+          final isExpressive = AppDesignConfig.isExpressive;
+          final settings = widget.settingType.settings;
+          return ListView.builder(
+            key: ValueKey(widget.settingType),
+            padding: EdgeInsets.only(
+              left: showAppBar ? padding.left : 0,
+              right: showAppBar ? padding.right : 0,
+              top: (isExpressive ? 6 : 0) + topGlassInset,
+              bottom: padding.bottom + 100,
+            ),
+            itemCount: settings.length,
+            itemBuilder: (context, index) {
+              final item = settings[index].widget;
+              if (!isExpressive) return item;
+              return BubbleCardItem(
+                index: index,
+                count: settings.length,
+                child: item,
+              );
+            },
+          );
+        }),
+      ),
     );
   }
 }
