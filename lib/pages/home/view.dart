@@ -108,6 +108,32 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
+  Widget _avatarBubbleSlot({required double size}) {
+    return Obx(() {
+      if (_mainController.accountService.isLogin.value) {
+        return PressableScale(
+          pressedScale: 0.92,
+          enableHoverLift: false,
+          child: userAvatar(
+            colorScheme: _colorScheme,
+            mainController: _mainController,
+            compact: true,
+            size: size,
+          ),
+        );
+      }
+      return _circleBubbleShell(
+        size: size,
+        child: userAvatar(
+          colorScheme: _colorScheme,
+          mainController: _mainController,
+          compact: true,
+          size: size,
+        ),
+      );
+    });
+  }
+
   Widget _wideUnifiedTopRow() {
     final screenSize = MediaQuery.sizeOf(context);
     final screenWidth = screenSize.width;
@@ -157,14 +183,7 @@ class _HomePageState extends CommonPageState<HomePage>
         // 左側三個獨立圓形氣泡小按鈕：頭像 / 消息 / 搜索
         KeyedSubtree(
           key: const ValueKey('wide_home_avatar_button'),
-          child: _circleBubbleShell(
-            size: circleSize,
-            child: userAvatar(
-              colorScheme: _colorScheme,
-              mainController: _mainController,
-              compact: true,
-            ),
-          ),
+          child: _avatarBubbleSlot(size: circleSize),
         ),
         Obx(() {
           if (!_mainController.accountService.isLogin.value) {
@@ -616,14 +635,7 @@ class _HomePageState extends CommonPageState<HomePage>
       ),
     );
     final avatarSlotChild = RepaintBoundary(
-      child: _circleBubbleShell(
-        size: circleSize,
-        child: userAvatar(
-          colorScheme: _colorScheme,
-          mainController: _mainController,
-          compact: true,
-        ),
-      ),
+      child: _avatarBubbleSlot(size: circleSize),
     );
     final searchIconChild = RepaintBoundary(
       child: Icon(
@@ -832,70 +844,77 @@ Widget userAvatar({
   required ColorScheme colorScheme,
   required MainController mainController,
   bool compact = false,
+  double? size,
 }) {
   return Semantics(
     label: uiTx('我的'),
     child: Obx(
       () {
         if (mainController.accountService.isLogin.value) {
-          return Stack(
-            clipBehavior: .none,
-            children: [
-              NetworkImgLayer(
-                type: .avatar,
-                width: 34,
-                height: 34,
-                src: mainController.accountService.face.value,
-              ),
-              Positioned.fill(
-                child: Material(
-                  type: .transparency,
-                  child: InkWell(
-                    onTap: mainController.toMinePage,
-                    splashColor: colorScheme.primaryContainer.withValues(
-                      alpha: 0.3,
+          final avatarSize = size ?? 34.0;
+          return SizedBox(
+            width: avatarSize,
+            height: avatarSize,
+            child: Stack(
+              clipBehavior: .none,
+              children: [
+                NetworkImgLayer(
+                  type: .avatar,
+                  width: avatarSize,
+                  height: avatarSize,
+                  src: mainController.accountService.face.value,
+                ),
+                Positioned.fill(
+                  child: Material(
+                    type: .transparency,
+                    child: InkWell(
+                      onTap: mainController.toMinePage,
+                      splashColor: colorScheme.primaryContainer.withValues(
+                        alpha: 0.3,
+                      ),
+                      customBorder: const CircleBorder(),
                     ),
-                    customBorder: const CircleBorder(),
                   ),
                 ),
-              ),
-              Positioned(
-                right: -4,
-                bottom: -4,
-                child: Obx(
-                  () => MineController.anonymity.value
-                      ? IgnorePointer(
-                          child: Container(
-                            padding: const .all(2),
-                            decoration: BoxDecoration(
-                              shape: .circle,
-                              color: colorScheme.secondaryContainer,
+                Positioned(
+                  right: -4,
+                  bottom: -4,
+                  child: Obx(
+                    () => MineController.anonymity.value
+                        ? IgnorePointer(
+                            child: Container(
+                              padding: const .all(2),
+                              decoration: BoxDecoration(
+                                shape: .circle,
+                                color: colorScheme.secondaryContainer,
+                              ),
+                              child: Icon(
+                                size: 14,
+                                MdiIcons.incognito,
+                                color: colorScheme.onSecondaryContainer,
+                              ),
                             ),
-                            child: Icon(
-                              size: 14,
-                              MdiIcons.incognito,
-                              color: colorScheme.onSecondaryContainer,
-                            ),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         }
+        final btnSize = size ?? (compact ? 36.0 : 38.0);
         return SizedBox(
-          width: compact ? 36 : 38,
-          height: compact ? 36 : 38,
+          width: btnSize,
+          height: btnSize,
           child: IconButton(
             tooltip: uiTx('点击登录'),
             padding: compact ? EdgeInsets.zero : null,
             constraints: compact
-                ? const BoxConstraints.tightFor(width: 36, height: 36)
+                ? BoxConstraints.tightFor(width: btnSize, height: btnSize)
                 : null,
             style: IconButton.styleFrom(
               padding: .zero,
-              minimumSize: compact ? const Size(36, 36) : null,
+              minimumSize: compact ? Size(btnSize, btnSize) : null,
               tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
               backgroundColor: compact ? null : colorScheme.onInverseSurface,
             ),

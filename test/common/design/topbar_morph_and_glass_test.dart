@@ -219,6 +219,25 @@ void main() {
       expect(rtl.avatarLeft, closeTo(0.0, 0.01));
       expect(rtl.searchLeft + rtl.searchWidth, closeTo(availW, 0.01));
     });
+
+    test('top bar collapses and expands faster than bottom floating bubble', () {
+      expect(
+        FloatingBubbleMotion.topBarCollapseDurationFull,
+        lessThan(FloatingBubbleMotion.collapseDurationFull),
+      );
+      expect(
+        FloatingBubbleMotion.topBarExpandDurationFull,
+        lessThan(FloatingBubbleMotion.expandDurationFull),
+      );
+      expect(
+        FloatingBubbleMotion.topBarCollapseDurationReduced,
+        lessThan(FloatingBubbleMotion.collapseDurationReduced),
+      );
+      expect(
+        FloatingBubbleMotion.topBarExpandDurationReduced,
+        lessThan(FloatingBubbleMotion.expandDurationReduced),
+      );
+    });
   });
 
   group('SearchPage GlassAppBar & empty cursor regression', () {

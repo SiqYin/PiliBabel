@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.9
+## Wijzigingslog: 2.6.x → 3.13.10
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -185,6 +185,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.7** — Vernieuwt de bovenbalk met een 3-staps animatie (zoekbalk naar cirkel → gecentreerd samenvoegen → samen krimpen, exact omgekeerd bij openen), maakt matglas écht doorschijnend (lagere opaciteit, sterkere blur, heldere randen) en voegt Engels in Shaviaans schrift op aanvraag toe (`en-Shaw`, pure Dart-engine + dynamisch `Noto Sans Shavian` lettertype in `en_shaw_pack.zip`, SHA-256, verwijderbeheer; `promptRevision = 11` behouden).
 - **3.13.8** — Lost een kritieke bug op waarbij het zoekveld verdween op `SearchPage` (overstap naar `GlassAppBar` met begrensde hoogte en expliciete tekststijl) en vernieuwt de inklap-/uitklapanimatie van de bovenbalk volledig naar een vloeiende continue choreografie (540/580 ms, symmetrisch krimpen zonder terugslag, stabiele widgetboom + `RepaintBoundary` + `Visibility`, directe beweging op breed scherm; `promptRevision = 11` behouden).
 - **3.13.9** — Verenigt het in-/uitklappen van de bovenbalk in één vloeiende gelijktijdige beweging (`540/580 ms` met zachte `easeInOutSine`: zoekbalk krimpt terwijl bel en avatar strak rechts aansluiten en samen schuin naar linksboven glijden; exact omgekeerd bij openen) en lost de onzichtbare cursor in een leeg veld op `SearchPage` op door Hero-klonen van `TextField` (statische `flightShuttleBuilder` + uitgestelde focus; `promptRevision = 11` behouden).
+- **3.13.10** — Verwijdert de witte glasrand om de ingelogde avatar zodat deze precies even groot is als de meldingsknop (`42×42` / `38×38` / `36×36`), en versnelt de bovenbalk (`280/300 ms`, beperkt `150/165 ms`) zodat in- en uitklappen eerder klaar zijn dan de onderste bubbel (`360/390 ms`; `promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

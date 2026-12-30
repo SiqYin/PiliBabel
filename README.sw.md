@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.9
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.10
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -185,6 +185,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.7** — Inaboresha upau wa juu wa mwanzo kuwa mwendo wa hatua 3 (utafutaji unakunjwa kuwa duara → kuungana katikati → kupungua pamoja, kinyume chake wakati wa kufungua), inafanya kioo cha ukungu kupitisha mwanga wazi, na kuongeza Kiingereza cha herufi za Shavian cha kupakua (`en-Shaw`, injini safi ya Dart + fonti ya `Noto Sans Shavian` katika `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` imehifadhiwa).
 - **3.13.8** — Inarekebisha hitilafu kubwa ya kisanduku cha utafutaji kupotea kwenye `SearchPage` (`GlassAppBar` yenye urefu uliozuiliwa na mtindo wazi wa maandishi), na inaunda upya mwendo wa upau wa juu wa mwanzo kuwa laini na endelevu (540/580ms, kupungua kwa usawa bila kurudi nyuma, mti thabiti wa wijeti + `RepaintBoundary` + `Visibility`, mwendo wa papo hapo kwenye skrini pana; `promptRevision = 11` imehifadhiwa).
 - **3.13.9** — Inaunganisha kufunga/kufungua kwa upau wa juu kuwa mwendo mmoja laini wa pamoja (`540/580ms` kwa `easeInOutSine`: upau wa utafutaji unakunjwa huku kengele na picha zikibaki kulia kwake na kuteleza pamoja juu-kushoto) na inarekebisha kielekezi kisichoonekana kwenye kisanduku tupu cha `SearchPage` (`flightShuttleBuilder` tuli + fokus iliyocheleweshwa; `promptRevision = 11` imehifadhiwa).
+- **3.13.10** — Inaondoa duara jeupe la kioo kuzunguka picha ya akaunti iliyoingia ili ilingane kabisa na kitufe cha arifa (`42×42` / `38×38` / `36×36`), na inaharakisha upau wa juu (`280/300ms`, imepunguzwa `150/165ms`) ili kufunga na kufungua vikamilike mapema kuliko kiputo cha chini (`360/390ms`; `promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

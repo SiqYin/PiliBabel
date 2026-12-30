@@ -128,16 +128,17 @@ abstract final class FloatingBubbleMotion {
   static const Duration collapseDurationReduced = Duration(milliseconds: 190);
   static const Duration expandDurationReduced = Duration(milliseconds: 210);
 
-  /// 頂欄三段式編舞專用時長（較底欄更充裕，確保收縮→磁吸居中→拋起淡出絲滑無跳幀）。
+  /// 頂欄同步收展專用時長：收合／展開皆快於底欄懸浮氣泡（`360/390ms`、減弱 `190/210ms`），
+  /// 讓上方搜尋欄與兩鈕俐落收攏／就位後底欄再自然落定。
   static const Duration topBarCollapseDurationFull = Duration(
-    milliseconds: 540,
+    milliseconds: 280,
   );
-  static const Duration topBarExpandDurationFull = Duration(milliseconds: 580);
+  static const Duration topBarExpandDurationFull = Duration(milliseconds: 300);
   static const Duration topBarCollapseDurationReduced = Duration(
-    milliseconds: 260,
+    milliseconds: 150,
   );
   static const Duration topBarExpandDurationReduced = Duration(
-    milliseconds: 280,
+    milliseconds: 165,
   );
 
   static FloatingBubbleFrame evaluate(
@@ -222,11 +223,11 @@ abstract final class FloatingBubbleMotion {
   }
 
   /// 與底部懸浮氣泡相呼應的頂部搜尋欄＋通知＋頭像單一連貫同步收展曲線：
-  /// - 收合（`0.0 → 1.0`，總時長不變 `540ms`／減弱 `260ms`）：
+  /// - 收合（`0.0 → 1.0`，總時長 `280ms`／減弱 `150ms`，早於底欄完成）：
   ///   搜尋欄對稱圓滑縮成圓形放大鏡按鈕（`0.00 → 0.85`，`easeInOutSine`），
   ///   **同時**通知鈴鐺與頭像緊貼搜尋欄右側一同向左上斜滑收攏、整體等比縮小並上提淡出；
   ///   提示文字於 `0.00 → 0.30` 柔和淡出。
-  /// - 展開（`1.0 → 0.0`，`580ms`／減弱 `280ms`）：以完全相同的純函數同步反向展開。
+  /// - 展開（`1.0 → 0.0`，`300ms`／減弱 `165ms`，早於底欄完成）：以完全相同的純函數同步反向展開。
   static FloatingTopBarFrame evaluateTopBar(
     double progress, {
     required double fullHeight,

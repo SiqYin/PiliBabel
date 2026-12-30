@@ -1,3 +1,18 @@
+## 3.13.10（2026-12-30）
+
+**讓首頁已登入用戶頭像去除外圈白色毛玻璃圓框並放大至與通知按鈕完全同面積大小，並加快首頁頂欄收合／展開動畫，使其收合與展開皆比下方三按鈕懸浮氣泡更早完成（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **已登入圓形頭像同面積無白框**（`home/view.dart`）：
+  - 為 `userAvatar(...)` 新增可選 `size` 參數，已登入態改以 `SizedBox(width: avatarSize, height: avatarSize)` 與 `NetworkImgLayer(width: avatarSize, height: avatarSize)` 完整填滿直徑。
+  - 新增 `_HomePageState._avatarBubbleSlot(size: ...)`：已登入時直接渲染 `PressableScale` + `userAvatar(..., size: circleSize)`，**移除外圍 `_circleBubbleShell` 白色毛玻璃圓框**，使其圓形面積與左側通知按鈕完全一致（豎屏 `42×42`、平板／桌面 `38×38`、手機橫置 `36×36`）；未登入時仍保留毛玻璃圓鈕以維持圖示按鈕質感。
+  - 統一套用至豎屏 `customAppBar()` 與寬螢幕／橫屏 `_wideUnifiedTopRow()`。
+- **加快首頁頂欄收合／展開速度**（`floating_bubble_motion.dart`）：
+  - 頂欄收合時長由 `540ms` 調快至 **`280ms`**（減弱動效 `260ms → 150ms`），展開時長由 `580ms` 調快至 **`300ms`**（減弱動效 `280ms → 165ms`），確保收合與展開皆早於下方三按鈕懸浮氣泡（`360/390ms`、減弱 `190/210ms`）完成。
+  - 維持 `Curves.easeInOutSine` 圓滑連貫的左上斜滑收展曲線不變。
+- **測試與驗證**（`topbar_morph_and_glass_test.dart`）：
+  - 新增斷言確認頂欄完整與減弱動效檔位的收合／展開時長皆嚴格小於底欄懸浮氣泡。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.9（2026-12-30）
 
 **將首頁頂欄收合／展開統一為單一連貫同步動作（邊收窄搜尋欄、邊與緊貼右側的通知與頭像一同向左上斜滑縮小上提，吃滿 `540/580ms` 完整時間窗口更圓滑自然），並修復由首頁點擊進入 `SearchPage` 後空輸入框首次調起虛擬鍵盤時游標不可見的 Hero 衝突 Bug（保留既有翻譯快取，`promptRevision = 11`）。**

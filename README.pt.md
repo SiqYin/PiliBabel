@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.9
+## Histórico de alterações: 2.6.x → 3.13.10
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -185,6 +185,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.7** — Reformulação da barra superior inicial em 3 etapas (busca em círculo → fusão centralizada → redução conjunta, inverso exato ao expandir), vidro fosco muito mais translúcido (menor opacidade, maior desfoque, bordas luminosas) e adição de inglês em alfabeto shaviano sob demanda (`en-Shaw`, motor Dart puro + fonte `Noto Sans Shavian` dinâmica em `en_shaw_pack.zip`, SHA-256, remoção quando inativo; `promptRevision = 11` preservado).
 - **3.13.8** — Corrige um bug crítico em que o campo de busca sumia na `SearchPage` (migração para `GlassAppBar` com altura limitada e estilo explícito de texto) e reformula completamente a animação da barra superior inicial para um movimento contínuo e sedoso (540/580 ms, contração simétrica sem inversão, árvore de widgets invariante + `RepaintBoundary` + `Visibility` persistente e deslize imediato em telas largas; `promptRevision = 11` preservado).
 - **3.13.9** — Unifica o recolhimento/expansão da barra superior em um único movimento contínuo simultâneo (`540/580 ms` com `easeInOutSine` suave: a busca encolhe enquanto sino e avatar ficam colados à direita e deslizam juntos para cima-esquerda; inverso exato ao abrir) e corrige o cursor invisível vazio na `SearchPage` causado pela clonagem Hero do `TextField` (`flightShuttleBuilder` estático + foco adiado; `promptRevision = 11` preservado).
+- **3.13.10** — Remove a borda branca circular do avatar conectado para igualar exatamente a área do botão de notificações (`42×42` / `38×38` / `36×36`) e acelera a barra superior (`280/300 ms`, reduzido `150/165 ms`) para que recolhimento e expansão terminem antes da bolha inferior (`360/390 ms`; `promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

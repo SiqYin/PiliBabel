@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.9
+## Cronologia delle modifiche: 2.6.x → 3.13.10
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -185,6 +185,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.7** — Rinnova la barra superiore home in 3 fasi (ricerca in cerchio → fusione centrale → riduzione congiunta, inverso esatto in apertura), rende il vetro smerigliato davvero traslucido (opacità ridotta, blur aumentato, bordi luminosi) e aggiunge l'inglese shaviano su richiesta (`en-Shaw`, motore Dart puro + font `Noto Sans Shavian` dinamico in `en_shaw_pack.zip`, SHA-256, rimozione se inattivo; `promptRevision = 11` mantenuto).
 - **3.13.8** — Corregge un bug critico per cui la casella di ricerca spariva in `SearchPage` (passaggio a `GlassAppBar` con altezza limitata e stile testo esplicito) e rinnova completamente l'animazione della barra superiore home per una fluidità continua (540/580 ms, contrazione simmetrica senza inversione, albero widget invariante + `RepaintBoundary` + `Visibility` persistente, scorrimento immediato su schermo largo; `promptRevision = 11` mantenuto).
 - **3.13.9** — Unifica la chiusura/apertura della barra superiore in un unico movimento continuo simultaneo (`540/580 ms` con morbido `easeInOutSine`: la ricerca si contrae mentre campanella e avatar restano aderenti a destra e scorrono insieme verso alto-sinistra; inverso esatto in apertura) e corregge il cursore invisibile a campo vuoto in `SearchPage` dovuto alla clonazione Hero del `TextField` (`flightShuttleBuilder` statico + focus differito; `promptRevision = 11` mantenuto).
+- **3.13.10** — Rimuove il bordo bianco esterno dall'avatar connesso per avere esattamente la stessa area del pulsante notifiche (`42×42` / `38×38` / `36×36`) e velocizza la barra superiore (`280/300 ms`, ridotto `150/165 ms`) così chiusura e apertura terminano prima della bolla inferiore (`360/390 ms`; `promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.9
+## Ändringslogg: 2.6.x → 3.13.10
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -185,6 +185,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.7** — Uppgraderar övre fältet med en 3-stegs rörelse (sökfält till cirkel → centrerad sammanslagning → gemensam krympning, exakt omvänt vid öppning), gör frostat glas tydligt genomskinligt (lägre opacitet, starkare oskärpa, ljusa kanter) och lägger till engelska med shawskrift på begäran (`en-Shaw`, ren Dart-motor + dynamiskt `Noto Sans Shavian` i `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` bevarad).
 - **3.13.8** — Åtgärdar ett kritiskt fel där sökfältet försvann på `SearchPage` (byte till höjdbegränsad `GlassAppBar` med explicit textstil) och gör om startsidans toppfältsanimering till en helt mjuk, kontinuerlig koreografi (540/580 ms, symmetrisk krympning utan vändning, oföränderligt widgetträd + `RepaintBoundary` + persistent `Visibility`, omedelbar rörelse på bred skärm; `promptRevision = 11` bevarad).
 - **3.13.9** — Förenar toppfältets hop-/utfällning till en enda mjuk samtidig rörelse (`540/580 ms` med rund `easeInOutSine`: sökfältet krymper medan klocka och avatar ligger tätt intill höger och glider snett uppåt-vänster tillsammans) och fixar den osynliga markören i tomt fält på `SearchPage` orsakad av Hero-kloning av `TextField` (statisk `flightShuttleBuilder` + fördröjt fokus; `promptRevision = 11` bevarad).
+- **3.13.10** — Tar bort den vita glasringen runt inloggad avatar så att den har exakt samma yta som aviseringsknappen (`42×42` / `38×38` / `36×36`), och snabbar upp toppfältet (`280/300 ms`, reducerat `150/165 ms`) så att både hop- och utfällning avslutas före den nedre bubblan (`360/390 ms`; `promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

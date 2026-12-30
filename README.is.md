@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.9
+## Breytingaskrá: 2.6.x → 3.13.10
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -185,6 +185,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.7** — Uppfærir efstu stikuna í 3 þrepa hreyfingu (leit í hring → miðjuð sameining → sameiginleg minnkun, öfugt við opnun), gerir matta glerið mun gagnsærra (minni ógegnsæi, sterkari þoka, bjartar brúnir) og bætir við ensku í Shavian-letri eftir þörfum (`en-Shaw`, hrein Dart-vél + `Noto Sans Shavian` í `en_shaw_pack.zip`, SHA-256; `promptRevision = 11` varðveitt).
 - **3.13.8** — Lagfærir alvarlega villu þar sem leitarglugginn hvarf á `SearchPage` (skipt í hæðartakmarkað `GlassAppBar` með skýrum textastíl) og endurhannar hreyfingu efstu stikunnar í mjúka samfellda kóreógrafíu (540/580 ms, samhverf minnkun án viðsnúnings, stöðugt widget-tré + `RepaintBoundary` + `Visibility`, bein hreyfing á breiðskjá; `promptRevision = 11` varðveitt).
 - **3.13.9** — Sameinar lokun/opnun efstu stikunnar í eina samfellda samhæfða hreyfingu (`540/580 ms` með mjúkri `easeInOutSine`: leit minnkar á meðan bjalla og prófílmynd fylgja þétt hægra megin og renna saman upp til vinstri) og lagar ósýnilegan bendil í tómum reit á `SearchPage` (`flightShuttleBuilder` + seinkaður fókus; `promptRevision = 11` varðveitt).
+- **3.13.10** — Fjarlægir hvíta glerhringinn utan um innskráða prófílmynd svo hún sé nákvæmlega jafnstór tilkynningahnappnum (`42×42` / `38×38` / `36×36`), og flýtir efstu stikunni (`280/300 ms`, minnkað `150/165 ms`) svo lokun og opnun ljúki á undan neðri kúlunni (`360/390 ms`; `promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 
