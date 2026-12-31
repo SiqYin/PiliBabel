@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.13
+## Endringslogg: 2.6.x → 3.13.14
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -189,6 +189,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.13.11** — Legger til den asymmetriske paraboliske tyngdekraftkurven i topplinjen på alle plattformer og retninger (`280/300 ms`), oppgraderer frostet glass til ultragjennomsiktig krystallglass gen 3 (`0.10–0.22`) og bekrefter like diametre for avatar og varsel (`42/38/36`; `promptRevision = 11` bevart).
 - **3.13.12** — Global gjennomgang av frostet glass: gjenoppretter alle opprinnelig gjennomsiktige overlegg (`AppBarAni`-linjer, `GalleryViewer`-indikator, `AudioPage`-kontroller/bakgrunn, `DynamicsPage`/`MinePage`-topplinjer, dialog-uskarphet) til gjennomsiktige og beholder bare glass på ugjennomsiktige flater. Gjenoppretter også opprinnelig liggende atferd på Android-telefoner (automatisk fullskjerm i video/live; `promptRevision = 11` bevart).
 - **3.13.13** — Retter 5 orienteringslåser som hindret liggende modus på Hjem, Dynamikk og Meg på Android-telefoner, samtidig som automatisk fullskjerm i video/live beholdes. Gjenoppretter krystallglass i de ugjennomsiktige topplinjene på `DynamicsPage`/`MinePage` og setter `.github/release-notes.md` tilbake til engelsk (`promptRevision = 11` bevart).
+- **3.13.14** — Skyver toppfanelinjen jevnt til midten i liggende/bred visning når de 3 knappene oppe til venstre skjules (`layoutWideTopBar`). Retter også to alvorlige AudioPage-feil: fryst fremdrift/pause ved linjebytte og permanent forsvunnet totalvarighet (`promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

@@ -1,3 +1,29 @@
+## 3.13.14（2026-12-31）
+
+**全平台橫屏／寬螢幕首頁（Android 手機橫版／平板橫版／Windows／Linux）頂欄分頁條隨左上三顆圓形按鈕收合同步平滑向左居中、展開平滑向右回位，並修復聽視頻兩項嚴重 Bug：換線備用線路後進度條停滯與暫停／播放失效，以及右下角總時長穩定永久消失（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **全平台寬螢幕／橫屏首頁頂欄分頁條同步居中動效**（`floating_bubble_motion.dart`、`home/view.dart`）：
+  - 新增純幾何定位函式 `FloatingBubbleMotion.layoutWideTopBar(...)` 與 `FloatingWideTopBarLayout`。
+  - 將 `_wideUnifiedTopRow()` 重構為 `LayoutBuilder` + `Stack` + 單一 `FloatingBubbleHideAnimator` 驅動（並於外層以 `RepaintBoundary` 快取按鈕組、分頁條與關閉按鈕）：
+    - 左側圓鈕收合時，頂部分頁條（直播／推薦／熱門／分類等）同步平滑向左滑移至畫面正中（無邊框桌面視窗自動保留右側關閉按鈕對稱間距；未登入 2 鈕狀態同樣精準居中）；
+    - 左側圓鈕展開時，同步平滑向右滑回原位避讓左側按鈕。
+  - 統一套用至 Android 手機橫版、Android 平板橫版、Windows 與 Linux（支援有邊框／無邊框視窗與 RTL）。
+- **修復聽視頻（`AudioPage`）換線備線後進度條不動、時間停滯與暫停／播放失效**（`audio/controller.dart`、`video/controller.dart`）：
+  - **換線與重取重建 `Player`**：於備用線路切換與重取地址時呼叫 `_recreatePlayer()`，先經 FFI 同步靜音／暫停並切斷訂閱再非同步銷毀舊實例，徹底捨棄可能卡死於 `media_kit` `lock.synchronized` 或 `lavf` 重連迴圈的底層播放器。
+  - **並發與世代保護**：新增 `_initPlayerFuture` 防重複建播放器與 `_openGen` 防過期 `open` 覆寫新線路；移除已廢棄的 `_hasInit` 欄位。
+  - **修正合成 `playing=true` 誤消看門狗**：移除 `stream.playing.listen` 內的 `_markStarted()`，改於真實 `position > 0`、`duration > 0` 或 `buffer > 0` 到達時才標記起播並清提示；並為所有流監聽補齊 `player == boundPlayer` 守衛。
+  - **`open` 超時與 `playOrPause` FFI 兜底**：`player.open(...)` 加入 `6s` 超時自動換線；`playOrPause()` 加入 `2s` 超時後直接透過 `setProperty('pause', ...)` 切換並同步按鈕動畫。
+  - **交接無條件暫停影片**：`VideoDetailController.abandonForAudioPage()` 在影片就緒態無條件執行 `suppressAutoplayOnce = true` 與 `pause()`，避免背景影片音軌滲漏干擾聽視頻。
+- **修復聽視頻右下角總時長穩定永久消失**（`audio/view.dart`、`audio/controller.dart`）：
+  - 新增響應式 `RxBool playerReady`，修復 `_buildDuration` 在 `Obx` 內讀取非響應式 `_controller.player != null` 且 `playDash.duration` 與 `stream.duration` 同值去重導致總時長永遠不顯示的競態問題；現在只要 `duration > 0 || playerReady.value` 即立即並穩定顯示總時長。
+  - `_AudioPageState` 進入時若發現同 `tag` 尚有舊 `AudioController` 註冊，先行強制清理重建，避免退出再重入時沿用損壞狀態。
+  - `_onPlay()` 開頭清空 `_apiDurationSeconds = 0`，避免上一集時長殘留。
+- **測試與驗證**（`topbar_morph_and_glass_test.dart`、`audio_progress_sync_test.dart`）：
+  - 新增 `layoutWideTopBar` 4 種形態（手機橫版／平板橫版／無邊框桌面／未登入）100 步單調向左居中測試。
+  - 新增 `duration readout` 先於 `playerReady` 顯示與同值不消失測試、合成 `playing=true` 不誤消看門狗與 `playOrPause` 超時 FFI 兜底測試；為 `_FakePlayer` 補齊 `pause()` 樁方法。
+  - `dart analyze`（7 檔）**`No issues found!`**；全量跑出 **622/623**（僅 `_FakePlayer` 缺 `pause()` 樁），補齊後 `audio_progress_sync_test.dart` **5/5 通過**（合計 **623/623**）。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.13（2026-12-31）
 
 **修復 Android 手機端瀏覽頁（首頁／動態／我的）在 `v3.13.12` 無法橫置的 5 處方向鎖定連鎖問題（完整保留影片詳情與直播間原版橫置自動全屏）、補回過度回滾的動態頁與我的頁實色頂欄水晶毛玻璃（原本透明覆層嚴格維持純透明），並將 `.github/release-notes.md` 恢復為英文撰寫（保留既有翻譯快取，`promptRevision = 11`）。**

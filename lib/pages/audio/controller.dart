@@ -84,9 +84,11 @@ class AudioController extends GetxController
 
   final audioItem = Rxn<DetailItem>();
 
-  bool _hasInit = false;
+  Future<void>? _initPlayerFuture;
+  int _openGen = 0;
   @override
   Player? player;
+  final RxBool playerReady = false.obs;
   late int cacheAudioQa;
 
   /// 起播加载提示（null = 不显示）。
@@ -108,6 +110,9 @@ class AudioController extends GetxController
 
   /// 起播看门狗：超过这个时长还没有任何媒体信息就认为这条线路拉不动。
   static const Duration _startTimeout = Duration(seconds: 10);
+
+  /// `player.open(...)` 超时：避免底层 `lock.synchronized` 卡死时拖垮整条换线链路。
+  static const Duration _openTimeout = Duration(seconds: 6);
 
   /// 重新取流的最大次数。
   static const int _maxRefetch = 2;
@@ -478,6 +483,7 @@ class AudioController extends GetxController
   /// 完全吞掉：界面 player 已建但 duration 永远是 0，显示 00:00，用户看不到
   /// 任何错误。现在逐个分支都明确反馈。
   bool _onPlay(PlayURLResp data) {
+    _apiDurationSeconds = 0;
     final PlayInfo? playInfo = data.playerInfo.values.firstOrNull;
     if (playInfo == null) {
       loadHint.value = null;
@@ -521,6 +527,7 @@ class AudioController extends GetxController
       _openWithCandidates(
         _orderedCandidates(audio.playUrls),
         volume: volume,
+        recreatePlayer: _refetchRetries > 0,
       );
       return true;
     } else if (playInfo.hasPlayUrl()) {
@@ -539,6 +546,7 @@ class AudioController extends GetxController
       _openWithCandidates(
         _orderedCandidates(durl.playUrls),
         volume: volume,
+        recreatePlayer: _refetchRetries > 0,
       );
       return true;
     }
@@ -564,17 +572,22 @@ class AudioController extends GetxController
   Future<void> _openWithCandidates(
     List<String> candidates, {
     http_model.Volume? volume,
+    bool recreatePlayer = false,
   }) async {
     if (candidates.isEmpty) {
       return;
     }
     _candidates = List<String>.of(candidates);
     _refetchRetries = 0;
-    await _openCandidate(0, volume: volume);
+    await _openCandidate(0, volume: volume, recreatePlayer: recreatePlayer);
   }
 
   /// 打开候选列表里的第 [index] 条并挂起起播看门狗。
-  Future<void> _openCandidate(int index, {http_model.Volume? volume}) async {
+  Future<void> _openCandidate(
+    int index, {
+    http_model.Volume? volume,
+    bool recreatePlayer = false,
+  }) async {
     if (index < 0 || index >= _candidates.length) return;
     _candidateIndex = index;
     _trackVolume = volume ?? _trackVolume;
@@ -587,6 +600,7 @@ class AudioController extends GetxController
         _candidates[index],
         tokenOrigin: _tokenOrigin,
         volume: volume,
+        recreatePlayer: recreatePlayer,
       );
     } catch (e) {
       // open 本身失败（播放器被占/内核异常）：不在这里重入换线逻辑，
@@ -636,7 +650,11 @@ class AudioController extends GetxController
     try {
       if (_candidateIndex + 1 < _candidates.length) {
         SmartDialog.showToast(uiTx('音频加载失败，正在切换备用线路'));
-        await _openCandidate(_candidateIndex + 1, volume: _trackVolume);
+        await _openCandidate(
+          _candidateIndex + 1,
+          volume: _trackVolume,
+          recreatePlayer: true,
+        );
         return;
       }
       if (_refetchRetries < _maxRefetch) {
@@ -717,16 +735,32 @@ class AudioController extends GetxController
     _TokenOrigin tokenOrigin = _TokenOrigin.app,
     http_model.Volume? volume,
     bool isTruncationRetry = false,
+    bool recreatePlayer = false,
   }) async {
+    final gen = ++_openGen;
     _lastAudioUrl = url;
     // file:// 直链 = 播的是缓存音频里的本地文件；此时不再提供缓存入口
     isFileSource.value = url.startsWith('file:');
-    if (!isTruncationRetry) _truncationRetries = 0;
-    await _initPlayerIfNeeded();
+    isDragging = false;
+    if (!isTruncationRetry) {
+      _truncationRetries = 0;
+      if (_start == null) {
+        position.value = 0;
+      }
+    }
+    if (recreatePlayer && player != null) {
+      await _recreatePlayer();
+    } else {
+      await _initPlayerIfNeeded();
+    }
+    if (gen != _openGen || isClosed) return;
     // 音频也走多连接分片（E2）：先确保本机代理就绪，再拼地址；起不来就直连。
     if (!isFileSource.value && Pref.mediaProxyConns > 1) {
       await MediaProxy.ensureStarted();
     }
+    if (gen != _openGen || isClosed) return;
+    final p = player;
+    if (p == null) return;
     // 音频 extras：在音量归一化之外补上媒体流参数（E2）。
     // lavf 重连：音频一播几十分钟，断流要能自己接上；此前完全没配，
     // 断一次就得重开。走本机代理时这些参数同样作用于代理请求。
@@ -739,17 +773,28 @@ class AudioController extends GetxController
     audioFilterExtras(volume, map: extras);
     _tokenOrigin = tokenOrigin;
     final isApp = tokenOrigin == _TokenOrigin.app;
-    player
-      ?..setMediaHeader(
-        // APP 令牌用官方 APP 的 UA；Web 令牌用 Safari UA——upos 的海外主机
-        // （upos-*-mirror*ov）只认 Safari/macOS，其他 UA 一律 403。
-        userAgent: isApp ? Constants.userAgent : BrowserUa.pc,
-        // mpv 无法清除 referer 选项，所以 APP 令牌这里传空字符串而不是 null：
-        // 空值等于「不发 Referer」，正是 APP 同源直链要求的指纹。
-        referer: isApp ? '' : HttpString.baseUrl,
-      )
-      ..open(Media(_mediaUrl(url), start: _start, extras: extras));
+    final startPos = _start;
     _start = null;
+    p.setMediaHeader(
+      // APP 令牌用官方 APP 的 UA；Web 令牌用 Safari UA——upos 的海外主机
+      // （upos-*-mirror*ov）只认 Safari/macOS，其他 UA 一律 403。
+      userAgent: isApp ? Constants.userAgent : BrowserUa.pc,
+      // mpv 无法清除 referer 选项，所以 APP 令牌这里传空字符串而不是 null：
+      // 空值等于「不发 Referer」，正是 APP 同源直链要求的指纹。
+      referer: isApp ? '' : HttpString.baseUrl,
+    );
+    try {
+      await p
+          .open(Media(_mediaUrl(url), start: startPos, extras: extras))
+          .timeout(_openTimeout);
+    } catch (e) {
+      if (gen != _openGen || isClosed) return;
+      _playerStarted = false;
+      if (kDebugMode) {
+        debugPrint('AudioController: player.open failed/timed out: $e');
+      }
+      unawaited(_fallbackToNextLine());
+    }
   }
 
   /// 音频源与视频共用同一套传输优化（E2）：多连接分片。
@@ -759,15 +804,49 @@ class AudioController extends GetxController
   /// 只连一条、异常或非 http 源时原样返回，所以这里可以直接用。
   String _mediaUrl(String url) => MediaProxy.wrap(url);
 
-  Future<void> _initPlayerIfNeeded() async {
-    if (_hasInit) return;
-    _hasInit = true;
-    assert(player == null, _subscriptions = null);
+  Future<void> _recreatePlayer() async {
+    final oldPlayer = player;
+    _subscriptions?.forEach((e) => e.cancel());
+    _subscriptions?.clear();
+    _subscriptions = null;
+    player = null;
+    playerReady.value = false;
+    _initPlayerFuture = null;
+    if (oldPlayer != null) {
+      try {
+        oldPlayer
+          ..setProperty('mute', 'yes')
+          ..setProperty('pause', 'yes');
+      } catch (_) {}
+      unawaited(oldPlayer.dispose().catchError((_) {}));
+    }
+    await _initPlayerIfNeeded();
+  }
+
+  Future<void> _initPlayerIfNeeded() {
+    if (player != null) {
+      playerReady.value = true;
+      return Future.value();
+    }
+    final inFlight = _initPlayerFuture;
+    if (inFlight != null) return inFlight;
+
+    final future = _createPlayer();
+    _initPlayerFuture = future;
+    return future.whenComplete(() {
+      if (_initPlayerFuture == future) {
+        _initPlayerFuture = null;
+      }
+    });
+  }
+
+  Future<void> _createPlayer() async {
     final initialVolume = PlatformUtils.isDesktop
         ? desktopVolume.value
         : (Pref.enableAppVolume ? 1.0 : Pref.playerVolume / 100);
+    final Player created;
     try {
-      player = await Player.create(
+      created = await Player.create(
         configuration: PlayerConfiguration(
           options: {
             if (Platform.isAndroid) 'ao': Pref.audioOutput,
@@ -780,23 +859,27 @@ class AudioController extends GetxController
         ),
       );
       if (initialVolume > 1.0) {
-        await setVolumeCapped(player, initialVolume);
+        await setVolumeCapped(created, initialVolume);
       }
     } catch (e, s) {
-      // 建播放器失败（内核初始化不了、音频输出被占）必须允许下次重试：
-      // _hasInit 若继续保持 true，本页之后每一次 open 都会静默空转，
-      // 表现就是「听视频永远加载不出来」且没有任何报错。
-      _hasInit = false;
+      // 建播放器失败（内核初始化不了、音频输出被占）必须允许下次重试。
+      playerReady.value = false;
       if (kDebugMode) {
         debugPrint('AudioController: create player failed: $e\n$s');
       }
       return;
     }
     if (isClosed) {
-      player!.dispose();
-      player = null;
+      try {
+        created
+          ..setProperty('mute', 'yes')
+          ..setProperty('pause', 'yes');
+      } catch (_) {}
+      unawaited(created.dispose().catchError((_) {}));
       return;
     }
+    player = created;
+    playerReady.value = true;
     _bindPlayerStreams();
   }
 
@@ -805,8 +888,8 @@ class AudioController extends GetxController
     required Player testPlayer,
     VideoDetailController? videoDetailController,
   }) {
-    _hasInit = true;
     player = testPlayer;
+    playerReady.value = true;
     _videoDetailController = videoDetailController;
     heroTag = videoDetailController?.heroTag ?? '';
     animController = AnimationController(
@@ -816,10 +899,23 @@ class AudioController extends GetxController
     _bindPlayerStreams();
   }
 
+  @visibleForTesting
+  void armWatchdogForTesting() {
+    _playerStarted = false;
+    loadHint.value = '正在加载音频';
+    _armStartWatchdog();
+  }
+
+  @visibleForTesting
+  bool get hasStartedForTesting => _playerStarted;
+
   void _bindPlayerStreams() {
-    final stream = player!.stream;
+    final boundPlayer = player!;
+    final stream = boundPlayer.stream;
     _subscriptions = [
       stream.position.listen((position) {
+        if (player != boundPlayer || isClosed) return;
+        if (position > Duration.zero) _markStarted();
         if (isDragging) return;
         final seconds = position.inSeconds;
         if (seconds != this.position.value) {
@@ -829,6 +925,7 @@ class AudioController extends GetxController
         }
       }),
       stream.duration.listen((duration) {
+        if (player != boundPlayer || isClosed) return;
         final secs = duration.inSeconds;
         // 拿到时长说明这条线路真的拉通了，起播看门狗可以收工。
         if (secs > 0) _markStarted();
@@ -839,10 +936,17 @@ class AudioController extends GetxController
             ? _apiDurationSeconds
             : secs;
       }),
+      stream.buffer.listen((buffer) {
+        if (player != boundPlayer || isClosed) return;
+        if (buffer > Duration.zero) _markStarted();
+      }),
       stream.playing.listen((playing) {
+        if (player != boundPlayer || isClosed) return;
         final PlayerStatus playerStatus;
         if (playing) {
-          _markStarted();
+          // 不在 playing=true 时提前调用 _markStarted()：media_kit 在 open()
+          // 期间尚未收到任何媒体数据时就会先发一次合成 playing=true，提前消掉
+          // 看门狗会让坏线路既不切备线又一直停在加载态。
           animController.forward();
           playerStatus = PlayerStatus.playing;
         } else {
@@ -855,6 +959,7 @@ class AudioController extends GetxController
       // 已经在播之后的零星错误不在这里处理，交给下面的 completed/提前 EOF 逻辑；
       // 刚 open 完的几百毫秒内也不受理——那是上一条流被拆掉时的尾部报错。
       stream.error.listen((error) {
+        if (player != boundPlayer || isClosed) return;
         if (kDebugMode) {
           debugPrint('AudioController: stream error: $error');
         }
@@ -870,6 +975,7 @@ class AudioController extends GetxController
         _fallbackToNextLine();
       }),
       stream.completed.listen((completed) async {
+        if (player != boundPlayer || isClosed) return;
         // completed:false 是 seek 之后库主动发出的"离开完成态"事件，不能当作
         // "本集播完"去上报状态，否则每次循环/拖动都会把媒体会话刷成已完成。
         if (!completed) {
@@ -884,7 +990,7 @@ class AudioController extends GetxController
         // 不是真的播完（用户看到的就是「播到某一刻自动暂停、再点播放跳回 00:00 不动」）。
         // 重取一次地址并从断点前一点续播；同一条流反复截断时最多重试 2 次。
         final apiSeconds = _apiDurationSeconds;
-        final seenSeconds = player!.state.duration.inSeconds;
+        final seenSeconds = boundPlayer.state.duration.inSeconds;
         if (apiSeconds > 0 &&
             seenSeconds > 0 &&
             seenSeconds < apiSeconds * 0.98 &&
@@ -893,15 +999,19 @@ class AudioController extends GetxController
           _truncationRetries++;
           final resume = position.value > 2 ? position.value - 2 : 0;
           SmartDialog.showToast(uiTx('音频流提前结束，正在重新加载'));
-          await _onOpenMedia(_lastAudioUrl!, isTruncationRetry: true);
+          await _onOpenMedia(
+            _lastAudioUrl!,
+            isTruncationRetry: true,
+            recreatePlayer: true,
+          );
           if (resume > 0) {
             await Future.delayed(const Duration(milliseconds: 300));
             onSeek(Duration(seconds: resume));
           }
           return;
         }
-        final dur = player?.state.duration;
-        if (dur != null && dur > Duration.zero) {
+        final dur = boundPlayer.state.duration;
+        if (dur > Duration.zero) {
           _videoDetailController?.syncPositionFromAudio(dur);
         }
         videoPlayerServiceHandler?.onStatusChange(
@@ -1149,8 +1259,23 @@ class AudioController extends GetxController
     );
   }
 
-  Future<void>? playOrPause() {
-    return player?.playOrPause();
+  Future<void>? playOrPause() async {
+    final p = player;
+    if (p == null) return;
+    final wasPlaying = p.state.playing;
+    try {
+      await p.playOrPause().timeout(const Duration(seconds: 2));
+    } on TimeoutException {
+      // 兜底：若底层 lock.synchronized 被坏线路阻塞，直接经 FFI 切换 pause 属性并同步按钮状态
+      try {
+        p.setProperty('pause', wasPlaying ? 'yes' : 'no');
+        if (wasPlaying) {
+          animController.reverse();
+        } else {
+          animController.forward();
+        }
+      } catch (_) {}
+    } catch (_) {}
   }
 
   bool playPrev() {
@@ -1424,6 +1549,7 @@ class AudioController extends GetxController
 
   @override
   void onClose() {
+    _openGen++;
     _startWatchdog?.cancel();
     _startWatchdog = null;
     shutdownTimerService
@@ -1439,9 +1565,18 @@ class AudioController extends GetxController
     _subscriptions?.forEach((e) => e.cancel());
     _subscriptions?.clear();
     _subscriptions = null;
-    player?.dispose();
+    final oldPlayer = player;
     player = null;
-    _hasInit = false;
+    playerReady.value = false;
+    _initPlayerFuture = null;
+    if (oldPlayer != null) {
+      try {
+        oldPlayer
+          ..setProperty('mute', 'yes')
+          ..setProperty('pause', 'yes');
+      } catch (_) {}
+      unawaited(oldPlayer.dispose().catchError((_) {}));
+    }
     animController.dispose();
     super.onClose();
   }

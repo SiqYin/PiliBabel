@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.13
+## Änderungsverlauf: 2.6.x → 3.13.14
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -189,6 +189,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.11** — Überträgt die asymmetrische parabolische Schwerkraftkurve auf die Startseiten-Kopfleiste auf allen Plattformen und Ausrichtungen (`280/300 ms`), rüstet Milchglas auf ultratransparentes Kristallglas der 3. Generation auf (`0.10–0.22`) und bestätigt identische Durchmesser von Avatar und Benachrichtigung (`42/38/36`; `promptRevision = 11` erhalten).
 - **3.13.12** — Globale Milchglas-Prüfung: Stellt alle ursprünglich transparenten Overlays (`AppBarAni`-Playerleisten, `GalleryViewer`-Anzeige, `AudioPage`-Steuerung/Hintergrund, `DynamicsPage`/`MinePage`-Kopfzeilen, Dialog-Hintergrundunschärfe) wieder transparent dar und behält Kristallglas nur auf undurchsichtigen Flächen. Stellt zudem das native Android-Smartphone-Querformat (automatischer Vollbildmodus bei Video/Live statt Tablet-Splitscreen) wieder her (`promptRevision = 11` erhalten).
 - **3.13.13** — Behebt 5 Ursachen für die gesperrte Querformat-Drehung auf Android-Smartphones (Startseite, Dynamiken, Profil) bei unverändertem automatischem Vollbild in Video/Live. Stellt Kristallglas in den opaken Kopfzeilen von `DynamicsPage`/`MinePage` wieder her (transparente Overlays bleiben transparent) und schreibt `.github/release-notes.md` wieder auf Englisch (`promptRevision = 11` erhalten).
+- **3.13.14** — Zentriert die Startseiten-Tableiste im Quer-/Breitbildmodus (Android, Tablet, Windows, Linux) fließend beim Einklappen der 3 oberen linken Rundtasten (`layoutWideTopBar`). Behebt zudem zwei schwere AudioPage-Fehler: eingefrorener Fortschrittsbalken/Play-Pause nach Leitungswechsel und dauerhaft verschwindende Gesamtdauer (`promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

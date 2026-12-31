@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.13
+## Histórico de alterações: 2.6.x → 3.13.14
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -189,6 +189,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.11** — Adiciona a curva parabólica de gravidade assimétrica à barra superior em todas as plataformas e orientações (`280/300 ms`), evolui o vidro fosco para cristal ultratransparente de 3.ª geração (`0.10–0.22`) e confirma diâmetros idênticos entre avatar e notificação (`42/38/36`; `promptRevision = 11` preservado).
 - **3.13.12** — Auditoria global de vidro fosco: reverte para transparentes todas as sobreposições originalmente transparentes (barras `AppBarAni`, indicador `GalleryViewer`, controles/fundo `AudioPage`, faixas de `DynamicsPage`/`MinePage`, desfoque do fundo em diálogos) e mantém o cristal apenas em superfícies opacas. Restaura também o modo paisagem nativo em telefones Android (tela cheia automática em vídeo/ao vivo em vez de tela dividida de tablet; `promptRevision = 11` preservado).
 - **3.13.13** — Corrige 5 bloqueios de orientação que impediam girar Início, Dinâmicas e Eu em celulares Android, mantendo tela cheia automática em vídeo/ao vivo. Restaura o vidro cristal nos cabeçalhos opacos de `DynamicsPage`/`MinePage` (camadas transparentes seguem transparentes) e restaura `.github/release-notes.md` em inglês (`promptRevision = 11` preservado).
+- **3.13.14** — Desliza suavemente a barra de abas superior de Início para o centro em paisagem/tela larga (Android, tablet, Windows, Linux) quando os 3 botões superiores esquerdos recolhem (`layoutWideTopBar`). Corrige também dois bugs graves na AudioPage: progresso/pausa travados no failover e desaparecimento permanente da duração total (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

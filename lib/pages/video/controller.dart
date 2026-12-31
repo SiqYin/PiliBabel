@@ -4589,9 +4589,9 @@ class VideoDetailController extends GetxController
     final ready =
         videoPlayer != null && videoPlayer.state.duration > Duration.zero;
     if (ready && videoUrl != null) {
-      if (p.playerStatus.isPlaying) {
-        p.pause();
-      }
+      p
+        ..suppressAutoplayOnce = true
+        ..pause();
       return;
     }
     _autoPlayBeforeAudio = _autoPlay.value;
@@ -4621,11 +4621,11 @@ class VideoDetailController extends GetxController
 
   /// 从听视频页返回时调用。返回 true 表示「刚才那条加载被作废了，必须重新取流」。
   bool resumeFromAudioPage() {
+    plPlayerController.suppressAutoplayOnce = false;
     if (!_abandonedForAudio) {
       return false;
     }
     _abandonedForAudio = false;
-    plPlayerController.suppressAutoplayOnce = false;
     _autoPlay.value = _autoPlayBeforeAudio;
     return true;
   }

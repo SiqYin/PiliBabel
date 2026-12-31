@@ -312,6 +312,100 @@ void main() {
         lessThan(FloatingBubbleMotion.expandDurationReduced),
       );
     });
+
+    test('wide top bar tab slot smoothly slides left into exact center on collapse', () {
+      final cases = <({
+        String name,
+        double width,
+        double circle,
+        bool hasMsg,
+        bool hasClose,
+      })>[
+        (
+          name: 'phone-landscape',
+          width: 844,
+          circle: 36,
+          hasMsg: true,
+          hasClose: false,
+        ),
+        (
+          name: 'tablet-landscape',
+          width: 1280,
+          circle: 38,
+          hasMsg: true,
+          hasClose: false,
+        ),
+        (
+          name: 'desktop-frameless',
+          width: 1280,
+          circle: 38,
+          hasMsg: true,
+          hasClose: true,
+        ),
+        (
+          name: 'logged-out',
+          width: 1024,
+          circle: 38,
+          hasMsg: false,
+          hasClose: false,
+        ),
+      ];
+
+      for (final c in cases) {
+        final expanded = FloatingBubbleMotion.layoutWideTopBar(
+          availableWidth: c.width,
+          circleSize: c.circle,
+          hasMsgButton: c.hasMsg,
+          hasCloseButton: c.hasClose,
+          collapseT: 0.0,
+        );
+        final collapsed = FloatingBubbleMotion.layoutWideTopBar(
+          availableWidth: c.width,
+          circleSize: c.circle,
+          hasMsgButton: c.hasMsg,
+          hasCloseButton: c.hasClose,
+          collapseT: 1.0,
+        );
+        expect(
+          expanded.tabCenterX,
+          greaterThan(c.width / 2.0),
+          reason: '${c.name} expanded tab bar should clear left buttons',
+        );
+        expect(
+          collapsed.tabCenterX,
+          closeTo(c.width / 2.0, 0.01),
+          reason: '${c.name} collapsed tab bar should be exactly centered',
+        );
+        if (c.hasClose) {
+          expect(
+            collapsed.tabEndInset,
+            closeTo(c.circle + 12.0, 0.01),
+            reason: '${c.name} must preserve close button clearance',
+          );
+          expect(collapsed.tabStartInset, closeTo(collapsed.tabEndInset, 0.01));
+        } else {
+          expect(collapsed.tabStartInset, 0.0);
+          expect(collapsed.tabEndInset, 0.0);
+        }
+
+        double prevStart = expanded.tabStartInset;
+        for (var i = 1; i <= 100; i++) {
+          final l = FloatingBubbleMotion.layoutWideTopBar(
+            availableWidth: c.width,
+            circleSize: c.circle,
+            hasMsgButton: c.hasMsg,
+            hasCloseButton: c.hasClose,
+            collapseT: i / 100.0,
+          );
+          expect(
+            l.tabStartInset,
+            lessThanOrEqualTo(prevStart + 0.0001),
+            reason: '${c.name} startInset reversed at i=$i',
+          );
+          prevStart = l.tabStartInset;
+        }
+      }
+    });
   });
 
   group('SearchPage GlassAppBar & empty cursor regression', () {

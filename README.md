@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.13
+## Changelog: 2.6.x → 3.13.14
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -193,6 +193,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.11** — Adds the bottom bubble's asymmetric parabolic gravity curve to the home top bar across all platforms and orientations (Windows, Linux, Android tablet, phone portrait & landscape; `280/300ms`), upgrades frosted glass to 3rd-gen ultra-transparent crystal glass (`0.10–0.22` alpha, luminous cut-glass rims, lighter nav/toast/tab/HUD tints), and confirms identical rendered diameters for the logged-in avatar and notification button (`42/38/36`; `promptRevision = 11` preserved).
 - **3.13.12** — Completes a global frosted-glass boundary audit reverting all originally transparent overlays (video player top/bottom `AppBarAni` HUD bars, `GalleryViewer` indicator, `AudioPage` controls & backdrop, `DynamicsPage` top bar slab, `MinePage` header slab, and `showExpressiveDialog` barrier blur) back to transparent so content is never obstructed, while keeping crystal glass strictly on originally solid surfaces. Also restores native Android phone landscape behavior (auto-fullscreen on rotation instead of tablet split-screen on `VideoDetailPageV` and `LiveRoomPage`) via a one-time `Pref.horizontalScreen` rollback, keeping scoped phone landscape rotation only for previously portrait-only browse pages (`promptRevision = 11` preserved).
 - **3.13.13** — Fixes Android phone browse-page landscape rotation (Home, Dynamics, Mine) across 5 interlocking orientation-lock leaks (`defaultBrowseOrientationMode` no longer gated by `DeviceUtils.isTablet`, `PlPlayerController._onOrientationChanged` ignores sensors outside player pages/fullscreen, `resetScreenRotation()` restores browse rotation when no player is active, immediate `didPop`/`didPushNext`/`didPopNext` scope lifecycle on `VideoDetailPageV` & `LiveRoomPage`, and `MainApp` `force: true` sync) while keeping native phone auto-fullscreen playback. Restores crystal glass on the solid `DynamicsPage` & `MinePage` top headers (keeping originally transparent overlays pure transparent), and restores English `.github/release-notes.md` (`promptRevision = 11` preserved).
+- **3.13.14** — Smoothly slides the wide/landscape Home top tab bar (Android phone landscape, tablet landscape, Windows, Linux) left into exact horizontal center when the top-left 3 circular action buttons collapse, and back right when they re-expand (`FloatingBubbleMotion.layoutWideTopBar`). Also fixes two severe Audio ('Listen to Video') bugs: failover frozen progress/unresponsive Play/Pause (recreates `Player` on backup/refetch, adds open timeout & FFI `pause` fallback, stops ignoring stalled lines on synthetic `playing=true`, unconditionally pauses video on handoff) and permanently disappearing bottom-right total duration (reactive `playerReady` readout + fresh `AudioController` on re-entry; `promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

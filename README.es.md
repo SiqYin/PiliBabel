@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.13
+## Historial de cambios: 2.6.x → 3.13.14
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -189,6 +189,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.11** — Añade la curva parabólica de gravedad asimétrica a la barra superior en todas las plataformas y orientaciones (`280/300 ms`), eleva el cristal esmerilado a cristal ultratransparente de 3.ª generación (`0.10–0.22`) y confirma diámetros idénticos entre avatar y notificación (`42/38/36`; `promptRevision = 11` preservado).
 - **3.13.12** — Auditoría global de cristal esmerilado: revierte a transparentes todas las superposiciones originalmente transparentes (barras `AppBarAni`, indicador `GalleryViewer`, controles/fondo `AudioPage`, franjas de `DynamicsPage`/`MinePage`, desenfoque del fondo en diálogos) y mantiene el cristal solo en superficies opacas. Restaura también el modo horizontal nativo en teléfonos Android (pantalla completa automática en vídeo/directo en lugar de vista de tableta; `promptRevision = 11` preservado).
 - **3.13.13** — Corrige 5 bloqueos de orientación que impedían girar en horizontal Inicio, Dinámicas y Yo en teléfonos Android, manteniendo pantalla completa automática en vídeo y directo. Restaura el cristal en las cabeceras opacas de `DynamicsPage`/`MinePage` (las capas transparentes siguen transparentes) y vuelve a redactar `.github/release-notes.md` en inglés (`promptRevision = 11` preservado).
+- **3.13.14** — Desliza suavemente la barra de pestañas superior de Inicio al centro exacto en horizontal/pantalla ancha (Android, tablet, Windows, Linux) cuando se contraen los 3 botones superiores izquierdos (`layoutWideTopBar`). Corrige además dos graves errores en AudioPage: progreso/pausa congelados al cambiar a línea de respaldo y desaparición permanente de la duración total (`promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

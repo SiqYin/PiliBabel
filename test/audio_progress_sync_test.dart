@@ -31,6 +31,8 @@ class _FakePlayer extends Fake implements NativePlayer {
   final playings = StreamController<bool>.broadcast(sync: true);
   final bufferings = StreamController<bool>.broadcast(sync: true);
   final completeds = StreamController<bool>.broadcast(sync: true);
+  final setProperties = <(String, String)>[];
+  Future<void> Function()? onPlayOrPause;
   Duration? nativePosition;
 
   @override
@@ -72,12 +74,28 @@ class _FakePlayer extends Fake implements NativePlayer {
       : '';
 
   @override
-  void setProperty(String property, String value) {}
+  void setProperty(String property, String value) {
+    setProperties.add((property, value));
+  }
+
+  @override
+  Future<void> playOrPause({bool notify = true, bool synchronized = true}) {
+    if (onPlayOrPause != null) return onPlayOrPause!();
+    state.playing = !state.playing;
+    playings.add(state.playing);
+    return Future.value();
+  }
 
   @override
   Future<void> seek(Duration position, {bool synchronized = true}) async {
     seeks.add(position);
     nativePosition = state.position = position;
+  }
+
+  @override
+  Future<void> pause({bool synchronized = true}) async {
+    state.playing = false;
+    playings.add(false);
   }
 
   @override
@@ -341,6 +359,77 @@ void main() {
       expect(plController.playerStatus.value, PlayerStatus.paused);
 
       await player.dispose();
+    },
+  );
+
+  testWidgets(
+    'duration readout reacts to duration > 0 before playerReady and stays visible when stream emits same value',
+    (tester) async {
+      final audioController = AudioController();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Obx(() {
+              final d = audioController.duration.value;
+              final ready = audioController.playerReady.value;
+              if (d > 0 || ready) {
+                final m = (d ~/ 60).toString().padLeft(2, '0');
+                final s = (d % 60).toString().padLeft(2, '0');
+                return Text('$m:$s');
+              }
+              return const SizedBox.shrink();
+            }),
+          ),
+        ),
+      );
+      expect(find.text('04:05'), findsNothing);
+
+      // playDash.duration arrives before Player.create() finishes
+      audioController.duration.value = 245;
+      await tester.pump();
+      expect(find.text('04:05'), findsOneWidget);
+
+      // Player attaches and emits exact same duration (245s) — readout stays visible
+      final audioPlayer = _FakePlayer()
+        ..state.duration = const Duration(seconds: 245);
+      audioController.attachForTesting(testPlayer: audioPlayer);
+      audioPlayer.durations.add(const Duration(seconds: 245));
+      await tester.pump();
+      expect(find.text('04:05'), findsOneWidget);
+
+      audioController.onClose();
+    },
+  );
+
+  testWidgets(
+    'synthetic playing=true does not cancel watchdog until real media tick; playOrPause falls back on timeout',
+    (tester) async {
+      final audioPlayer = _FakePlayer();
+      final audioController = AudioController()
+        ..attachForTesting(testPlayer: audioPlayer)
+        ..armWatchdogForTesting();
+
+      // Synthetic playing=true emitted by media_kit during open() must NOT mark started
+      audioPlayer.playings.add(true);
+      expect(audioController.hasStartedForTesting, isFalse);
+      expect(audioController.loadHint.value, isNotNull);
+
+      // Real position > 0 marks started and clears loading hint
+      audioPlayer.emitPosition(const Duration(seconds: 1));
+      expect(audioController.hasStartedForTesting, isTrue);
+      expect(audioController.loadHint.value, isNull);
+
+      // Simulate wedged media_kit lock on playOrPause() -> falls back to direct FFI setProperty('pause', ...)
+      final hung = Completer<void>();
+      audioPlayer
+        ..state.playing = true
+        ..onPlayOrPause = () => hung.future;
+      final call = audioController.playOrPause();
+      await tester.pump(const Duration(seconds: 2, milliseconds: 100));
+      await call;
+      expect(audioPlayer.setProperties, contains(('pause', 'yes')));
+
+      audioController.onClose();
     },
   );
 }

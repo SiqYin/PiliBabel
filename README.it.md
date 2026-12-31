@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.13
+## Cronologia delle modifiche: 2.6.x → 3.13.14
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -189,6 +189,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.11** — Applica la curva parabolica gravitazionale asimmetrica alla barra superiore su tutte le piattaforme e orientamenti (`280/300 ms`), evolve il vetro smerigliato a cristallo ultratrasparente di 3ª generazione (`0.10–0.22`) e conferma diametri identici tra avatar e notifiche (`42/38/36`; `promptRevision = 11` mantenuto).
 - **3.13.12** — Audit globale del vetro smerigliato: ripristina la trasparenza su tutte le sovrapposizioni originariamente trasparenti (barre `AppBarAni`, indicatore `GalleryViewer`, controlli/sfondo `AudioPage`, barre di `DynamicsPage`/`MinePage`, sfocatura dello sfondo dialoghi) mantenendo il cristallo solo sulle superfici opache. Ripristina anche il comportamento orizzontale nativo su telefoni Android (schermo intero automatico in video/live; `promptRevision = 11` mantenuto).
 - **3.13.13** — Corregge 5 blocchi di orientamento che impedivano la rotazione orizzontale su Home, Dinamiche e Profilo su telefoni Android, mantenendo lo schermo intero automatico in video/live. Ripristina il vetro sulle intestazioni opache di `DynamicsPage`/`MinePage` (i livelli trasparenti restano trasparenti) e ripristina `.github/release-notes.md` in inglese (`promptRevision = 11` mantenuto).
+- **3.13.14** — Sposta fluidamente al centro la barra delle schede Home in orizzontale/ampio (Android, tablet, Windows, Linux) quando i 3 pulsanti in alto a sinistra si chiudono (`layoutWideTopBar`). Risolve inoltre due gravi bug in AudioPage: avanzamento/pausa bloccati sul cambio linea e scomparsa permanente della durata totale (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

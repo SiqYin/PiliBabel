@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.13
+## Breytingaskrá: 2.6.x → 3.13.14
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -189,6 +189,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.11** — Bætir við ósamhverfum fleygbogaþyngdarferli í efstu stikuna á öllum kerfum og stefnum (`280/300 ms`), uppfærir matt gler í ofurgagnsætt 3. kynslóðar kristalgler (`0.10–0.22`) og staðfestir jöfn þvermál prófílmyndar og tilkynningar (`42/38/36`; `promptRevision = 11` varðveitt).
 - **3.13.12** — Heildarendurskoðun á mattu gleri: endurheimtir gagnsæi allra upprunalega gagnsærra yfirlaga (`AppBarAni`-stikur, `GalleryViewer`-vísir, `AudioPage`-stýringar/bakgrunnur, `DynamicsPage`/`MinePage`-hausar, glugga-óskýrleiki) og heldur gleri aðeins á ógegnsæjum flötum. Endurheimtir einnig upprunalega lárétta hegðun á Android-símum (sjálfvirkur fullur skjár í myndskeiðum/beinu; `promptRevision = 11` varðveitt).
 - **3.13.13** — Lagfærir 5 stefnulæsingar sem komu í veg fyrir lárétta stöðu á Heim, Virkni og Mín síða í Android-símum en heldur sjálfvirkum fullum skjá í myndskeiðum/beinu. Endurheimtir kristalgler á ógegnsæjum hausum `DynamicsPage`/`MinePage` og enskar útgáfuskýringar í `.github/release-notes.md` (`promptRevision = 11` varðveitt).
+- **3.13.14** — Rennir efstu flipastiku mjúklega í miðju í láréttri/breiðri sýn þegar 3 hnappar efst til vinstri leggjast saman (`layoutWideTopBar`). Lagfærir einnig tvær alvarlegar AudioPage-villur: frosna framvindu/hlé við línuskipti og varanlega horfna heildarlengd (`promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

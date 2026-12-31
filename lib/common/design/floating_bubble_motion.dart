@@ -107,6 +107,20 @@ class FloatingTopBarLayout {
   final double avatarLeft;
 }
 
+/// 單幀寬螢幕／橫屏頂欄分頁條在可用寬度內的精準水平邊距定位。
+@immutable
+class FloatingWideTopBarLayout {
+  const FloatingWideTopBarLayout({
+    required this.tabStartInset,
+    required this.tabEndInset,
+    required this.tabCenterX,
+  });
+
+  final double tabStartInset;
+  final double tabEndInset;
+  final double tabCenterX;
+}
+
 /// 懸浮氣泡底欄拋物線引力收合／鏡像回彈展開的純數學物理曲線。
 ///
 /// 單層統一變形進度 `p ∈ [0.0, 1.0]`：
@@ -426,6 +440,48 @@ abstract final class FloatingBubbleMotion {
       searchWidth: searchWidth,
       msgLeft: msgLeft,
       avatarLeft: avatarLeft,
+    );
+  }
+
+  /// 計算寬螢幕／橫屏頂欄（Android 手機橫版／平板橫版／Windows／Linux）分頁滑動條的同步水平邊距。
+  ///
+  /// - 展開態（`collapseT = 0`）：避讓左側圓形按鈕組（登入 3 鈕／未登入 2 鈕）與右側關閉按鈕（若有）；
+  /// - 收合態（`collapseT = 1`）：左側圓鈕已收起，分頁條平滑向左滑移至可用區域正中（有無關閉按鈕均對稱居中）。
+  static FloatingWideTopBarLayout layoutWideTopBar({
+    required double availableWidth,
+    required double circleSize,
+    required bool hasMsgButton,
+    required bool hasCloseButton,
+    required double collapseT,
+    double buttonGap = 10.0,
+    double sectionGap = 12.0,
+  }) {
+    final t = collapseT.clamp(0.0, 1.0);
+    final leftClusterWidth = hasMsgButton
+        ? (3.0 * circleSize + 2.0 * buttonGap)
+        : (2.0 * circleSize + buttonGap);
+    final expandedStartInset = leftClusterWidth + sectionGap;
+    final endInset = hasCloseButton ? (circleSize + sectionGap) : 0.0;
+    final collapsedStartInset =
+        (hasCloseButton && availableWidth - 2.0 * endInset >= 200.0)
+        ? endInset
+        : 0.0;
+
+    final startInset = ui.lerpDouble(
+      expandedStartInset,
+      collapsedStartInset,
+      t,
+    )!;
+    final clampedStart = startInset.clamp(
+      0.0,
+      math.max(0.0, availableWidth - endInset).toDouble(),
+    );
+    final centerX = (clampedStart + (availableWidth - endInset)) / 2.0;
+
+    return FloatingWideTopBarLayout(
+      tabStartInset: clampedStart,
+      tabEndInset: endInset,
+      tabCenterX: centerX,
     );
   }
 }

@@ -105,10 +105,15 @@ extension _ListOrderExt on ListOrder {
 }
 
 class _AudioPageState extends State<AudioPage> {
-  late final _controller = Get.put(
-    AudioController(),
-    tag: Get.arguments['heroTag'] ?? Utils.generateRandomString(8),
-  );
+  late final AudioController _controller = _createController();
+
+  AudioController _createController() {
+    final tag = Get.arguments['heroTag'] ?? Utils.generateRandomString(8);
+    if (Get.isRegistered<AudioController>(tag: tag)) {
+      Get.delete<AudioController>(tag: tag, force: true);
+    }
+    return Get.put(AudioController(), tag: tag);
+  }
 
   @override
   void initState() {
@@ -1051,7 +1056,7 @@ class _AudioPageState extends State<AudioPage> {
                   );
                 }
                 final position = _controller.position.value;
-                if (_controller.player != null) {
+                if (_controller.playerReady.value || position > 0) {
                   return Text(
                     DurationUtils.formatDuration(position),
                   );
@@ -1061,7 +1066,8 @@ class _AudioPageState extends State<AudioPage> {
             ),
             Obx(() {
               final duration = _controller.duration.value;
-              if (_controller.player != null) {
+              final ready = _controller.playerReady.value;
+              if (duration > 0 || ready) {
                 return Text(
                   DurationUtils.formatDuration(duration),
                 );

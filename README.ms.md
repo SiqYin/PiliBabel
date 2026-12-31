@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.13
+## Senarai perubahan: 2.6.x → 3.13.14
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -189,6 +189,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.11** — Menambah lengkung graviti parabola tak simetri pada bar atas di semua platform dan orientasi (`280/300ms`), menaik taraf kaca kabur kepada kristal super lut sinar generasi ke-3 (`0.10–0.22`) dan mengesahkan diameter avatar serta butang pemberitahuan sama tepat (`42/38/36`; `promptRevision = 11` dikekalkan).
 - **3.13.12** — Audit kaca kabur global: mengembalikan semua tindanan yang asalnya lut sinar (bar `AppBarAni`, penunjuk `GalleryViewer`, kawalan/latar `AudioPage`, bar atas `DynamicsPage`/`MinePage`, kabur latar dialog) kepada lut sinar dan hanya mengekalkan kaca pada permukaan legap. Turut memulihkan tingkah laku landskap asal telefon Android (skrin penuh automatik dalam video/langsung; `promptRevision = 11` dikekalkan).
 - **3.13.13** — Membaiki 5 punca kunci orientasi yang menghalang halaman semak imbas (Utama/Dinamik/Saya) pada telefon Android berputar landskap sambil mengekalkan skrin penuh automatik dalam video/langsung. Memulihkan kaca kristal pada pengepala legap `DynamicsPage`/`MinePage` dan mengembalikan `.github/release-notes.md` ke bahasa Inggeris (`promptRevision = 11` dikekalkan).
+- **3.13.14** — Menggelongsorkan bar tab atas dalam mod landskap/lebar dengan lancar ke tengah apabila 3 butang kiri atas tersembunyi (`layoutWideTopBar`). Turut membaiki dua pepijat kritikal AudioPage: kemajuan/main-jeda kaku semasa tukar talian sandaran dan tempoh penuh hilang kekal (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

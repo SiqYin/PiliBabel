@@ -214,85 +214,14 @@ class _HomePageState extends CommonPageState<HomePage>
     );
 
     final cachedLeftButtons = RepaintBoundary(child: leftActionButtons);
-    if (_mainController.hideBottomBar || _homeController.hideTopBar) {
-      leftActionButtons = FloatingBubbleHideAnimator(
-        barOffset: _mainController.barOffset,
-        showBottomBar:
-            _mainController.showBottomBar ?? _homeController.showTopBar,
-        topBarHeight: Style.topBarHeight,
-        collapseDurationFull: FloatingBubbleMotion.topBarCollapseDurationFull,
-        expandDurationFull: FloatingBubbleMotion.topBarExpandDurationFull,
-        collapseDurationReduced:
-            FloatingBubbleMotion.topBarCollapseDurationReduced,
-        expandDurationReduced:
-            FloatingBubbleMotion.topBarExpandDurationReduced,
-        classicBuilder: (_) => cachedLeftButtons,
-        builder: (context, progress) {
-          final frame = FloatingBubbleMotion.evaluateWideTopBar(
-            progress,
-            fullHeight: circleSize,
-            reduced:
-                AppDesignConfig.effectiveMotion(context) ==
-                AppMotionLevel.reduced,
-          );
-          return Visibility(
-            visible: frame.shellOpacity > 0.001,
-            maintainState: true,
-            maintainAnimation: true,
-            maintainSize: true,
-            child: IgnorePointer(
-              ignoring: frame.ignorePointer,
-              child: Transform.translate(
-                offset: Offset(0, frame.dy),
-                child: Transform.scale(
-                  scale: frame.scale,
-                  alignment: Alignment.topCenter,
-                  child: Opacity(
-                    opacity: frame.shellOpacity,
-                    child: cachedLeftButtons,
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      );
-    } else {
-      leftActionButtons = cachedLeftButtons;
-    }
-
-    final row = Row(
-      children: [
-        leftActionButtons,
-        const SizedBox(width: 12),
-        Expanded(
-          child: showCloseBtn
-              ? Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    const Positioned.fill(
-                      child: DragToMoveArea(child: SizedBox.expand()),
-                    ),
-                    Align(
-                      alignment: Alignment.center,
-                      child: _buildBubbleTabBar(
-                        margin: EdgeInsets.zero,
-                        height: circleSize,
-                      ),
-                    ),
-                  ],
-                )
-              : Align(
-                  alignment: Alignment.center,
-                  child: _buildBubbleTabBar(
-                    margin: EdgeInsets.zero,
-                    height: circleSize,
-                  ),
-                ),
-        ),
-        if (showCloseBtn) ...[
-          const SizedBox(width: 12),
-          _circleBubbleShell(
+    final cachedTabBar = RepaintBoundary(
+      child: _buildBubbleTabBar(
+        margin: EdgeInsets.zero,
+        height: circleSize,
+      ),
+    );
+    final cachedCloseBtn = showCloseBtn
+        ? _circleBubbleShell(
             size: circleSize,
             child: IconButton(
               key: const ValueKey('wide_home_close_button'),
@@ -310,15 +239,112 @@ class _HomePageState extends CommonPageState<HomePage>
                 color: _colorScheme.onSurface,
               ),
             ),
-          ),
-        ],
-      ],
-    );
+          )
+        : null;
+
+    Widget buildWideStack({
+      required BuildContext context,
+      required double progress,
+    }) {
+      final frame = FloatingBubbleMotion.evaluateWideTopBar(
+        progress,
+        fullHeight: circleSize,
+        reduced:
+            AppDesignConfig.effectiveMotion(context) == AppMotionLevel.reduced,
+      );
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final availableWidth = constraints.maxWidth;
+          return Obx(() {
+            final hasMsgButton = _mainController.accountService.isLogin.value;
+            final layout = FloatingBubbleMotion.layoutWideTopBar(
+              availableWidth: availableWidth,
+              circleSize: circleSize,
+              hasMsgButton: hasMsgButton,
+              hasCloseButton: showCloseBtn,
+              collapseT: frame.collapseT,
+            );
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                if (showCloseBtn)
+                  const Positioned.fill(
+                    child: DragToMoveArea(child: SizedBox.expand()),
+                  ),
+                PositionedDirectional(
+                  key: const ValueKey('wide_home_tab_slot'),
+                  start: layout.tabStartInset,
+                  end: layout.tabEndInset,
+                  top: 0,
+                  bottom: 0,
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: cachedTabBar,
+                  ),
+                ),
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Visibility(
+                    visible: frame.shellOpacity > 0.001,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: IgnorePointer(
+                      ignoring: frame.ignorePointer,
+                      child: Transform.translate(
+                        offset: Offset(0, frame.dy),
+                        child: Transform.scale(
+                          scale: frame.scale,
+                          alignment: Alignment.topCenter,
+                          child: Opacity(
+                            opacity: frame.shellOpacity,
+                            child: cachedLeftButtons,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (cachedCloseBtn != null)
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: cachedCloseBtn,
+                  ),
+              ],
+            );
+          });
+        },
+      );
+    }
+
+    final Widget wideBarContent =
+        (_mainController.hideBottomBar || _homeController.hideTopBar)
+        ? FloatingBubbleHideAnimator(
+            barOffset: _mainController.barOffset,
+            showBottomBar:
+                _mainController.showBottomBar ?? _homeController.showTopBar,
+            topBarHeight: Style.topBarHeight,
+            collapseDurationFull:
+                FloatingBubbleMotion.topBarCollapseDurationFull,
+            expandDurationFull: FloatingBubbleMotion.topBarExpandDurationFull,
+            collapseDurationReduced:
+                FloatingBubbleMotion.topBarCollapseDurationReduced,
+            expandDurationReduced:
+                FloatingBubbleMotion.topBarExpandDurationReduced,
+            classicBuilder: (ctx) => buildWideStack(context: ctx, progress: 0.0),
+            builder: (ctx, progress) =>
+                buildWideStack(context: ctx, progress: progress),
+          )
+        : buildWideStack(context: context, progress: 0.0);
 
     return Padding(
       key: const ValueKey('wide_unified_top_row'),
       padding: rowPadding,
-      child: SizedBox(height: circleSize, child: row),
+      child: SizedBox(height: circleSize, child: wideBarContent),
     );
   }
 

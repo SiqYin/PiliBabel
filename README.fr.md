@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.13
+## Journal des modifications : 2.6.x → 3.13.14
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -189,6 +189,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.11** — Ajoute la courbe de gravité parabolique asymétrique à la barre supérieure sur toutes les plateformes et orientations (`280/300 ms`), passe le verre dépoli en version 3 ultra-transparente (opacité `0.10–0.22`, bords lumineux) et confirme le diamètre identique entre l'avatar connecté et la notification (`42/38/36` ; `promptRevision = 11` préservé).
 - **3.13.12** — Audit global du verre dépoli : restaure la transparence de toutes les superpositions initialement transparentes (barres `AppBarAni` du lecteur vidéo, indicateur `GalleryViewer`, contrôles/fond `AudioPage`, bandeaux `DynamicsPage`/`MinePage`, flou de fond des boîtes de dialogue) et ne garde le verre cristal que sur les surfaces opaques. Restaure aussi le mode paysage natif des téléphones Android (plein écran automatique en vidéo/direct au lieu de la vue tablette ; `promptRevision = 11` préservé).
 - **3.13.13** — Corrige le blocage de rotation paysage des pages de navigation sur téléphone Android (Accueil, Dynamiques, Moi) via 5 correctifs de verrouillage tout en conservant le plein écran auto en vidéo/direct. Restaure le verre cristal sur les en-têtes opaques de `DynamicsPage`/`MinePage` (les couches transparentes restent transparentes) et remet `.github/release-notes.md` en anglais (`promptRevision = 11` préservé).
+- **3.13.14** — Centre fluidement la barre d'onglets d'accueil en mode paysage/large (Android, tablette, Windows, Linux) lorsque les 3 boutons circulaires supérieurs gauches se replient (`layoutWideTopBar`). Corrige aussi deux bugs majeurs d'AudioPage : gel de la barre/boutons lecture-pause lors du basculement de ligne et disparition permanente de la durée totale (`promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 
