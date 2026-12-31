@@ -1029,4 +1029,65 @@ void main() {
       expect(LivePipOverlayService.isInPipMode, isFalse);
     },
   );
+
+  testWidgets(
+    'onCloseAll resets fullscreen, stops active video PiP, pops to root, and disposes singleton',
+    (tester) async {
+      final context = await mountHost(tester);
+      final fakePlayer = _FakePlayer();
+      final closePlayer = PlPlayerController.forTesting(fakePlayer);
+      closePlayer.isFullScreen.value = true;
+
+      final ownerToken = Object();
+      PipOverlayService.startPip(
+        context: context,
+        plPlayerController: closePlayer,
+        controller: ownerToken,
+        videoPlayerBuilder: (_, _, _) => const SizedBox.shrink(),
+        fromPop: true,
+      );
+      await tester.pump();
+      expect(PipOverlayService.isInPipMode, isTrue);
+
+      Get.to<void>(() => const Scaffold(body: SizedBox.shrink()));
+      await tester.pumpAndSettle();
+
+      closePlayer.onCloseAll();
+      await tester.pumpAndSettle();
+
+      expect(closePlayer.isCloseAll, isTrue);
+      expect(closePlayer.isFullScreen.value, isFalse);
+      expect(PipOverlayService.isInPipMode, isFalse);
+      expect(PlPlayerController.instanceExists(), isFalse);
+      expect(fakePlayer.disposeCount, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'onCloseAll stops active LivePipOverlayService overlay and disposes singleton',
+    (tester) async {
+      final context = await mountHost(tester);
+      final livePlayer = PlPlayerController.getInstance(isLive: true);
+      final ownerToken = Object();
+
+      LivePipOverlayService.startLivePip(
+        context: context,
+        heroTag: 'live-close-all-tag',
+        roomId: 67890,
+        plPlayerController: livePlayer,
+        controller: ownerToken,
+        fromPop: true,
+      );
+      await tester.pump();
+      expect(LivePipOverlayService.isInPipMode, isTrue);
+
+      livePlayer.onCloseAll();
+      await tester.pump();
+
+      expect(livePlayer.isCloseAll, isTrue);
+      expect(LivePipOverlayService.isInPipMode, isFalse);
+      expect(PlPlayerController.instanceExists(), isFalse);
+    },
+  );
 }

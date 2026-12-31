@@ -25,12 +25,31 @@ abstract final class VideoUtils {
   static const _proxyTf = 'proxy-tf-all-ws.bilivideo.com';
 
   static final _mirrorRegex = RegExp(
-    r'^https?://(?:upos-\w+-(?!302)\w+|(?:upos|proxy)-tf-[^/]+)\.(?:bilivideo|akamaized)\.(?:com|net)/upgcxcode',
+    r'^https?://(?:upos-\w+-(?!302)\w+|(?:upos|proxy)-tf-[^/]+)\.(?:bilivideo|akamaized)\.(?:com|net)(?::\d{1,5})?/upgcxcode',
   );
 
   static final _mCdnTfRegex = RegExp(
     r'^https?://(?:(?:(?:\d{1,3}\.){3}\d{1,3}|[^/]+\.mcdn\.bilivideo\.(?:com|cn|net))(?:\:\d{1,5})?/v\d/resource)',
   );
+
+  static bool isAkamaiUrl(String url) =>
+      Uri.tryParse(url)?.host == CDNService.akamai.host;
+
+  /// Akamai 节点拒绝开放式 Range 请求（如 bytes=0- 或不带 Range 返回 403），
+  /// 需要让 FFmpeg 使用有界分段请求；该选项对同一条目所有轨道生效，
+  /// 因此仅在实际使用的轨道全部为 Akamai 地址时启用。
+  static bool needsAkamaiBoundedRange(
+    String videoSource,
+    String? audioSource, {
+    bool onlyAudio = false,
+  }) {
+    final useAudioOnly =
+        onlyAudio && audioSource != null && audioSource.isNotEmpty;
+    final video = useAudioOnly ? audioSource : videoSource;
+    final audio = useAudioOnly ? null : audioSource;
+    if (!isAkamaiUrl(video)) return false;
+    return audio == null || audio.isEmpty || isAkamaiUrl(audio);
+  }
 
   static const _mediaHostSuffixes = [
     '.bilivideo.com',
@@ -365,16 +384,12 @@ abstract final class VideoUtils {
     if (customHost == null &&
         !skipAudioCdn &&
         CdnRegionResolver.effective.preferOverseas) {
-      // 海外可用性优先：B 站的候选列表里通常自带 Akamai/海外镜像直链
-      // （其签名有效，可直接使用）。此前"视频链接打开失败→重试"多因主线路
-      // 是国内 upos 镜像；注意不可把国内直链"改写"成 Akamai 主机（签名不
-      // 匹配会 403，v0.1.8 即栽在此），这里只做"挑选现成的海外地址"。
-      //
-      // **只在用户确实位于海外时才这样挑**：大陆镜像对大陆用户最快，
-      // 强挑海外地址反而会落到更远的边缘节点 —— 那正是「每隔几秒卡一下」
-      // 的成因之一。地区由 `CdnRegionResolver` 自动识别（可手动指定）。
       final overseas = _firstOverseasUrl(urls, excludeHosts: excludeHosts);
       if (overseas != null) {
+        final uri = Uri.tryParse(overseas);
+        if (uri != null && _mirrorRegex.hasMatch(overseas) && uri.hasPort) {
+          return uri.replace(port: 443).toString();
+        }
         return overseas;
       }
     }
@@ -418,7 +433,9 @@ abstract final class VideoUtils {
             if (preferAkamai) {
               return _replaceCdnHost(uri, CDNService.akamai.host!);
             }
-            return url;
+            // Keep the signed host, but normalize an explicit port
+            // (e.g. :4483) to 443.
+            return uri.hasPort ? uri.replace(port: 443).toString() : url;
           }
           return _replaceCdnHost(uri, defaultCDNService.host!);
         }

@@ -560,17 +560,20 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
   }
 
   void onVideoDetailDispose(String herotag) {
-    if (!enableBackgroundPlay) return;
-
     _item.removeWhere((item) => item.id.endsWith(herotag));
     if (currentHeroTag != herotag) {
       return;
     }
-    _clearCurrentSession(clearItems: false);
+    if (_item.isEmpty) {
+      // No page owns the media session anymore. Clear it even if background
+      // play was toggled off after the notification appeared.
+      _clearCurrentSession();
+    } else {
+      _clearCurrentSession(clearItems: false);
+    }
   }
 
   void clear() {
-    if (!enableBackgroundPlay) return;
     _clearCurrentSession();
   }
 

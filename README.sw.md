@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.15
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.16
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -191,6 +191,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.13** — Imerekebisha hitilafu 5 za kufunga mwelekeo zilizozuia kurasa za Nyumbani/Mienendo/Mimi kuzunguka mlalo kwenye simu za Android, huku video/mubashara zikiendelea kuwa skrini nzima otomatiki. Imerudisha kioo cha fuwele kwenye vichwa vigumu vya `DynamicsPage`/`MinePage` na Kiingereza kwenye `.github/release-notes.md` (`promptRevision = 11` imehifadhiwa).
 - **3.13.14** — Inasogeza upau wa vichupo wa juu katikati kabisa kwa ulaini kwenye skrini ya mlalo/pana vitufe 3 vya juu-kushoto vinapofichwa (`layoutWideTopBar`). Pia imerekebisha hitilafu mbili kuu za AudioPage: kuganda kwa maendeleo/cheza-sitisha kwenye laini mbadala na kutoweka kabisa kwa muda wote (`promptRevision = 11` imehifadhiwa).
 - **3.13.15** — Imesogeza beji ya picha ndefu kwenye vijipicha vya `ImageGridView` kutoka chini-kulia hadi juu-kulia ikiwa na kikomo cha upana na ufupisho wa mstari mmoja ili isiingiliane na `CoverTranslateButton` (`promptRevision = 11` imehifadhiwa).
+- **3.13.16** — Imejumuisha marekebisho yote 24 ya uthabiti ya kundi A kutoka PiliNara na PiliPlus: Akamai Range (403), bandari za UPOS, akiba ya WBI, sasisho la `csrf`, `onCloseAll`/`exitDesktopPip`, `xdg-open` ya Linux na marekebisho ya Wayland, na `replyCast` `memberV2` (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

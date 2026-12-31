@@ -1,3 +1,38 @@
+## 3.13.16（2026-12-31）
+
+**完整合併上游 PiliNara 與 PiliPlus 全部 A 類穩定性、相容性與崩潰修復（24 項；其中 2 項本地已具備，22 項落地改動），涵蓋 Akamai 有界分段拉流、UPOS 顯式連接埠、WBI 快取、`csrf` 刷新、`onCloseAll`/`exitDesktopPip` 安全清理、Linux `xdg-open` 分離啟動與 Wayland 隱顯白屏修復，以及分頁／評論／動態／歷史／登入修復（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **播放器、PiP、桌面與 Linux 穩定性（Group A1）**：
+  - `PiliNara 9e41fa551`（`pl_player/controller.dart`、`pl_player/view/view.dart`、`video/view.dart`、`live_room/view.dart`）：強化 `onCloseAll()` 先退桌面 PiP 與全屏、停止視頻／直播應用內 PiP 再出棧與銷毀，補齊 `isCloseAll` 與 `videoController == null` 防護；保留 `v3.13.13` 手機方向作用域。
+  - `PiliNara 4392d64a3`／`PiliPlus c92f5d640`（`pl_player/controller.dart`）：`exitDesktopPip()` 先 `await windowManager.setAspectRatio(0)` 再還原 `minimumSize` 與 `bounds`，避免 GTK3/Wayland 鎖死還原尺寸。
+  - `PiliNara d93e3e9d7`／`PiliPlus c92f5d640`（`path_utils.dart`、`download/detail/widgets/item.dart`、`bili_download_entry_info.dart`）：新增 `PathUtils.openDir()` 並於 Linux 使用 `ProcessStartMode.detached` 啟動 `xdg-open` 防卡死，兩處重複開啟資料夾入口全數複用（保留 `uiTx`）。
+  - `PiliPlus c92f5d640` Wayland 增量（`linux/runner/my_application.cc`）：加入 `GDK_WINDOWING_WAYLAND` `map-event` `queue_resize_leaves` workaround，修復 Flutter 3.47.x/3.50.x 隱顯視窗後渲染表面遺失（`flutter/flutter#197519`）。
+  - `PiliPlus eb323b1a3`（`pl_player/controller.dart`、`video/view.dart`）：`isCompleted`、`onDoubleTapCenter()`、`preInitPlayer` 補齊 `videoPlayerController` 空安全與 `disposed` 檢查（#3875）。
+  - `PiliPlus 2fa4ccbba`（`pl_player/controller.dart`、`video/view.dart`、`video/controller.dart`）：`setPlayCallBack` 新增可選 `playOwnerTag`，`_initPlayerIfNeeded` 忽略已關閉或被覆蓋視頻頁的遲到播放地址（#3830）。
+  - `PiliPlus cb8030021`（`audio_handler.dart`）：最後一個視頻頁銷毀或 `clear()` 時即便已關閉後台播放開關也清除系統媒體會話（#3918）。
+- **CDN、權杖刷新、WBI 與離線下載（Group A2）**：
+  - `PiliPlus d5e0340b9`（`video_utils.dart`）：`_mirrorRegex` 支援顯式連接埠 `(?::\d{1,5})?`，備用與海外直選分支將顯式連接埠規範為 `443`（#3914）。
+  - `PiliPlus b8636b985`（`video_utils.dart`、`pl_player/controller.dart`、`cdn_select_dialog.dart`）：雙軌皆為 Akamai 時為 `stream-lavf-o` 附加 `request_size=4194304` 有界分段避免 403，CDN 測速同步加入 `range: bytes=0-${maxSize - 1}`（#3733）。
+  - `PiliPlus 55acfd456` + `8783e7b90`（`wbi_sign.dart`）：WBI 取 key 移入 `try`、成功後才寫入 `timeStamp`、比對完整年月日並以 `.whenComplete(() => _future = null)` 避免失敗或跨日沿用舊 key（#3826、#3889）。
+  - `PiliPlus efea12f90`（`account.dart`）：刷新權杖更新 `bili_jct` 時同步更新 `_csrf`（改為可變欄位 + getter）。
+  - `PiliPlus 6b4f60a77`（`http/refresh.dart`）：`confirmRefresh` 回傳 `LoadingState<Map>` 並傳入 `Options(extra: {'account': account})`，移除在非 JSON 響應上會拋錯的調試 `jsonEncoder.convert`。
+  - `PiliPlus abca2a130`（`download_manager.dart`）：伺服器無視 `Range` 回傳 HTTP 200 且 `received > 0` 時關閉 sink 並從頭覆寫重下，避免檔案毀損（#3827；外層已處理 HTTP 416 刪檔換線）。
+- **分頁、評論、動態、直播與登入（Group A3）**：
+  - `PiliPlus 23e104b11`（`http/dynamics.dart`、`http/member.dart`）：`offset` 為空或未推進時終止遞歸分頁（#3828）。
+  - `PiliPlus 3cbf937a7`（`common_data_controller.dart`、`common_list_controller.dart`）：`queryData` 加 `try ... finally { isLoading = false; }` 防止異常後永久卡載入（#3888）。
+  - `PiliPlus 40e53baf0`（`like_me/controller.dart`）：「收到的讚」刷新後直接重算 `isEnd`（#3924）。
+  - `PiliPlus b73039838`（`rcmd/controller.dart`）：首頁推薦首次失敗且無舊資料時顯示重試狀態（#3923）。
+  - `PiliPlus 214d29025`（`live_dm_block/controller.dart`、`view.dart`）：刪除直播屏蔽規則改傳 `item` 而非可能過期的 `index`（#3920）。
+  - `PiliPlus 0d2ff51df`（`reply_utils.dart`、`request_utils.dart`、`http/video.dart`、`reply_item_grpc.dart`）：將 `replyCast` 遷至 `ReplyUtils` 並完整填充 `memberV2`，子評論與刪除彈窗改讀 `memberV2.basic`（#3842）。
+  - `PiliPlus d36f9c27b`（`action_panel.dart`）：動態點讚文字顏色改用已安全計算的 `color`，避免 `like.status!` 空值崩潰（#3891）。
+  - `PiliPlus 5b6c72cd1`（`models_new/history/list.dart`）：歷史紀錄 `playbackProgress` 讀取一次後標記 stale（#3847）。
+  - `PiliPlus 3360d4051`（`login/view.dart`）：僅於 `notification.depth == 0` 橫滑切頁時收起虛擬鍵盤（#3869）。
+  - *(核實本地已具備：`PiliPlus 1d695fe1a` `reply_item_grpc.dart:491` 已支援 `showTranslation`；`PiliPlus 9556ceb7e` `like_button.dart:112-113` 已先讀 `count` 再清零。)*
+- **測試與驗證**：
+  - 新增 7 份上游單元測試檔（`akamai_range_test.dart`、`wbi_key_cache_test.dart`、`refresh_token_test.dart`、`common_controller_refresh_test.dart`、`reply_cast_test.dart`、`history_item_test.dart`、`player_initialization_test.dart`）並擴充 `video_utils_test.dart`、`pip_lifecycle_cleanup_test.dart`。
+  - `dart analyze`（39 檔）：**0 error / 0 warning**（僅 2 條既有 `info`）；全量測試：**639/639 全部通過**。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.15（2026-12-31）
 
 **將圖片網格縮略圖（`ImageGridView`）中的「長圖」角標從右下角移至右上角，並加上基於縮略圖寬度的單行省略限制，徹底解決翻譯後的長標籤（如日文 `長い画像`）與左下角 `CoverTranslateButton` 重疊的問題（保留既有翻譯快取，`promptRevision = 11`）。**

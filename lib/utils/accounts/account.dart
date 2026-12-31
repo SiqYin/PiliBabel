@@ -91,7 +91,8 @@ class LoginAccount extends Account {
   );
 
   @override
-  late final String csrf =
+  String get csrf => _csrf;
+  late String _csrf =
       cookieJar.domainCookies['bilibili.com']!['/']!['bili_jct']!.cookie.value;
 
   bool _hasDelete = false;
@@ -214,6 +215,7 @@ class LoginAccount extends Account {
               final value = cookie['value'];
               switch (cookie['name']) {
                 case 'bili_jct':
+                  _csrf = value;
                   onSaveCookie(key: 'bili_jct', value: value);
                 case 'DedeUserID':
                   onSaveCookie(key: 'DedeUserID', value: value);

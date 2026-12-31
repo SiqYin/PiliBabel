@@ -755,15 +755,15 @@ class ReplyItemGrpc extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: remarkedName(
-                              childReply.member.mid.toInt(),
-                              childReply.member.name,
+                              childReply.memberV2.basic.mid.toInt(),
+                              childReply.memberV2.basic.name,
                             ),
                             style: TextStyle(color: colorScheme.primary),
                             recognizer: NoDeadlineTapGestureRecognizer()
                               ..onTap = () {
                                 feedBack();
                                 Get.toNamed(
-                                  '/member?mid=${childReply.member.mid}',
+                                  '/member?mid=${childReply.memberV2.basic.mid}',
                                 );
                               },
                           ),
@@ -1261,7 +1261,7 @@ class ReplyItemGrpc extends StatelessWidget {
               ),
             ),
           ],
-          if (ownerMid == upMid || ownerMid == item.member.mid)
+          if (ownerMid == upMid || ownerMid == item.memberV2.basic.mid)
             ListTile(
               onTap: () async {
                 Get.back();
@@ -1275,9 +1275,9 @@ class ReplyItemGrpc extends StatelessWidget {
                         TextSpan(
                           children: [
                             TextSpan(text: uiTx('确定删除这条评论吗？\n\n')),
-                            if (ownerMid != item.member.mid.toInt()) ...[
+                            if (ownerMid != item.memberV2.basic.mid.toInt()) ...[
                               TextSpan(
-                                text: '@${item.member.name}',
+                                text: '@${item.memberV2.basic.name}',
                                 style: TextStyle(
                                   color: colorScheme.primary,
                                 ),

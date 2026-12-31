@@ -482,7 +482,7 @@ class RcmdController extends CommonListController<
         if (isRefresh &&
             (_replaceOnNextBatch ||
                 !enableSaveLastData ||
-                loadingState.value is! Success<List<BaseRcmdVideoItemModel>?>)) {
+                loadingState.value.dataOrNull?.isNotEmpty != true)) {
           lastRefreshAt = null;
           loadingState.value = failure;
         } else {

@@ -498,14 +498,18 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   Future<void> exitDesktopPip() {
     isDesktopPip = false;
-    return Future.wait([
-      if (showWindowTitleBar)
-        windowManager.setTitleBarStyle(TitleBarStyle.normal),
-      windowManager.setMinimumSize(const Size(400, 700)),
-      windowManager.setBounds(_lastWindowBounds),
-      setAlwaysOnTop(false),
-      windowManager.setAspectRatio(0),
-    ]);
+    return () async {
+      // Clear aspectRatio before restoring minimumSize and bounds so GTK3/Wayland
+      // window managers do not constrain the restored bounds to the PiP ratio.
+      await windowManager.setAspectRatio(0);
+      await Future.wait([
+        if (showWindowTitleBar)
+          windowManager.setTitleBarStyle(TitleBarStyle.normal),
+        windowManager.setMinimumSize(const Size(400, 700)),
+        windowManager.setBounds(_lastWindowBounds),
+        setAlwaysOnTop(false),
+      ]);
+    }();
   }
 
   Future<void> enterDesktopPip() async {
@@ -804,10 +808,16 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     return _instance != null;
   }
 
-  static void setPlayCallBack(PlayCallback? playCallBack) {
+  static void setPlayCallBack(
+    PlayCallback? playCallBack, {
+    String? playOwnerTag,
+  }) {
     _playCallBack = playCallBack;
+    _playOwnerTag = playCallBack == null ? null : playOwnerTag;
   }
 
+  static String? _playOwnerTag;
+  static String? get playOwnerTag => _playOwnerTag;
   static PlayCallback? _playCallBack;
 
   static Future<void>? playIfExists() {
@@ -1560,7 +1570,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       else
         ...buffer,
       if (dataSource is NetworkSource) ...{
-        'stream-lavf-o': _lavfReconnect,
+        'stream-lavf-o': !isLive &&
+                VideoUtils.needsAkamaiBoundedRange(
+                  dataSource.videoSource,
+                  dataSource.audioSource,
+                  onlyAudio: onlyPlayAudio.value,
+                )
+            ? '$_lavfReconnect,request_size=4194304'
+            : _lavfReconnect,
         // keep-alive：同一域名复用 TCP/TLS 连接，重开/换线不再重新握手
         'http-persistent': 'yes',
       },
@@ -3281,9 +3298,15 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _speedLockHintTimer = null;
   }
 
-  bool get isCompleted =>
-      videoPlayerController!.state.completed ||
-      durationInMilliseconds - positionInMilliseconds <= 50;
+  bool get isCompleted {
+    // The overlay can rebuild before the native player exists or after disposal.
+    final player = _videoPlayerController;
+    if (player == null || player.disposed) return false;
+    return player.state.completed ||
+        (durationInMilliseconds > 0 &&
+            durationInMilliseconds - player.state.position.inMilliseconds <=
+                50);
+  }
 
   void toggleDanmaku({bool showToast = false}) {
     final newVal = !enableShowDanmakuAdaptive.value;
@@ -3303,10 +3326,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   // 双击播放、暂停
   Future<void> onDoubleTapCenter() async {
+    final player = _videoPlayerController;
+    if (player == null || player.disposed) return;
     if (!isLive && isCompleted) {
       await seekTo(Duration.zero, isSeek: false);
+      if (_videoPlayerController != player || player.disposed) return;
       await _rawPlay();
-    } else if (videoPlayerController!.state.playing) {
+    } else if (player.state.playing) {
       await pause();
     } else {
       await _rawPlay();
@@ -3611,9 +3637,32 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   void onCloseAll() {
     _isCloseAll = true;
-    if (PlatformUtils.isDesktop) exitDesktopFullScreen();
-    dispose();
+    if (PlatformUtils.isDesktop) {
+      if (isDesktopPip) {
+        exitDesktopPip();
+      }
+      exitDesktopFullScreen();
+    }
+    if (isFullScreen.value) {
+      isFullScreen.value = false;
+    }
+    if (PipOverlayService.isInPipMode) {
+      PipOverlayService.stopPip(
+        callOnClose: false,
+        immediate: true,
+        resetState: true,
+        releaseSavedOwner: true,
+        disposeSavedOwnerPlayer: false,
+      );
+    }
+    if (LivePipOverlayService.isInPipMode) {
+      LivePipOverlayService.stopLivePip(
+        callOnClose: false,
+        immediate: true,
+      );
+    }
     Get.until((route) => route.isFirst);
+    dispose();
   }
 
   // ──────────────────────────────────────────────

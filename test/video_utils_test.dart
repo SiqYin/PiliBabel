@@ -202,6 +202,32 @@ void main() {
         missingTridUpgcxcode,
       );
     });
+
+    test('UPOS mirror with explicit port keeps signed host for backup', () {
+      const cosov =
+          'https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/01/video.m4s'
+          '?os=cosovbv&upsig=cosov-signature';
+      const cosov4483 =
+          'https://upos-sz-mirrorcosov.bilivideo.com:4483/upgcxcode/01/video.m4s'
+          '?os=cosovbv&upsig=cosov-signature';
+      const cos =
+          'https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/01/video.m4s'
+          '?os=cos&upsig=cos-signature';
+      const cos4483 =
+          'https://upos-sz-mirrorcos.bilivideo.com:4483/upgcxcode/01/video.m4s'
+          '?os=cos&upsig=cos-signature';
+      expect(
+        VideoUtils.getCdnUrl(
+          [cosov4483],
+          defaultCDNService: CDNService.backupUrl,
+        ),
+        cosov,
+      );
+      expect(
+        VideoUtils.getCdnUrl([cos4483], defaultCDNService: CDNService.ali),
+        Uri.parse(cos).replace(host: CDNService.ali.host, port: 443).toString(),
+      );
+    });
   });
 
   group('openFailureHint', () {

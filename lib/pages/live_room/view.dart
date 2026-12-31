@@ -430,6 +430,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   void dispose() {
     if (!_transferredPlayerRefToPip &&
         _isEnteringPipMode &&
+        !plPlayerController.isCloseAll &&
         LivePipOverlayService.transition.phase != PipPhase.restoring &&
         LivePipOverlayService.isCurrentOwner(_liveRoomController)) {
       // Push 收起原直播页在小窗存活期间被强行移出栈时，转交本页 +1 计数给活跃小窗
@@ -450,7 +451,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
       PlPlayerController.setPlayCallBack(null);
     }
     plPlayerController.removeStatusLister(playerListener);
-    if (!_transferredPlayerRefToPip) {
+    if (!_transferredPlayerRefToPip && !plPlayerController.isCloseAll) {
       plPlayerController.dispose();
     }
     exitPhonePlayerOrientationScope(
@@ -675,6 +676,9 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   }
 
   void _onPopInvokedWithResult(bool didPop, Object? result) {
+    if (plPlayerController.isCloseAll) {
+      return;
+    }
     if (didPop) {
       _startLivePipIfNeeded(fromPop: true);
     }

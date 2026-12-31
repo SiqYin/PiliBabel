@@ -1,5 +1,6 @@
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, Process, ProcessStartMode;
 
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:path/path.dart' as path;
 
 late final String tmpDirPath;
@@ -31,5 +32,31 @@ abstract final class PathUtils {
     return shaders
         .map((shader) => path.join(baseDirectory, shader))
         .join(Platform.isWindows ? ';' : ':');
+  }
+
+  static Future<void> openDir(String dirPath) async {
+    try {
+      final String executable;
+      if (Platform.isWindows) {
+        executable = 'explorer';
+      } else if (Platform.isMacOS) {
+        executable = 'open';
+      } else if (Platform.isLinux) {
+        executable = 'xdg-open';
+      } else {
+        throw UnimplementedError();
+      }
+      if (Platform.isLinux) {
+        await Process.start(
+          executable,
+          [dirPath],
+          mode: ProcessStartMode.detached,
+        );
+      } else {
+        await Process.run(executable, [dirPath]);
+      }
+    } catch (e) {
+      SmartDialog.showToast(e.toString());
+    }
   }
 }

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.13.15
+## 변경 기록: 2.6.x → 3.13.16
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -191,6 +191,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.13.13** — Android 휴대전화 탐색 페이지(홈/다이나믹/마이)의 가로 회전 불가 문제(5가지 방향 잠금 원인)를 수정하고 영상·라이브의 원래 가로 자동 전체화면을 유지했습니다. 불투명 상단 바(`DynamicsPage`, `MinePage`)의 크리스털 글래스를 복원하고(원래 투명한 오버레이는 투명 유지) Release Note를 영어로 복구했습니다(`promptRevision = 11` 유지).
 - **3.13.14** — 가로/와이드 화면(Android 폰 가로/태블릿 가로/Windows/Linux) 홈 상단 탭 바가 좌측 상단 버튼 3개 축소 시 정중앙으로 부드럽게 슬라이드하고 복원 시 제자리로 이동하도록 개선했습니다(`layoutWideTopBar`). 또한 '오디오로 듣기'의 백업 회선 전환 후 진행바 멈춤/재생·일시정지 무반응과 우측 하단 총 길이 영구 사라짐 버그를 수정했습니다(`promptRevision = 11` 유지).
 - **3.13.15** — 이미지 그리드 썸네일(`ImageGridView`)의 '긴 이미지' 배지를 오른쪽 하단에서 오른쪽 상단으로 이동하고 너비 제한 및 한 줄 말줄임을 추가해 번역된 긴 라벨이 왼쪽 하단 `CoverTranslateButton`과 겹치지 않도록 수정했습니다(`promptRevision = 11` 유지).
+- **3.13.16** — PiliNara/PiliPlus 상류의 A등급 안정성·호환성 수정 24건을 모두 통합했습니다: Akamai 제한 Range 스트리밍(403 해결), UPOS 명시적 포트 URL 지원, WBI 실패/만료 캐시 수정, 토큰 갱신 시 `csrf` 동기화, `onCloseAll`/`exitDesktopPip` 안전 종료, Linux `xdg-open` 분리 실행 및 Wayland 복귀 수정, 플레이어 null 안전/지연 URL 무시, 다운로드 재시작, 무한 페이지네이션 방지, 첫 추천 재시도, `replyCast` `memberV2` 보완 등(`promptRevision = 11` 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

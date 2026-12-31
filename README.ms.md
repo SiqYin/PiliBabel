@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.15
+## Senarai perubahan: 2.6.x → 3.13.16
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -191,6 +191,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.13** — Membaiki 5 punca kunci orientasi yang menghalang halaman semak imbas (Utama/Dinamik/Saya) pada telefon Android berputar landskap sambil mengekalkan skrin penuh automatik dalam video/langsung. Memulihkan kaca kristal pada pengepala legap `DynamicsPage`/`MinePage` dan mengembalikan `.github/release-notes.md` ke bahasa Inggeris (`promptRevision = 11` dikekalkan).
 - **3.13.14** — Menggelongsorkan bar tab atas dalam mod landskap/lebar dengan lancar ke tengah apabila 3 butang kiri atas tersembunyi (`layoutWideTopBar`). Turut membaiki dua pepijat kritikal AudioPage: kemajuan/main-jeda kaku semasa tukar talian sandaran dan tempoh penuh hilang kekal (`promptRevision = 11` dikekalkan).
 - **3.13.15** — Memindahkan lencana imej panjang pada lakaran kecil `ImageGridView` dari kanan bawah ke kanan atas dengan had lebar dan elipsis satu baris supaya tidak bertindih dengan `CoverTranslateButton` (`promptRevision = 11` dikekalkan).
+- **3.13.16** — Menggabungkan semua 24 pembaikan kestabilan kategori A daripada PiliNara dan PiliPlus: Range terhad Akamai (403), port UPOS, cache WBI, kemas kini `csrf`, `onCloseAll`/`exitDesktopPip`, `xdg-open` terasing & pembaikan Wayland Linux, serta `replyCast` `memberV2` (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

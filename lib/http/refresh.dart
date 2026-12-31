@@ -3,9 +3,7 @@ import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/app_sign.dart';
-import 'package:PiliPlus/utils/utils.dart';
 import 'package:dio/dio.dart' show Options;
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 
 abstract final class RefreshHttp {
   static Future<LoadingState<Map>> oauthInfo(LoginAccount account) async {
@@ -18,9 +16,6 @@ abstract final class RefreshHttp {
       queryParameters: params,
       options: Options(extra: {'account': account}),
     );
-    if (kDebugMode) {
-      debugPrint('oauthInfo:\n${Utils.jsonEncoder.convert(res.data)}');
-    }
     if (res.data['code'] == 0) {
       final Map map = res.data['data'];
       return Success(map);
@@ -40,9 +35,6 @@ abstract final class RefreshHttp {
       queryParameters: params,
       options: Options(extra: {'account': account}),
     );
-    if (kDebugMode) {
-      debugPrint('refreshToken:\n${Utils.jsonEncoder.convert(res.data)}');
-    }
     if (res.data['code'] == 0) {
       final Map map = res.data['data'];
       return Success(map);
@@ -51,7 +43,7 @@ abstract final class RefreshHttp {
     }
   }
 
-  static Future<LoadingState<void>> confirmRefresh(
+  static Future<LoadingState<Map>> confirmRefresh(
     LoginAccount account, {
     required String session,
   }) async {
@@ -65,12 +57,10 @@ abstract final class RefreshHttp {
     final res = await Request().post(
       Api.confirmRefresh,
       queryParameters: params,
+      options: Options(extra: {'account': account}),
     );
-    if (kDebugMode) {
-      debugPrint('confirmRefresh:\n${Utils.jsonEncoder.convert(res.data)}');
-    }
     if (res.data['code'] == 0) {
-      return const Success(null);
+      return Success(res.data);
     } else {
       return Error(res.data['message']);
     }

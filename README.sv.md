@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.15
+## Ändringslogg: 2.6.x → 3.13.16
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -191,6 +191,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.13** — Åtgärdar 5 orienteringslås som hindrade liggande läge på Hem, Dynamik och Mig på Android-telefoner med bibehållen automatisk helskärm i video/live. Återställer kristallglas i de opaka rubrikerna på `DynamicsPage`/`MinePage` och återställer `.github/release-notes.md` till engelska (`promptRevision = 11` bevarad).
 - **3.13.14** — Förflyttar toppflikraden smidigt till exakt mitt i liggande/bred vy när de 3 knapparna uppe till vänster fälls ihop (`layoutWideTopBar`). Åtgärdar även två allvarliga AudioPage-buggar: fryst förlopp/paus vid linjebyte och permanent försvunnen total längd (`promptRevision = 11` bevarad).
 - **3.13.15** — Flyttar märket för lång bild på `ImageGridView`-miniatyrer från nedre högra till övre högra hörnet med breddbegränsning och ellips, så att översatta etiketter inte överlappar `CoverTranslateButton` (`promptRevision = 11` bevarad).
+- **3.13.16** — Innehåller alla 24 stabilitetsfixar i kategori A från PiliNara och PiliPlus: begränsad Akamai Range (403), UPOS-portar, WBI-cache, `csrf`-uppdatering, `onCloseAll`/`exitDesktopPip`, frikopplad `xdg-open` och Wayland-fix i Linux, nullkontroller i spelaren, nedladdningsomstart, sidskydd och `replyCast` `memberV2` (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

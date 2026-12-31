@@ -243,7 +243,7 @@ class DownloadManager {
   /// 从 [url] 的断点处续传；完成/失败/换线都先关 sink。
   Future<void> _downloadFrom(File file, String url) async {
     _received = file.existsSync() ? await file.length() : 0;
-    final received = _received;
+    var received = _received;
     IOSink sink = file.openWrite(
       mode: received == 0 ? FileMode.writeOnly : FileMode.writeOnlyAppend,
     );
@@ -291,6 +291,14 @@ class DownloadManager {
     }
 
     final data = response.data!;
+    if (received > 0 && response.statusCode == 200) {
+      // Server ignored the Range header and sent the whole file;
+      // appending it would corrupt the download. Restart from scratch.
+      await closeSink();
+      sink = file.openWrite(mode: FileMode.writeOnly);
+      received = 0;
+      _received = 0;
+    }
     final contentLength = data.contentLength + received;
     if (received == 0) {
       onReceiveProgress?.call(0, contentLength);

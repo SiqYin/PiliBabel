@@ -1,5 +1,5 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
-import 'dart:io' show Platform, Process;
+import 'package:PiliPlus/utils/path_utils.dart';
 
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
@@ -130,23 +130,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
                   child: Text(uiTx('打开本地文件夹'),
                     style: const TextStyle(fontSize: 13),
                   ),
-                  onTap: () async {
-                    try {
-                      final String executable;
-                      if (Platform.isWindows) {
-                        executable = 'explorer';
-                      } else if (Platform.isMacOS) {
-                        executable = 'open';
-                      } else if (Platform.isLinux) {
-                        executable = 'xdg-open';
-                      } else {
-                        throw UnimplementedError();
-                      }
-                      await Process.run(executable, [entryDirPath]);
-                    } catch (e) {
-                      SmartDialog.showToast(e.toString());
-                    }
-                  },
+                  onTap: () => PathUtils.openDir(entryDirPath),
                 )
               else
                 CustomPopupMenuItem<void>(

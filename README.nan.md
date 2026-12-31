@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.15
+## 更新記錄：2.6.x → 3.13.16
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -210,6 +210,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.13** — 修復 Android 手機首頁／動態／我的無法橫置 ê 5 處鎖方向問題，保留影片 kap 直播間原版橫置自動全螢幕；補轉動態頁 kap 我 ê 頁實色頂欄水晶毛玻璃（透明覆層維持純透明），並 kā Release Note 恢復用英文寫（`promptRevision = 11` 保留快取）。
 - **3.13.14** — 全平台橫屏／寬螢幕首頁頂欄分頁條隨倒手爿三粒圓鈕收合同步向左移到正中、展開時向右倒轉原位（`layoutWideTopBar`）；同時修復聽視頻換線後進度條bē振動／暫停失效，kap 右下角總時長永久消失 ê Bug（`promptRevision = 11` 保留快取）。
 - **3.13.15** — 將圖片縮略圖（`ImageGridView`）ê「長圖」角標對右下角移去右上角，koh 加闊度限制 kap 單行省略，避免翻譯了後 ê 長字（親像日文 `長い画像`）kap 倒手下角 ê 翻譯鈕重疊（`promptRevision = 11` 保留快取）。
+- **3.13.16** — 完整合併上游 PiliNara kap PiliPlus 全部 A 類穩定性修復（24 項）：Akamai 分段拉流、UPOS 顯式連接埠、WBI 快取、`csrf` 更新、`onCloseAll`/`exitDesktopPip` 清理、Linux `xdg-open` 分離啟動 kap Wayland 白屏修復、播放器空安全、下載重下、動態分頁防死循環、推薦重試、`replyCast` `memberV2` 等（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

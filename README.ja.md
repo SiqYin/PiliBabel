@@ -156,7 +156,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 
 <br/>
 
-## 更新履歴：2.6.x → 3.13.15
+## 更新履歴：2.6.x → 3.13.16
 
 各マイルストーンの要約。詳細な履歴は `CHANGELOG.md` を参照してください。
 
@@ -191,6 +191,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 - **3.13.13** — Android スマホの閲覧ページ（ホーム／ダイナミクス／マイページ）が横向きにできない 5 つの向きロック不具合を修正しつつ、動画・ライブの元の横向き自動全画面を維持。不透明ヘッダーの `DynamicsPage`・`MinePage` にクリスタルガラスを復元し（元々透明なオーバーレイは透明を維持）、Release Note を英語表記へ修正しました（`promptRevision = 11` 維持）。
 - **3.13.14** — 横向き・ワイド画面（Android スマホ横／タブレット横／Windows／Linux）のホーム上部タブバーが、左上3ボタン収納時に中央へ滑らかにスライドし展開時に元の位置へ戻る連動アニメーションに対応（`layoutWideTopBar`）。さらに「動画の音声のみ再生」の2つの重大バグ（予備回線切替後の進行バー停止・再生/一時停止無効、および右下総時間の恒久消失）を修正しました（`promptRevision = 11` 維持）。
 - **3.13.15** — 画像グリッドのサムネイル（`ImageGridView`）にある「長い画像」バッジを右下から右上へ移動し、幅制限と1行省略を追加して、左下の翻訳ボタン（`CoverTranslateButton`）と重ならないように修正しました（`promptRevision = 11` 維持）。
+- **3.13.16** — PiliNara / PiliPlus 上流の A クラス安定性・互換性修正 24 件をすべて統合しました：Akamai 有界 Range 再生（403 回避）、UPOS ポート付き URL 対応、WBI キャッシュ期限切れ修正、トークン更新時の `csrf` 同期、`onCloseAll`/`exitDesktopPip` 安全終了、Linux `xdg-open` デタッチ起動と Wayland 復帰修正、プレイヤー null 安全・遅延 URL 無視、ダウンロード再開始、無限ページネーション防止、初回おすすめ再試行、`replyCast` の `memberV2` 補完など（`promptRevision = 11` 維持）。
 
 ## 継承機能一覧（PiliNara / PiliPlus 由来）
 

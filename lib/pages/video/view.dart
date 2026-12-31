@@ -366,7 +366,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       }
     }
 
-    PlPlayerController.setPlayCallBack(playCallBack);
+    PlPlayerController.setPlayCallBack(playCallBack, playOwnerTag: heroTag);
 
     // 如果从 PiP 返回或从外部入口点开同视频，尝试恢复保存的控制器
     if (shouldRestoreFromPip && PipOverlayService.isInPipMode) {
@@ -849,7 +849,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     plPlayerController
       ..addStatusLister(playerListener)
       ..addPositionListener(positionListener);
-    if (plPlayerController.preInitPlayer) {
+    if (plPlayerController.preInitPlayer &&
+        plPlayerController.videoPlayerController != null) {
       if (plPlayerController.autoEnterFullScreen) {
         plPlayerController.triggerFullScreen();
       }
@@ -881,6 +882,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     if (!wasRestoreInFlight &&
         !_transferredPlayerRefToPip &&
         _isEnteringPipMode &&
+        !videoDetailController.plPlayerController.isCloseAll &&
         PipOverlayService.transition.phase != PipPhase.restoring &&
         PipOverlayService.isCurrentOwner(videoDetailController)) {
       // Push 收起原页在小窗存活期间被强行移出栈（如 Get.offAll），
@@ -1136,7 +1138,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       LivePipOverlayService.stopLivePip(callOnClose: true, immediate: true);
     }
 
-    PlPlayerController.setPlayCallBack(playCallBack);
+    PlPlayerController.setPlayCallBack(playCallBack, playOwnerTag: heroTag);
 
     introController.startTimer();
 
@@ -1468,7 +1470,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     if (videoDetailController.playedTime == null) {
       icon = Icons.play_arrow_rounded;
       playStat = '立即';
-    } else if (plPlayerController!.isCompleted) {
+    } else if (plPlayerController?.isCompleted == true) {
       icon = CustomIcons.replay_rounded;
       playStat = '重新';
     } else {
@@ -3144,6 +3146,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   void _onPopInvokedWithResult(bool didPop, result) {
+    if (videoDetailController.plPlayerController.isCloseAll) {
+      if (didPop && Platform.isAndroid) {
+        plPlayerController?.disableAutoEnterPip();
+      }
+      _pipRetryPending = false;
+      return;
+    }
     final returningToVideoPage = _isReturningToVideoPageInStack();
     if (didPop && Platform.isAndroid) {
       // 参考上游逻辑：返回时立即强制清空 Auto-PiP 状态，切断系统自动进入的时机，防止误触
