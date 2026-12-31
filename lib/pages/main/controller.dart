@@ -7,8 +7,8 @@ import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/services/ui_translate/onboarding.dart';
 import 'package:PiliPlus/services/ui_translate/outage_guard.dart';
 import 'package:PiliPlus/grpc/dyn.dart';
+import 'package:PiliPlus/grpc/im.dart';
 import 'package:PiliPlus/http/loading_state.dart';
-import 'package:PiliPlus/http/msg.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
@@ -25,7 +25,6 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/update.dart';
-import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +57,7 @@ class MainController extends GetxController
   late bool hasHome = false;
   late final homeController = Get.putOrFind(HomeController.new);
 
+  late bool disableLikeMsg = Pref.disableLikeMsg;
   late DynamicBadgeMode msgBadgeMode = Pref.msgBadgeMode;
   late Set<MsgUnReadType> msgUnReadTypes = Pref.msgUnReadTypeV2;
   late final RxnString msgUnReadCount = RxnString(null);
@@ -147,51 +147,6 @@ class MainController extends GetxController
     }
   }
 
-  Future<int> _msgUnread() async {
-    if (msgUnReadTypes.contains(MsgUnReadType.pm)) {
-      final res = await MsgHttp.msgUnread();
-      if (res case Success(:final response)) {
-        return response.followUnread +
-            response.unfollowUnread +
-            response.bizMsgFollowUnread +
-            response.bizMsgUnfollowUnread +
-            response.unfollowPushMsg +
-            response.customUnread;
-      }
-    }
-    return 0;
-  }
-
-  Future<int> _msgFeedUnread() async {
-    int count = 0;
-    final remainTypes = Set<MsgUnReadType>.from(msgUnReadTypes)
-      ..remove(MsgUnReadType.pm);
-    if (remainTypes.isNotEmpty) {
-      final res = await MsgHttp.msgFeedUnread();
-      if (res case Success(:final response)) {
-        for (final item in remainTypes) {
-          switch (item) {
-            case MsgUnReadType.pm:
-              break;
-            case MsgUnReadType.reply:
-              count += response.reply;
-              break;
-            case MsgUnReadType.at:
-              count += response.at;
-              break;
-            case MsgUnReadType.like:
-              count += response.like;
-              break;
-            case MsgUnReadType.sysMsg:
-              count += response.sysMsg;
-              break;
-          }
-        }
-      }
-    }
-    return count;
-  }
-
   void clearUnreadMsg() {
     msgUnReadCount.value = null;
   }
@@ -205,9 +160,31 @@ class MainController extends GetxController
       return;
     }
 
-    final res = await Future.wait([_msgUnread(), _msgFeedUnread()]);
-
-    final count = res.sum;
+    int count = 0;
+    final res = await ImGrpc.getTotalUnread();
+    if (res case Success(:final response)) {
+      final msgUnread = response.msgFeedUnread.unread;
+      for (final item in msgUnReadTypes) {
+        switch (item) {
+          case MsgUnReadType.pm:
+            final pmUnread = response.sessionSingleUnread;
+            count += (pmUnread.followUnread + pmUnread.unfollowUnread).toInt();
+            break;
+          case MsgUnReadType.reply:
+            count += msgUnread['reply']?.toInt() ?? 0;
+            break;
+          case MsgUnReadType.at:
+            count += msgUnread['at']?.toInt() ?? 0;
+            break;
+          case MsgUnReadType.like:
+            if (!disableLikeMsg) count += msgUnread['like']?.toInt() ?? 0;
+            break;
+          case MsgUnReadType.sysMsg:
+            count += msgUnread['sys_msg']?.toInt() ?? 0;
+            break;
+        }
+      }
+    }
 
     final countStr = count == 0
         ? null

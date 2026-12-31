@@ -185,7 +185,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   late final RxBool continuePlayInBackground =
       Pref.continuePlayInBackground.obs;
 
-  bool _autoPlay = false;
+  // _autoPlay removed: passed explicitly into _initializePlayer(autoplay)
 
   /// 進「聽視頻」頁時置真：抑制正在進行的 setDataSource 於載入完成後自動起播。
   /// 一次性：在自動播放檢查處消費後即重置，避免影響後續的正常起播。
@@ -816,6 +816,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _playOwnerTag = playCallBack == null ? null : playOwnerTag;
   }
 
+  static void setPlayOwnerTag(String? playOwnerTag) {
+    _playOwnerTag = playOwnerTag;
+  }
+
   static String? _playOwnerTag;
   static String? get playOwnerTag => _playOwnerTag;
   static PlayCallback? _playCallBack;
@@ -1242,7 +1246,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           MediaProxy.ensureStarted().ignore();
         }
       }
-      _autoPlay = autoplay;
       // 初始化视频倍速
       // _playbackSpeed.value = speed;
       // 初始化数据加载状态
@@ -1308,7 +1311,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         triggerFullScreen(status: true);
       }
 
-      await _initializePlayer();
+      await _initializePlayer(autoplay);
       onInit?.call();
     } catch (err, stackTrace) {
       if (kDebugMode) {
@@ -2495,7 +2498,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   // 开始播放
-  Future<void> _initializePlayer() async {
+  Future<void> _initializePlayer(bool autoplay) async {
     if (_instance == null) return;
     // 设置倍速
     if (isLive) {
@@ -2516,7 +2519,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // }
 
     // 自动播放（進「聽視頻」頁時 suppressAutoplayOnce 抑制本次起播，一次性）
-    if (_autoPlay && !suppressAutoplayOnce) {
+    if (autoplay && !suppressAutoplayOnce) {
       playIfExists();
       // await play(duration: duration);
     }

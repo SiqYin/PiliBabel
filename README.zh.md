@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.16
+## 更新記錄：2.6.x → 3.13.17
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -196,6 +196,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.13.14** — 同步實現全平台橫屏／寬螢幕首頁（Android 手機橫版／平板橫版／Windows／Linux）頂欄分頁條隨左上三顆圓形按鈕收合平滑向左居中、展開時平滑向右回位（`layoutWideTopBar`）；同時修復聽視頻兩項嚴重 Bug：換線備用線路後進度條不動與暫停／播放失效（備線重建 `Player`、`open` 超時、移除合成 `playing=true` 誤清看門狗、FFI `pause` 兜底與交接無條件暫停影片）以及右下角總時長穩定永久消失（響應式 `playerReady`＋重入清理舊控制器；`promptRevision = 11` 保留快取）。
 - **3.13.15** — 將圖片網格縮略圖（`ImageGridView`）中的「長圖」角標從右下角移至右上角，並加上基於縮略圖寬度的單行省略限制，避免翻譯後的長標籤（例如日文 `長い画像`）與左下角的 `CoverTranslateButton` 重疊（`promptRevision = 11` 保留快取）。
 - **3.13.16** — 完整合併上游 PiliNara 與 PiliPlus 全部 A 類穩定性與相容性修復（24 項）：Akamai 有界分段請求（`request_size=4194304`）與 CDN 測速標頭修復、UPOS 鏡像顯式連接埠匹配、WBI 失敗／跨日過期快取修復、刷新權杖同步更新 `csrf`、`confirmRefresh` 帳號上下文修復、`onCloseAll` 清理 PiP／全屏強化、`exitDesktopPip` 先清比例再還原視窗、Linux `xdg-open` 分離啟動與 Wayland 隱顯白屏修復（`flutter#197519`）、播放器空指標守衛、忽略已關閉／被覆蓋頁面遲到播放地址、最後頁面銷毀清理媒體會話、下載無視 Range 回傳 200 自動重下、動態／成員分頁防無限迴圈、通用列表 `try/finally` 防卡死、收到的讚重算 `isEnd`、首頁推薦首次失敗顯示重試、直播屏蔽規則按項目刪除、`replyCast` 補齊 `memberV2`、動態點讚色空值崩潰修復、歷史進度讀後標記過期及登入頁保留虛擬鍵盤（`promptRevision = 11` 保留快取）。
+- **3.13.17** — 合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項落地）：彈窗關閉搶回 `playOwner`（#3836）、`isPipMode` 改為必填、直播表情權限壓灰與解鎖角標、大圖載入進度開關與 `GlobalData` `late`（#3868）、搜尋結束日期解鎖（#3860）、番劇分享連結預設不帶時間（#3862）、動態 `app_logo.png` 封面防呆、直播間粉絲團按鈕、iOS `PingFang SC` 回退（#3886，保護按需字體順序）、投幣閃電定位、分頁與語義無障礙修正、非全屏手勢邊緣門檻降至 `14px`、鎖屏控制列初始守衛（#3917）、gRPC `UpdateAck` 與 `GetTotalUnread`、`toVideoPage` `dimension` 必填、19 檔 `CommonReloadMixin` 重載回頂（#3867）、升級 `dlna_dart: ^0.1.4`、Linux AppStream metainfo（#3834）、非首頁 `TabBar` 高度清理、`PlayerBar` 重構含舊 `skip` 相容遷移（保留 `aiTranslate` 與透明條）及 42 檔 `ThemeExt.bold` 字重對齊（#3805，`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

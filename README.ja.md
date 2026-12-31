@@ -156,7 +156,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 
 <br/>
 
-## 更新履歴：2.6.x → 3.13.16
+## 更新履歴：2.6.x → 3.13.17
 
 各マイルストーンの要約。詳細な履歴は `CHANGELOG.md` を参照してください。
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 - **3.13.14** — 横向き・ワイド画面（Android スマホ横／タブレット横／Windows／Linux）のホーム上部タブバーが、左上3ボタン収納時に中央へ滑らかにスライドし展開時に元の位置へ戻る連動アニメーションに対応（`layoutWideTopBar`）。さらに「動画の音声のみ再生」の2つの重大バグ（予備回線切替後の進行バー停止・再生/一時停止無効、および右下総時間の恒久消失）を修正しました（`promptRevision = 11` 維持）。
 - **3.13.15** — 画像グリッドのサムネイル（`ImageGridView`）にある「長い画像」バッジを右下から右上へ移動し、幅制限と1行省略を追加して、左下の翻訳ボタン（`CoverTranslateButton`）と重ならないように修正しました（`promptRevision = 11` 維持）。
 - **3.13.16** — PiliNara / PiliPlus 上流の A クラス安定性・互換性修正 24 件をすべて統合しました：Akamai 有界 Range 再生（403 回避）、UPOS ポート付き URL 対応、WBI キャッシュ期限切れ修正、トークン更新時の `csrf` 同期、`onCloseAll`/`exitDesktopPip` 安全終了、Linux `xdg-open` デタッチ起動と Wayland 復帰修正、プレイヤー null 安全・遅延 URL 無視、ダウンロード再開始、無限ページネーション防止、初回おすすめ再試行、`replyCast` の `memberV2` 補完など（`promptRevision = 11` 維持）。
+- **3.13.17** — PiliPlus 上流の B1・B2・C1・C2 バッチ（24 件）を統合しました：モーダル後の `playOwner` 復帰、`isPipMode` 必須化、ライブスタンプ権限表示、画像ビューア進捗バー設定、検索終了日制限解除、番劇共有 URL 改善、`app_logo.png` カバー保護、ライブファン団ボタン、iOS `PingFang SC` フォールバック、コイン雷位置修正、アクセシビリティ・ジェスチャ改善、gRPC `UpdateAck`・`GetTotalUnread`、`dimension` 必須化、19 ファイルのリロード先頭復帰、`dlna_dart 0.1.4`、Linux AppStream、`PlayerBar` 再構築（旧 `skip` 移行対応）および 42 ファイルの `ThemeExt.bold` 統一（`promptRevision = 11` 維持）。
 
 ## 継承機能一覧（PiliNara / PiliPlus 由来）
 

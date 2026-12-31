@@ -4912,7 +4912,15 @@ class VideoDetailController extends GetxController
             ),
           );
         },
-      );
+      ).whenComplete(() {
+        if (isClosed || _abandonedForAudio) return;
+        if (_autoPlay.value || plPlayerController.preInitPlayer) {
+          if (PlPlayerController.playOwnerTag != heroTag) {
+            PlPlayerController.setPlayOwnerTag(heroTag);
+            _initPlayerIfNeeded(false);
+          }
+        }
+      });
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -114,7 +115,7 @@ CoverTranslateButton(cover: live.cover),
           Text(
             title,
             maxLines: isDetail ? null : 1,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(fontWeight: theme.bold),
             overflow: isDetail ? null : TextOverflow.ellipsis,
           ),
         const SizedBox(height: 2),

@@ -298,14 +298,6 @@ class _PayCoinsPageState extends State<PayCoinsPage>
     clipBehavior: Clip.none,
     alignment: Alignment.center,
     children: [
-      if (_hasCopyright)
-        Obx(() {
-          final index = _thunderIndex.value;
-          return Offstage(
-            offstage: index == -1 || index == 3,
-            child: Image.asset(_thunderImages[index.clamp(0, 2)]),
-          );
-        }),
       Align(
         alignment: Alignment.bottomCenter,
         child: Listener(
@@ -319,6 +311,17 @@ class _PayCoinsPageState extends State<PayCoinsPage>
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
+                    Positioned(
+                      top: -140,
+                      width: 425,
+                      child: Obx(() {
+                        final index = _thunderIndex.value;
+                        return Offstage(
+                          offstage: index == -1 || index == 3,
+                          child: Image.asset(_thunderImages[index.clamp(0, 2)]),
+                        );
+                      }),
+                    ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 28),
                       child: SizedBox(

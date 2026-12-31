@@ -1,4 +1,5 @@
 // 视频or合集
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
@@ -130,7 +131,7 @@ CoverTranslateButton(cover: cover),
           Text(
             uiTxTight(title),
             maxLines: isDetail ? null : (Pref.videoTitleFull ? 2 : 1),
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(fontWeight: theme.bold),
             overflow: isDetail ? null : TextOverflow.ellipsis,
           ),
       ],

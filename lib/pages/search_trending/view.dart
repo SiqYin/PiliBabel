@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:math';
 
@@ -161,7 +162,7 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
                     : Text(
                         '${index + 1 - _controller.topCount}',
                         style: TextStyle(
-                          fontWeight: .bold,
+                          fontWeight: theme.bold,
                           color: ColourUtils.index2Color(
                             index - _controller.topCount,
                             theme.colorScheme.outline,

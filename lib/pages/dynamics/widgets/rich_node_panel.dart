@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
@@ -52,13 +53,13 @@ TextSpan? richNode(
         if (richTextNodes == null || richTextNodes.isEmpty) {
           return TextSpan(
             text: uiTxTight(title),
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(fontWeight: theme.bold),
           );
         } else {
           prefixSpans.add(
             TextSpan(
               text: '${uiTxTight(title)}\n',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: theme.bold),
             ),
           );
         }

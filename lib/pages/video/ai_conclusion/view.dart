@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:PiliPlus/models_new/video/video_ai_conclusion/model_result.dart';
@@ -131,9 +132,9 @@ class AiConclusionPanel extends CommonSlidePage {
                         wrapTx(
                           () => Text(
                             uiTx(item.title!),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: Theme.of(context).bold,
                               height: 1.5,
                             ),
                           ),

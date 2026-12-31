@@ -156,7 +156,7 @@ paru -S pilinara-bin         # або праз AUR: pilinara-bin (перадзб
 
 <br/>
 
-## Гісторыя змяненняў: 2.6.x → 3.13.16
+## Гісторыя змяненняў: 2.6.x → 3.13.17
 
 Кароткая зводка этапаў; падрабязная гісторыя змен знаходзіцца ў `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # або праз AUR: pilinara-bin (перадзб
 - **3.13.14** — Плаўнае зрушэнне верхняй панэлі ўкладак Галоўнай у цэнтр на шырокіх/альбомных экранах пры згортванні 3 кнопак злева (`layoutWideTopBar`). Выпраўлены два сур'ёзныя багі AudioPage: завісанне прагрэсу/паўзы пры пераключэнні лініі і знікненне агульнай працягласці (`promptRevision = 11` захаваны).
 - **3.13.15** — Пераносіць значок доўгай выявы на мініяцюрах `ImageGridView` з правага ніжняга вугла ў правы верхні з абмежаваннем шырыні і шматкроп'ем, без перакрыцця з `CoverTranslateButton` (`promptRevision = 11` захаваны).
 - **3.13.16** — Уключае ўсе 24 выпраўленні стабільнасці катэгорыі A з PiliNara і PiliPlus: абмежаваны Range для Akamai, парты UPOS, кэш WBI, абнаўленне `csrf`, `onCloseAll`/`exitDesktopPip`, `xdg-open` і Wayland на Linux, праверкі null плэера, перазапуск загрузкі, абарона пагінацыі і `replyCast` `memberV2` (`promptRevision = 11` захаваны).
+- **3.13.17** — Уключае пакеты B1, B2, C1 і C2 з PiliPlus (24 пункты): `playOwner`, абавязковы `isPipMode`, правы эмодзі, прагрэс выяў, дата пошуку, спасылкі PGC, `app_logo.png`, панэль фанатаў, iOS `PingFang SC`, даступнасць, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 файлаў), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` (міграцыя `skip`) і `ThemeExt.bold` у 42 файлах (`promptRevision = 11` захаваны).
 
 ## Журнал успадкаваных функцый (ад PiliNara / PiliPlus)
 

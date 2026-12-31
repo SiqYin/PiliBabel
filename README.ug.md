@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ياكى AUR ئارقىلىق: pilinara-bin (تە
 
 <br/>
 
-## ئۆزگىرىش خاتىرىسى: 2.6.x → 3.13.16
+## ئۆزگىرىش خاتىرىسى: 2.6.x → 3.13.17
 
 باسقۇچلۇق يېڭىلاش خۇلاسىسى؛ تەپسىلىي تارىخ `CHANGELOG.md` دا ساقلىنىدۇ.
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # ياكى AUR ئارقىلىق: pilinara-bin (تە
 - **3.13.14** — توغرا/كەڭ ئېكراندا سول ئۈستى 3 كۇنۇپكا يىغىلغاندا ئۈستى بەتكۈچ بالدىقى سىلىق مەركەزگە سىلجىيدۇ (`layoutWideTopBar`). يەنە AudioPage نىڭ ئىككى ئېغىر خاتالىقى (زاپاس لىنىيەدە ئىلگىرىلەش/توختىتىش قېتىپ قېلىش ۋە ئومۇمىي ۋاقىت مەڭگۈ يوقاپ كېتىش) تۈزىتىلدى (`promptRevision = 11` ساقلاندى).
 - **3.13.15** — `ImageGridView` كىچىك رەسىملىرىدىكى ئۇزۇن رەسىم بەلگىسىنى ئوڭ ئاستىدىن ئوڭ ئۈستىگە يۆتكەپ، كەڭلىك چەكلىمىسى بىلەن `CoverTranslateButton` بىلەن قاپلىشىپ قېلىشىنىڭ ئالدىنى ئالدى (`promptRevision = 11` ساقلاندى).
 - **3.13.16** — PiliNara ۋە PiliPlus دىكى بارلىق 24 دانە A تۈردىكى مۇقىملىق تۈزىتىشى قوشۇلدى: Akamai چەكلىك Range (403)، UPOS ئېغىز نومۇرى، WBI غەملەك، `csrf` يېڭىلاش، `onCloseAll`/`exitDesktopPip`، Linux `xdg-open` ئايرىم قوزغىتىش ۋە Wayland تۈزىتىشى، قاتارلىقلار (`promptRevision = 11` ساقلاندى).
+- **3.13.17** — PiliPlus B1، B2، C1 ۋە C2 گۇرۇپپىلىرى (24 تۈر) قوشۇلدى: `playOwner` ئەسلىگە كەلتۈرۈش، `isPipMode` مەجبۇرىي، بىۋاسىتە ئىپادە ھوقۇقى، رەسىم يۈكلىنىش تەڭشىكى، ئىزدەش ۋاقتى، PGC ئۇلىنىشى، `app_logo.png`، مەستانە تاختىسى، iOS `PingFang SC`، gRPC `UpdateAck`/`GetTotalUnread`، `dimension`، `CommonReloadMixin` (19 ھۆججەت)، `dlna_dart 0.1.4`، Linux AppStream، `PlayerBar` ۋە 42 ھۆججەتتە `ThemeExt.bold` (`promptRevision = 11` ساقلاندى).
 
 ## مىراسلىنىدىغان ئىقتىدار خاتىرىسى (PiliNara / PiliPlus)
 

@@ -490,7 +490,7 @@ class _GalleryViewerState extends State<GalleryViewer>
             }
             return child;
           },
-          loadingBuilder: loadingBuilder,
+          loadingBuilder: _showImageViewProgress ? loadingBuilder : null,
           onDragStart: _onDragStart,
           onDragUpdate: _onDragUpdate,
           onDragEnd: _onDragEnd,
@@ -657,6 +657,7 @@ class _GalleryViewerState extends State<GalleryViewer>
     );
   }
 
+  final _showImageViewProgress = Pref.showImageViewProgress;
   Widget loadingBuilder(
     BuildContext context,
     Widget child,

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.16
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.17
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.14** — Inasogeza upau wa vichupo wa juu katikati kabisa kwa ulaini kwenye skrini ya mlalo/pana vitufe 3 vya juu-kushoto vinapofichwa (`layoutWideTopBar`). Pia imerekebisha hitilafu mbili kuu za AudioPage: kuganda kwa maendeleo/cheza-sitisha kwenye laini mbadala na kutoweka kabisa kwa muda wote (`promptRevision = 11` imehifadhiwa).
 - **3.13.15** — Imesogeza beji ya picha ndefu kwenye vijipicha vya `ImageGridView` kutoka chini-kulia hadi juu-kulia ikiwa na kikomo cha upana na ufupisho wa mstari mmoja ili isiingiliane na `CoverTranslateButton` (`promptRevision = 11` imehifadhiwa).
 - **3.13.16** — Imejumuisha marekebisho yote 24 ya uthabiti ya kundi A kutoka PiliNara na PiliPlus: Akamai Range (403), bandari za UPOS, akiba ya WBI, sasisho la `csrf`, `onCloseAll`/`exitDesktopPip`, `xdg-open` ya Linux na marekebisho ya Wayland, na `replyCast` `memberV2` (`promptRevision = 11` imehifadhiwa).
+- **3.13.17** — Imejumuisha makundi B1, B2, C1 na C2 kutoka PiliPlus (vipengee 24): `playOwner`, `isPipMode`, ruhusa za emote, chaguo la upakiaji picha, tarehe ya utafutaji, viungo vya PGC, `app_logo.png`, paneli ya mashabiki, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (faili 19), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` na `ThemeExt.bold` kwenye faili 42 (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

@@ -1,6 +1,6 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:flutter/foundation.dart' show ValueChanged;
-import 'package:PiliPlus/common/widgets/scroll_physics.dart' show ReloadMixin;
+import 'package:PiliPlus/pages/common/common_controller.dart';
 import 'package:PiliPlus/http/dynamics.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/reply.dart';
@@ -10,7 +10,8 @@ import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
-class DynamicDetailController extends CommonDynController with ReloadMixin {
+class DynamicDetailController extends CommonDynController
+    with CommonReloadMixin {
   static const String _kWebLinkPlaceholder = '网页链接';
 
   DynamicDetailController({super.count});
@@ -142,11 +143,5 @@ class DynamicDetailController extends CommonDynController with ReloadMixin {
         }
       });
     }
-  }
-
-  @override
-  Future<void> onReload() {
-    reload = true;
-    return super.onReload();
   }
 }

@@ -469,10 +469,10 @@ packages:
     dependency: "direct main"
     description:
       name: dlna_dart
-      sha256: da607931548720331b7503f72c426fa7fbd19e9144a4778d293c16a5bc186407
+      sha256: "1d182adae1f4ccc666ee6838aa83a123cf5662da70d623cbe2c529355ded82e1"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.1"
+    version: "0.1.4"
   dynamic_color:
     dependency: "direct main"
     description:

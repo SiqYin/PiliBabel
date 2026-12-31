@@ -124,7 +124,7 @@ paru -S pilinara-bin
 
 <br/>
 
-## ᠥᠭᠡᠷᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ: 2.6.x → 3.13.16
+## ᠥᠭᠡᠷᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ: 2.6.x → 3.13.17
 
 ᠦᠶ᠎ᠡ ᠱᠠᠲᠤ ᠶᠢᠨ ᠲᠣᠪᠴᠢ ᠬᠤᠷᠢᠶᠠᠩᠭᠤᠢ; ᠨᠠᠷᠢᠨ ᠳᠡᠯᠭᠡᠷᠡᠩᠭᠦᠢ ᠲᠡᠦᠬᠡ `CHANGELOG.md` ᠳᠣᠲᠣᠷ᠎ᠠ ᠪᠠᠢᠨ᠎ᠠ᠃
 
@@ -160,6 +160,7 @@ paru -S pilinara-bin
 - **3.13.14** — ᠬᠡᠪᠲᠡᠭᠡ/ᠥᠷᠭᠡᠨ ᠳᠡᠯᠭᠡᠴᠡ᠎ᠳᠦ ᠵᠡᠭᠦᠨ ᠳᠡᠭᠡᠳᠦ 3 ᠲᠣᠪᠴᠢ ᠨᠢᠭᠤᠭᠳᠠᠬᠤ᠎ᠳᠤ ᠳᠡᠭᠡᠳᠦ ᠮᠥᠷ᠎ᠢ ᠭᠣᠯ᠎ᠳᠤ ᠭᠤᠯᠰᠤᠭᠤᠯᠤᠨ᠎ᠠ (`layoutWideTopBar`)᠃ AudioPage-᠎ᠦᠨ ᠬᠣᠶᠠᠷ ᠠᠯᠳᠠᠭ᠎ᠠ (ᠨᠥᠭᠡᠴᠡ ᠰᠢᠭᠤᠮ᠎ᠳᠤ ᠵᠣᠭᠰᠣᠬᠤ, ᠨᠡᠶᠢᠲᠡ ᠬᠤᠭᠤᠴᠠᠭ᠎ᠠ ᠠᠯᠳᠠᠭᠳᠠᠬᠤ) ᠵᠠᠰᠠᠪᠠ (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 - **3.13.15** — `ImageGridView`-᠎ᠦᠨ ᠤᠷᠲᠤ ᠵᠢᠷᠤᠭ᠎ᠤᠨ ᠲᠡᠮᠳᠡᠭ᠎ᠢ ᠪᠠᠷᠠᠭᠤᠨ ᠳᠣᠣᠷ᠎ᠠ ᠡᠴᠡ ᠪᠠᠷᠠᠭᠤᠨ ᠳᠡᠭᠡᠷ᠎ᠡ ᠰᠢᠯᠵᠢᠭᠦᠯᠵᠦ, `CoverTranslateButton`-ᠲᠠᠢ ᠳᠠᠪᠬᠤᠴᠠᠬᠤ ᠦᠭᠡᠢ ᠪᠣᠯᠭᠠᠪᠠ (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 - **3.13.16** — PiliNara ᠪᠠ PiliPlus-᠎ᠤᠨ A ᠲᠥᠷᠦᠯ᠎ᠦᠨ 24 ᠵᠠᠰᠠᠪᠤᠷᠢ᠎ᠶᠢ ᠨᠡᠶᠢᠯᠡᠭᠦᠯᠪᠡ: Akamai Range, UPOS, WBI, `csrf`, `onCloseAll`, `xdg-open`/Wayland, `replyCast` (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
+- **3.13.17** — PiliPlus-᠎ᠤᠨ B1, B2, C1, C2 ᠪᠠᠭᠴᠠ (24) ᠨᠡᠶᠢᠯᠡᠭᠦᠯᠪᠡ: `playOwner`, `isPipMode`, emote, `imageProgress`, PGC, `app_logo.png`, `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin`, `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`, `ThemeExt.bold` (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 
 ## ᠥᠪᠯᠡᠭᠳᠡᠭᠰᠡᠨ ᠴᠢᠳᠠᠪᠤᠷᠢ ᠶᠢᠨ ᠪᠦᠷᠢᠳᠬᠡᠯ (PiliNara / PiliPlus)
 

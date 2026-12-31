@@ -119,13 +119,13 @@ class PBadge extends StatelessWidget {
           height: 1,
           fontSize: fontSize,
           color: color,
-          fontWeight: isBold ? FontWeight.bold : null,
+          fontWeight: isBold ? Theme.of(context).bold : null,
         ),
         strutStyle: StrutStyle(
           leading: 0,
           height: 1,
           fontSize: fontSize,
-          fontWeight: isBold ? FontWeight.bold : null,
+          fontWeight: isBold ? Theme.of(context).bold : null,
         ),
       ),
     );

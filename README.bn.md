@@ -156,7 +156,7 @@ paru -S pilinara-bin         # বা AUR-এর মাধ্যমে: pilinara
 
 <br/>
 
-## পরিবর্তনের তালিকা: 2.6.x → 3.13.16
+## পরিবর্তনের তালিকা: 2.6.x → 3.13.17
 
 মূল ধাপগুলোর সারসংক্ষেপ; প্রতিটি সংস্করণের বিস্তারিত ইতিহাস `CHANGELOG.md`-এ আছে।
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # বা AUR-এর মাধ্যমে: pilinara
 - **3.13.14** — ল্যান্ডস্কেপ/চওড়া স্ক্রিনে উপরের বামদিকের ৩টি বোতাম লুকালে টপ ট্যাব বার মসৃণভাবে ঠিক মাঝখানে সরে আসে (`layoutWideTopBar`)। পাশাপাশি AudioPage-এর দুটি গুরুতর বাগ ঠিক করা হয়েছে: ব্যাকআপ লাইনে প্রগ্রেস/প্লে-পজ আটকে যাওয়া ও মোট সময় স্থায়ীভাবে হারিয়ে যাওয়া (`promptRevision = 11` সংরক্ষিত)।
 - **3.13.15** — `ImageGridView` থাম্বনেইলে লম্বা ছবির ব্যাজ নিচের ডানদিক থেকে উপরের ডানদিকে সরানো হয়েছে এবং প্রস্থের সীমা ও এক লাইনের ইলিপসিস যোগ করা হয়েছে যাতে `CoverTranslateButton`-এর সাথে ওভারল্যাপ না হয় (`promptRevision = 11` সংরক্ষিত)।
 - **3.13.16** — PiliNara ও PiliPlus-এর সব ২৪টি ক্যাটাগরি-A স্থিতিশীলতা ফিক্স যুক্ত: Akamai বাউন্ডেড Range (403), UPOS পোর্ট, WBI ক্যাশ, `csrf` আপডেট, `onCloseAll`/`exitDesktopPip`, Linux বিচ্ছিন্ন `xdg-open` ও Wayland ফিক্স এবং `replyCast` `memberV2` (`promptRevision = 11` সংরক্ষিত)।
+- **3.13.17** — PiliPlus B1, B2, C1 ও C2 ব্যাচ (২৪টি আইটেম) যুক্ত: `playOwner`, বাধ্যতামূলক `isPipMode`, লাইভ ইমোট অনুমতি, ইমেজ প্রগ্রেস অপশন, মুক্ত সার্চ তারিখ, PGC লিংক, `app_logo.png`, ফ্যান প্যানেল, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (১৯ ফাইল), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` এবং ৪২ ফাইলে `ThemeExt.bold` (`promptRevision = 11` সংরক্ষিত)।
 
 ## উত্তরাধিকারসূত্রে পাওয়া ফিচার লগ (PiliNara / PiliPlus থেকে)
 

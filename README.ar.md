@@ -156,7 +156,7 @@ paru -S pilinara-bin         # أو عبر AUR: pilinara-bin (مبنياً مس�
 
 <br/>
 
-## سجل التغييرات: 2.6.x → 3.13.16
+## سجل التغييرات: 2.6.x → 3.13.17
 
 ملخص مراحل التطوير؛ السجل التفصيلي الكامل محفوظ في `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # أو عبر AUR: pilinara-bin (مبنياً مس�
 - **3.13.14** — تحريك شريط تبويبات الرئيسية بسلاسة إلى المنتصف بالوضع الأفقي/العريض عند طي الأزرار الـ3 أعلى اليسار (`layoutWideTopBar`). كما يصلح خطأين جسيمين في AudioPage: تجمد التقدم وزر التشغيل/الإيقاف عند التبديل لخط بديل، واختفاء المدة الإجمالية دائمًا (`promptRevision = 11` محفوظ).
 - **3.13.15** — ينقل شارة الصورة الطويلة على مصغرات `ImageGridView` من أسفل اليمين إلى أعلى اليمين مع تقييد العرض والاختصار في سطر واحد لمنع تداخلها مع `CoverTranslateButton` (`promptRevision = 11` محفوظ).
 - **3.13.16** — يدمج جميع إصلاحات الاستقرار الـ24 من الفئة A في PiliNara وPiliPlus: نطاق Akamai المحدود (403)، منافذ UPOS الصريحة، ذاكرة WBI المؤقتة، تحديث `csrf`، تنظيف `onCloseAll`/`exitDesktopPip`، تشغيل `xdg-open` منفصلاً وإصلاح Wayland على لينكس، فحوصات null للمشغل و`replyCast` `memberV2` (`promptRevision = 11` محفوظ).
+- **3.13.17** — يدمج دفعات PiliPlus B1 وB2 وC1 وC2 (24 عنصراً): استعادة `playOwner`، إلزامية `isPipMode`، أذونات إيموت البث، خيار شريط تقدم الصور، تحرير تاريخ البحث، روابط PGC النظيفة، حماية `app_logo.png`، لوحة المعجبين، `PingFang SC` على iOS، gRPC `UpdateAck`/`GetTotalUnread`، إلزامية `dimension`، `CommonReloadMixin` (19 ملفاً)، `dlna_dart 0.1.4`، Linux AppStream، إعادة هيكلة `PlayerBar` وتوحيد `ThemeExt.bold` في 42 ملفاً (`promptRevision = 11` محفوظ).
 
 ## سجل الميزات الموروثة (من PiliNara / PiliPlus)
 

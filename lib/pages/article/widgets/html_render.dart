@@ -3,6 +3,7 @@ import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
 import 'package:PiliPlus/models/common/image_preview_type.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -116,19 +117,19 @@ Widget htmlRender({
     'img': Style(margin: Margins.only(top: 4, bottom: 4)),
     'h1,h2': Style(
       fontSize: FontSize.xLarge,
-      fontWeight: FontWeight.bold,
+      fontWeight: Theme.of(context).bold,
       margin: Margins.only(bottom: 8),
     ),
     'h3,h4,h5': Style(
       fontSize: FontSize(16),
-      fontWeight: FontWeight.bold,
+      fontWeight: Theme.of(context).bold,
       margin: Margins.only(bottom: 4),
     ),
     'figcaption': Style(
       fontSize: FontSize.large,
       textAlign: TextAlign.center,
     ),
-    'strong': Style(fontWeight: FontWeight.bold),
+    'strong': Style(fontWeight: Theme.of(context).bold),
     'figure': Style(
       margin: Margins.zero,
     ),

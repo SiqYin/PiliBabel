@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -204,9 +205,9 @@ CoverTranslateButton(cover: info.cover),
                         uiTx(info.title!),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: Theme.of(context).bold,
                         ),
                       ),
                     ),

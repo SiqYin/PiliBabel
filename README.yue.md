@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 
 <br/>
 
-## 更新紀錄：2.6.x → 3.13.16
+## 更新紀錄：2.6.x → 3.13.17
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 - **3.13.14** — 全平台橫屏／寬屏首頁頂欄分頁條會隨左上三個圓形按鈕收合同步向左移到正中、展開時向右返原位（`layoutWideTopBar`）；同時修復聽視頻換線後進度條唔郁／暫停鍵失效，同埋右下角總時長永久消失兩大 Bug（`promptRevision = 11` 保留快取）。
 - **3.13.15** — 將圖片縮略圖（`ImageGridView`）嘅「長圖」角標由右下角移到右上角，並加咗闊度限制同單行省略，避免翻譯後嘅長字（例如日文 `長い画像`）同左下角翻譯掣重疊（`promptRevision = 11` 保留快取）。
 - **3.13.16** — 全面合併上游 PiliNara 同 PiliPlus 全部 A 類穩定性修復（24 項）：Akamai 分段拉流修復、UPOS 顯式連接埠支援、WBI 過期/失敗快取修復、刷新 token 同步更新 `csrf`、`onCloseAll` 同 `exitDesktopPip` 清理優化、Linux `xdg-open` 分離啟動同 Wayland 白屏修復、播放器空安全同遲到播放地址防護、下載 200 無視 Range 重下、動態分頁防無限迴圈、收到的讚同推薦首次失敗重試、`replyCast` 補齊 `memberV2` 等（`promptRevision = 11` 保留快取）。
+- **3.13.17** — 合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項）：彈窗關閉搶回 `playOwner`、`isPipMode` 必填、直播表情權限、大圖載入進度開關、搜尋結束日期解鎖、番劇乾淨分享連結、動態 `app_logo.png` 防呆、直播粉絲團掣、iOS `PingFang SC` 回退、投幣閃電修正、無障礙與手勢優化、gRPC `UpdateAck`／`GetTotalUnread`、`dimension` 必填、19 檔重載回頂、`dlna_dart 0.1.4`、Linux AppStream、`PlayerBar` 重構同 42 檔 `ThemeExt.bold` 字重對齊（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

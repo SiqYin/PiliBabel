@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
@@ -118,9 +119,9 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                   children: [
                     SvgPicture.asset(Assets.error, height: 156),
                     Text(uiTx('还未添加屏蔽词'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: theme.bold,
                       ),
                     ),
                     Text(uiTx('添加后，将不再接受包含屏蔽词的消息')),
@@ -169,9 +170,9 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(uiTx('添加消息屏蔽词'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: theme.bold,
                       ),
                     ),
                     GestureDetector(

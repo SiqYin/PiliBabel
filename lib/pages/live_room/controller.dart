@@ -100,6 +100,9 @@ class LiveRoomController extends GetxController
   // PiP 模式标志
   RxBool isInPipMode = false.obs;
 
+  String get fansPanelUrl =>
+      'https://live.bilibili.com/p/html/live-app-fanspanel/index.html?roomId=$roomId&anchorId=$ruid&room_id=$roomId&anchor_id=$ruid';
+
 
   void startLiveTimer({bool startTrace = true}) {
     _startLiveTimeTimer();

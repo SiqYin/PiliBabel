@@ -342,7 +342,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           style: TextStyle(
             height: 1,
             fontSize: 12,
-            fontWeight: FontWeight.bold,
+            fontWeight: Theme.of(context).bold,
             color: textColor,
           ),
         ),

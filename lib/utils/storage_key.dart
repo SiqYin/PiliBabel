@@ -50,6 +50,7 @@ abstract final class SettingBoxKey {
       showBatteryLevel = 'showBatteryLevel',
       playerVolume = 'playerVolume',
       maxVolume = 'maxVolume',
+      showImageViewProgress = 'showImageViewProgress',
       videoBrightness = 'videoBrightness',
       videoContrast = 'videoContrast',
       videoSaturation = 'videoSaturation',

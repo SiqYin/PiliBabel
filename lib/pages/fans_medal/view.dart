@@ -297,8 +297,8 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
                   Text(uiTx('主播:  '), style: descStyle),
                   Text(
                     item.anchorInfo.nickName,
-                    style: const TextStyle(
-                      fontWeight: .bold,
+                    style: TextStyle(
+                      fontWeight: Theme.of(context).bold,
                     ),
                   ),
                 ],

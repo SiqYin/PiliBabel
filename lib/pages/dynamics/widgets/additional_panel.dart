@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
@@ -505,21 +506,22 @@ CoverTranslateButton(cover: e.cover),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
+              spacing: 10,
               children: [
-                if (content.cover?.isNotEmpty == true) ...[
-                  Stack(children: [
-NetworkImgLayer(
-                    width: 45,
-                    height: 45,
-                    src: content.cover,
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(6),
-                    ),
+                if (content.cover case final cover? when cover.isNotEmpty)
+                  Stack(
+                    children: [
+                      NetworkImgLayer(
+                        width: 45,
+                        height: 45,
+                        src: cover,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(6),
+                        ),
+                      ),
+                      CoverTranslateButton(cover: cover),
+                    ],
                   ),
-CoverTranslateButton(cover: content.cover),
-]),
-                  const SizedBox(width: 10),
-                ],
                 Expanded(
                   child: Column(
                     spacing: 2,
@@ -652,8 +654,8 @@ CoverTranslateButton(cover: content.cover),
                         alignment: Alignment.center,
                         child: Text(
                           content.matchInfo!.centerTop!.join(' '),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                          style: TextStyle(
+                            fontWeight: theme.bold,
                             fontSize: 16,
                           ),
                         ),

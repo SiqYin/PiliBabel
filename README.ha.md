@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.16
+## Tarihin canje-canje: 2.6.x → 3.13.17
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.14** — Yana zame sandar shafuka ta sama zuwa tsakiya da sauƙi a yanayin kwance/faɗi idan maɓallan sama-hagu 3 suka ɓoye (`layoutWideTopBar`). Haka kuma an gyara manyan kurakuran AudioPage guda biyu: tsayawar ci gaba/dakatarwa a layin madadin da ɓacewar jimillar lokaci (`promptRevision = 11` an kiyaye).
 - **3.13.15** — An matsar da alamar dogon hoto a ƙananan hotunan `ImageGridView` daga ƙasa-dama zuwa sama-dama tare da iyakar faɗi da gajartawa layi ɗaya don kada ta yi karo da `CoverTranslateButton` (`promptRevision = 11` an kiyaye).
 - **3.13.16** — Ya haɗa dukkan gyare-gyaren kwanciyar hankali na rukuni A guda 24 daga PiliNara da PiliPlus: Akamai Range (403), tashoshin UPOS, cache WBI, sabunta `csrf`, `onCloseAll`/`exitDesktopPip`, Linux `xdg-open` da Wayland fix, da `replyCast` `memberV2` (`promptRevision = 11` an kiyaye).
+- **3.13.17** — Ya haɗa rukunonin B1, B2, C1 da C2 daga PiliPlus (abubuwa 24): `playOwner`, `isPipMode`, izinin emote, ci gaban hoto, ranar bincike, hanyoyin PGC, `app_logo.png`, allon magoya baya, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (fayiloli 19), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` da `ThemeExt.bold` a fayiloli 42 (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

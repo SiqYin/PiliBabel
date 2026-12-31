@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'dart:io';
@@ -147,7 +148,7 @@ CoverTranslateButton(cover: entry.cover),
                                 color: isCurr
                                     ? theme.colorScheme.primary
                                     : null,
-                                fontWeight: isCurr ? FontWeight.bold : null,
+                                fontWeight: isCurr ? theme.bold : null,
                               ),
                               maxLines: entry.ep != null ? 1 : 2,
                               overflow: TextOverflow.ellipsis,

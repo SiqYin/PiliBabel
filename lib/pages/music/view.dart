@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'dart:io';
@@ -11,6 +12,7 @@ import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
 import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/scroll_physics.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_to_box_adapter.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -122,7 +124,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
           child = Padding(
             padding: EdgeInsets.symmetric(horizontal: padding),
             child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
+              physics: ReloadScrollPhysics(controller: controller),
               slivers: [
                 SliverToBoxWithOffsetAdapter(
                   offset: 45,
@@ -179,7 +181,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                     body: refreshIndicator(
                       onRefresh: controller.onRefresh,
                       child: CustomScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
+                        physics: ReloadScrollPhysics(controller: controller),
                         slivers: [
                           buildReplyHeader(),
                           Obx(
@@ -496,6 +498,7 @@ CoverTranslateButton(cover: item.mvCover),
                                   bvid: item.mvBvid,
                                   cid: item.mvCid,
                                   aid: item.mvAid,
+                                  dimension: null,
                                 ),
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
@@ -525,13 +528,13 @@ CoverTranslateButton(cover: item.mvCover),
                                                 .onSecondaryContainer,
                                             height: 1,
                                             fontSize: 11,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: Theme.of(context).bold,
                                           ),
-                                          strutStyle: const StrutStyle(
+                                          strutStyle: StrutStyle(
                                             leading: 0,
                                             height: 1,
                                             fontSize: 11,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: Theme.of(context).bold,
                                           ),
                                         ),
                                       ],

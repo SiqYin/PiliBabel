@@ -221,7 +221,7 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
       _off = map['off'] ?? false;
     }
 
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid && widget.url == null) {
       routeObserver.subscribe(this, Get.routing.route as GetPageRoute);
     }
 
@@ -238,7 +238,9 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
 
   @override
   void dispose() {
-    if (Platform.isAndroid) routeObserver.unsubscribe(this);
+    if (Platform.isAndroid && widget.url == null) {
+      routeObserver.unsubscribe(this);
+    }
     if (Platform.isLinux) _closeLinuxWebview();
     _webViewController = null;
     super.dispose();
@@ -453,6 +455,7 @@ class _WebviewPageState extends State<WebviewPage> with RouteAware {
           : !_windowsEnvReady
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
+              top: false,
               child: InAppWebView(
                 webViewEnvironment: webViewEnvironment,
                 initialSettings: InAppWebViewSettings(

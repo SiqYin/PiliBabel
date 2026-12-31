@@ -569,7 +569,7 @@ abstract final class PageUtils {
     Map? extraArguments,
     bool off = false,
     bool isVertical = false,
-    Dimension? dimension,
+    required Dimension? dimension,
   }) {
     // B1 播放地址预取：点开卡片的那一刻就发请求，详情页取流时命中直接复用，
     // 省掉一次完整往返。只对 UGC 点播做（番剧/直播取流参数不同），失败静默、
@@ -679,6 +679,7 @@ abstract final class PageUtils {
             cover: episode.cover,
             title: episode.title,
             progress: progress,
+            dimension: episode.dimension,
             extraArguments: {
               'pgcApi': true,
               'pgcItem': response,
@@ -729,6 +730,7 @@ abstract final class PageUtils {
             pgcType: response.type,
             cover: episode.cover,
             progress: progress,
+            dimension: episode.dimension,
             extraArguments: {
               'pgcItem': response,
             },
@@ -785,6 +787,7 @@ abstract final class PageUtils {
             epId: episode.id,
             cover: episode.cover,
             progress: progress,
+            dimension: episode.dimension,
             extraArguments: {
               'pgcItem': response,
             },

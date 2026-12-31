@@ -138,7 +138,9 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
             return item.param == data.defaultTab;
           });
         }
-        tabs = tab2!.map((item) => Tab(text: uiTx(item.title ?? ''))).toList();
+        tabs = tab2!
+            .map((item) => Tab(height: 43, text: uiTx(item.title ?? '')))
+            .toList();
         tabController?.dispose();
         tabController = TabController(
           vsync: this,
@@ -167,7 +169,9 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
       const SpaceTab2(title: '收藏', param: 'favorite'),
       const SpaceTab2(title: '追番', param: 'bangumi'),
     ];
-    tabs = tab2!.map((item) => Tab(text: uiTxTight(item.title ?? ''))).toList();
+    tabs = tab2!
+        .map((item) => Tab(height: 43, text: uiTxTight(item.title ?? '')))
+        .toList();
     tabController?.dispose();
     tabController = TabController(
       vsync: this,

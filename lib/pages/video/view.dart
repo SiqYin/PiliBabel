@@ -2140,7 +2140,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   Widget plPlayer({
     required double width,
     required double height,
-    bool isPipMode = false,
+    required bool isPipMode,
   }) {
     // 小窗内容已轻量化（PipMiniVideoContent），本方法只服务页面副本，
     // videoPlayerKey 不再有共享冲突，同时兼任收起源矩形/归位目标矩形的量取锚点
@@ -2508,7 +2508,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           ),
         ),
 
-        plPlayer(width: width, height: height),
+        plPlayer(width: width, height: height, isPipMode: false),
 
         // 进视频页首帧就绪前由缓存封面无缝承接，loaded 后轻柔淡出，消除黑块硬跳。
         // 绝不对 media_kit 原生 Texture 套 Hero，避免表面重建闪黑。
@@ -2801,7 +2801,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                         videoDetailController.watchLaterTitle,
                         style: TextStyle(
                           color: colorScheme.onSecondaryContainer,
-                          fontWeight: .bold,
+                          fontWeight: Theme.of(context).bold,
                           letterSpacing: 0.2,
                         ),
                       ),

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # یا از طریق AUR: pilinara-bin (پیش‌س
 
 <br/>
 
-## تاریخچه تغییرات: 2.6.x → 3.13.16
+## تاریخچه تغییرات: 2.6.x → 3.13.17
 
 خلاصهٔ نقاط عطف نسخه‌ها؛ فهرست کامل تغییرات در `CHANGELOG.md` آمده است.
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # یا از طریق AUR: pilinara-bin (پیش‌س
 - **3.13.14** — نوار زبانه‌های بالا در حالت افقی/عریض هنگام جمع شدن ۳ دکمه بالا سمت چپ نرم به مرکز می‌لغزد (`layoutWideTopBar`). همچنین دو باگ جدی AudioPage رفع شد: قفل شدن نوار پیشرفت و پخش/مکث در خط پشتیبان و ناپدید شدن دائمی مدت کل (`promptRevision = 11` حفظ شد).
 - **3.13.15** — نشان تصویر بلند در تصاویر بندانگشتی `ImageGridView` را از پایین‌راست به بالاراست منتقل کرده و با محدودیت عرض و سه‌نقطه تک‌خطی از هم‌پوشانی آن با `CoverTranslateButton` جلوگیری می‌کند (`promptRevision = 11` حفظ شد).
 - **3.13.16** — تمام ۲۴ اصلاح پایداری دسته A از PiliNara و PiliPlus ادغام شد: Range محدود Akamai، پورت‌های صریح UPOS، کش WBI، به‌روزرسانی `csrf`، پاک‌سازی `onCloseAll`/`exitDesktopPip`، اجرای مستقل `xdg-open` و رفع باگ Wayland در لینوکس و `replyCast` `memberV2` (`promptRevision = 11` حفظ شد).
+- **3.13.17** — بسته‌های B1، B2، C1 و C2 از PiliPlus (۲۴ مورد) ادغام شد: بازیابی `playOwner`، الزامی کردن `isPipMode`، مجوز ایموت لایو، گزینه نوار پیشرفت تصویر، تاریخ جستجوی آزاد، لینک PGC تمیز، محافظت `app_logo.png`، پنل هواداران، `PingFang SC` در iOS، gRPC `UpdateAck`/`GetTotalUnread`، `dimension`، `CommonReloadMixin` (۱۹ فایل)، `dlna_dart 0.1.4`، Linux AppStream، بازسازی `PlayerBar` و `ThemeExt.bold` در ۴۲ فایل (`promptRevision = 11` حفظ شد).
 
 ## گزارش ویژگی‌های به‌ارث‌رسیده (از PiliNara / PiliPlus)
 

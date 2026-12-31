@@ -3,6 +3,7 @@ import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
 import 'package:PiliPlus/grpc/reply.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
+import 'package:PiliPlus/pages/common/common_controller.dart';
 import 'package:PiliPlus/pages/common/reply_controller.dart';
 import 'package:PiliPlus/pages/common/reply/fold/reply_fold_mixin.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
@@ -13,7 +14,11 @@ import 'package:get/get.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 
 class VideoReplyController extends ReplyController<MainListReply>
-    with ReplyVoteMixin, BaseReplyFoldMixin<MainListReply>, ReplyFoldMixin {
+    with
+        ReplyVoteMixin,
+        BaseReplyFoldMixin<MainListReply>,
+        ReplyFoldMixin,
+        CommonReloadMixin {
   VideoReplyController({
     required this.aid,
     required this.videoType,

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:convert';
 
@@ -314,7 +315,7 @@ class _SearchPageState extends State<SearchPage> {
                                     text: e.text,
                                     style: e.isEm
                                         ? TextStyle(
-                                            fontWeight: .bold,
+                                            fontWeight: theme.bold,
                                             color: theme.colorScheme.primary,
                                           )
                                         : null,
@@ -341,7 +342,7 @@ class _SearchPageState extends State<SearchPage> {
         strutStyle: const StrutStyle(leading: 0, height: 1),
         style: theme.textTheme.titleMedium!.copyWith(
           height: 1,
-          fontWeight: .bold,
+          fontWeight: theme.bold,
         ),
       ),
     );
@@ -472,7 +473,7 @@ class _SearchPageState extends State<SearchPage> {
                         strutStyle: const StrutStyle(leading: 0, height: 1),
                         style: theme.textTheme.titleMedium!.copyWith(
                           height: 1,
-                          fontWeight: .bold,
+                          fontWeight: theme.bold,
                         ),
                       ),
                       const SizedBox(width: 12),

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.16
+## Änderungsverlauf: 2.6.x → 3.13.17
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.14** — Zentriert die Startseiten-Tableiste im Quer-/Breitbildmodus (Android, Tablet, Windows, Linux) fließend beim Einklappen der 3 oberen linken Rundtasten (`layoutWideTopBar`). Behebt zudem zwei schwere AudioPage-Fehler: eingefrorener Fortschrittsbalken/Play-Pause nach Leitungswechsel und dauerhaft verschwindende Gesamtdauer (`promptRevision = 11` erhalten).
 - **3.13.15** — Verschiebt das Abzeichen für lange Bilder in `ImageGridView`-Vorschaubildern von unten rechts nach oben rechts mit Breitenbegrenzung und einzeiliger Auslassung, damit übersetzte Labels nicht mehr mit `CoverTranslateButton` überlappen (`promptRevision = 11` erhalten).
 - **3.13.16** — Übernimmt alle 24 Kategorie-A-Stabilitätsfixes von PiliNara und PiliPlus: Akamai-Range-Streaming (403), UPOS-Ports, WBI-Cache, `csrf`-Aktualisierung, `onCloseAll`/`exitDesktopPip`, entkoppeltes `xdg-open` und Wayland-Fix unter Linux, Player-Null-Checks/späte URLs, Download-Neustart, Paginierungsschutz, Startseiten-Retry und `replyCast` `memberV2` (`promptRevision = 11` erhalten).
+- **3.13.17** — Integriert PiliPlus-Batches B1, B2, C1 und C2 (24 Punkte): `playOwner`-Wiederherstellung, Pflicht-`isPipMode`, Live-Emote-Rechte, Bild-Fortschrittsoption, freie Suche-Enddaten, saubere PGC-Share-URLs, `app_logo.png`-Schutz, Live-Fanpanel, iOS-`PingFang SC`-Fallback, Münzblitz-Position, Barrierefreiheit, `14px`-Gestenschwelle, gRPC `UpdateAck`/`GetTotalUnread`, Pflicht-`dimension`, `CommonReloadMixin` (19 Dateien), `dlna_dart 0.1.4`, Linux-AppStream, `PlayerBar`-Refactor (`skip`-Migration) und `ThemeExt.bold` in 42 Dateien (`promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

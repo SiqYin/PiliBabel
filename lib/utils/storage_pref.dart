@@ -1154,6 +1154,9 @@ abstract final class Pref {
     return .values[val];
   }
 
+  static bool get showImageViewProgress =>
+      _setting.get(SettingBoxKey.showImageViewProgress, defaultValue: true);
+
   static String? get customFontPath =>
       _setting.get(SettingBoxKey.customFontPath);
 

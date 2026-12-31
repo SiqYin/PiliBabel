@@ -156,7 +156,7 @@ paru -S pilinara-bin         # या AUR के ज़रिए: pilinara-bin (
 
 <br/>
 
-## परिवर्तन सूची: 2.6.x → 3.13.16
+## परिवर्तन सूची: 2.6.x → 3.13.17
 
 प्रमुख पड़ावों का सारांश; पूरा संस्करण-वार इतिहास `CHANGELOG.md` में है।
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # या AUR के ज़रिए: pilinara-bin (
 - **3.13.14** — लैंडस्केप/वाइड स्क्रीन पर ऊपर बाईं ओर के 3 बटन छिपने पर टॉप टैब बार आसानी से ठीक केंद्र में खिसक जाती है (`layoutWideTopBar`)। साथ ही AudioPage के दो गंभीर बग ठीक किए गए: बैकअप लाइन पर प्रगति/प्ले-पॉज़ जाम होना और कुल अवधि स्थायी रूप से गायब होना (`promptRevision = 11` सुरक्षित)।
 - **3.13.15** — `ImageGridView` थंबनेल पर लंबी छवि का बैज नीचे दाएँ से ऊपर दाएँ ले जाया गया है और चौड़ाई सीमा/एकल पंक्ति एलिप्सिस जोड़ा गया है ताकि यह `CoverTranslateButton` से न टकराए (`promptRevision = 11` सुरक्षित)।
 - **3.13.16** — PiliNara और PiliPlus के सभी 24 श्रेणी-A स्थिरता सुधार शामिल: Akamai सीमित Range (403), UPOS पोर्ट, WBI कैश, `csrf` अपडेट, `onCloseAll`/`exitDesktopPip`, Linux अलग `xdg-open` व Wayland फ़िक्स, प्लेयर null सुरक्षा और `replyCast` `memberV2` (`promptRevision = 11` सुरक्षित)।
+- **3.13.17** — PiliPlus B1, B2, C1 और C2 बैच (24 आइटम) एकीकृत: `playOwner` रिकवरी, अनिवार्य `isPipMode`, लाइव इमोट अनुमतियाँ, इमेज प्रोग्रेस टॉगल, मुक्त खोज तिथि, स्वच्छ PGC लिंक, `app_logo.png` सुरक्षा, फैन पैनल, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 फ़ाइलें), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` रिफ़ैक्टर और 42 फ़ाइलों में `ThemeExt.bold` (`promptRevision = 11` सुरक्षित)।
 
 ## विरासत में मिली सुविधाओं का लॉग (PiliNara / PiliPlus से)
 

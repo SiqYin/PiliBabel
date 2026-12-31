@@ -64,12 +64,14 @@ jobs:
           pushd "PiliBabel_linux_${{ env.version }}_amd64"
           mkdir -p opt/PiliBabel
           mkdir -p usr/share/applications
+          mkdir -p usr/share/metainfo
           mkdir -p usr/share/icons/hicolor/512x512/apps
 
           printf "复制文件...\n"
           cp -r ../build/linux/x64/release/bundle/* opt/PiliBabel
           cp -r ../assets/linux/DEBIAN .
           cp ../assets/linux/com.example.pilibabel.desktop usr/share/applications
+          cp ../assets/linux/com.example.pilibabel.metainfo.xml usr/share/metainfo
           cp ../assets/images/logo/logo.png usr/share/icons/hicolor/512x512/apps/pilibabel.png
 
           printf "修改控制文件...\n"
@@ -86,6 +88,7 @@ jobs:
           md5sum opt/PiliBabel/pilibabel >> DEBIAN/md5sums
           md5sum opt/PiliBabel/lib/* >> DEBIAN/md5sums
           md5sum opt/PiliBabel/data/icudtl.dat >> DEBIAN/md5sums
+          md5sum usr/share/metainfo/com.example.pilibabel.metainfo.xml >> DEBIAN/md5sums
 
           printf "设置权限...\n"
           chmod 0644 DEBIAN/control
@@ -112,6 +115,7 @@ jobs:
           mkdir -p "$SRC_DIR/bundle" "$SRC_DIR/assets"
           cp -r build/linux/x64/release/bundle/* "$SRC_DIR/bundle/"
           cp assets/linux/com.example.pilibabel.desktop "$SRC_DIR/assets/com.example.pilibabel.desktop"
+          cp assets/linux/com.example.pilibabel.metainfo.xml "$SRC_DIR/assets/com.example.pilibabel.metainfo.xml"
           cp assets/images/logo/logo.png "$SRC_DIR/assets/pilibabel.png"
           tar -zcvf "$RPM_BUILD_ROOT/SOURCES/pilibabel-${{ env.version }}.tar.gz" -C "$PWD" "pilibabel-${{ env.version }}"
 
@@ -153,6 +157,9 @@ jobs:
           mkdir -p %{buildroot}/usr/share/applications
           install -m 644 assets/com.example.pilibabel.desktop %{buildroot}/usr/share/applications/com.example.pilibabel.desktop
 
+          mkdir -p %{buildroot}/usr/share/metainfo
+          install -m 644 assets/com.example.pilibabel.metainfo.xml %{buildroot}/usr/share/metainfo/com.example.pilibabel.metainfo.xml
+
           mkdir -p %{buildroot}/usr/share/icons/hicolor/512x512/apps
           install -m 644 assets/pilibabel.png %{buildroot}/usr/share/icons/hicolor/512x512/apps/pilibabel.png
 
@@ -168,6 +175,7 @@ jobs:
           /opt/PiliBabel
           /usr/bin/pilibabel
           /usr/share/applications/com.example.pilibabel.desktop
+          /usr/share/metainfo/com.example.pilibabel.metainfo.xml
           /usr/share/icons/hicolor/512x512/apps/pilibabel.png
 
           %changelog
@@ -197,6 +205,7 @@ jobs:
           mkdir -p "$APPDIR/usr/bin"
           mkdir -p "$APPDIR/usr/lib"
           mkdir -p "$APPDIR/usr/share/applications"
+          mkdir -p "$APPDIR/usr/share/metainfo"
           mkdir -p "$APPDIR/usr/share/icons/hicolor/512x512/apps"
 
           printf "复制应用文件...\n"
@@ -205,6 +214,8 @@ jobs:
           printf "复制桌面文件和图标...\n"
           cp assets/linux/com.example.pilibabel.desktop "$APPDIR/com.example.pilibabel.desktop"
           cp assets/linux/com.example.pilibabel.desktop "$APPDIR/usr/share/applications/com.example.pilibabel.desktop"
+          cp assets/linux/com.example.pilibabel.metainfo.xml "$APPDIR/usr/share/metainfo/com.example.pilibabel.metainfo.xml"
+          ln -s com.example.pilibabel.metainfo.xml "$APPDIR/usr/share/metainfo/com.example.pilibabel.appdata.xml"
           cp assets/images/logo/logo.png "$APPDIR/pilibabel.png"
           cp assets/images/logo/logo.png "$APPDIR/usr/share/icons/hicolor/512x512/apps/pilibabel.png"
 

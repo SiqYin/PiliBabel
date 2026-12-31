@@ -167,6 +167,7 @@ abstract final class PiliScheme {
                   cid: int.parse(cid),
                   progress: _videoProgress(queryParameters),
                   off: off,
+                  dimension: null,
                 );
               } else {
                 videoPush(

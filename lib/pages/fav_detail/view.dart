@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
@@ -448,7 +449,7 @@ CoverTranslateButton(cover: folderInfo.cover),
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: theme.textTheme.titleMedium!.fontSize,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: theme.bold,
                               ),
                             ),
                           ),

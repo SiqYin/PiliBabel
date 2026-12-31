@@ -15,6 +15,7 @@ import 'package:PiliPlus/pages/dynamics/widgets/live_panel_sub.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/live_rcmd_panel.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/video_panel.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -141,7 +142,7 @@ Widget module(
             child: Row(
               spacing: 10,
               children: [
-                if (common.cover?.isNotEmpty ?? false)
+                if (common.cover case final cover? when cover.isNotEmpty)
                   ClipRRect(
                     borderRadius: const BorderRadius.all(Radius.circular(6)),
                     child: CachedNetworkImage(
@@ -149,7 +150,9 @@ Widget module(
                       height: 45,
                       fit: BoxFit.cover,
                       memCacheWidth: 45.cacheSize(context),
-                      imageUrl: ImageUtils.safeThumbnailUrl(common.cover),
+                      imageUrl: cover.endsWith('app_logo.png')
+                          ? cover
+                          : ImageUtils.safeThumbnailUrl(cover),
                     ),
                   ),
                 Expanded(
@@ -294,7 +297,7 @@ CoverTranslateButton(cover: major.medialist!.cover),
                     major!.medialist!.title!,
                     style: TextStyle(
                       fontSize: theme.textTheme.titleMedium!.fontSize,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: theme.bold,
                     ),
                   ),
                   if (major.medialist?.subTitle != null) ...[

@@ -385,6 +385,12 @@ List<SettingsModel> get styleSettings => [
     leading: const Icon(Icons.person_outline),
   ),
   SwitchModel(
+    title: uiTx('查看大图时显示加载进度条'),
+    leading: const Icon(Icons.pending_outlined),
+    setKey: SettingBoxKey.showImageViewProgress,
+    defaultVal: true,
+  ),
+  SwitchModel(
     title: uiTx('备注替换昵称'),
     subtitle: uiTx('开启后备注首行将替换原昵称，建议首行填写为称呼；余下行仅在主页可见'),
     leading: const Icon(Icons.badge_outlined),

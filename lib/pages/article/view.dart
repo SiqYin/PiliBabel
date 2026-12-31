@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:math';
 
@@ -252,7 +253,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage> {
                   onVisibilityChanged: controller.showTitle.call,
                   child: Text(
                     uiTxTight(controller.summary.title!),
-                    style: const TextStyle(fontSize: 17, fontWeight: .bold),
+                    style: TextStyle(fontSize: 17, fontWeight: Theme.of(context).bold),
                   ),
                 ),
               SliverToBoxAdapter(child: _buildAuthor()),

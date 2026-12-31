@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.16
+## Ändringslogg: 2.6.x → 3.13.17
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.14** — Förflyttar toppflikraden smidigt till exakt mitt i liggande/bred vy när de 3 knapparna uppe till vänster fälls ihop (`layoutWideTopBar`). Åtgärdar även två allvarliga AudioPage-buggar: fryst förlopp/paus vid linjebyte och permanent försvunnen total längd (`promptRevision = 11` bevarad).
 - **3.13.15** — Flyttar märket för lång bild på `ImageGridView`-miniatyrer från nedre högra till övre högra hörnet med breddbegränsning och ellips, så att översatta etiketter inte överlappar `CoverTranslateButton` (`promptRevision = 11` bevarad).
 - **3.13.16** — Innehåller alla 24 stabilitetsfixar i kategori A från PiliNara och PiliPlus: begränsad Akamai Range (403), UPOS-portar, WBI-cache, `csrf`-uppdatering, `onCloseAll`/`exitDesktopPip`, frikopplad `xdg-open` och Wayland-fix i Linux, nullkontroller i spelaren, nedladdningsomstart, sidskydd och `replyCast` `memberV2` (`promptRevision = 11` bevarad).
+- **3.13.17** — Integrerar PiliPlus-batcherna B1, B2, C1 och C2 (24 punkter): `playOwner`, obligatorisk `isPipMode`, live-emote-rättigheter, bildförlopp, fritt sökdatum, rena PGC-länkar, `app_logo.png`-skydd, fanpanel, iOS `PingFang SC`, tillgänglighet, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 filer), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`-refaktor (`skip`-migrering) och `ThemeExt.bold` i 42 filer (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

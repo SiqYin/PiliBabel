@@ -13,6 +13,7 @@ Future<void> openDownloadEntry({
     cover: entry.cover,
     title: entry.showTitle,
     isVertical: entry.pageData?.isVertical ?? false,
+    dimension: null,
     extraArguments: {
       'sourceType': SourceType.file,
       'entry': entry,

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.16
+## Breytingaskrá: 2.6.x → 3.13.17
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.14** — Rennir efstu flipastiku mjúklega í miðju í láréttri/breiðri sýn þegar 3 hnappar efst til vinstri leggjast saman (`layoutWideTopBar`). Lagfærir einnig tvær alvarlegar AudioPage-villur: frosna framvindu/hlé við línuskipti og varanlega horfna heildarlengd (`promptRevision = 11` varðveitt).
 - **3.13.15** — Færir merki fyrir langa mynd á `ImageGridView`-smámyndum úr neðra hægra horni í efra hægra horn með breiddartakmörkun og úrfellingarpunktum svo það skarist ekki við `CoverTranslateButton` (`promptRevision = 11` varðveitt).
 - **3.13.16** — Inniheldur allar 24 A-flokks stöðugleikalagfæringar frá PiliNara og PiliPlus: takmarkað Akamai Range, UPOS-port, WBI-skyndiminni, `csrf`-uppfærsla, `onCloseAll`/`exitDesktopPip`, aftengd `xdg-open` og Wayland-lagfæring á Linux, null-athuganir og `replyCast` `memberV2` (`promptRevision = 11` varðveitt).
+- **3.13.17** — Sameinar PiliPlus B1, B2, C1 og C2 (24 atriði): `playOwner`, `isPipMode`, emote-réttindi, myndafremgangur, leitardagsetning, PGC-hlekkir, `app_logo.png`, aðdáandaspjald, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 skrár), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` og `ThemeExt.bold` í 42 skrám (`promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

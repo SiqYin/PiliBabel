@@ -39,6 +39,7 @@ class ToViewCardItem extends StatelessWidget {
           cid: cid,
           cover: item.pic,
           title: item.title,
+          dimension: null,
         );
       }
     } catch (err) {

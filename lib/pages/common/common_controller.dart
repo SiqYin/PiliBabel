@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart'
     show RefreshIndicatorState;
+import 'package:PiliPlus/common/widgets/scroll_physics.dart' show ReloadMixin;
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/utils/net_status.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
@@ -139,5 +140,16 @@ abstract class CommonController<R, T> extends GetxController
     disarmNetRestoreRetry();
     scrollController.dispose();
     super.onClose();
+  }
+}
+
+mixin CommonReloadMixin<R, T> on CommonController<R, T> implements ReloadMixin {
+  @override
+  late bool reload = false;
+
+  @override
+  Future<void> onReload() {
+    reload = true;
+    return super.onReload();
   }
 }

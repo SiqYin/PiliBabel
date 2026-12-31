@@ -1,32 +1,41 @@
-### PiliBabel v3.13.16
+### PiliBabel v3.13.17
 
-Merges all **Category A upstream stability, compatibility, and crash fixes** from **PiliNara** (`661ebe469..main`) and **PiliPlus** (`3a69534d4..main`) — 24 items reviewed (22 code updates landed, 2 verified already present in PiliBabel) — while preserving all PiliBabel customizations (`UiTranslateService`, `v3.13.13` phone orientation scoping, `v3.13.14` Audio failover/duration fixes, crystal frosted glass, and `promptRevision = 11`).
+Merges upstream **PiliPlus Batches B1, B2, C1, and C2** — **24 landed items** (plus 1 verified N/A: `23d45c122`, and 10 incompatible/unmatched upstream commits skipped) — while preserving all PiliBabel customizations (`UiTranslateService`, `v3.13.13` phone orientation scoping, `v3.13.14` Audio failover/duration fixes, `v3.13.15` badge ellipsis, crystal frosted glass, transparent player bars, and `promptRevision = 11`).
 
 #### What's New
 
-**Player, PiP, Desktop & Linux Stability**
-- **`onCloseAll()` teardown hardening** (`PiliNara 9e41fa551`): Exits desktop PiP/fullscreen, resets `isFullScreen`, stops active video/live in-app PiP overlays before popping to root and disposing, and guards `dispose()` / `_onPopInvokedWithResult()` / `SimpleVideo` against `isCloseAll` and null `videoController`.
-- **`exitDesktopPip()` bounds order** (`PiliNara 4392d64a3` / `PiliPlus c92f5d640`): Awaits `setAspectRatio(0)` before restoring `minimumSize` and `bounds` so GTK3/Wayland WMs do not clamp restored window bounds.
-- **Linux detached `xdg-open`** (`PiliNara d93e3e9d7` / `PiliPlus c92f5d640`): Adds `PathUtils.openDir()` using `ProcessStartMode.detached` on Linux so opening folders never hangs, and reuses it in both download folder entry points.
-- **Linux Wayland hide/show blank-window workaround** (`PiliPlus c92f5d640`): Adds `GDK_WINDOWING_WAYLAND` `map-event` leaf resize queueing in `linux/runner/my_application.cc` (`flutter/flutter#197519`).
-- **Player null safety & late-URL guard** (`PiliPlus eb323b1a3`, `2fa4ccbba`): Null/disposed guards in `isCompleted`, `onDoubleTapCenter()`, and `preInitPlayer` checks; tracks `playOwnerTag` on `setPlayCallBack` so closed or covered video pages ignore late play URL responses.
-- **Media session cleanup** (`PiliPlus cb8030021`): Clears the system media session when the last video page disposes or `clear()` is called, even if background playback was toggled off.
+**Batch B1 — Player, UI & Compatibility Fixes (15 landed, 1 N/A)**
+- **Search end-date unlock (`34bb65cee`, `#3860`)**: Unlocks video search end-date picker back to `2009-06-26` and resets the begin date when unset or after the selected end date.
+- **PGC clean share links (`ec16fc06f`, `#3862`)**: Extracts `buildCopyLinkTile` (preserving `uiTx` labels) and removes playtime from default PGC copied links while keeping exact-time sharing on the dedicated action.
+- **Dynamic `app_logo.png` cover guard (`007f285d2`)**: Checks non-empty cover strings and skips `safeThumbnailUrl` for `app_logo.png`, preserving all `CoverTranslateButton` overlays.
+- **Live emote permissions (`4191044e0`)**: Parses `perm`, `unlockShowText`, and `unlockShowColor`; dims locked emotes (preserving `reduceLuxColor`), renders translated unlock badges, and disables tap-to-send.
+- **Image viewer progress toggle & `GlobalData` `late` init (`0295ef0aa`, `bf51b9e63`, `#3868`)**: Converts `GlobalData` fields to `late`, adds `showImageViewProgress` preference (default `true`), safely handles `null` URLs in `thumbnailUrl`, and adds `test/utils/image_thumbnail_test.dart`.
+- **Live fans panel & WebView safe area (`4c6d9e59e`)**: Restores the live room fans panel menu item (translated), guards `routeObserver` subscription when `widget.url != null`, and wraps WebView with `SafeArea(top: false)`.
+- **iOS `PingFang SC` fallback (`4c1647462`, `#3886`)**: Defaults to `PingFang SC` on iOS and appends native CJK fallbacks **after** `baseFallback` so on-demand fonts retain priority.
+- **Coin thunder, semantics, gesture & controls guards (`548a28421`, `97b540936`, `2a7c04457`, `1a302c67f`, `0e05082f7`, `#3917`)**: Repositions the coin thunder overlay (skipping the upstream `kReleaseMode` login bypass), restores `SemanticsRole.tab` labels on vertical tabs, sets `textDirection = ltr` on indicator/indent semantics, lowers non-fullscreen horizontal gesture threshold to `14.0`, and guards initial toolbar sync with `!controlsLock.value`.
+- **Explicit `isPipMode` & `playOwnerTag` recovery (`db2229880`, `87bdad952`, `#3836`)**: Makes `isPipMode` required across player/danmaku widgets, passes `autoplay` explicitly to `_initializePlayer(bool autoplay)`, adds `setPlayOwnerTag`, and restores ownership when modal bottom sheets close (guarded by `!isClosed && !_abandonedForAudio`).
+- *(N/A: `23d45c122` multi-line blacklist UID input — PiliBabel's `blacklist/view.dart` has no `_onAddMid` dialog.)*
 
-**CDN, Auth/Refresh, WBI & Download Reliability**
-- **UPOS mirror explicit port support** (`PiliPlus d5e0340b9`): Matches optional `:port` in `_mirrorRegex` and normalizes explicit ports to `:443` for backup and overseas direct selections.
-- **Akamai bounded Range streaming** (`PiliPlus b8636b985`): Appends `request_size=4194304` to `stream-lavf-o` when all active tracks use Akamai (avoiding HTTP 403 on open-ended Range) and sends bounded `Range` headers in CDN speed tests.
-- **WBI key cache fixes** (`PiliPlus 55acfd456`, `8783e7b90`): Moves fetch inside `try`, persists `timeStamp` only on success, checks full year/month/day, and clears `_future` in `whenComplete` so failed or next-day fetches never pin stale keys.
-- **Token refresh & CSRF sync** (`PiliPlus efea12f90`, `6b4f60a77`): Updates `LoginAccount.csrf` when `bili_jct` rotates, passes `Options(extra: {'account': account})` in `RefreshHttp.confirmRefresh()`, returns `LoadingState<Map>`, and removes debug `jsonEncoder.convert` calls that threw on non-JSON payloads.
-- **Download Range-ignore recovery** (`PiliPlus abca2a130`): Restarts cleanly from byte 0 when a server ignores `Range` and responds HTTP 200 for `received > 0`.
+**Batch B2 — gRPC IM, Dimensions, Reload-to-Top & Dependency (4/4)**
+- **gRPC IM `UpdateAck` & `GetTotalUnread` (`86649e8a9`)**: Adds `ImGrpc.updateAck`, acknowledges the newest message (`msgs.first`) instead of `msgs.last`, switches `MainController.queryUnreadMsg` to `ImGrpc.getTotalUnread()`, and updates `disableLikeMsg` live from settings.
+- **Required `dimension` on `toVideoPage` (`7ffac2fb0`)**: Passes `episode.dimension` for PGC/PUGV routes and updates all 13 remaining call sites with `dimension: null`.
+- **`CommonReloadMixin` jump-to-top (`e494ec5f4`, `#3867`)**: Migrates 19 controllers/views to scroll cleanly to top on reload.
+- **`dlna_dart` update (`02bb3a727`)**: Bumps `dlna_dart` from `^0.1.0` to `^0.1.4` (single dependency change; `flutter: 3.47.2` and `media_kit` unchanged).
 
-**Feed Pagination, Controllers, Replies, Dynamics, Live & Login**
-- **Pagination & loading guards** (`PiliPlus 23e104b11`, `3cbf937a7`, `40e53baf0`, `b73039838`): Stops recursive dynamics/member pagination when `offset` is empty or unchanged; wraps `CommonDataController` / `CommonListController` `queryData` in `try/finally`; recomputes `isEnd` on received-likes refresh; shows retry when initial recommendations fail with no cached items.
-- **Live block rules & replies** (`PiliPlus 214d29025`, `0d2ff51df`): Removes live block rules by item instead of stale index; moves `replyCast` to `ReplyUtils` with full `memberV2` hydration and reads `memberV2.basic` in child replies and delete dialogs.
-- **Dynamics, history & login fixes** (`PiliPlus d36f9c27b`, `5b6c72cd1`, `3360d4051`): Reuses resolved like icon color when `like.status` is null; marks `HistoryItemModel.playbackProgress` stale after first read; keeps virtual keyboard open during inner horizontal scrolls on the login page (`notification.depth == 0`).
-- *(Already present in PiliBabel: `1d695fe1a` `showTranslation` check in `reply_item_grpc.dart`, `9556ceb7e` count-before-zero in `like_button.dart`.)*
+**Batch C1 — Linux AppStream, TabBar & PlayerBar (3/3)**
+- **Linux AppStream metainfo (`45d65997b`, `#3834`)**: Adds `assets/linux/com.example.pilibabel.metainfo.xml`, updates `com.example.pilibabel.desktop` (`zh_CN` / `zh_TW`), and integrates AppStream metadata into `linux_x64.yml` (deb/rpm/AppImage).
+- **Non-home TabBar cleanup (`b83788557`)**: Updates `dynamics_detail`, `live_room/contribution_rank`, and `member` tab bars while keeping `home/view.dart` and `video/view.dart` untouched. Added `test/common/widgets/tabbar_test.dart`.
+- **`PlayerBar` slotted refactor (`69b784969`)**: Rebuilds `PlayerBar` using `SlottedMultiChildRenderObjectWidget`, splits `skip` into `skip2Prev` / `skip2Next` with legacy `'skip'` migration, keeps `aiTranslate` and `viewPoints` unwrapped so translated labels never truncate, and preserves transparent player bars. Added `test/pages/player/player_bar_test.dart`.
+
+**Batch C2 — Global Font-Weight Alignment (2/2)**
+- **`ThemeExt.bold` across 42 UI files (`68fbba7c9`, `#3805`)**: Aligns bold text with the user's configured app font weight via `ThemeExt`, preserving `PBadge` ellipsis, `uiTx`, `CoverTranslateButton`, and `v3.13.14` `AudioPage` fixes.
+- **Font-weight migration & test (`4ed799131`)**: Retains `appFontWeightV1 -> appFontWeightV2` migration and adds `test/utils/font_weight_test.dart`.
+
+*(Skipped 10 upstream commits: `20f6f0228`, `5ce265e9d`, `948adfe5b`, `4e4db7ce0`, `67581fc0c`, `ba910bb47`, `55ddd6e86`, `5a23b0995`, `114d57e78`, `e2b82e374`.)*
 
 #### Verification & Compatibility
-- **Static analysis**: `dart analyze` across all 39 modified/added files — **0 errors, 0 warnings** (2 pre-existing `info` hints).
-- **Tests**: **639/639 passed** (added 7 upstream test suites + extended `video_utils_test.dart` and `pip_lifecycle_cleanup_test.dart`).
+- **Static analysis**: `dart analyze` — **0 errors, 0 warnings** (1 pre-existing `info`).
+- **Tests**: **643/643 passed** (added `image_thumbnail_test.dart`, `tabbar_test.dart`, `player_bar_test.dart`, and `font_weight_test.dart`).
+- **READMEs & AppStream**: **45/45 READMEs consistent** (13 sections / 33 bands); `com.example.pilibabel.metainfo.xml` validated.
 - **Translation cache preserved**: `promptRevision` remains `11`.
 - **Compatibility**: `flutter: 3.47.2` strictly pinned.

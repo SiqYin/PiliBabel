@@ -235,6 +235,7 @@ class FavDetailController
       cid: item.ugc!.firstCid!,
       cover: item.cover,
       title: item.title,
+      dimension: null,
       extraArguments: isPlayAll.value
           ? {
               'sourceType': SourceType.fav,

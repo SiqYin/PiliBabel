@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/models/common/font/app_font.dart';
@@ -6,6 +8,23 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
 import 'package:flutter/foundation.dart' show PlatformDispatcher;
 import 'package:material_ui/material_ui.dart';
+
+class ThemeExt extends ThemeExtension<ThemeExt> {
+  final FontWeight bold;
+
+  const ThemeExt({this.bold = FontWeight.bold});
+
+  @override
+  ThemeExt copyWith({FontWeight? bold}) {
+    return ThemeExt(bold: bold ?? this.bold);
+  }
+
+  @override
+  ThemeExt lerp(ThemeExtension<ThemeExt>? other, double t) {
+    if (other is! ThemeExt) return this;
+    return ThemeExt(bold: bold);
+  }
+}
 
 abstract final class ThemeUtils {
   static late ThemeData lightTheme;
@@ -35,16 +54,31 @@ abstract final class ThemeUtils {
   }) {
     final fontWeight = Pref.appFontWeight;
     // 走解析后的族名：未设置过时解析为内置的霞鹜文楷
-    final fontFamily = Pref.appFontFamily;
-    // 系统默认字体（fontFamily == null）仅在传统蒙文或肖伯纳字母界面下附加按需回退字体，
+    final customFont = Pref.appFontFamily;
+    // 系统默认字体（customFont == null）仅在传统蒙文或肖伯纳字母界面下附加按需回退字体，
     // 避免非对应界面系统字体被 fontFamilyFallback[0] 抢走首选权。
     final activeLang = Pref.uiTranslateLang;
-    final fontFamilyFallback =
-        (fontFamily != null ||
+    final baseFallback =
+        (customFont != null ||
             activeLang == 'mn-Mong' ||
             activeLang == 'en-Shaw')
         ? AppFont.bundledFontFallback
         : null;
+    // TODO: remove in next flutter stable
+    // https://github.com/flutter/flutter/issues/196630
+    // On iOS, defaulting null fontFamily to 'PingFang SC' with native CJK
+    // fallbacks avoids CoreText fallback stalls while preserving on-demand
+    // font priority ahead of system CJK fonts.
+    final fontFamily = customFont ?? (Platform.isIOS ? 'PingFang SC' : null);
+    final fontFamilyFallback = Platform.isIOS
+        ? <String>[
+            ...?baseFallback,
+            if (customFont != null) 'PingFang SC',
+            'PingFang TC',
+            'PingFang HK',
+            '.AppleSystemUIFont',
+          ]
+        : baseFallback;
 
     TextTheme? textTheme;
     // 传统蒙文用竖写字体在横排界面渲染时行盒偏高，压低行高避免多行溢出/被裁。
@@ -333,6 +367,9 @@ abstract final class ThemeUtils {
                     : const ZoomPageTransitionsBuilder(),
               },
       ),
+      extensions: [
+        fontWeight == .normal ? const ThemeExt() : ThemeExt(bold: fontWeight),
+      ],
     );
     if (isDark && Pref.isPureBlackTheme) {
       return darkenTheme(theme);

@@ -6,6 +6,7 @@ import 'dart:collection';
 import 'package:PiliPlus/grpc/reply.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
 import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/pages/common/common_controller.dart';
 import 'package:PiliPlus/pages/common/publish/publish_route.dart';
 import 'package:PiliPlus/pages/common/reply_controller.dart';
 import 'package:PiliPlus/pages/common/reply/fold/reply_fold_mixin.dart';
@@ -21,7 +22,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 class VideoReplyReplyController extends ReplyController
-    with GetSingleTickerProviderStateMixin, BaseReplyFoldMixin {
+    with
+        GetSingleTickerProviderStateMixin,
+        BaseReplyFoldMixin,
+        CommonReloadMixin {
   VideoReplyReplyController({
     required this.hasRoot,
     required this.id,

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.example.pilibabel</id>
+  <launchable type="desktop-id">com.example.pilibabel.desktop</launchable>
+  <name>PiliBabel</name>
+  <summary>A third-party Bilibili client with built-in AI translation</summary>
+  <summary xml:lang="zh-CN">内置 AI 翻译的哔哩哔哩第三方客户端</summary>
+  <summary xml:lang="zh-TW">內建 AI 翻譯的嗶哩嗶哩第三方用戶端</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>PiliBabel is a third-party Bilibili client built with Flutter, forked from PiliPlus and PiliNara. It adds real-time multilingual AI translation for UI, comments, dynamics, danmaku, subtitles, covers, and audio tracks while delivering a smooth video and live streaming experience across Linux, Windows, and Android.</p>
+    <p xml:lang="zh-CN">PiliBabel 是基于 PiliPlus 与 PiliNara 使用 Flutter 开发的哔哩哔哩第三方客户端，内置界面、评论、动态、弹幕、字幕、封面与音轨的多语种实时 AI 翻译，并在 Linux、Windows 与 Android 上提供流畅的视频与直播体验。</p>
+    <p xml:lang="zh-TW">PiliBabel 是基於 PiliPlus 與 PiliNara 使用 Flutter 開發的嗶哩嗶哩第三方用戶端，內建介面、留言、動態、彈幕、字幕、封面與音軌的多語種即時 AI 翻譯，並在 Linux、Windows 與 Android 上提供流暢的影片與直播體驗。</p>
+    <p>Features:</p>
+    <p xml:lang="zh-CN">功能特性：</p>
+    <p xml:lang="zh-TW">功能特色：</p>
+    <ul>
+      <li>Real-time AI translation for UI, feeds, comments, dynamics, danmaku, subtitles, covers, and voice tracks with game glossary disambiguation.</li>
+      <li xml:lang="zh-CN">支持界面、推荐流、评论、动态、弹幕、字幕、封面与音轨实时 AI 翻译，并内置游戏术语表消歧。</li>
+      <li xml:lang="zh-TW">支援介面、推薦流、留言、動態、彈幕、字幕、封面與音軌即時 AI 翻譯，並內建遊戲術語表消歧。</li>
+      <li>Play videos with danmaku, subtitles, multiple resolutions, audio quality, playback speed options, and offline caching.</li>
+      <li xml:lang="zh-CN">支持弹幕、字幕、多种画质与音质、倍速播放及离线缓存。</li>
+      <li xml:lang="zh-TW">支援彈幕、字幕、多種畫質與音質、倍速播放及離線快取。</li>
+      <li>Watch live streams with danmaku, Super Chat, picture-in-picture, and live room controls.</li>
+      <li xml:lang="zh-CN">观看直播，支持弹幕、Super Chat、画中画与直播间控制。</li>
+      <li xml:lang="zh-TW">觀看直播，支援彈幕、Super Chat、子母畫面與直播間控制。</li>
+      <li>Material You expressive design with frosted glass surfaces, automatic spectrum color rotation, and customizable layouts.</li>
+      <li xml:lang="zh-CN">Material You 气泡视觉与水晶毛玻璃质感，支持光谱色彩自动轮换与自定义布局。</li>
+      <li xml:lang="zh-TW">Material You 氣泡視覺與水晶毛玻璃質感，支援光譜色彩自動輪換與自訂佈局。</li>
+    </ul>
+    <p>All APIs are collected from the official Bilibili website. PiliBabel is intended for learning and testing only.</p>
+    <p xml:lang="zh-CN">所有 API 均收集自哔哩哔哩官方网站。PiliBabel 仅供学习与测试使用。</p>
+    <p xml:lang="zh-TW">所有 API 皆收集自嗶哩嗶哩官方網站。PiliBabel 僅供學習與測試使用。</p>
+  </description>
+  <developer id="io.github.siqyin">
+    <name>PiliBabel Contributors</name>
+    <name xml:lang="zh-CN">PiliBabel 贡献者</name>
+    <name xml:lang="zh-TW">PiliBabel 貢獻者</name>
+  </developer>
+  <url type="homepage">https://github.com/SiqYin/PiliBabel</url>
+  <url type="bugtracker">https://github.com/SiqYin/PiliBabel/issues</url>
+  <url type="vcs-browser">https://github.com/SiqYin/PiliBabel</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Player</category>
+  </categories>
+  <keywords>
+    <keyword translate="no">Bilibili</keyword>
+    <keyword>video</keyword>
+    <keyword>danmaku</keyword>
+    <keyword>translation</keyword>
+    <keyword>anime</keyword>
+    <keyword>live streaming</keyword>
+    <keyword xml:lang="zh-CN">哔哩哔哩</keyword>
+    <keyword xml:lang="zh-CN">视频</keyword>
+    <keyword xml:lang="zh-CN">弹幕</keyword>
+    <keyword xml:lang="zh-CN">翻译</keyword>
+    <keyword xml:lang="zh-CN">直播</keyword>
+    <keyword xml:lang="zh-TW">嗶哩嗶哩</keyword>
+    <keyword xml:lang="zh-TW">影片</keyword>
+    <keyword xml:lang="zh-TW">彈幕</keyword>
+    <keyword xml:lang="zh-TW">翻譯</keyword>
+    <keyword xml:lang="zh-TW">直播</keyword>
+  </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>PiliBabel home feed</caption>
+      <caption xml:lang="zh-CN">PiliBabel 首页推荐</caption>
+      <caption xml:lang="zh-TW">PiliBabel 首頁推薦</caption>
+      <image type="source" width="600" height="1333">https://raw.githubusercontent.com/SiqYin/PiliBabel/main/assets/screenshots/readme_en_home.jpg</image>
+    </screenshot>
+    <screenshot>
+      <caption>PiliBabel dynamics feed</caption>
+      <caption xml:lang="zh-CN">PiliBabel 动态界面</caption>
+      <caption xml:lang="zh-TW">PiliBabel 動態介面</caption>
+      <image type="source" width="600" height="1333">https://raw.githubusercontent.com/SiqYin/PiliBabel/main/assets/screenshots/readme_en_dynamics.jpg</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="3.13.17" date="2026-12-31">
+      <description>
+        <p>Merged upstream PiliPlus Batches B1, B2, C1, and C2 (24 landed items): player/UI fixes, gRPC IM ack/unread, CommonReloadMixin, dlna_dart 0.1.4, Linux AppStream metainfo, TabBar and PlayerBar refactors, and global ThemeExt.bold alignment.</p>
+        <p xml:lang="zh-CN">合并上游 PiliPlus B1、B2、C1、C2 四批改进（24 项落地）：播放器与界面修复、gRPC IM 已读/未读、CommonReloadMixin、dlna_dart 0.1.4、Linux AppStream 元数据、TabBar 与 PlayerBar 重构及全局 ThemeExt.bold 字重对齐。</p>
+        <p xml:lang="zh-TW">合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項落地）：播放器與介面修正、gRPC IM 已讀／未讀、CommonReloadMixin、dlna_dart 0.1.4、Linux AppStream 中繼資料、TabBar 與 PlayerBar 重構及全域 ThemeExt.bold 字重對齊。</p>
+      </description>
+    </release>
+    <release version="3.13.16" date="2026-12-31">
+      <description>
+        <p>Merged Category A upstream stability, compatibility, CDN, WBI, CSRF, and Linux Wayland fixes from PiliNara and PiliPlus.</p>
+        <p xml:lang="zh-CN">合并上游 PiliNara 与 PiliPlus 全部 A 类稳定性、兼容性、CDN、WBI、CSRF 与 Linux Wayland 修复。</p>
+        <p xml:lang="zh-TW">合併上游 PiliNara 與 PiliPlus 全部 A 類穩定性、相容性、CDN、WBI、CSRF 與 Linux Wayland 修正。</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">moderate</content_attribute>
+    <content_attribute id="social-info">mild</content_attribute>
+    <content_attribute id="money-purchasing">mild</content_attribute>
+    <content_attribute id="money-advertising">mild</content_attribute>
+  </content_rating>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <recommends>
+    <internet>always</internet>
+  </recommends>
+  <supports>
+    <internet>offline-only</internet>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <provides>
+    <binary>pilibabel</binary>
+    <mediatype>x-scheme-handler/bilibili</mediatype>
+  </provides>
+  <branding>
+    <color type="primary" scheme_preference="light">#3a6da2</color>
+    <color type="primary" scheme_preference="dark">#3a6da2</color>
+  </branding>
+</component>

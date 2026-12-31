@@ -164,7 +164,7 @@ class UserInfoCard extends StatelessWidget {
     return [
       _buildName(context, colorScheme),
       if (card.officialVerify?.desc?.isNotEmpty ?? false)
-        _buildVerify(colorScheme),
+        _buildVerify(context, colorScheme),
       if (card.sign?.isNotEmpty ?? false) _buildSign(),
       _buildRemarkRow(colorScheme),
       ?_buildChargeAndGuard(colorScheme, isPortrait),
@@ -216,16 +216,16 @@ class UserInfoCard extends StatelessWidget {
             onTap: () => Utils.copyText(uiTx(card.name!)),
             child: Text(
               uiTx(card.name!),
-              strutStyle: const StrutStyle(
+              strutStyle: StrutStyle(
                 height: 1,
                 leading: 0,
                 fontSize: 17,
-                fontWeight: .bold,
+                fontWeight: Theme.of(context).bold,
               ),
               style: TextStyle(
                 height: 1,
                 fontSize: 17,
-                fontWeight: .bold,
+                fontWeight: Theme.of(context).bold,
                 color: (card.vip?.status ?? -1) > 0 && card.vip?.type == 2
                     ? colorScheme.vipColor
                     : null,
@@ -246,17 +246,17 @@ class UserInfoCard extends StatelessWidget {
               ),
               child: Text(
                 uiTx(card.vip?.label?.text ?? '大会员'),
-                strutStyle: const StrutStyle(
+                strutStyle: StrutStyle(
                   height: 1,
                   leading: 0,
                   fontSize: 10,
-                  fontWeight: .bold,
+                  fontWeight: Theme.of(context).bold,
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   height: 1,
                   fontSize: 10,
                   color: Colors.white,
-                  fontWeight: .bold,
+                  fontWeight: Theme.of(context).bold,
                 ),
               ),
             ),
@@ -274,7 +274,7 @@ class UserInfoCard extends StatelessWidget {
     );
   }
 
-  Widget _buildVerify(ColorScheme colorScheme) {
+  Widget _buildVerify(BuildContext context, ColorScheme colorScheme) {
     return Container(
       margin: const .only(left: 20, top: 8, right: 20),
       padding: const .symmetric(horizontal: 5, vertical: 2),
@@ -312,7 +312,7 @@ class UserInfoCard extends StatelessWidget {
               text: uiTx(card.officialVerify!.spliceTitle!),
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: .bold,
+                fontWeight: Theme.of(context).bold,
                 color: colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),

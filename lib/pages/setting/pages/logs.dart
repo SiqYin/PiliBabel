@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:async' show Timer;
 import 'dart:convert' show jsonDecode;
@@ -203,6 +204,7 @@ class _InfoCard extends StatelessWidget {
   const _InfoCard({required this.info});
 
   Widget _buildMapSection(
+    BuildContext context,
     Color color,
     String title,
     Map<String, dynamic> map,
@@ -218,7 +220,7 @@ class _InfoCard extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           title,
-          style: TextStyle(fontWeight: .bold, color: color, fontSize: 15),
+          style: TextStyle(fontWeight: Theme.of(context).bold, color: color, fontSize: 15),
         ),
         ...map.entries.map(
           (entry) => Text.rich(
@@ -253,7 +255,7 @@ class _InfoCard extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(uiTx('相关信息'),
-              style: const TextStyle(fontWeight: .bold, fontSize: 15),
+              style: TextStyle(fontWeight: Theme.of(context).bold, fontSize: 15),
               maxLines: 1,
               overflow: .ellipsis,
             ),
@@ -297,9 +299,9 @@ class _InfoCard extends StatelessWidget {
         ],
       ),
       if (info.isExpanded) ...[
-        _buildMapSection(colorScheme.primary, '设备信息', info.item.$1),
-        _buildMapSection(colorScheme.primary, '应用信息', info.item.$2),
-        _buildMapSection(colorScheme.primary, '编译信息', info.item.$3),
+        _buildMapSection(context, colorScheme.primary, '设备信息', info.item.$1),
+        _buildMapSection(context, colorScheme.primary, '应用信息', info.item.$2),
+        _buildMapSection(context, colorScheme.primary, '编译信息', info.item.$3),
       ],
     ]);
   }
@@ -329,7 +331,7 @@ class _ReportCard extends StatelessWidget {
               children: [
                 Text(
                   report.item.error.toString(),
-                  style: const TextStyle(fontWeight: .bold, fontSize: 15),
+                  style: TextStyle(fontWeight: Theme.of(context).bold, fontSize: 15),
                   maxLines: 2,
                   overflow: .ellipsis,
                 ),
@@ -377,7 +379,7 @@ class _ReportCard extends StatelessWidget {
         const SizedBox(height: 16),
         Text(uiTx('错误详情'),
           style: TextStyle(
-            fontWeight: FontWeight.bold,
+            fontWeight: Theme.of(context).bold,
             color: colorScheme.error,
             fontSize: 15,
           ),
@@ -403,7 +405,7 @@ class _ReportCard extends StatelessWidget {
           const SizedBox(height: 16),
           Text(uiTx('堆栈跟踪'),
             style: TextStyle(
-              fontWeight: FontWeight.bold,
+              fontWeight: Theme.of(context).bold,
               color: colorScheme.error,
               fontSize: 15,
             ),

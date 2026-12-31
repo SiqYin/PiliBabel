@@ -11,7 +11,6 @@ import 'package:PiliPlus/grpc/bilibili/app/im/v1.pb.dart'
     show Session, SessionId, SessionPageType;
 import 'package:PiliPlus/grpc/im.dart';
 import 'package:PiliPlus/http/loading_state.dart';
-import 'package:PiliPlus/http/msg.dart';
 import 'package:PiliPlus/pages/whisper_secondary/view.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
@@ -43,9 +42,10 @@ class WhisperSessionItem extends StatelessWidget {
     final talkerUid = item.id.privateId.talkerUid;
     final res = await ImGrpc.sessionDetail(talkerId: talkerUid, sessionType: 1);
     if (res case Success(:final response)) {
-      final res = await MsgHttp.ackSessionMsg(
-        talkerId: talkerUid.toInt(),
-        ackSeqno: response.ackSeqno.toInt(),
+      final res = await ImGrpc.updateAck(
+        talkerId: talkerUid,
+        sessionType: 1,
+        ackSeqno: response.ackSeqno,
       );
       if (res.isSuccess) {
         SmartDialog.showToast(uiTx('已标为已读'));

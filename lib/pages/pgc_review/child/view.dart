@@ -9,6 +9,7 @@ import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
+import 'package:PiliPlus/common/widgets/scroll_physics.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -72,7 +73,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
       onRefresh: _controller.onRefresh,
       child: CustomScrollView(
         controller: _controller.scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
+        physics: ReloadScrollPhysics(controller: _controller),
         slivers: [
           _buildHeader(theme),
           SliverPadding(
@@ -285,10 +286,10 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
               if (item.title != null)
                 Text(
                   uiTx(item.title!),
-                  style: const TextStyle(
+                  style: TextStyle(
                     height: 1.75,
                     fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: theme.bold,
                   ),
                 ),
               if (isLongReview)

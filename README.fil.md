@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.16
+## Talaan ng pagbabago: 2.6.x → 3.13.17
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -192,6 +192,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.14** — Maayos na inililipat sa eksaktong gitna ang top tab bar sa landscape/wide mode kapag nakatago ang 3 button sa itaas-kaliwa (`layoutWideTopBar`). Inayos din ang dalawang malubhang AudioPage bug: frozen progress/play-pause sa backup failover at permanenteng nawawalang total duration (`promptRevision = 11` panatili).
 - **3.13.15** — Inilipat ang badge ng mahabang larawan sa mga thumbnail ng `ImageGridView` mula ibaba-kanan patungong itaas-kanan na may limitadong lapad at single-line ellipsis para hindi magpatong sa `CoverTranslateButton` (`promptRevision = 11` panatili).
 - **3.13.16** — Isinama ang lahat ng 24 Category A stability fixes mula sa PiliNara at PiliPlus: Akamai bounded Range (403), UPOS ports, WBI cache, `csrf` update, `onCloseAll`/`exitDesktopPip`, detached `xdg-open` at Wayland fix sa Linux, at `replyCast` `memberV2` (`promptRevision = 11` panatili).
+- **3.13.17** — Isinama ang B1, B2, C1, at C2 batches mula sa PiliPlus (24 items): `playOwner`, required `isPipMode`, live emote permissions, image progress toggle, search end date, clean PGC links, `app_logo.png`, live fans panel, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 files), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`, at `ThemeExt.bold` sa 42 files (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

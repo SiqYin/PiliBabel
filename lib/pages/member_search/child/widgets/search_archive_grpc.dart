@@ -66,6 +66,7 @@ class SearchArchiveGrpc extends StatelessWidget {
                 cover: arc.pic,
                 title: titleStr,
                 isVertical: arc.dimension.isVertical,
+                dimension: null,
               );
             },
             child: Padding(

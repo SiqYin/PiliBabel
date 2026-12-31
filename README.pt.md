@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.16
+## Histórico de alterações: 2.6.x → 3.13.17
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.14** — Desliza suavemente a barra de abas superior de Início para o centro em paisagem/tela larga (Android, tablet, Windows, Linux) quando os 3 botões superiores esquerdos recolhem (`layoutWideTopBar`). Corrige também dois bugs graves na AudioPage: progresso/pausa travados no failover e desaparecimento permanente da duração total (`promptRevision = 11` preservado).
 - **3.13.15** — Move o selo de imagem longa nas miniaturas de `ImageGridView` do canto inferior direito para o superior direito com limite de largura e reticências em uma linha, evitando sobreposição com `CoverTranslateButton` (`promptRevision = 11` preservado).
 - **3.13.16** — Integra todas as 24 correções de estabilidade categoria A de PiliNara e PiliPlus: Range limitado Akamai (403), portas explícitas UPOS, cache WBI, atualização de `csrf`, limpeza `onCloseAll`/`exitDesktopPip`, `xdg-open` desanexado e correção Wayland no Linux, checagens null no player, reinício de download HTTP 200, proteção de paginação, retry inicial e `replyCast` `memberV2` (`promptRevision = 11` preservado).
+- **3.13.17** — Integra os lotes B1, B2, C1 e C2 de PiliPlus (24 itens): recuperação `playOwner`, `isPipMode` obrigatório, permissões de emotes ao vivo, opção de progresso de imagem, datas de busca livres, URLs PGC limpas, proteção `app_logo.png`, painel de fãs ao vivo, fallback `PingFang SC` iOS, posição do raio de moedas, acessibilidade, limiar gestual `14px`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension` obrigatório, `CommonReloadMixin` (19 arquivos), `dlna_dart 0.1.4`, AppStream Linux, refatoração `PlayerBar` (migração `skip`) e `ThemeExt.bold` em 42 arquivos (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

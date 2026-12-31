@@ -438,7 +438,7 @@ class _MediaPageState extends CommonPageState<MinePage>
   Widget _buildUserInfo(ThemeData theme, Color secondary) {
     final style = TextStyle(
       fontSize: theme.textTheme.titleMedium!.fontSize,
-      fontWeight: FontWeight.bold,
+      fontWeight: theme.bold,
     );
     final labelStyle = theme.textTheme.labelMedium!.copyWith(
       color: theme.colorScheme.outline,
@@ -449,7 +449,7 @@ class _MediaPageState extends CommonPageState<MinePage>
     );
     final coinValStyle = TextStyle(
       fontSize: theme.textTheme.labelMedium!.fontSize,
-      fontWeight: FontWeight.bold,
+      fontWeight: theme.bold,
       color: secondary,
     );
     return Obx(() {
@@ -689,7 +689,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                 text: uiTx('稍后再看  '),
                 style: TextStyle(
                   fontSize: theme.textTheme.titleMedium!.fontSize,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: theme.bold,
                 ),
               ),
               WidgetSpan(
@@ -812,7 +812,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                 text: uiTx('观看记录  '),
                 style: TextStyle(
                   fontSize: theme.textTheme.titleMedium!.fontSize,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: theme.bold,
                 ),
               ),
               WidgetSpan(
@@ -937,7 +937,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                 text: uiTx('我的收藏  '),
                 style: TextStyle(
                   fontSize: theme.textTheme.titleMedium!.fontSize,
-                  fontWeight: .bold,
+                  fontWeight: theme.bold,
                 ),
               ),
               if (controller.favFolderCount != null)

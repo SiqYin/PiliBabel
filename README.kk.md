@@ -156,7 +156,7 @@ paru -S pilinara-bin         # немесе AUR арқылы: pilinara-bin (да
 
 <br/>
 
-## Өзгерістер тізімі: 2.6.x → 3.13.16
+## Өзгерістер тізімі: 2.6.x → 3.13.17
 
 Кезеңдер бойынша қысқаша мазмұны; толық тізім `CHANGELOG.md` файлында сақталады.
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # немесе AUR арқылы: pilinara-bin (да
 - **3.13.14** — Көлденең/кең экранда жоғарғы сол жақтағы 3 түйме жиналғанда жоғарғы қойынды жолағы дәл ортаға баяу сырғиды (`layoutWideTopBar`). AudioPage-тің екі маңызды қатесі де түзетілді: резервтік желіде прогресс/кідірту қатып қалуы және жалпы ұзақтықтың жоғалып кетуі (`promptRevision = 11` сақталды).
 - **3.13.15** — `ImageGridView` нобайларындағы ұзын сурет белгісін төменгі оң жақтан жоғарғы оң жаққа ауыстырып, енін шектеу және бір жолдық қысқарту қосу арқылы `CoverTranslateButton`-мен қабаттасуы жойылды (`promptRevision = 11` сақталды).
 - **3.13.16** — PiliNara және PiliPlus жобаларындағы A санатындағы барлық 24 тұрақтылық түзетуі біріктірілді: Akamai Range (403), UPOS порттары, WBI кэші, `csrf` жаңарту, `onCloseAll`/`exitDesktopPip`, Linux `xdg-open`/Wayland және `replyCast` `memberV2` (`promptRevision = 11` сақталды).
+- **3.13.17** — PiliPlus B1, B2, C1 және C2 топтамалары (24 тармақ) біріктірілді: `playOwner`, `isPipMode`, лайв эмодзи, сурет прогресі, іздеу күні, PGC сілтемелері, `app_logo.png`, фан-панель, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 файл), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` және 42 файлда `ThemeExt.bold` (`promptRevision = 11` сақталды).
 
 ## Мұраланған мүмкіндіктер журналы (PiliNara / PiliPlus)
 

@@ -1,3 +1,42 @@
+## 3.13.17（2026-12-31）
+
+**完整合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項落地改動 + 1 項經核實不適用：`23d45c122`；另跳過 10 項不適用／衝突提交），涵蓋播放器與介面修復、gRPC IM 已讀／未讀、`toVideoPage` `dimension` 必填、19 檔 `CommonReloadMixin` 重載回頂、`dlna_dart: ^0.1.4`、Linux AppStream metainfo、非首頁 `TabBar` 高度清理、`PlayerBar` 重構（含舊 `skip` 遷移並保留 `aiTranslate` 與透明條）以及 42 檔全域 `ThemeExt.bold` 字重對齊（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **批次 B1（15 項落地 + 1 項不適用）**：
+  - `34bb65cee`（`search_panel/video/controller.dart`）：解鎖搜尋結束日期 `firstDate` 至 `2009-06-26`，未自訂起始日或早於起始日時自動重置（#3860）。
+  - `23d45c122`（`blacklist/view.dart`）：**確認不適用** — PiliBabel 黑名單頁僅支援檢視與移除伺服器名單，無 `_onAddMid` 多行新增彈窗。
+  - `ec16fc06f`（`common_intro_controller.dart`、`pgc/controller.dart`、`ugc/controller.dart`）：抽離 `buildCopyLinkTile`（保留 `uiTx('复制链接')`／`uiTx('精确分享')`），番劇複製連結預設不再攜帶播放進度（#3862）。
+  - `007f285d2`（`additional_panel.dart`、`module_panel.dart`）：強化動態 `cover` 非空判斷並跳過 `app_logo.png` 的 `safeThumbnailUrl`，完整保留 `CoverTranslateButton`。
+  - `4191044e0`（`network_img_layer.dart`、`emoticon.dart`、`live_emote/view.dart`）：支援可選 `color`/`colorBlendMode`（保留 `reduceLuxColor`），解析直播表情 `perm`／`unlockShowText`／`unlockShowColor`，無權限表情壓灰顯示 `uiTx` 解鎖角標並停用點擊。
+  - `0295ef0aa` + `bf51b9e63`（`global_data.dart`、`storage_key.dart`、`storage_pref.dart`、`style_settings.dart`、`gallery_viewer.dart`、`image_utils.dart`、`test/utils/image_thumbnail_test.dart`）：`GlobalData` 欄位改為 `late`；新增「查看大圖時顯示載入進度條」設定（預設開啟）；`thumbnailUrl` 安全處理 `null` 並先計算 `maxQuality` 再判斷 `!= 100`（#3868）。
+  - `4c6d9e59e`（`live_room/controller.dart`、`live_room/view.dart`、`webview/view.dart`）：恢復直播間選單「粉絲團」按鈕（`uiTx('粉丝团')`），修正 `webview` 在 `widget.url != null` 時的 `routeObserver` 訂閱並補上 `SafeArea(top: false)`。
+  - `4c1647462`（`lib/utils/theme_utils.dart`）：iOS 預設使用 `PingFang SC` 並將系統 CJK fallback **追加於 `baseFallback` 之後**（保護按需字體優先順序，#3886）。
+  - `548a28421`（`lib/pages/video/pay_coins/view.dart`）：投幣閃電覆層修正至 `Positioned(top: -140, width: 425)`；剔除 `triple_mixin.dart` 僅供除錯用的 `kReleaseMode` 繞過。
+  - `97b540936`（`lib/common/widgets/flutter/vertical_tabs.dart`）：補回 `Semantics(role: SemanticsRole.tab)` 與 `tabLabel` 無障礙標籤。
+  - `2a7c04457`（`loading_indicator.dart`、`reply_threaded_indent_box.dart`）：補上 `..textDirection = .ltr` 語義方向（保留 `uiTxP`）。
+  - `1a302c67f`（`pl_player/view/view.dart`）：非全屏手勢門檻調整為 `14.0` 且僅於全屏檢查垂直邊界。
+  - `0e05082f7`（`pl_player/view/view.dart`）：控制列初始同步補上 `&& !plPlayerController.controlsLock.value` 守衛（#3917）。
+  - `db2229880`（`danmaku/view.dart`、`live_room/view.dart`、`video/view.dart`）：`isPipMode` 改為 `required` 並於所有呼叫點顯式傳入。
+  - `87bdad952`（`pl_player/controller.dart`、`video/controller.dart`）：`_initializePlayer(bool autoplay)` 顯式傳入自動播放旗標，新增 `setPlayOwnerTag`，底部彈窗關閉時在 `!isClosed && !_abandonedForAudio` 條件下搶回 `playOwnerTag` 並恢復播放器（#3836）。
+- **批次 B2（4/4 落地）**：
+  - `86649e8a9`（`grpc/url.dart`、`grpc/im.dart`、`main/controller.dart`、`extra_settings.dart`、`whisper_detail/*`、`whisper/widgets/item.dart`）：新增 gRPC `UpdateAck`，私訊已讀修正為 ack 最新訊息 `msgs.first`；`MainController.queryUnreadMsg` 切換至 `ImGrpc.getTotalUnread()` 並支援即時切換 `disableLikeMsg`。
+  - `7ffac2fb0`（`page_utils.dart` + 13 處呼叫點）：`toVideoPage` 新增必填 `dimension` 參數，番劇／課程入口傳入 `episode.dimension`，其餘 13 處呼叫點補上 `dimension: null`。
+  - `e494ec5f4`（`common_controller.dart` + 18 個控制器／視圖）：新增 `CommonReloadMixin` 統一於重新載入時捲動回頂部，全數遷移 19 檔（#3867）。
+  - `02bb3a727`（`pubspec.yaml`、`pubspec.lock`）：升級 `dlna_dart: ^0.1.0 -> ^0.1.4`（僅更新單一依賴，`flutter: 3.47.2` 與 `media_kit` 維持不動）。
+- **批次 C1（3/3 落地）**：
+  - `45d65997b`（`assets/linux/com.example.pilibabel.desktop`、`com.example.pilibabel.metainfo.xml`、`.github/workflows/linux_x64.yml`）：新增 PiliBabel 專屬 Linux AppStream metainfo（含英／簡中／繁中描述與 `3.13.17` 版本資訊），並同步整合至 deb／rpm／AppImage 建置流程（#3834）。
+  - `b83788557`（`dynamics_detail/view.dart`、`live_room/contribution_rank/view.dart`、`member/controller.dart`、`member/view.dart`、`test/common/widgets/tabbar_test.dart`）：清理非首頁 `TabBar` 固定高度與樣式（跳過 `home/view.dart` 與 `video/view.dart`，保護首頁頂欄動效）。
+  - `69b784969`（`player_bar.dart`、`bottom_control_type.dart`、`pl_player/view/view.dart`、`test/pages/player/player_bar_test.dart`）：以 `SlottedMultiChildRenderObjectWidget` 重構 `PlayerBar`；拆分 `skip -> skip2Prev / skip2Next` 並補上舊設定 `'skip'` 自動遷移；保持 `aiTranslate` 與 `viewPoints` 不受 `35–42px` 寬度夾緊，且維持播放條純透明背景。
+- **批次 C2（2/2 落地）**：
+  - `68fbba7c9`（`theme_utils.dart`、`theme_ext.dart` + 42 處 UI 檔）：新增 `ThemeExt.bold` 讓粗體文字跟隨全域字重設定（#3805），完整保留 `badge.dart` 單行省略、`uiTx`、`CoverTranslateButton` 與 `v3.13.14` 聽視頻修復。
+  - `4ed799131`（`test/utils/font_weight_test.dart`）：保留 `appFontWeightV1 -> appFontWeightV2` 遷移邏輯並補上字重回歸測試。
+- **跳過的上游提交（10 項）**：`20f6f0228`（與 `v3.13.13` 手機橫置架構衝突）、`5ce265e9d`／`948adfe5b`／`4e4db7ce0`（`pubspec.lock` 分叉）、`67581fc0c`／`ba910bb47`／`55ddd6e86`／`5a23b0995`／`114d57e78`／`e2b82e374`（無對應檔案或分支）。
+- **測試與驗證**：
+  - `dart analyze`：**exit 0，0 errors / 0 warnings**（僅 1 條既有 `info`）。
+  - 全量 `flutter test`：**643/643 全部通過**（新增 `image_thumbnail_test.dart`、`tabbar_test.dart`、`player_bar_test.dart`、`font_weight_test.dart`）。
+  - 45 語 `README*.md`：`verify_readmes.py` **45/45 一致**（13 節 / 33 段）；`com.example.pilibabel.metainfo.xml` 通過 XML 校驗。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.16（2026-12-31）
 
 **完整合併上游 PiliNara 與 PiliPlus 全部 A 類穩定性、相容性與崩潰修復（24 項；其中 2 項本地已具備，22 項落地改動），涵蓋 Akamai 有界分段拉流、UPOS 顯式連接埠、WBI 快取、`csrf` 刷新、`onCloseAll`/`exitDesktopPip` 安全清理、Linux `xdg-open` 分離啟動與 Wayland 隱顯白屏修復，以及分頁／評論／動態／歷史／登入修復（保留既有翻譯快取，`promptRevision = 11`）。**

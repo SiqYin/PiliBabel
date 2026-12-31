@@ -1,4 +1,4 @@
-import 'package:PiliPlus/common/widgets/scroll_physics.dart' show ReloadMixin;
+import 'package:PiliPlus/pages/common/common_controller.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/member.dart';
 import 'package:PiliPlus/http/search.dart';
@@ -19,7 +19,7 @@ import 'package:get/get.dart';
 
 class MemberVideoCtr
     extends CommonListController<SpaceArchiveData, SpaceArchiveItem>
-    with ReloadMixin {
+    with CommonReloadMixin {
   MemberVideoCtr({
     required this.type,
     required this.mid,
@@ -220,6 +220,7 @@ class MemberVideoCtr
             cover: element.cover,
             title: element.title,
             isVertical: isVertical,
+            dimension: null,
             extraArguments: {
               'sourceType': SourceType.archive,
               'mediaId': seasonId ?? seriesId ?? mid,
@@ -243,7 +244,6 @@ class MemberVideoCtr
 
   @override
   Future<void> onReload() {
-    reload = true;
     isLocating.value = false;
     return super.onReload();
   }

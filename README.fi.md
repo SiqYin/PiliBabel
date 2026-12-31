@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.16
+## Muutoshistoria: 2.6.x → 3.13.17
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -192,6 +192,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.14** — Liu'uttaa ylävälilehtipalkin sujuvasti keskelle vaaka-/leveässä näkymässä, kun vasemman yläkulman 3 painiketta piilotetaan (`layoutWideTopBar`). Korjaa myös kaksi vakavaa AudioPage-bugia: jäätynyt eteneminen/tauko linjanvaihdossa ja pysyvästi kadonnut kokonaiskesto (`promptRevision = 11` säilytetty).
 - **3.13.15** — Siirtää pitkän kuvan merkin `ImageGridView`-pikkukuvissa oikeasta alakulmasta oikeaan yläkulmaan leveysrajoituksella ja yhden rivin katkaisulla, jotta käännökset eivät mene päällekkäin `CoverTranslateButton`-painikkeen kanssa (`promptRevision = 11` säilytetty).
 - **3.13.16** — Sisältää kaikki 24 PiliNaran ja PiliPlusin luokan A vakauskorjausta: rajoitettu Akamai Range (403), UPOS-portit, WBI-välimuisti, `csrf`-päivitys, `onCloseAll`/`exitDesktopPip`, irrotettu `xdg-open` ja Linux Wayland -korjaus, soittimen null-tarkistukset, latauksen uudelleenaloitus, sivutussuoja ja `replyCast` `memberV2` (`promptRevision = 11` säilytetty).
+- **3.13.17** — Yhdistää PiliPlus-erät B1, B2, C1 ja C2 (24 kohtaa): `playOwner`, pakollinen `isPipMode`, live-emote-oikeudet, kuvan latausasetus, vapaa hakupäivä, puhtaat PGC-linkit, `app_logo.png`, fanipaneeli, iOS `PingFang SC`, saavutettavuus, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 tiedostoa), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` (`skip`-siirto) ja `ThemeExt.bold` 42 tiedostossa (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

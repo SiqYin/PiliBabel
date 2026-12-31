@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:math' show max;
 
@@ -226,7 +227,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TextField(
                   controller: _titleEditCtr,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(fontWeight: Theme.of(context).bold),
                   decoration: InputDecoration(
                     hintText: uiTx('标题，选填20字'),
                     isDense: true,
@@ -237,7 +238,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
                       borderSide: BorderSide.none,
                     ),
                     hintStyle: TextStyle(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: Theme.of(context).bold,
                       color: theme.colorScheme.outline.withValues(alpha: 0.7),
                     ),
                   ),
@@ -352,7 +353,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
         Center(
           child: Text(
             _isEdit ? '编辑动态' : '发布动态',
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 15, fontWeight: Theme.of(context).bold),
           ),
         ),
         Align(

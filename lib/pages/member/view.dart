@@ -173,15 +173,12 @@ class _MemberPageState extends State<MemberPage> {
                                 horizontal: 12,
                                 vertical: 4,
                               ),
-                              classicTabBarBuilder: (_) => SizedBox(
-                                height: 45,
-                                child: TabBar(
-                                  controller: _userController.tabController,
-                                  tabs: localizedTabs,
-                                  onTap: _userController.onTapTab,
-                                  dividerColor: theme.outline.withValues(
-                                    alpha: 0.2,
-                                  ),
+                              classicTabBarBuilder: (_) => TabBar(
+                                controller: _userController.tabController,
+                                tabs: localizedTabs,
+                                onTap: _userController.onTapTab,
+                                dividerColor: theme.outline.withValues(
+                                  alpha: 0.2,
                                 ),
                               ),
                             );

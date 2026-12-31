@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:PiliPlus/services/ui_translate/rich_text_merge.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
@@ -170,7 +171,7 @@ class OpusContent extends StatelessWidget {
             : null,
         decorationColor: color,
         fontStyle: style?.italic == true ? FontStyle.italic : null,
-        fontWeight: style?.bold == true ? FontWeight.bold : null,
+        fontWeight: style?.bold == true ? ThemeUtils.theme.bold : null,
         color: color,
         fontSize: fontSize,
       );
@@ -857,8 +858,8 @@ CoverTranslateButton(cover: e.cover),
               }
 
               return Text(uiTxP('不支持的类型 ({0})', [element.paraType]),
-                style: const TextStyle(
-                  fontWeight: .bold,
+                style: TextStyle(
+                  fontWeight: Theme.of(context).bold,
                   color: Colors.red,
                 ),
               );
@@ -866,8 +867,8 @@ CoverTranslateButton(cover: e.cover),
         } catch (e, s) {
           return Text(
             uiTxP('错误的类型 {0}', ['$e${kDebugMode ? '\n$s' : ''}']),
-            style: const TextStyle(
-              fontWeight: .bold,
+            style: TextStyle(
+              fontWeight: Theme.of(context).bold,
               color: Colors.red,
             ),
           );

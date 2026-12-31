@@ -1,5 +1,5 @@
-import 'package:PiliPlus/common/widgets/scroll_physics.dart' show ReloadMixin;
 import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/pages/common/common_controller.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/model_hot_video_item.dart';
 import 'package:PiliPlus/models_new/popular/popular_series_list/list.dart';
@@ -11,7 +11,7 @@ import 'package:get/get.dart';
 
 class PopularSeriesController
     extends CommonListController<PopularSeriesOneData, HotVideoItemModel>
-    with ReloadMixin {
+    with CommonReloadMixin {
   late int number;
 
   final config = Rxn<PopularSeriesConfig>();
@@ -55,7 +55,6 @@ class PopularSeriesController
     if (seriesList.isNullOrEmpty) {
       return _getSeriesList();
     }
-    reload = true;
     return super.onReload();
   }
 }

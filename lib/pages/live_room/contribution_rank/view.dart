@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -54,25 +55,22 @@ class _ContributionRankPanelState extends State<ContributionRankPanel>
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
-          height: 45,
-          child: TabBar(
-            controller: _tabController,
-            tabs: LiveContributionRankType.values
-                .map((e) => Tab(text: e.title))
-                .toList(),
-            dividerColor: Theme.of(
-              context,
-            ).colorScheme.outline.withValues(alpha: 0.3),
-            onTap: (index) {
-              if (!_tabController.indexIsChanging) {
-                Get.find<ContributionRankController>(
-                  tag:
-                      '${widget.roomId}${LiveContributionRankType.values[index].name}',
-                ).scrollController.animToTop();
-              }
-            },
-          ),
+        TabBar(
+          controller: _tabController,
+          tabs: LiveContributionRankType.values
+              .map((e) => Tab(height: 43, text: e.title))
+              .toList(),
+          dividerColor: Theme.of(
+            context,
+          ).colorScheme.outline.withValues(alpha: 0.3),
+          onTap: (index) {
+            if (!_tabController.indexIsChanging) {
+              Get.find<ContributionRankController>(
+                tag:
+                    '${widget.roomId}${LiveContributionRankType.values[index].name}',
+              ).scrollController.animToTop();
+            }
+          },
         ),
         Expanded(
           child: tabBarView(
@@ -229,7 +227,7 @@ class _Item extends StatelessWidget {
                   textAlign: .center,
                   textScaler: .noScaling,
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: Theme.of(context).bold,
                     color: ColourUtils.index2Color(index, colorScheme.outline),
                     fontSize: 16,
                     fontStyle: FontStyle.italic,

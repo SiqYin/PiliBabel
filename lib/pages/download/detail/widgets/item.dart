@@ -587,6 +587,7 @@ CoverTranslateButton(cover: entry.cover),
                       epId: entry.ep?.episodeId,
                       title: entry.title,
                       cover: entry.cover,
+                      dimension: null,
                     );
                   },
                 ),

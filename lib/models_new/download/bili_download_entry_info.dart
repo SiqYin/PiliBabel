@@ -111,6 +111,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
                     title: title,
                     cover: cover,
                     isVertical: pageData?.isVertical ?? false,
+                    dimension: null,
                   );
                 },
               ),

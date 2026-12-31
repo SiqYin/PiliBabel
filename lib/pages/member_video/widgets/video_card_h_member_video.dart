@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -74,6 +75,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
                     cover: videoItem.cover,
                     title: videoItem.title,
                     isVertical: isVertical,
+                    dimension: null,
                   );
                 },
             child: Padding(
@@ -224,7 +226,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
               uiTx(videoItem.title),
               textAlign: TextAlign.start,
               style: TextStyle(
-                fontWeight: isCurr ? FontWeight.bold : null,
+                fontWeight: isCurr ? theme.bold : null,
                 fontSize: theme.textTheme.bodyMedium!.fontSize,
                 height: 1.42,
                 letterSpacing: 0.3,

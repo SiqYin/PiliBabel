@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -208,7 +209,7 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                             style: TextStyle(
                               fontSize: 16,
                               fontStyle: FontStyle.italic,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: theme.bold,
                               color: switch (index) {
                                 0 => const Color(0xFFfdad13),
                                 1 => const Color(0xFF8aace1),
@@ -239,9 +240,9 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                           children: [
                             TextSpan(
                               text: item.day!.toString(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: theme.bold,
                               ),
                             ),
                             TextSpan(

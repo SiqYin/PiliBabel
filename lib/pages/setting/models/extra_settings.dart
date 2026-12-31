@@ -59,6 +59,12 @@ import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 
+void _onDisableLikeMsgChanged(bool value) {
+  if (Get.isRegistered<MainController>()) {
+    Get.find<MainController>().disableLikeMsg = value;
+  }
+}
+
 List<SettingsModel> get extraSettings => [
   SwitchModel(
     title: uiTx('评论区默认展开评论'),
@@ -630,6 +636,7 @@ List<SettingsModel> get extraSettings => [
     leading: const Icon(Icons.beach_access_outlined),
     setKey: SettingBoxKey.disableLikeMsg,
     defaultVal: false,
+    onChanged: _onDisableLikeMsgChanged,
   ),
   SwitchModel(
     title: uiTx('默认展示评论区'),

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
@@ -257,7 +258,7 @@ CoverTranslateButton(cover: _pic),
             const SizedBox(width: 16),
             Text(
               widget.rid != null ? '分享至动态' : '转发动态',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: Theme.of(context).bold),
             ),
             const Spacer(),
             TextButton(
@@ -305,9 +306,9 @@ CoverTranslateButton(cover: _pic),
               Center(
                 child: Text(
                   widget.rid != null ? '分享至动态' : '转发动态',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: Theme.of(context).bold,
                   ),
                 ),
               ),

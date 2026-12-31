@@ -20,6 +20,7 @@ import 'package:PiliPlus/common/widgets/scroll_physics.dart'
 import 'package:PiliPlus/models/common/live/live_contribution_rank_type.dart';
 import 'package:PiliPlus/models_new/live/live_room_info_h5/data.dart';
 import 'package:PiliPlus/models_new/live/live_superchat/item.dart';
+import 'package:PiliPlus/pages/common/publish/publish_route.dart';
 import 'package:PiliPlus/pages/danmaku/danmaku_model.dart';
 import 'package:PiliPlus/pages/live_room/contribution_rank/controller.dart';
 import 'package:PiliPlus/pages/live_room/contribution_rank/view.dart';
@@ -31,6 +32,7 @@ import 'package:PiliPlus/pages/live_room/widgets/chat_panel.dart';
 import 'package:PiliPlus/pages/live_room/widgets/header_control.dart';
 import 'package:PiliPlus/pages/live_room/widgets/like_button.dart';
 import 'package:PiliPlus/pages/video/widgets/player_focus.dart';
+import 'package:PiliPlus/pages/webview/view.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
@@ -531,7 +533,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     bool isFullScreen, {
     required double width,
     required double height,
-    bool isPipMode = false,
+    required bool isPipMode,
     Color fill = Colors.black,
     Alignment alignment = Alignment.center,
     bool needDm = true,
@@ -861,6 +863,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
           height: videoHeight,
           child: videoPlayerPanel(
             isFullScreen,
+            isPipMode: false,
             width: maxWidth,
             height: videoHeight,
           ),
@@ -891,6 +894,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
             width: maxWidth,
             height: videoHeight,
             isFullScreen,
+            isPipMode: false,
             needDm: isFullScreen,
             alignment: isFullScreen ? Alignment.center : Alignment.topCenter,
           ),
@@ -1032,6 +1036,38 @@ class _LiveRoomPageState extends State<LiveRoomPage>
             final liveUrl =
                 'https://live.bilibili.com/${_liveRoomController.roomId}';
             return <PopupMenuEntry>[
+              if (kDebugMode ||
+                  (_liveRoomController.isLogin &&
+                      _liveRoomController.ruid != null))
+                PopupMenuItem(
+                  onTap: () => Get.key.currentState!.push(
+                    PublishRoute(
+                      transitionDuration: const Duration(milliseconds: 120),
+                      transitionBuilder: (_, animation, _, child) =>
+                          FadeTransition(opacity: animation, child: child),
+                      pageBuilder: (_, _, _) => SafeArea(
+                        child: Align(
+                          heightFactor: 1.0,
+                          alignment: Alignment.bottomCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 600),
+                            child: WebviewPage(
+                              url: _liveRoomController.fansPanelUrl,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    spacing: 10,
+                    mainAxisSize: .min,
+                    children: [
+                      const Icon(Icons.favorite_border, size: 19),
+                      Text(uiTx('粉丝团')),
+                    ],
+                  ),
+                ),
               PopupMenuItem(
                 onTap: () => Utils.copyText(liveUrl),
                 child: Row(
@@ -1144,6 +1180,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
             margin: EdgeInsets.only(bottom: padding.bottom),
             child: videoPlayerPanel(
               isFullScreen,
+              isPipMode: false,
               fill: Colors.transparent,
               width: width,
               height: height,
@@ -1378,7 +1415,7 @@ class LiveDanmaku extends StatefulWidget {
     super.key,
     required this.liveRoomController,
     required this.plPlayerController,
-    this.isPipMode = false,
+    required this.isPipMode,
     required this.isFullScreen,
     required this.size,
   });

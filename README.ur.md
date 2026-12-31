@@ -156,7 +156,7 @@ paru -S pilinara-bin         # یا AUR کے ذریعے: pilinara-bin (پہلے 
 
 <br/>
 
-## تبدیلیوں کا ریکارڈ: 2.6.x → 3.13.16
+## تبدیلیوں کا ریکارڈ: 2.6.x → 3.13.17
 
 اہم سنگِ میل کا خلاصہ؛ تفصیلی تاریخ `CHANGELOG.md` میں درج ہے۔
 
@@ -192,6 +192,7 @@ paru -S pilinara-bin         # یا AUR کے ذریعے: pilinara-bin (پہلے 
 - **3.13.14** — لینڈاسکیپ/چوڑی اسکرین پر بائیں اوپری 3 بٹن چھپنے پر ٹاپ ٹیب بار نرمی سے بالکل درمیان میں سرک جاتی ہے (`layoutWideTopBar`)۔ نیز AudioPage کے دو سنگین بگز درست کیے گئے: بیک اپ لائن پر پروگریس/پلے پاز منجمد ہونا اور کل دورانیہ ہمیشہ غائب رہنا (`promptRevision = 11` محفوظ)۔
 - **3.13.15** — `ImageGridView` تھمب نیلز پر لمبی تصویر کا بیج نیچے دائیں سے اوپر دائیں منتقل کر دیا گیا ہے اور چوڑائی کی حد کے ساتھ یک سطری اختصار شامل ہے تاکہ `CoverTranslateButton` سے نہ ٹکرائے (`promptRevision = 11` محفوظ)۔
 - **3.13.16** — PiliNara اور PiliPlus سے کیٹیگری A کی تمام 24 استحکام اصلاحات شامل ہیں: Akamai محدود Range (403)، UPOS پورٹس، WBI کیشے، `csrf` اپڈیٹ، `onCloseAll`/`exitDesktopPip`، Linux علیحدہ `xdg-open` اور Wayland فکس، پلیئر نل چیکس اور `replyCast` `memberV2` (`promptRevision = 11` محفوظ)۔
+- **3.13.17** — PiliPlus B1، B2، C1 اور C2 بیچز (24 آئٹمز) شامل: `playOwner` بحالی، `isPipMode` لازم، لائیو ایموٹ اجازتیں، امیج پراگریس ٹوگل، آزاد تلاش تاریخ، صاف PGC لنکس، `app_logo.png` تحفظ، فین پینل، iOS `PingFang SC`، gRPC `UpdateAck`/`GetTotalUnread`، `dimension`، `CommonReloadMixin` (19 فائلیں)، `dlna_dart 0.1.4`، Linux AppStream، `PlayerBar` اور 42 فائلوں میں `ThemeExt.bold` (`promptRevision = 11` محفوظ)۔
 
 ## ورثے میں ملنے والی خصوصیات کا لاگ (PiliNara / PiliPlus سے)
 

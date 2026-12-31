@@ -1,3 +1,4 @@
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
 import 'dart:math';
@@ -560,7 +561,7 @@ CoverTranslateButton(cover: cover),
                               height: 1.42,
                               letterSpacing: 0.3,
                               fontWeight: isCurrentIndex
-                                  ? FontWeight.bold
+                                  ? Theme.of(context).bold
                                   : null,
                               color: isCurrentIndex ? primary : null,
                             ),

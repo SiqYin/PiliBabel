@@ -84,6 +84,7 @@ class HistoryCardItem extends StatelessWidget {
           cover: item.cover,
           title: item.title,
           progress: item.playbackProgress,
+          dimension: null,
         );
       }
     }

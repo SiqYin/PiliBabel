@@ -155,7 +155,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Өөрчлөлтийн жагсаалт: 2.6.x → 3.13.16
+## Өөрчлөлтийн жагсаалт: 2.6.x → 3.13.17
 
 Үе шатны хураангуй тойм; нарийвчилсан бүрэн түүхийг `CHANGELOG.md` файлаас үзнэ үү.
 
@@ -191,6 +191,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 - **3.13.14** — Хэвтээ/өргөн дэлгэцэд зүүн дээд 3 товч нуугдахад дээд таб мөрийг яг голд зөөлөн гулсуулна (`layoutWideTopBar`). Мөн AudioPage-ийн хоёр ноцтой алдааг (нөөц шугам руу шилжихэд явц/зогсоох гацах, нийт хугацаа бүрмөсөн алга болох) засав (`promptRevision = 11` хадгалагдсан).
 - **3.13.15** — `ImageGridView` жижиг зураг дээрх урт зургийн тэмдгийг баруун доороос баруун дээд рүү шилжүүлж, өргөний хязгаар ба нэг мөрийн товчлол нэмснээр `CoverTranslateButton`-той давхардахгүй болов (`promptRevision = 11` хадгалагдсан).
 - **3.13.16** — PiliNara болон PiliPlus-ийн A ангиллын бүх 24 тогтвортой байдлын засварыг нэгтгэв: Akamai Range (403), UPOS порт, WBI кэш, `csrf` шинэчлэл, `onCloseAll`/`exitDesktopPip`, Linux `xdg-open`/Wayland, `replyCast` `memberV2` (`promptRevision = 11` хадгалагдсан).
+- **3.13.17** — PiliPlus-ийн B1, B2, C1, C2 багц (24 зүйл) нэгтгэгдэв: `playOwner`, `isPipMode`, лайв эможи, зургийн явц, хайлтын огноо, PGC холбоос, `app_logo.png`, фен самбар, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 файл), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` ба 42 файлд `ThemeExt.bold` (`promptRevision = 11` хадгалагдсан).
 
 ## Өвлөгдсөн боломжуудын жагсаалт (PiliNara / PiliPlus-аас)
 

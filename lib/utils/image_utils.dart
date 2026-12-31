@@ -336,8 +336,10 @@ abstract final class ImageUtils {
     caseSensitive: false,
   );
   static String thumbnailUrl(String? src, [int maxQuality = 1]) {
-    if (src != null && maxQuality != 100) {
-      maxQuality = math.max(maxQuality, GlobalData().imgQuality);
+    if (src == null) return '';
+
+    maxQuality = math.max(maxQuality, GlobalData().imgQuality);
+    if (maxQuality != 100) {
       bool hasMatch = false;
       src = src.splitMapJoin(
         _thumbRegex,
@@ -351,7 +353,7 @@ abstract final class ImageUtils {
         },
       );
       if (!hasMatch) {
-        src += '@${maxQuality}q.webp';
+        src = '$src@${maxQuality}q.webp';
       }
     }
     return src.http2https;

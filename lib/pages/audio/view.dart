@@ -325,7 +325,7 @@ class _AudioPageState extends State<AudioPage> {
                                 ? TextStyle(
                                     fontSize: 14,
                                     color: colorScheme.primary,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: Theme.of(context).bold,
                                   )
                                 : const TextStyle(fontSize: 14),
                           );
@@ -370,7 +370,7 @@ class _AudioPageState extends State<AudioPage> {
                                   ? TextStyle(
                                       fontSize: 14,
                                       color: colorScheme.primary,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: Theme.of(context).bold,
                                     )
                                   : TextStyle(
                                       fontSize: 14,
@@ -419,7 +419,7 @@ class _AudioPageState extends State<AudioPage> {
                               ? TextStyle(
                                   fontSize: 14,
                                   color: colorScheme.primary,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: Theme.of(context).bold,
                                 )
                               : const TextStyle(fontSize: 14),
                           TextSpan(
@@ -946,6 +946,7 @@ class _AudioPageState extends State<AudioPage> {
                 PageUtils.toVideoPage(
                   cid: audioItem.associatedItem.subId.first.toInt(),
                   aid: audioItem.associatedItem.oid.toInt(),
+                  dimension: null,
                 );
               },
               selectStatus: false,
