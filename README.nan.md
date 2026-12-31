@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.18
+## 更新記錄：2.6.x → 3.13.19
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -213,6 +213,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.16** — 完整合併上游 PiliNara kap PiliPlus 全部 A 類穩定性修復（24 項）：Akamai 分段拉流、UPOS 顯式連接埠、WBI 快取、`csrf` 更新、`onCloseAll`/`exitDesktopPip` 清理、Linux `xdg-open` 分離啟動 kap Wayland 白屏修復、播放器空安全、下載重下、動態分頁防死循環、推薦重試、`replyCast` `memberV2` 等（`promptRevision = 11` 保留快取）。
 - **3.13.17** — 合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項）：`playOwner` 恢復、`isPipMode` 必填、直播表情權限、大圖進度開關、搜尋日期解鎖、番劇分享連結、動態封面防呆、粉絲團鈕、iOS `PingFang SC` 回退、gRPC `UpdateAck`／`GetTotalUnread`、`dimension` 必填、19 檔重載回頂、`dlna_dart 0.1.4`、Linux AppStream、`PlayerBar` 重構 kap 42 檔 `ThemeExt.bold` 字重對齊（`promptRevision = 11` 保留快取）。
 - **3.13.18** — 根因修復「聽視頻」雙音頻、播放／暫停無效 kap 強制轉備線：`/audio` 期間完全掛起 `PlPlayerController`、`MediaProxy` 以 `video`/`audio` 隔離連線、`BiliDroid`／`noReferer` 無再誤加 `Referer`、`stream-lavf-o` 改用 `setProperty`、過濾選項噪音、`playOrPause()` 改用明確 `play()`/`pause()`（`promptRevision = 11` 保留快取）。
+- **3.13.19** — 修復 GitHub Issue #19（Windows 桌面搜尋頁）：`SimpleScaffold` 約束 `appBar` 高度避免遮住點擊、無邊框視窗補 `24px` 頂距避開 `DragToMoveArea`、搜尋膠囊規粒可點擊聚焦，並加入 `Ctrl+K`（macOS `Cmd+K`）快捷搜尋（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.13.18
+## 변경 기록: 2.6.x → 3.13.19
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -194,6 +194,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.13.16** — PiliNara/PiliPlus 상류의 A등급 안정성·호환성 수정 24건을 모두 통합했습니다: Akamai 제한 Range 스트리밍(403 해결), UPOS 명시적 포트 URL 지원, WBI 실패/만료 캐시 수정, 토큰 갱신 시 `csrf` 동기화, `onCloseAll`/`exitDesktopPip` 안전 종료, Linux `xdg-open` 분리 실행 및 Wayland 복귀 수정, 플레이어 null 안전/지연 URL 무시, 다운로드 재시작, 무한 페이지네이션 방지, 첫 추천 재시도, `replyCast` `memberV2` 보완 등(`promptRevision = 11` 유지).
 - **3.13.17** — PiliPlus 상류 B1·B2·C1·C2 배치(24건) 통합: 모달 후 `playOwner` 복구, `isPipMode` 필수화, 라이브 이모티콘 권한 표시, 이미지 뷰어 진행률 설정, 검색 종료일 제한 해제, 방영 공유 URL 개선, `app_logo.png` 커버 보호, 라이브 팬단 버튼, iOS `PingFang SC` 폴백, 코인 번개 위치 수정, 접근성·제스처 개선, gRPC `UpdateAck`/`GetTotalUnread`, `dimension` 필수화, 19개 파일 리로드 상단 복귀, `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` 리팩터링(구 `skip` 마이그레이션) 및 42개 파일 `ThemeExt.bold` 정렬(`promptRevision = 11` 유지).
 - **3.13.18** — 오디오 모드 이중 재생·재생/일시정지 무반응·강제 예비 회선 전환 근본 수정: `/audio` 활성 중 `PlPlayerController` 완전 일시중지, `MediaProxy` `video`/`audio` 스코프 분리, `BiliDroid`/`noReferer` 오인 `Referer` 주입 제거, `stream-lavf-o`를 `setProperty`로 이동(Akamai `request_size=4194304`), 옵션 파싱 오류 필터링 및 `playOrPause()` 명시적 `play()`/`pause()` 전환(`promptRevision = 11` 유지).
+- **3.13.19** — GitHub Issue #19(Windows 데스크톱 검색 페이지) 수정: `SimpleScaffold` `appBar` 높이 제한으로 클릭 가로채기 방지, 프레임리스 창 상단 `24px` `padding`/`viewPadding` 확보로 `DragToMoveArea` 겹침 제거, 검색 캡슐 전체 클릭 포커스 및 `Ctrl+K`(macOS `Cmd+K`) 빠른 검색 추가(`promptRevision = 11` 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

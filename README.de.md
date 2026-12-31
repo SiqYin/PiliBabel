@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.18
+## Änderungsverlauf: 2.6.x → 3.13.19
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -194,6 +194,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.16** — Übernimmt alle 24 Kategorie-A-Stabilitätsfixes von PiliNara und PiliPlus: Akamai-Range-Streaming (403), UPOS-Ports, WBI-Cache, `csrf`-Aktualisierung, `onCloseAll`/`exitDesktopPip`, entkoppeltes `xdg-open` und Wayland-Fix unter Linux, Player-Null-Checks/späte URLs, Download-Neustart, Paginierungsschutz, Startseiten-Retry und `replyCast` `memberV2` (`promptRevision = 11` erhalten).
 - **3.13.17** — Integriert PiliPlus-Batches B1, B2, C1 und C2 (24 Punkte): `playOwner`-Wiederherstellung, Pflicht-`isPipMode`, Live-Emote-Rechte, Bild-Fortschrittsoption, freie Suche-Enddaten, saubere PGC-Share-URLs, `app_logo.png`-Schutz, Live-Fanpanel, iOS-`PingFang SC`-Fallback, Münzblitz-Position, Barrierefreiheit, `14px`-Gestenschwelle, gRPC `UpdateAck`/`GetTotalUnread`, Pflicht-`dimension`, `CommonReloadMixin` (19 Dateien), `dlna_dart 0.1.4`, Linux-AppStream, `PlayerBar`-Refactor (`skip`-Migration) und `ThemeExt.bold` in 42 Dateien (`promptRevision = 11` erhalten).
 - **3.13.18** — Grundursachen-Fix für AudioPage (Doppel-Audio, totes Play/Pause, erzwungener Backup-Wechsel): `PlPlayerController` in `/audio` pausiert, `MediaProxy` nach `video`/`audio` getrennt, kein `Referer` bei `BiliDroid`/`noReferer`, `stream-lavf-o` per `setProperty`, Filter für mpv-Optionsfehler und explizites `play()`/`pause()` (`promptRevision = 11` erhalten).
+- **3.13.19** — Behebt Issue #19 (Windows-Suchseite): begrenzt die `appBar`-Höhe in `SimpleScaffold`, ergänzt `24px` oberen Abstand bei rahmenlosen Fenstern gegen `DragToMoveArea`-Überlappung, macht die gesamte Suchpille anklickbar und fügt `Strg+K` (`Cmd+K` auf macOS) hinzu (`promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.18
+## Tarihin canje-canje: 2.6.x → 3.13.19
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -194,6 +194,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.16** — Ya haɗa dukkan gyare-gyaren kwanciyar hankali na rukuni A guda 24 daga PiliNara da PiliPlus: Akamai Range (403), tashoshin UPOS, cache WBI, sabunta `csrf`, `onCloseAll`/`exitDesktopPip`, Linux `xdg-open` da Wayland fix, da `replyCast` `memberV2` (`promptRevision = 11` an kiyaye).
 - **3.13.17** — Ya haɗa rukunonin B1, B2, C1 da C2 daga PiliPlus (abubuwa 24): `playOwner`, `isPipMode`, izinin emote, ci gaban hoto, ranar bincike, hanyoyin PGC, `app_logo.png`, allon magoya baya, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (fayiloli 19), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` da `ThemeExt.bold` a fayiloli 42 (`promptRevision = 11` an kiyaye).
 - **3.13.18** — Gyaran tushen yanayin sauti (sauti biyu, play/pause mara aiki, tilasta layin ajiya): dakatar da `PlPlayerController` a `/audio`, raba `MediaProxy` (`video`/`audio`), daina sanya `Referer` ga `BiliDroid`/`noReferer`, motsa `stream-lavf-o` zuwa `setProperty`, tace kurakuran zaɓin mpv da bayyanannen `play()`/`pause()` (`promptRevision = 11` an kiyaye).
+- **3.13.19** — An gyara Issue #19 (shafin bincike na Windows): an iyakance tsayin `appBar` a `SimpleScaffold`, an ƙara `24px` saman taga mara iyaka don hana `DragToMoveArea` rufe wuri, duka kwayar bincike tana dannuwa kuma an ƙara `Ctrl+K` (`Cmd+K`) (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

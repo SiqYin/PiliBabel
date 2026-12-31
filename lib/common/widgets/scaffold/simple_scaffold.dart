@@ -22,11 +22,16 @@ class SimpleScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double? maxAppBarHeight = appBar is PreferredSizeWidget
+        ? (appBar as PreferredSizeWidget).preferredSize.height +
+              MediaQuery.paddingOf(context).top
+        : null;
     return Material(
       color: backgroundColor,
       child: ScaffoldLayout(
         fab: fab,
         appBar: appBar,
+        maxAppBarHeight: maxAppBarHeight,
         extendBodyBehindAppBar: extendBodyBehindAppBar,
         body: body,
       ),
@@ -42,12 +47,14 @@ class ScaffoldLayout
     super.key,
     this.fab,
     this.appBar,
+    this.maxAppBarHeight,
     this.extendBodyBehindAppBar = false,
     required this.body,
   });
 
   final Widget? fab;
   final Widget? appBar;
+  final double? maxAppBarHeight;
   final bool extendBodyBehindAppBar;
   final Widget body;
 
@@ -66,6 +73,7 @@ class ScaffoldLayout
     BuildContext context,
   ) {
     return _RenderScaffoldLayout(
+      maxAppBarHeight: maxAppBarHeight,
       extendBodyBehindAppBar: extendBodyBehindAppBar,
     );
   }
@@ -76,7 +84,9 @@ class ScaffoldLayout
     SlottedContainerRenderObjectMixin<ScaffoldType, RenderBox> renderObject,
   ) {
     if (renderObject is _RenderScaffoldLayout) {
-      renderObject.extendBodyBehindAppBar = extendBodyBehindAppBar;
+      renderObject
+        ..maxAppBarHeight = maxAppBarHeight
+        ..extendBodyBehindAppBar = extendBodyBehindAppBar;
     }
   }
 }
@@ -85,8 +95,18 @@ class _RenderScaffoldLayout extends RenderBox
     with
         SlottedContainerRenderObjectMixin<ScaffoldType, RenderBox>,
         SlottedLayoutMixin {
-  _RenderScaffoldLayout({bool extendBodyBehindAppBar = false})
-    : _extendBodyBehindAppBar = extendBodyBehindAppBar;
+  _RenderScaffoldLayout({
+    this._maxAppBarHeight,
+    this._extendBodyBehindAppBar = false,
+  });
+
+  double? _maxAppBarHeight;
+  double? get maxAppBarHeight => _maxAppBarHeight;
+  set maxAppBarHeight(double? value) {
+    if (_maxAppBarHeight == value) return;
+    _maxAppBarHeight = value;
+    markNeedsLayout();
+  }
 
   bool _extendBodyBehindAppBar;
   bool get extendBodyBehindAppBar => _extendBodyBehindAppBar;
@@ -113,9 +133,19 @@ class _RenderScaffoldLayout extends RenderBox
 
     final appBar = this.appBar;
     if (appBar != null) {
+      final maxHeight = constraints.hasBoundedHeight
+          ? (_maxAppBarHeight != null
+                ? math.min(_maxAppBarHeight!, constraints.maxHeight)
+                : constraints.maxHeight)
+          : (_maxAppBarHeight ?? double.infinity);
       final appBarHeight = ChildLayoutHelper.layoutChild(
         appBar,
-        BoxConstraints.tightFor(width: constraints.maxWidth),
+        BoxConstraints(
+          minWidth: constraints.maxWidth,
+          maxWidth: constraints.maxWidth,
+          minHeight: 0.0,
+          maxHeight: math.max(maxHeight, 0.0),
+        ),
       ).height;
       setOffset(appBar, .zero);
 

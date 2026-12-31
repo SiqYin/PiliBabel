@@ -156,7 +156,7 @@ paru -S pilinara-bin         # หรือผ่าน AUR: pilinara-bin (บ�
 
 <br/>
 
-## บันทึกการเปลี่ยนแปลง: 2.6.x → 3.13.18
+## บันทึกการเปลี่ยนแปลง: 2.6.x → 3.13.19
 
 สรุปหมุดหมายสำคัญแต่ละช่วง ส่วนประวัติรายรายการดูได้ใน `CHANGELOG.md`
 
@@ -194,6 +194,7 @@ paru -S pilinara-bin         # หรือผ่าน AUR: pilinara-bin (บ�
 - **3.13.16** — รวมการแก้ไขความเสถียรหมวด A ทั้ง 24 รายการจาก PiliNara และ PiliPlus: Akamai Range (403), พอร์ต UPOS, แคช WBI, อัปเดต `csrf`, `onCloseAll`/`exitDesktopPip`, Linux `xdg-open` แบบแยกโปรเซสและแก้ Wayland, รวมถึง `replyCast` `memberV2` (`promptRevision = 11` คงเดิม).
 - **3.13.17** — รวมชุด B1, B2, C1 และ C2 จาก PiliPlus (24 รายการ): `playOwner`, `isPipMode`, สิทธิ์อิโมตไลฟ์, ตัวเลือกแถบโหลดรูป, วันค้นหาอิสระ, ลิงก์ PGC สะอาด, `app_logo.png`, แผงแฟนคลับ, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 ไฟล์), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` และ `ThemeExt.bold` ใน 42 ไฟล์ (`promptRevision = 11` คงเดิม).
 - **3.13.18** — แก้ไขต้นตอโหมดเสียง (เสียงซ้อน ปุ่มเล่น/หยุดไม่ทำงาน บังคับสลับสายสำรอง): ระงับ `PlPlayerController` ระหว่าง `/audio`, แยกขอบเขต `MediaProxy` (`video`/`audio`), ไม่ใส่ `Referer` กับ `BiliDroid`/`noReferer`, ย้าย `stream-lavf-o` ไป `setProperty`, กรองข้อผิดพลาดตัวเลือก mpv และใช้ `play()`/`pause()` แบบชัดเจน (`promptRevision = 11` คงเดิม).
+- **3.13.19** — แก้ไข Issue #19 (หน้าค้นหา Windows): จำกัดความสูง `appBar` ใน `SimpleScaffold`, เพิ่มระยะบน `24px` บนหน้าต่างไร้ขอบป้องกัน `DragToMoveArea` ทับ, แตะได้ทั้งแคปซูลค้นหา และเพิ่มคีย์ลัด `Ctrl+K` (`Cmd+K` บน macOS) (`promptRevision = 11` คงเดิม).
 
 ## บันทึกฟีเจอร์ที่สืบทอดมา (จาก PiliNara / PiliPlus)
 

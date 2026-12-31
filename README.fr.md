@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.18
+## Journal des modifications : 2.6.x → 3.13.19
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -194,6 +194,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.16** — Intègre les 24 correctifs de stabilité catégorie A de PiliNara et PiliPlus : Range borné Akamai (403), ports explicites UPOS, cache WBI, mise à jour `csrf`, nettoyage `onCloseAll`/`exitDesktopPip`, `xdg-open` détaché et correctif Wayland Linux, gardes null/URL tardive du lecteur, reprise de téléchargement HTTP 200, pagination infinie, réessai accueil et `replyCast` `memberV2` (`promptRevision = 11` préservé).
 - **3.13.17** — Intègre les lots B1, B2, C1 et C2 de PiliPlus (24 éléments) : reprise `playOwner`, `isPipMode` requis, permissions d'émotes live, barre de progression d'image, dates de recherche libres, URL PGC propres, protection `app_logo.png`, panneau fans live, repli `PingFang SC` iOS, tonnerre pièce, accessibilité, seuil gestuel `14px`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension` requis, `CommonReloadMixin` (19 fichiers), `dlna_dart 0.1.4`, AppStream Linux, refactor `PlayerBar` (migration `skip`) et `ThemeExt.bold` sur 42 fichiers (`promptRevision = 11` préservé).
 - **3.13.18** — Correction profonde du mode audio (double audio, lecture/pause inactive, bascule forcée vers la ligne de secours) : suspension de `PlPlayerController` dans `/audio`, isolation `video`/`audio` dans `MediaProxy`, arrêt de l'injection `Referer` pour `BiliDroid`/`noReferer`, `stream-lavf-o` via `setProperty`, filtrage des erreurs d'options mpv et `play()`/`pause()` explicites (`promptRevision = 11` préservé).
+- **3.13.19** — Corrige l'Issue #19 (page de recherche Windows) : borne la hauteur d'`appBar` dans `SimpleScaffold`, ajoute `24px` en haut sur fenêtre sans bordure pour éviter le chevauchement avec `DragToMoveArea`, rend toute la pilule de recherche cliquable et ajoute `Ctrl+K` (`Cmd+K` sous macOS) (`promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

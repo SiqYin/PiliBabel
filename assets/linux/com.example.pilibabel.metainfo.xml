@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.19" date="2026-12-31">
+      <description>
+        <p>Fixes GitHub Issue #19 (Windows desktop search page and sidebar): bounds SimpleScaffold appBar height to prevent expanding flexibleSpace bars from swallowing clicks, raises top padding/viewPadding to 24px under frameless desktop windows so DragToMoveArea never overlaps toolbars or sidebar controls, makes the entire 40px search pill clickable, adds Ctrl+K / Cmd+K quick search, and guards HotKeyword Obx subscription.</p>
+        <p xml:lang="zh-CN">修复 GitHub Issue #19（Windows 桌面端搜索页与侧边栏）：在 SimpleScaffold 中约束 appBar 最大高度防止铺满窗口拦截点击，无边框桌面窗口补足顶部 24px padding/viewPadding 避免 DragToMoveArea 覆盖工具栏与侧边栏，整枚搜索胶囊支持点击聚焦并新增 Ctrl+K / Cmd+K 快捷搜索，同时加固 HotKeyword Obx 订阅。</p>
+        <p xml:lang="zh-TW">修復 GitHub Issue #19（Windows 桌面端搜尋頁與側邊欄）：在 SimpleScaffold 中約束 appBar 最大高度防止鋪滿視窗攔截點擊，無邊框桌面視窗補足頂部 24px padding/viewPadding 避免 DragToMoveArea 覆蓋工具列與側邊欄，整枚搜尋膠囊支援點擊聚焦並新增 Ctrl+K / Cmd+K 快捷搜尋，同時加固 HotKeyword Obx 訂閱。</p>
+      </description>
+    </release>
     <release version="3.13.18" date="2026-12-31">
       <description>
         <p>Root-cause fix for AudioPage double audio, unresponsive play/pause, and forced backup-line failover: PlPlayerController suspension, MediaProxy scope isolation, BiliDroid/noReferer header fix, setProperty stream-lavf-o, filtered mpv errors, and explicit play/pause.</p>

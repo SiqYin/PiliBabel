@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.18
+## Wijzigingslog: 2.6.x → 3.13.19
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -194,6 +194,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.16** — Verwerkt alle 24 categorie-A stabiliteitsfixes uit PiliNara en PiliPlus: Akamai begrensde Range (403), UPOS-poorten, WBI-cache, `csrf`-vernieuwing, `onCloseAll`/`exitDesktopPip`, losgekoppelde `xdg-open` en Wayland-fix op Linux, speler-nullcontroles, downloadherstart HTTP 200, paginatiebescherming, start-retry en `replyCast` `memberV2` (`promptRevision = 11` behouden).
 - **3.13.17** — Verwerkt PiliPlus-batches B1, B2, C1 en C2 (24 items): `playOwner`-herstel, verplichte `isPipMode`, live-emote-rechten, voortgangsbalk-optie afbeelding, vrije einddatum zoeken, schone PGC-deel-URL's, `app_logo.png`-bescherming, live-fanspaneel, iOS `PingFang SC`-fallback, muntbliksem, toegankelijkheid, `14px`-gebaardrempel, gRPC `UpdateAck`/`GetTotalUnread`, verplichte `dimension`, `CommonReloadMixin` (19 bestanden), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`-refactor (`skip`-migratie) en `ThemeExt.bold` in 42 bestanden (`promptRevision = 11` behouden).
 - **3.13.18** — Grondoorzaak-fix voor audiomodus (dubbele audio, dode play/pause, geforceerde back-upwissel): `PlPlayerController` gepauzeerd in `/audio`, `MediaProxy` gescheiden per `video`/`audio`, geen `Referer` bij `BiliDroid`/`noReferer`, `stream-lavf-o` via `setProperty`, filter voor mpv-optiefouten en expliciete `play()`/`pause()` (`promptRevision = 11` behouden).
+- **3.13.19** — Lost Issue #19 op (Windows-zoekpagina): begrenst `appBar`-hoogte in `SimpleScaffold`, voegt `24px` bovenruimte toe bij randloze vensters tegen `DragToMoveArea`-overlap, maakt de hele zoekpil klikbaar en voegt `Ctrl+K` (`Cmd+K` op macOS) toe (`promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

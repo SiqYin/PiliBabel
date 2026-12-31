@@ -124,7 +124,7 @@ paru -S pilinara-bin
 
 <br/>
 
-## ᠥᠭᠡᠷᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ: 2.6.x → 3.13.18
+## ᠥᠭᠡᠷᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ: 2.6.x → 3.13.19
 
 ᠦᠶ᠎ᠡ ᠱᠠᠲᠤ ᠶᠢᠨ ᠲᠣᠪᠴᠢ ᠬᠤᠷᠢᠶᠠᠩᠭᠤᠢ; ᠨᠠᠷᠢᠨ ᠳᠡᠯᠭᠡᠷᠡᠩᠭᠦᠢ ᠲᠡᠦᠬᠡ `CHANGELOG.md` ᠳᠣᠲᠣᠷ᠎ᠠ ᠪᠠᠢᠨ᠎ᠠ᠃
 
@@ -162,6 +162,7 @@ paru -S pilinara-bin
 - **3.13.16** — PiliNara ᠪᠠ PiliPlus-᠎ᠤᠨ A ᠲᠥᠷᠦᠯ᠎ᠦᠨ 24 ᠵᠠᠰᠠᠪᠤᠷᠢ᠎ᠶᠢ ᠨᠡᠶᠢᠯᠡᠭᠦᠯᠪᠡ: Akamai Range, UPOS, WBI, `csrf`, `onCloseAll`, `xdg-open`/Wayland, `replyCast` (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 - **3.13.17** — PiliPlus-᠎ᠤᠨ B1, B2, C1, C2 ᠪᠠᠭᠴᠠ (24) ᠨᠡᠶᠢᠯᠡᠭᠦᠯᠪᠡ: `playOwner`, `isPipMode`, emote, `imageProgress`, PGC, `app_logo.png`, `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin`, `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`, `ThemeExt.bold` (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 - **3.13.18** — ᠠᠦ᠋ᠳᠢᠤ᠋ ᠭᠣᠷᠢᠮ ᠤᠨ ᠵᠠᠰᠠᠪᠤᠷᠢ: `/audio` ᠳᠣᠲᠣᠷᠠ `PlPlayerController` ᠲᠦᠷ ᠵᠣᠭᠰᠣᠭᠠᠬᠤ, `MediaProxy` (`video`/`audio`) ᠰᠠᠯᠭᠠᠬᠤ, `BiliDroid`/`noReferer` `Referer` ᠦᠭᠡᠢ, `stream-lavf-o` `setProperty`, `play()`/`pause()` (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
+- **3.13.19** — Issue #19 ᠵᠠᠰᠠᠪᠤᠷᠢ: `SimpleScaffold` `appBar` ᠥᠨᠳᠥᠷ ᠬᠢᠵᠠᠭᠠᠷᠯᠠᠬᠤ, `24px` ᠳᠡᠭᠡᠳᠦ ᠵᠠᠢ (`DragToMoveArea`), ᠬᠠᠢᠯᠲᠠ ᠪᠦᠬᠦᠯᠢ ᠳᠠᠷᠤᠬᠤ ᠪᠠ `Ctrl+K` (`Cmd+K`) (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 
 ## ᠥᠪᠯᠡᠭᠳᠡᠭᠰᠡᠨ ᠴᠢᠳᠠᠪᠤᠷᠢ ᠶᠢᠨ ᠪᠦᠷᠢᠳᠬᠡᠯ (PiliNara / PiliPlus)
 

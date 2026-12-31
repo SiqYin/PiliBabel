@@ -34,7 +34,11 @@ class SliverHotKeyword extends StatelessWidget {
         .round();
 
     return SliverToBoxAdapter(
-      child: Obx(() => _HotKeywordGrid(
+      child: Obx(() {
+        if (Get.isRegistered<UiTranslateService>()) {
+          UiTranslateService.to.revision.value;
+        }
+        return _HotKeywordGrid(
         mainAxisSpacing: 5,
         crossAxisSpacing: 0.4,
         crossAxisCount: 2,
@@ -111,7 +115,8 @@ class SliverHotKeyword extends StatelessWidget {
               },
             )
             .toList(),
-      )),
+      );
+      }),
     );
   }
 }

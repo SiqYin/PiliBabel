@@ -156,7 +156,7 @@ paru -S pilinara-bin         # அல்லது AUR வழியாக: pilina
 
 <br/>
 
-## மாற்றங்களின் பட்டியல்: 2.6.x → 3.13.18
+## மாற்றங்களின் பட்டியல்: 2.6.x → 3.13.19
 
 முக்கிய மைல்கற்களின் சுருக்கம்; முழு வரலாறு `CHANGELOG.md` கோப்பில் உள்ளது.
 
@@ -194,6 +194,7 @@ paru -S pilinara-bin         # அல்லது AUR வழியாக: pilina
 - **3.13.16** — PiliNara மற்றும் PiliPlus-இன் 24 வகை-A நிலைத்தன்மைத் திருத்தங்களும் இணைக்கப்பட்டன: Akamai Range (403), UPOS போர்ட்கள், WBI கேச், `csrf` புதுப்பிப்பு, `onCloseAll`/`exitDesktopPip`, Linux `xdg-open` மற்றும் Wayland திருத்தம், `replyCast` `memberV2` (`promptRevision = 11` காக்கப்பட்டது).
 - **3.13.17** — PiliPlus B1, B2, C1 மற்றும் C2 தொகுப்புகள் (24 உருப்படிகள்) இணைக்கப்பட்டன: `playOwner`, `isPipMode`, நேரலை எமோட் அனுமதி, பட முன்னேற்ற அமைப்பு, தேடல் தேதி, PGC இணைப்புகள், `app_logo.png`, ரசிகர் பலகம், iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 கோப்புகள்), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` மற்றும் 42 கோப்புகளில் `ThemeExt.bold` (`promptRevision = 11` காக்கப்பட்டது).
 - **3.13.18** — ஆடியோ பயன்முறையின் அடிப்படைத் தீர்வு (இரட்டை ஒலி, பிளே/பாஸ் செயலிழப்பு, கட்டாய மாற்று வழி): `/audio` போது `PlPlayerController` இடைநிறுத்தம், `MediaProxy` `video`/`audio` பிரிப்பு, `BiliDroid`/`noReferer` க்கு `Referer` தடை, `stream-lavf-o` `setProperty` வழியாக, mpv விருப்பப் பிழை வடிகட்டல் மற்றும் வெளிப்படை `play()`/`pause()` (`promptRevision = 11` காக்கப்பட்டது).
+- **3.13.19** — Issue #19 தீர்வு (Windows தேடல் பக்கம்): `SimpleScaffold` `appBar` உயரம் கட்டுப்படுத்தப்பட்டது, சட்டகமற்ற சாளரத்தில் `DragToMoveArea` தடுக்க மேலே `24px` இடைவெளி, முழு தேடல் மாத்திரையும் கிளிக் செய்யக்கூடியது மற்றும் `Ctrl+K` (`Cmd+K` macOS) சேர்க்கப்பட்டது (`promptRevision = 11` காக்கப்பட்டது).
 
 ## மரபு அம்ச பதிவு (PiliNara / PiliPlus இலிருந்து)
 

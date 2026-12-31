@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.18
+## 更新記錄：2.6.x → 3.13.19
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -198,6 +198,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.13.16** — 完整合併上游 PiliNara 與 PiliPlus 全部 A 類穩定性與相容性修復（24 項）：Akamai 有界分段請求（`request_size=4194304`）與 CDN 測速標頭修復、UPOS 鏡像顯式連接埠匹配、WBI 失敗／跨日過期快取修復、刷新權杖同步更新 `csrf`、`confirmRefresh` 帳號上下文修復、`onCloseAll` 清理 PiP／全屏強化、`exitDesktopPip` 先清比例再還原視窗、Linux `xdg-open` 分離啟動與 Wayland 隱顯白屏修復（`flutter#197519`）、播放器空指標守衛、忽略已關閉／被覆蓋頁面遲到播放地址、最後頁面銷毀清理媒體會話、下載無視 Range 回傳 200 自動重下、動態／成員分頁防無限迴圈、通用列表 `try/finally` 防卡死、收到的讚重算 `isEnd`、首頁推薦首次失敗顯示重試、直播屏蔽規則按項目刪除、`replyCast` 補齊 `memberV2`、動態點讚色空值崩潰修復、歷史進度讀後標記過期及登入頁保留虛擬鍵盤（`promptRevision = 11` 保留快取）。
 - **3.13.17** — 合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項落地）：彈窗關閉搶回 `playOwner`（#3836）、`isPipMode` 改為必填、直播表情權限壓灰與解鎖角標、大圖載入進度開關與 `GlobalData` `late`（#3868）、搜尋結束日期解鎖（#3860）、番劇分享連結預設不帶時間（#3862）、動態 `app_logo.png` 封面防呆、直播間粉絲團按鈕、iOS `PingFang SC` 回退（#3886，保護按需字體順序）、投幣閃電定位、分頁與語義無障礙修正、非全屏手勢邊緣門檻降至 `14px`、鎖屏控制列初始守衛（#3917）、gRPC `UpdateAck` 與 `GetTotalUnread`、`toVideoPage` `dimension` 必填、19 檔 `CommonReloadMixin` 重載回頂（#3867）、升級 `dlna_dart: ^0.1.4`、Linux AppStream metainfo（#3834）、非首頁 `TabBar` 高度清理、`PlayerBar` 重構含舊 `skip` 相容遷移（保留 `aiTranslate` 與透明條）及 42 檔 `ThemeExt.bold` 字重對齊（#3805，`promptRevision = 11` 保留快取）。
 - **3.13.18** — 根因修復「聽視頻」雙音頻重疊、播放／暫停按鈕無效與強制切換備用線路（6 項根因一併清除）：進入 `/audio` 期間完整掛起 `PlPlayerController`（停看門狗／靜音報錯／阻斷遲到 `setDataSource`／字幕回調與音頻焦點搶回）、`MediaProxy` 以 `video`/`audio` 作用域隔離避免同路徑互殺連線、修正 `BiliDroid` UA 與 `noReferer` 不再誤注入 `Referer` 觸發 403、將含逗號的 `stream-lavf-o` 移至 `setProperty`（含 Akamai `request_size=4194304`）、過濾選項解析類噪音報錯、延後 `_openedAt` 至 `open()` 前，並將 `playOrPause()` 改為顯式 `play()`/`pause()` 消除超時反轉（`promptRevision = 11` 保留快取）。
+- **3.13.19** — 修復 GitHub Issue #19（Windows 桌面端搜尋頁與側邊欄問題）：`SimpleScaffold` 依 `PreferredSizeWidget.preferredSize.height + topPadding` 約束 `appBar` 最大高度，徹底防止帶 `flexibleSpace` 的頂欄鋪滿視窗攔截點擊；無邊框桌面視窗自動補足頂部 `24px` `padding`/`viewPadding`，避免 `DragToMoveArea` 遮蔽搜尋頁／子頁頂欄與側邊欄；搜尋欄毛玻璃膠囊整枚可點擊聚焦並顯示文字游標；新增桌面端全局 `Ctrl+K`（macOS `Cmd+K`）快捷搜尋（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

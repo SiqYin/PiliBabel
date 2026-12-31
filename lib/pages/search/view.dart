@@ -180,6 +180,14 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 
+  void _focusSearchFieldOnTap() {
+    final ctrl = _searchController.controller;
+    if (!ctrl.selection.isValid) {
+      ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
+    }
+    _searchController.searchFocusNode.requestFocus();
+  }
+
   Widget _buildSearchField() {
     final useHero =
         _useSearchHero &&
@@ -195,12 +203,7 @@ class _SearchPageState extends State<SearchPage> {
       cursorRadius: const Radius.circular(1.0),
       textAlignVertical: TextAlignVertical.center,
       style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 15),
-      onTap: () {
-        final ctrl = _searchController.controller;
-        if (!ctrl.selection.isValid) {
-          ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
-        }
-      },
+      onTap: _focusSearchFieldOnTap,
       onChanged: _searchController.onChange,
       decoration: InputDecoration(
         visualDensity: .standard,
@@ -221,6 +224,14 @@ class _SearchPageState extends State<SearchPage> {
       alignment: Alignment.center,
       borderRadius: AppShapes.pillBorderRadius,
       child: field,
+    );
+    pill = MouseRegion(
+      cursor: SystemMouseCursors.text,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _focusSearchFieldOnTap,
+        child: pill,
+      ),
     );
     if (useHero) {
       pill = Hero(

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 
 <br/>
 
-## 更新履歴：2.6.x → 3.13.18
+## 更新履歴：2.6.x → 3.13.19
 
 各マイルストーンの要約。詳細な履歴は `CHANGELOG.md` を参照してください。
 
@@ -194,6 +194,7 @@ paru -S pilinara-bin         # または AUR 経由：pilinara-bin（ビルド�
 - **3.13.16** — PiliNara / PiliPlus 上流の A クラス安定性・互換性修正 24 件をすべて統合しました：Akamai 有界 Range 再生（403 回避）、UPOS ポート付き URL 対応、WBI キャッシュ期限切れ修正、トークン更新時の `csrf` 同期、`onCloseAll`/`exitDesktopPip` 安全終了、Linux `xdg-open` デタッチ起動と Wayland 復帰修正、プレイヤー null 安全・遅延 URL 無視、ダウンロード再開始、無限ページネーション防止、初回おすすめ再試行、`replyCast` の `memberV2` 補完など（`promptRevision = 11` 維持）。
 - **3.13.17** — PiliPlus 上流の B1・B2・C1・C2 バッチ（24 件）を統合しました：モーダル後の `playOwner` 復帰、`isPipMode` 必須化、ライブスタンプ権限表示、画像ビューア進捗バー設定、検索終了日制限解除、番劇共有 URL 改善、`app_logo.png` カバー保護、ライブファン団ボタン、iOS `PingFang SC` フォールバック、コイン雷位置修正、アクセシビリティ・ジェスチャ改善、gRPC `UpdateAck`・`GetTotalUnread`、`dimension` 必須化、19 ファイルのリロード先頭復帰、`dlna_dart 0.1.4`、Linux AppStream、`PlayerBar` 再構築（旧 `skip` 移行対応）および 42 ファイルの `ThemeExt.bold` 統一（`promptRevision = 11` 維持）。
 - **3.13.18** — 「音声で聴く」の二重再生・再生/一時停止無効・強制予備回線切替を根本修正：`/audio` 中に `PlPlayerController` を完全停止、`MediaProxy` を `video`/`audio` スコープ分離、`BiliDroid`/`noReferer` への誤った `Referer` 付与を廃止、`stream-lavf-o` を `setProperty` へ移動（Akamai `request_size=4194304` 対応）、オプション解析エラーを除外し `playOrPause()` を明示的 `play()`/`pause()` に変更（`promptRevision = 11` 維持）。
+- **3.13.19** — GitHub Issue #19（Windows デスクトップ検索画面）を修正：`SimpleScaffold` の `appBar` 高さを制限し全面クリック吸収を防止、フレームレス窓で上部 `24px` の `padding`/`viewPadding` を確保して `DragToMoveArea` の重なりを解消、検索カプセル全体をクリック可能にし、`Ctrl+K`（macOS は `Cmd+K`）ショートカットを追加（`promptRevision = 11` 維持）。
 
 ## 継承機能一覧（PiliNara / PiliPlus 由来）
 

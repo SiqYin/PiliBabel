@@ -156,7 +156,7 @@ paru -S pilinara-bin         # বা AUR-এর মাধ্যমে: pilinara
 
 <br/>
 
-## পরিবর্তনের তালিকা: 2.6.x → 3.13.18
+## পরিবর্তনের তালিকা: 2.6.x → 3.13.19
 
 মূল ধাপগুলোর সারসংক্ষেপ; প্রতিটি সংস্করণের বিস্তারিত ইতিহাস `CHANGELOG.md`-এ আছে।
 
@@ -194,6 +194,7 @@ paru -S pilinara-bin         # বা AUR-এর মাধ্যমে: pilinara
 - **3.13.16** — PiliNara ও PiliPlus-এর সব ২৪টি ক্যাটাগরি-A স্থিতিশীলতা ফিক্স যুক্ত: Akamai বাউন্ডেড Range (403), UPOS পোর্ট, WBI ক্যাশ, `csrf` আপডেট, `onCloseAll`/`exitDesktopPip`, Linux বিচ্ছিন্ন `xdg-open` ও Wayland ফিক্স এবং `replyCast` `memberV2` (`promptRevision = 11` সংরক্ষিত)।
 - **3.13.17** — PiliPlus B1, B2, C1 ও C2 ব্যাচ (২৪টি আইটেম) যুক্ত: `playOwner`, বাধ্যতামূলক `isPipMode`, লাইভ ইমোট অনুমতি, ইমেজ প্রগ্রেস অপশন, মুক্ত সার্চ তারিখ, PGC লিংক, `app_logo.png`, ফ্যান প্যানেল, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (১৯ ফাইল), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` এবং ৪২ ফাইলে `ThemeExt.bold` (`promptRevision = 11` সংরক্ষিত)।
 - **3.13.18** — অডিও মোডের মূল সমাধান (দ্বৈত অডিও, প্লে/পজ অচল, জোরপূর্বক ব্যাকআপ লাইন): `/audio` চলাকালীন `PlPlayerController` স্থগিত, `MediaProxy`-তে `video`/`audio` পৃথকীকরণ, `BiliDroid`/`noReferer`-এ `Referer` বন্ধ, `stream-lavf-o` `setProperty`-তে স্থানান্তর, mpv অপশন ত্রুটি ফিল্টার ও স্পষ্ট `play()`/`pause()` (`promptRevision = 11` সংরক্ষিত)।
+- **3.13.19** — Issue #19 সমাধান (Windows অনুসন্ধান পৃষ্ঠা): `SimpleScaffold`-এ `appBar` উচ্চতা সীমাবদ্ধ, ফ্রেমলেস উইন্ডোতে `DragToMoveArea` ওভারল্যাপ রোধে উপরে `24px` স্পেস, পুরো সার্চ ক্যাপসুল ক্লিকযোগ্য এবং `Ctrl+K` (`Cmd+K` macOS) শর্টকাট যোগ (`promptRevision = 11` সংরক্ষিত)।
 
 ## উত্তরাধিকারসূত্রে পাওয়া ফিচার লগ (PiliNara / PiliPlus থেকে)
 

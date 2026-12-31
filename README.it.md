@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.18
+## Cronologia delle modifiche: 2.6.x → 3.13.19
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -194,6 +194,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.16** — Integra tutte le 24 correzioni di stabilità categoria A di PiliNara e PiliPlus: Range limitato Akamai (403), porte esplicite UPOS, cache WBI, aggiornamento `csrf`, chiusura `onCloseAll`/`exitDesktopPip`, `xdg-open` scollegato e fix Wayland Linux, controlli null player, riavvio download HTTP 200, protezione paginazione, retry iniziale e `replyCast` `memberV2` (`promptRevision = 11` mantenuto).
 - **3.13.17** — Integra i lotti B1, B2, C1 e C2 di PiliPlus (24 elementi): ripristino `playOwner`, `isPipMode` obbligatorio, permessi emote live, opzione avanzamento immagine, date ricerca libere, URL PGC puliti, protezione `app_logo.png`, pannello fan live, fallback `PingFang SC` iOS, posizione fulmine monete, accessibilità, soglia gesti `14px`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension` obbligatorio, `CommonReloadMixin` (19 file), `dlna_dart 0.1.4`, AppStream Linux, refactor `PlayerBar` (migrazione `skip`) e `ThemeExt.bold` su 42 file (`promptRevision = 11` mantenuto).
 - **3.13.18** — Correzione profonda della modalità audio (doppio audio, play/pausa inattivo, passaggio forzato al backup): sospende `PlPlayerController` in `/audio`, isola `MediaProxy` per ambito `video`/`audio`, blocca `Referer` per `BiliDroid`/`noReferer`, sposta `stream-lavf-o` su `setProperty`, filtra errori opzioni mpv e usa `play()`/`pause()` espliciti (`promptRevision = 11` mantenuto).
+- **3.13.19** — Risolve la Issue #19 (ricerca su Windows): limita l'altezza dell'`appBar` in `SimpleScaffold`, aggiunge `24px` in alto sulle finestre senza bordi evitando sovrapposizioni con `DragToMoveArea`, rende cliccabile l'intera pillola di ricerca e aggiunge `Ctrl+K` (`Cmd+K` su macOS) (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

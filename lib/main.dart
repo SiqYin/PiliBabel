@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/constants.dart';
@@ -347,10 +348,44 @@ void main() async {
   }
 }
 
+const double kDesktopFramelessDragBarHeight = 24.0;
+
+MediaQueryData applyDesktopFramelessTopInset(
+  MediaQueryData data, {
+  double dragBarHeight = kDesktopFramelessDragBarHeight,
+}) {
+  final topPad = math.max(data.padding.top, dragBarHeight);
+  final topViewPad = math.max(data.viewPadding.top, dragBarHeight);
+  if (topPad == data.padding.top && topViewPad == data.viewPadding.top) {
+    return data;
+  }
+  return data.copyWith(
+    padding: data.padding.copyWith(top: topPad),
+    viewPadding: data.viewPadding.copyWith(top: topViewPad),
+  );
+}
+
 KeyEventResult onAppKeyEvent(KeyEvent event) {
-  if (event.logicalKey == .escape && event is KeyDownEvent) {
-    onAppBack();
-    return .handled;
+  if (event is KeyDownEvent) {
+    if (event.logicalKey == .escape) {
+      onAppBack();
+      return .handled;
+    }
+    if (PlatformUtils.isDesktop &&
+        event.logicalKey == LogicalKeyboardKey.keyK) {
+      final keyboard = HardwareKeyboard.instance;
+      final primaryPressed = Platform.isMacOS
+          ? keyboard.isMetaPressed
+          : keyboard.isControlPressed;
+      if (primaryPressed && !keyboard.isAltPressed && !keyboard.isShiftPressed) {
+        if (!PlPlayerController.anyFullScreen.value &&
+            !SmartDialog.checkExist() &&
+            Get.currentRoute != '/search') {
+          Get.toNamed('/search');
+          return .handled;
+        }
+      }
+    }
   }
   return .ignored;
 }
@@ -506,12 +541,19 @@ class MyApp extends StatelessWidget {
         }
         return Stack(
           children: [
-            Positioned.fill(child: content),
+            Positioned.fill(
+              child: Builder(
+                builder: (ctx) => MediaQuery(
+                  data: applyDesktopFramelessTopInset(MediaQuery.of(ctx)),
+                  child: content,
+                ),
+              ),
+            ),
             const Positioned(
               top: 0,
               left: 0,
               right: 0,
-              height: 24,
+              height: kDesktopFramelessDragBarHeight,
               child: DragToMoveArea(child: SizedBox.expand()),
             ),
           ],

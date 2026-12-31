@@ -1,3 +1,24 @@
+## 3.13.19（2026-12-31）
+
+**修復 GitHub Issue #19（Windows 桌面端搜尋頁無法點擊／無邊框視窗拖曳區遮蔽／搜尋體驗補強，保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **徹底修復 `SimpleScaffold` 無上限 `appBar` 高度約束（`lib/common/widgets/scaffold/simple_scaffold.dart`）**：
+  - `v3.13.5` 於搜尋頁引入毛玻璃 `AppBar(flexibleSpace: GlassSurface(child: SizedBox.expand()))` 時，`_RenderScaffoldLayout.performLayout()` 以無上限 `maxHeight` 佈局 `appBar`，導致頂欄鋪滿整個視窗並攔截所有點擊（搜尋框與熱搜／歷史關鍵字全數失效）。
+  - `v3.13.8` 已在 `GlassAppBar` 加上局部 `ConstrainedBox`；本次於 `SimpleScaffold` 底層依 `PreferredSizeWidget.preferredSize.height + MediaQuery.paddingOf(context).top` 約束 `appBar` 最大高度（非 `PreferredSizeWidget` 則受限於 `constraints.maxHeight`），徹底根除全站同類風險，並順手整理初始化列表使靜態分析零提示。
+- **修復無邊框桌面視窗頂部 `DragToMoveArea` 遮蔽問題（`lib/main.dart`）**：
+  - 隱藏系統標題欄時，頂部 `24px` 透明拖曳區先前直接疊加於整個 `Navigator` 上而未同步補足 `MediaQuery` 頂部安全距離，導致搜尋頁／子頁頂欄上半部與側邊欄頂端被吞點擊。
+  - 新增 `kDesktopFramelessDragBarHeight = 24.0` 與 `applyDesktopFramelessTopInset()`，僅在非全屏無邊框桌面模式下將 `padding.top`／`viewPadding.top` 至少抬升至 `24.0`（保留更大原值、不與 `MainApp` 疊加雙倍邊距）。
+- **整枚搜尋膠囊可點擊聚焦與桌面端 `Ctrl+K`／`Cmd+K` 快捷搜尋（`lib/pages/search/view.dart`、`lib/main.dart`）**：
+  - 抽出 `_focusSearchFieldOnTap()` 並為 `40px` `GlassSurface` 搜尋膠囊包覆 `MouseRegion(cursor: SystemMouseCursors.text)` + `GestureDetector(behavior: HitTestBehavior.opaque)`，點擊膠囊外緣內距亦可聚焦輸入並顯示游標。
+  - 桌面端於 `onAppKeyEvent()` 新增全局 `Ctrl+K`（macOS 為 `Cmd+K`）快捷鍵，非全屏／無彈窗且不在 `/search` 時可從任意分頁一鍵呼出搜尋頁。
+- **加固 `SliverHotKeyword` 的 `Obx` 響應式訂閱（`lib/pages/search/widgets/hot_keyword.dart`）**：
+  - 在 `Obx` 內明確讀取已註冊的 `UiTranslateService.to.revision.value`，避免熱搜清單在翻譯尚未抵達前觸發 GetX `improper use of a GetX` 例外。
+- **測試與驗證**：
+  - 新增 `test/pages/search/search_page_desktop_and_scaffold_test.dart`（5/5 通過，覆蓋 `v3.13.5` 無限高 `AppBar` 復現、`maxHeight` 約束、無邊框 `24px` 拖曳區不遮蔽、`SliverCrossAxisGroup` 熱搜與歷史點擊及搜尋膠囊外緣點擊聚焦）。
+  - `dart analyze`（5 檔）：**exit 0，`No issues found!`**（0 errors / 0 warnings / 0 infos）。
+  - 全量 `flutter test`：**654/654 全部通過**；45 語 `README*.md` **45/45 一致**（13 節 / 35 段）；`com.example.pilibabel.metainfo.xml` 通過 XML 校驗。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.18（2026-12-31）
 
 **徹底根因修復「聽視頻」雙音頻重疊、播放／暫停按鈕完全無效，以及進入即強制切換備用線路的 6 項連鎖根因（保留既有翻譯快取，`promptRevision = 11`）。**
