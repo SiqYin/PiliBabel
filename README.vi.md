@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.17
+## Nhật ký thay đổi: 2.6.x → 3.13.18
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -193,6 +193,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.15** — Di chuyển huy hiệu ảnh dài trên ảnh thu nhỏ `ImageGridView` từ góc dưới phải lên góc trên phải kèm giới hạn chiều rộng và dấu ba chấm một dòng, tránh chồng lấn với `CoverTranslateButton` (`promptRevision = 11` giữ nguyên).
 - **3.13.16** — Tích hợp đủ 24 bản sửa lỗi ổn định nhóm A từ PiliNara và PiliPlus: Akamai Range giới hạn (403), cổng UPOS, bộ nhớ đệm WBI, cập nhật `csrf`, `onCloseAll`/`exitDesktopPip`, tách `xdg-open` và vá Wayland trên Linux, kiểm tra null trình phát và `replyCast` `memberV2` (`promptRevision = 11` giữ nguyên).
 - **3.13.17** — Tích hợp các lô B1, B2, C1 và C2 từ PiliPlus (24 mục): khôi phục `playOwner`, bắt buộc `isPipMode`, quyền emote live, bật/tắt tiến trình ảnh, mở khóa ngày tìm kiếm, liên kết PGC sạch, bảo vệ `app_logo.png`, bảng fan live, `PingFang SC` iOS, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 tệp), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` (di trú `skip`) và `ThemeExt.bold` trên 42 tệp (`promptRevision = 11` giữ nguyên).
+- **3.13.18** — Sửa tận gốc lỗi chế độ âm thanh (phát kép, nút phát/tạm dừng liệt, ép chuyển tuyến dự phòng): tạm ngưng `PlPlayerController` khi ở `/audio`, tách phạm vi `MediaProxy` (`video`/`audio`), ngừng chèn `Referer` cho `BiliDroid`/`noReferer`, chuyển `stream-lavf-o` sang `setProperty`, lọc lỗi tùy chọn mpv và dùng `play()`/`pause()` tường minh (`promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.18" date="2026-12-31">
+      <description>
+        <p>Root-cause fix for AudioPage double audio, unresponsive play/pause, and forced backup-line failover: PlPlayerController suspension, MediaProxy scope isolation, BiliDroid/noReferer header fix, setProperty stream-lavf-o, filtered mpv errors, and explicit play/pause.</p>
+        <p xml:lang="zh-CN">根因修复“听视频”双音频重叠、播放/暂停无效与强制切换备用线路：完整挂起 PlPlayerController、MediaProxy 作用域隔离、修正 BiliDroid/noReferer Referer 注入、stream-lavf-o 改用 setProperty、过滤选项解析噪音报错并改用显式 play/pause。</p>
+        <p xml:lang="zh-TW">根因修復「聽視頻」雙音頻重疊、播放／暫停無效與強制切換備用線路：完整掛起 PlPlayerController、MediaProxy 作用域隔離、修正 BiliDroid/noReferer Referer 注入、stream-lavf-o 改用 setProperty、過濾選項解析噪音報錯並改用顯式 play/pause。</p>
+      </description>
+    </release>
     <release version="3.13.17" date="2026-12-31">
       <description>
         <p>Merged upstream PiliPlus Batches B1, B2, C1, and C2 (24 landed items): player/UI fixes, gRPC IM ack/unread, CommonReloadMixin, dlna_dart 0.1.4, Linux AppStream metainfo, TabBar and PlayerBar refactors, and global ThemeExt.bold alignment.</p>

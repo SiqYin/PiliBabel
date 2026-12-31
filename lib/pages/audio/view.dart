@@ -31,6 +31,7 @@ import 'package:PiliPlus/pages/setting/models/play_settings.dart'
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:PiliPlus/pages/video/widgets/header_control.dart'
     show HeaderControlState;
+import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
 import 'package:PiliPlus/services/shutdown_timer_service.dart';
 import 'package:PiliPlus/services/pip_overlay_service.dart';
@@ -120,7 +121,10 @@ class _AudioPageState extends State<AudioPage> {
     super.initState();
     // 预翻译：本页 ⋮ 菜单/确认框是「点开才渲染」，提前排队。
     PrewarmStrings.warmVideo();
-    // 进入听视频界面时，确保关闭所有应用内小窗
+    // 进入听视频界面时，确保关闭所有应用内小窗并挂起视频播放器单例（防非视频页入口漏挂起）
+    if (PlPlayerController.instance case final pl? when !pl.suspendedForAudio) {
+      pl.suspendForAudioPage(stopMedia: false);
+    }
     if (PipOverlayService.isInPipMode) {
       PipOverlayService.stopPip(
         callOnClose: false,

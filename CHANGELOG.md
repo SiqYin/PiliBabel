@@ -1,3 +1,30 @@
+## 3.13.18（2026-12-31）
+
+**徹底根因修復「聽視頻」雙音頻重疊、播放／暫停按鈕完全無效，以及進入即強制切換備用線路的 6 項連鎖根因（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **根因 1：視頻頁退出至 `/audio` 後 `PlPlayerController` 並未真正掛起（造成雙音頻 + 「當前線路過慢，已切換到備用線路」提示）**：
+  - 該提示文字實際僅存在於 `PlPlayerController`（`lib/plugin/pl_player/controller.dart:2237`），並非 `AudioController`。
+  - 新增 `suspendedForAudio`／`_audioSuspendGen`、`suspendForAudioPage({bool stopMedia})` 與 `resumeFromAudioPage()`（含 `_hasDataSource` 守衛，修復 `late dataSource` 未初始化時的 `LateInitializationError`），於進入 `/audio` 期間停止 `_stallTimer`、靜音 `stream.error`（含延遲 3 秒回調與 `_isStreamTruncated` 節流回調）、取消 `MediaProxy` `'video'` 連線，並阻斷 `setDataSource()`（前後檢查代次）、`_initializePlayer()`、`play()`／`_rawPlay()`／`playIfExists()`、`_checkPlaybackStall()`、`_recoverInitialLoadHang()`、`_recoverPlaybackStall()`、`_switchToNextLine()` 與 `refreshPlayer()`。
+  - `VideoDetailController.abandonForAudioPage()` 的 `ready` 判定補上 `!isQuerying && !p.processing && p.isCurrentVideoSource(...)`，避免載入中誤走早返回而漏置 `_abandonedForAudio = true`；並於 `playerInit()` 開頭與全部 5 處字幕 `PlPlayerController.playIfExists()` 加上 `!_abandonedForAudio && !plPlayerController.suspendedForAudio` 守衛。
+  - `_AudioPageState.initState()` 追加兜底掛起，確保非視頻頁入口進入 `/audio` 同樣隔離。
+- **根因 2：`MediaProxy._active` 僅以路徑為鍵，導致 `AudioPage` 與 `VideoPage` 互相強殺連線**：
+  - `MediaProxy.wrap()` 新增 `scope`（`&s=video` / `&s=audio`）與 `noReferer`（`&nr=1`）參數，`_active` 改用 `'$scope:${upstreamUri.path}'` 隔離，並新增 `MediaProxy.cancelScope(scope)` 精準取消單一播放器連線，避免強殺視頻頁連線觸發 `Stream ends prematurely` → 自動切備線與 `play: true` 重播。
+- **根因 3：`Media.extras` 內的 `stream-lavf-o` 含未轉義逗號 + `AudioController.stream.error` 未過濾 + `_openedAt` 計時過早（造成 `AudioPage` 必切備用線路）**：
+  - `media_kit` 會以逗號拼接 `Media.extras`，導致 libmpv 誤拆選項並拋出 `Error parsing option reconnect_streamed (option not found)`；現將 `stream-lavf-o` 與 `http-persistent` 移出 `extras`，改於 `open()` 前經 `setProperty` 下發（並為 `AudioController` 補齊 Akamai `request_size=4194304` 有界分段）。
+  - 新增 `AudioController.isFatalOpenError()` 過濾選項解析與解碼器提示等噪音，僅針對真實網路／403／連線錯誤觸發換線。
+  - `_openedAt` 與 `_armStartWatchdog()` 移至 `Player.create()`／`MediaProxy.ensureStarted()` 完成後的 `open()` 前執行，避免初始化耗光 800ms 寬限期。
+- **根因 4：`MediaProxy._applyHeaders` 誤檢 `'Bilibili'` 而漏掉 `'BiliDroid'`**：
+  - 官方 APP UA 為 `BiliDroid/...`（不含 `'Bilibili'`），導致預設 `mediaProxyConns == 2` 時 `MediaProxy` 對 APP 簽名直鏈誤注入 `Referer: https://www.bilibili.com`，觸發 CDN HTTP 403 與 302 跳轉；現改以 `noReferer` 參數與 `ua.contains('BiliDroid') || ua.contains('Bilibili')` 雙重守衛，絕不對 APP 同源直鏈洩漏 `Referer`。
+- **根因 5：`AudioController.playOrPause()` 使用 `cycle pause` 造成超時反轉競態**：
+  - 改用顯式 `p.play()`／`p.pause()` 取代模糊的 `cycle pause`，並立即同步 `_wantPlaying`、`animController` 與 `audioSessionHandler?.setActive(...)`；超時時直接經 FFI 設 `pause` 屬性且遲到請求不會反轉播放狀態。
+- **根因 6：`AudioSessionHandler` 未接管 `/audio` 頁面**：
+  - 當 `suspendedForAudio == true || Get.currentRoute == '/audio'` 時，音頻焦點中斷／恢復與拔出耳機事件全數委託給 `videoPlayerServiceHandler`（`AudioController`），絕不再誤喚起 `PlPlayerController.playIfExists()`。
+- **測試與驗證**：
+  - 擴充 `test/audio_progress_sync_test.dart`（8/8 通過）並新增 `test/utils/media_proxy_headers_and_scope_test.dart`（3/3 通過）。
+  - `dart analyze`（8 檔）：**exit 0，0 errors / 0 warnings**（僅 1 條測試檔 `info`）。
+  - 全量 `flutter test`：**649/649 全部通過**；45 語 `README*.md` **45/45 一致**（13 節 / 34 段）；`com.example.pilibabel.metainfo.xml` 通過 XML 校驗。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.17（2026-12-31）
 
 **完整合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項落地改動 + 1 項經核實不適用：`23d45c122`；另跳過 10 項不適用／衝突提交），涵蓋播放器與介面修復、gRPC IM 已讀／未讀、`toVideoPage` `dimension` 必填、19 檔 `CommonReloadMixin` 重載回頂、`dlna_dart: ^0.1.4`、Linux AppStream metainfo、非首頁 `TabBar` 高度清理、`PlayerBar` 重構（含舊 `skip` 遷移並保留 `aiTranslate` 與透明條）以及 42 檔全域 `ThemeExt.bold` 字重對齊（保留既有翻譯快取，`promptRevision = 11`）。**

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # किंवा AUR मार्फत: pilinara-
 
 <br/>
 
-## बदलांची यादी: 2.6.x → 3.13.17
+## बदलांची यादी: 2.6.x → 3.13.18
 
 प्रमुख टप्प्यांचा सारांश; संपूर्ण तपशीलवार इतिहास `CHANGELOG.md` मध्ये आहे.
 
@@ -193,6 +193,7 @@ paru -S pilinara-bin         # किंवा AUR मार्फत: pilinara-
 - **3.13.15** — `ImageGridView` थंबनेलवरील लांब प्रतिमेचा बॅज खालच्या उजवीकडून वरच्या उजवीकडे हलवला असून रुंदी मर्यादेसह एक-ओळ एलिप्सिस जोडला आहे, जेणेकरून तो `CoverTranslateButton` वर ओव्हरलॅप होणार नाही (`promptRevision = 11` कायम).
 - **3.13.16** — PiliNara आणि PiliPlus मधील सर्व 24 श्रेणी-A स्थिरता दुरुस्त्या समाविष्ट: Akamai मर्यादित Range (403), UPOS पोर्ट्स, WBI कॅश, `csrf` अपडेट, `onCloseAll`/`exitDesktopPip`, Linux वेगळे `xdg-open` व Wayland फिक्स आणि `replyCast` `memberV2` (`promptRevision = 11` कायम).
 - **3.13.17** — PiliPlus B1, B2, C1 व C2 बॅच (24 बाबी) समाविष्ट: `playOwner`, अनिवार्य `isPipMode`, लाइव्ह इमोट परवानग्या, इमेज प्रोग्रेस टॉगल, मुक्त शोध तारीख, PGC दुवे, `app_logo.png`, फॅन पॅनेल, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 फाइल्स), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` आणि 42 फाइल्समध्ये `ThemeExt.bold` (`promptRevision = 11` कायम).
+- **3.13.18** — ऑडिओ मोडचे मूळ निराकरण (दुहेरी ऑडिओ, प्ले/पॉझ निष्क्रिय, सक्तीची बॅकअप लाइन): `/audio` दरम्यान `PlPlayerController` निलंबित, `MediaProxy` मध्ये `video`/`audio` विलगीकरण, `BiliDroid`/`noReferer` वर `Referer` बंद, `stream-lavf-o` `setProperty` द्वारे, mpv पर्याय त्रुटी फिल्टर व स्पष्ट `play()`/`pause()` (`promptRevision = 11` कायम).
 
 ## वारसात मिळालेल्या वैशिष्ट्यांचा लॉग (PiliNara / PiliPlus कडून)
 

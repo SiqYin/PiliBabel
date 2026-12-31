@@ -191,6 +191,53 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// 一次性：在自動播放檢查處消費後即重置，避免影響後續的正常起播。
   bool suppressAutoplayOnce = false;
 
+  /// 进入「听视频」页（`/audio`）期间挂起视频播放器单例，禁止看门狗、延迟报错、
+  /// 字幕回调、音频焦点或异步 setDataSource 重新拉流/起播。
+  bool suspendedForAudio = false;
+  int _audioSuspendGen = 0;
+
+  bool get _isAudioBlocked =>
+      suspendedForAudio || Get.currentRoute == '/audio';
+
+  void suspendForAudioPage({bool stopMedia = false}) {
+    suspendedForAudio = true;
+    suppressAutoplayOnce = true;
+    _userPaused = true;
+    _audioSuspendGen++;
+    _switchingLine = false;
+    _stallTimer?.cancel();
+    _stallTimer = null;
+    MediaProxy.cancelScope('video');
+    if (_videoPlayerController case final p?) {
+      try {
+        p.setProperty('pause', 'yes');
+      } catch (_) {}
+      if (stopMedia) {
+        unawaited(p.stop().catchError((_) {}));
+      } else {
+        unawaited(p.pause().catchError((_) {}));
+      }
+    }
+    playerStatus.value = PlayerStatus.paused;
+  }
+
+  bool _hasDataSource = false;
+
+  void resumeFromAudioPage() {
+    suspendedForAudio = false;
+    suppressAutoplayOnce = false;
+    if (_stallTimer == null &&
+        !_skipMediaHeader &&
+        _hasDataSource &&
+        dataSource is NetworkSource &&
+        _videoPlayerController != null) {
+      _stallTimer = Timer.periodic(
+        const Duration(seconds: _stallTickSec),
+        (_) => _checkPlaybackStall(),
+      );
+    }
+  }
+
   // 记录历史记录
   int? _aid;
   String? _bvid;
@@ -825,6 +872,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   static PlayCallback? _playCallBack;
 
   static Future<void>? playIfExists() {
+    if (_instance?._isAudioBlocked == true || Get.currentRoute == '/audio') {
+      return null;
+    }
     if (_instance != null && !(_instance!.playerStatus.isPlaying)) {
       return _instance!.play();
     }
@@ -1193,6 +1243,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // 当前视频轨码率（bit/s）：用于按码率自适应前向缓冲
     int? videoBitrate,
   }) async {
+    final suspendGen = _audioSuspendGen;
     try {
       _processing = true;
       _playbackResume = playbackResume;
@@ -1238,6 +1289,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       this.width = width;
       this.height = height;
       this.dataSource = dataSource;
+      _hasDataSource = true;
       _videoBitrate = videoBitrate;
       if (dataSource is NetworkSource) {
         _prewarmMediaHosts(dataSource);
@@ -1283,6 +1335,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         }
         return;
       }
+      if (suspendedForAudio || suspendGen != _audioSuspendGen) {
+        return;
+      }
       // 配置Player 音轨、字幕等等
       await _createVideoController(dataSource, seekTo, volume);
 
@@ -1298,6 +1353,16 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         _videoController = null;
         return;
       }
+      if (suspendedForAudio || suspendGen != _audioSuspendGen) {
+        if (_videoPlayerController case final p?) {
+          try {
+            p.setProperty('pause', 'yes');
+          } catch (_) {}
+          unawaited(p.stop().catchError((_) {}));
+        }
+        playerStatus.value = PlayerStatus.paused;
+        return;
+      }
 
       updateDuration(duration ?? _videoPlayerController!.state.duration);
       position.value = buffered.value = seekTo?.inSeconds ?? 0;
@@ -1311,9 +1376,15 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         triggerFullScreen(status: true);
       }
 
+      if (suspendedForAudio || suspendGen != _audioSuspendGen) {
+        return;
+      }
       await _initializePlayer(autoplay);
       onInit?.call();
     } catch (err, stackTrace) {
+      if (suspendedForAudio || suspendGen != _audioSuspendGen) {
+        return;
+      }
       if (kDebugMode) {
         debugPrint(stackTrace.toString());
         debugPrint('plPlayer err:  $err');
@@ -1572,18 +1643,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         ...liveBuffer
       else
         ...buffer,
-      if (dataSource is NetworkSource) ...{
-        'stream-lavf-o': !isLive &&
-                VideoUtils.needsAkamaiBoundedRange(
-                  dataSource.videoSource,
-                  dataSource.audioSource,
-                  onlyAudio: onlyPlayAudio.value,
-                )
-            ? '$_lavfReconnect,request_size=4194304'
-            : _lavfReconnect,
-        // keep-alive：同一域名复用 TCP/TLS 连接，重开/换线不再重新握手
-        'http-persistent': 'yes',
-      },
       // 直播返回的流可能仍包含视频轨，按当前音频模式选择文件级视频轨。
       'vid': onlyPlayAudio.value ? 'no' : 'auto',
     };
@@ -1601,17 +1660,52 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     // E2 媒体层多连接代理：视频轨与音频轨都过代理（DASH 双轨分别包），
-    // 关闭或代理不可用时 MediaProxy.wrap 原样返回
+    // 关闭或代理不可用时 MediaProxy.wrap 原样返回；按 scope='video' 隔离避免
+    // 与听视频页同路径流互相强杀。
+    final noReferer = dataSource is NetworkSource && dataSource.appSource;
     String video = _skipMediaHeader
         ? dataSource.videoSource
-        : MediaProxy.wrap(dataSource.videoSource);
+        : MediaProxy.wrap(
+            dataSource.videoSource,
+            scope: 'video',
+            noReferer: noReferer,
+          );
     if (dataSource.audioSource case final audio? when (audio.isNotEmpty)) {
       video = dashEdl(
         video,
-        _skipMediaHeader ? audio : MediaProxy.wrap(audio),
+        _skipMediaHeader
+            ? audio
+            : MediaProxy.wrap(
+                audio,
+                scope: 'video',
+                noReferer: noReferer,
+              ),
         fileSource: isFileSource,
       );
       audioFilterExtras(volume, map: extras);
+    }
+
+    // stream-lavf-o 含多个逗号分隔项，不能放进 Media.extras（media_kit 会按逗号拆分
+    // 导致 libmpv 解析选项报错），改在 open 前通过 setProperty 下发。
+    if (dataSource is NetworkSource) {
+      final lavfOpt = !isLive &&
+              VideoUtils.needsAkamaiBoundedRange(
+                dataSource.videoSource,
+                dataSource.audioSource,
+                onlyAudio: onlyPlayAudio.value,
+              )
+          ? '$_lavfReconnect,request_size=4194304'
+          : _lavfReconnect;
+      try {
+        player
+          ..setProperty('stream-lavf-o', lavfOpt)
+          // keep-alive：同一域名复用 TCP/TLS 连接，重开/换线不再重新握手
+          ..setProperty('http-persistent', 'yes');
+      } catch (_) {}
+    } else {
+      try {
+        player.setProperty('stream-lavf-o', '');
+      } catch (_) {}
     }
 
     // 直播/本地文件沿用原指纹，只有点播的 APP 同源直链需要换（见 _applyMediaHeader）
@@ -1805,6 +1899,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void _checkPlaybackStall() {
+    if (_isAudioBlocked) {
+      return;
+    }
     // ⓪ 首次加载超时自愈：必须放在最前面。
     //
     // 下面的饿死判据要「位置推进过」才启用（[_startedPlaying]），而这里要治的
@@ -1964,7 +2061,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// 首载超时的三级恢复：换线（须探测通过）→ 重取播放地址 → 切成可点重试的错误态。
   Future<void> _recoverInitialLoadHang() async {
-    if (_switchingLine) {
+    if (_isAudioBlocked || _switchingLine) {
       return;
     }
     _switchingLine = true;
@@ -2211,7 +2308,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// 这种情况下的换线强制带可用性预检（只切到真能拿到 200/206 的那条），避免
   /// 历史上「盲目换线换到 403 地址 → 视频轨死掉 + 重载黑屏」的老问题。
   Future<void> _recoverPlaybackStall([double ratio = 1.0]) async {
-    if (_escalationExhausted) {
+    if (_isAudioBlocked || _escalationExhausted) {
       return;
     }
     // 「画面冻住但音频照走」那条路会先把 _forceLineSwitch 置真再调进来：那不是
@@ -2381,6 +2478,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// [requireProbe] 为真时**必须**有候选探测通过才切（用于「起播失败」那条路径：
   /// 那里盲切可能连环失败）；为假（播放中卡顿）时探测只是「优先挑好的」。
   Future<bool> _switchToNextLine({String? toast, bool requireProbe = false}) async {
+    if (_isAudioBlocked) {
+      return false;
+    }
     final src = dataSource;
     if (src is! NetworkSource) {
       return false;
@@ -2478,6 +2578,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   Future<void>? refreshPlayer() {
+    if (_isAudioBlocked) {
+      return null;
+    }
     if (dataSource is FileSource) {
       return null;
     }
@@ -2499,7 +2602,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   // 开始播放
   Future<void> _initializePlayer(bool autoplay) async {
-    if (_instance == null) return;
+    if (_instance == null || _isAudioBlocked) return;
     // 设置倍速
     if (isLive) {
       await setPlaybackSpeed(1.0);
@@ -2627,6 +2730,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           }
         })),
       stream.error.listen((String event) {
+        if (_isAudioBlocked) {
+          return;
+        }
         if (dataSource is FileSource &&
             event.startsWith("Failed to open file")) {
           return;
@@ -2649,6 +2755,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
             const Duration(milliseconds: 10000),
             () {
               Future.delayed(const Duration(milliseconds: 3000), () {
+                if (_isAudioBlocked) return;
                 // if (kDebugMode) {
                 //   debugPrint("isBuffering.value: ${isBuffering.value}");
                 // }
@@ -2671,6 +2778,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
             'controllerStreamTruncated',
             const Duration(seconds: 10),
             () {
+              if (_isAudioBlocked) return;
               VideoUtils.markBadHost(_currentVideoUrl);
               if (_canRecoverNow()) {
                 unawaited(_recoverPlaybackStall(_lastEffRatio));
@@ -2878,6 +2986,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// 底层播放：申请音频焦点 + 启动播放，不含 UI 副作用
   Future<void> _rawPlay() async {
+    if (_isAudioBlocked) return;
     await _videoPlayerController?.play();
     audioSessionHandler?.setActive(true);
     playerStatus.value = PlayerStatus.playing;
@@ -2889,7 +2998,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     bool hideControls = true,
     bool userInitiated = false,
   }) async {
-    if (_playerCount == 0) return;
+    if (_playerCount == 0 || _isAudioBlocked) return;
     _userPaused = false;
     // 播放时自动隐藏控制条
     final showControlsOnNextPlay = _consumeShowControlsOnNextPlay();

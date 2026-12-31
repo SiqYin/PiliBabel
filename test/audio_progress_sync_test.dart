@@ -31,8 +31,13 @@ class _FakePlayer extends Fake implements NativePlayer {
   final playings = StreamController<bool>.broadcast(sync: true);
   final bufferings = StreamController<bool>.broadcast(sync: true);
   final completeds = StreamController<bool>.broadcast(sync: true);
+  final errors = StreamController<String>.broadcast(sync: true);
   final setProperties = <(String, String)>[];
   Future<void> Function()? onPlayOrPause;
+  Future<void> Function()? onPlay;
+  Future<void> Function()? onPause;
+  int playCalls = 0;
+  int pauseCalls = 0;
   Duration? nativePosition;
 
   @override
@@ -51,7 +56,7 @@ class _FakePlayer extends Fake implements NativePlayer {
     const Stream.empty(),
     const Stream.empty(),
     const Stream.empty(),
-    const Stream.empty(),
+    errors.stream,
   );
 
   @override
@@ -93,9 +98,28 @@ class _FakePlayer extends Fake implements NativePlayer {
   }
 
   @override
-  Future<void> pause({bool synchronized = true}) async {
+  void setMediaHeader({
+    String? userAgent,
+    String? referer,
+    Map<String, String>? headers,
+  }) {}
+
+  @override
+  Future<void> play({bool synchronized = true}) {
+    playCalls++;
+    if (onPlay != null) return onPlay!();
+    state.playing = true;
+    playings.add(true);
+    return Future.value();
+  }
+
+  @override
+  Future<void> pause({bool synchronized = true}) {
+    pauseCalls++;
+    if (onPause != null) return onPause!();
     state.playing = false;
     playings.add(false);
+    return Future.value();
   }
 
   @override
@@ -108,6 +132,7 @@ class _FakePlayer extends Fake implements NativePlayer {
     await playings.close();
     await bufferings.close();
     await completeds.close();
+    await errors.close();
   }
 
   void emitPosition(Duration position) {
@@ -419,17 +444,130 @@ void main() {
       expect(audioController.hasStartedForTesting, isTrue);
       expect(audioController.loadHint.value, isNull);
 
-      // Simulate wedged media_kit lock on playOrPause() -> falls back to direct FFI setProperty('pause', ...)
+      // Simulate wedged media_kit lock on explicit pause() -> falls back to direct FFI setProperty('pause', 'yes')
+      // and late pause() resolution must NOT reverse state back to playing (unlike cycle pause).
       final hung = Completer<void>();
       audioPlayer
         ..state.playing = true
-        ..onPlayOrPause = () => hung.future;
+        ..onPause = () => hung.future;
       final call = audioController.playOrPause();
       await tester.pump(const Duration(seconds: 2, milliseconds: 100));
       await call;
+      expect(audioPlayer.pauseCalls, 1);
+      expect(audioPlayer.playCalls, 0);
       expect(audioPlayer.setProperties, contains(('pause', 'yes')));
+      hung.complete();
+      await tester.pump();
+      expect(audioPlayer.setProperties.where((e) => e == ('pause', 'no')), isEmpty);
 
       audioController.onClose();
+    },
+  );
+
+  testWidgets(
+    'abandonForAudioPage while video is loading suspends PlPlayerController and blocks play/refresh/errors',
+    (tester) async {
+      await mountApp(tester);
+      final player = _FakePlayer();
+      final plController = PlPlayerController.forTesting(player);
+      await plController.setDataSource(
+        NetworkSource(
+          videoSource: 'https://test.invalid/video',
+          audioSource: 'https://test.invalid/audio',
+        ),
+        autoplay: false,
+        bvid: 'BV1audioSync',
+        cid: 67890,
+        duration: Duration.zero,
+      );
+      // Loading state: isQuerying=true, duration=0
+      final videoController = makeVideoController(
+        plPlayerController: plController,
+        heroTag: 'video-loading-abandon',
+      )..isQuerying = true;
+
+      videoController.abandonForAudioPage();
+      expect(plController.suspendedForAudio, isTrue);
+
+      final openCountBefore = player.openedMedia.length;
+      final playCallsBefore = player.playCalls;
+
+      // All playback/refresh/error wakeups must be blocked while suspended
+      await PlPlayerController.playIfExists();
+      await plController.play();
+      await plController.refreshPlayer();
+      player.errors
+        ..add('Error reading HTTP response')
+        ..add('Stream ends prematurely');
+      await tester.pump(const Duration(seconds: 4));
+
+      expect(player.playCalls, playCallsBefore);
+      expect(player.openedMedia.length, openCountBefore);
+
+      // Resuming re-enables PlPlayerController
+      videoController.resumeFromAudioPage();
+      expect(plController.suspendedForAudio, isFalse);
+
+      await player.dispose();
+    },
+  );
+
+  test('AudioController.isFatalOpenError filters option-parse noise and catches network errors', () {
+    expect(
+      AudioController.isFatalOpenError(
+        'Error parsing option reconnect_streamed (option not found)',
+      ),
+      isFalse,
+    );
+    expect(
+      AudioController.isFatalOpenError('error setting option stream-lavf-o'),
+      isFalse,
+    );
+    expect(
+      AudioController.isFatalOpenError('Could not open codec aac'),
+      isFalse,
+    );
+    expect(
+      AudioController.isFatalOpenError('Failed to open https://upos-hz.bilivideo.com/a.m4s'),
+      isTrue,
+    );
+    expect(
+      AudioController.isFatalOpenError('HTTP error 403 Forbidden'),
+      isTrue,
+    );
+    expect(
+      AudioController.isFatalOpenError('tcp: ffurl_read returned 0xdfb9b0bb'),
+      isTrue,
+    );
+  });
+
+  test(
+    'AudioController sets stream-lavf-o via setProperty (including Akamai request_size) without commas in Media.extras',
+    () async {
+      await GStorage.setting.put(SettingBoxKey.mediaProxyConns, 1);
+      final audioPlayer = _FakePlayer();
+      final audioController = AudioController()
+        ..attachForTesting(testPlayer: audioPlayer);
+
+      await audioController.openMediaForTesting(
+        'https://upos-hz-mirrorakam.akamaized.net/upgcxcode/01/audio.m4s?x=1',
+      );
+      expect(
+        audioPlayer.setProperties.any(
+          (e) =>
+              e.$1 == 'stream-lavf-o' &&
+              e.$2.contains('reconnect_streamed=1') &&
+              e.$2.contains('request_size=4194304'),
+        ),
+        isTrue,
+      );
+      expect(audioPlayer.openedMedia, hasLength(1));
+      final extras = audioPlayer.openedMedia.first.extras;
+      expect(extras?.containsKey('stream-lavf-o') ?? false, isFalse);
+      expect(extras?.containsKey('http-persistent') ?? false, isFalse);
+
+      audioController.onClose();
+      await GStorage.setting.put(SettingBoxKey.mediaProxyConns, 2);
     },
   );
 }

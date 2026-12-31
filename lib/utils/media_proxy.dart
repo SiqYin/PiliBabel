@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:PiliPlus/http/browser_ua.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 class _UpstreamMeta {
   const _UpstreamMeta({
@@ -119,7 +120,11 @@ class MediaProxy {
   }
 
   /// 把上游媒体地址包装成本机代理地址。关闭、只连一条或包装失败时原样返回。
-  static String wrap(String url) {
+  static String wrap(
+    String url, {
+    String? scope,
+    bool noReferer = false,
+  }) {
     if (!available || connections <= 1) {
       return url;
     }
@@ -129,9 +134,33 @@ class MediaProxy {
         return url;
       }
       final b64 = base64Url.encode(utf8.encode(url));
-      return 'http://127.0.0.1:$_port/media?t=$_token&u=$b64';
+      final buf = StringBuffer('http://127.0.0.1:$_port/media?t=$_token&u=$b64');
+      if (scope != null && scope.isNotEmpty) {
+        buf.write('&s=${Uri.encodeQueryComponent(scope)}');
+      }
+      if (noReferer) {
+        buf.write('&nr=1');
+      }
+      return buf.toString();
     } catch (_) {
       return url;
+    }
+  }
+
+  /// 强制关闭指定作用域（如 `'video'` / `'audio'`）下所有在飞的上游连接，
+  /// 不影响其他播放器的连接。
+  static void cancelScope(String scope) {
+    final prefix = '$scope:';
+    final keys = _active.keys
+        .where((k) => k.startsWith(prefix))
+        .toList(growable: false);
+    for (final k in keys) {
+      final c = _active.remove(k);
+      if (c != null) {
+        try {
+          c.close(force: true);
+        } catch (_) {}
+      }
     }
   }
 
@@ -172,7 +201,7 @@ class MediaProxy {
       ),
     );
 
-    Uri? upstream;
+    String? activeKey;
     var registeredAsActive = false;
     try {
       final q = request.uri.queryParameters;
@@ -187,8 +216,12 @@ class MediaProxy {
         await resp.close();
         return;
       }
+      final scope = q['s'];
+      final noReferer = q['nr'] == '1';
       final upstreamUri = Uri.parse(utf8.decode(base64Url.decode(raw)));
-      upstream = upstreamUri;
+      activeKey = (scope != null && scope.isNotEmpty)
+          ? '$scope:${upstreamUri.path}'
+          : upstreamUri.path;
 
       final (start, end) = _parseRange(
         request.headers.value(HttpHeaders.rangeHeader),
@@ -196,11 +229,11 @@ class MediaProxy {
       final isSmallBoundedProbe =
           end != null && end >= start && (end - start + 1) <= _minSplitBytes;
 
-      // 只有主流式请求才抢占 _active 并终止同类旧请求；mpv 偶尔并发发起的
-      // 小范围元数据探测（如 MP4 尾部 box）不应误杀正在收尾的主流。
+      // 只有主流式请求才抢占 _active 并终止同作用域内旧请求；
+      // 避免视频页与听视频页播放同一条音频路径时互相强杀连接。
       if (!isSmallBoundedProbe) {
-        final previous = _active[upstreamUri.path];
-        _active[upstreamUri.path] = client;
+        final previous = _active[activeKey];
+        _active[activeKey] = client;
         registeredAsActive = true;
         if (previous != null && !identical(previous, client)) {
           try {
@@ -218,6 +251,7 @@ class MediaProxy {
           upstreamUri,
           'bytes=0-0',
           incomingHeaders,
+          noReferer: noReferer,
         );
         if (probe != null) {
           final total = _totalOf(probe);
@@ -276,6 +310,7 @@ class MediaProxy {
           end,
           contentType,
           incomingHeaders,
+          noReferer: noReferer,
         );
         return;
       }
@@ -308,6 +343,7 @@ class MediaProxy {
             upstreamUri,
             'bytes=$s-$e',
             incomingHeaders,
+            noReferer: noReferer,
           );
           if (r == null) {
             continue;
@@ -363,6 +399,7 @@ class MediaProxy {
           end,
           contentType,
           incomingHeaders,
+          noReferer: noReferer,
         );
         return;
       }
@@ -413,11 +450,10 @@ class MediaProxy {
     } finally {
       cancelled = true;
       // 只有仍是最新一个请求时才摘掉登记，避免把后到的请求误删
-      final key = upstream?.path;
       if (registeredAsActive &&
-          key != null &&
-          identical(_active[key], client)) {
-        _active.remove(key);
+          activeKey != null &&
+          identical(_active[activeKey], client)) {
+        _active.remove(activeKey);
       }
       client.close(force: true);
     }
@@ -430,12 +466,19 @@ class MediaProxy {
     int start,
     int? end,
     String contentType,
-    HttpHeaders incomingHeaders,
-  ) async {
+    HttpHeaders incomingHeaders, {
+    bool noReferer = false,
+  }) async {
     final range = (start > 0 || end != null)
         ? 'bytes=$start-${end ?? ''}'
         : null;
-    final res = await _open(client, upstream, range, incomingHeaders);
+    final res = await _open(
+      client,
+      upstream,
+      range,
+      incomingHeaders,
+      noReferer: noReferer,
+    );
     if (res == null) {
       await _redirect(resp, upstream);
       return;
@@ -467,30 +510,52 @@ class MediaProxy {
     await resp.close();
   }
 
+  @visibleForTesting
+  static bool shouldInjectRefererForTesting({
+    required String userAgent,
+    required String host,
+    String? incomingReferer,
+    bool noReferer = false,
+  }) {
+    if (noReferer) return false;
+    if (incomingReferer != null && incomingReferer.isNotEmpty) return false;
+    if (userAgent.contains('BiliDroid') || userAgent.contains('Bilibili')) {
+      return false;
+    }
+    return host.endsWith('bilivideo.com') ||
+        host.endsWith('bilivideo.cn') ||
+        host.endsWith('bilibili.com');
+  }
+
   /// 透传 mpv 传入的 User-Agent / Referer，保证与直链签发方指纹一致：
   /// - Web 令牌（含海外 mirror*ov）：mpv 已设置 Safari UA + Referer；
-  /// - APP 令牌（gRPC PlayView）：mpv 已设置官方 APP UA 且不带 Referer（带 Referer 会 403）。
+  /// - APP 令牌（gRPC PlayView / Listener/PlayURL）：noReferer=true 或 UA 含 BiliDroid，
+  ///   绝不能注入 Referer（否则 CDN 403）。
   static void _applyHeaders(
     HttpClientRequest req,
     Uri uri,
-    HttpHeaders incomingHeaders,
-  ) {
+    HttpHeaders incomingHeaders, {
+    bool noReferer = false,
+  }) {
     final incomingUa = incomingHeaders.value(HttpHeaders.userAgentHeader);
     final ua = (incomingUa != null && incomingUa.isNotEmpty)
         ? incomingUa
         : BrowserUa.pc;
     req.headers.set(HttpHeaders.userAgentHeader, ua);
 
+    if (noReferer) {
+      return;
+    }
     final incomingReferer = incomingHeaders.value(HttpHeaders.refererHeader);
     if (incomingReferer != null && incomingReferer.isNotEmpty) {
       req.headers.set(HttpHeaders.refererHeader, incomingReferer);
-    } else if (!ua.contains('Bilibili')) {
-      final host = uri.host;
-      if (host.endsWith('bilivideo.com') ||
-          host.endsWith('bilivideo.cn') ||
-          host.endsWith('bilibili.com')) {
-        req.headers.set(HttpHeaders.refererHeader, 'https://www.bilibili.com');
-      }
+    } else if (shouldInjectRefererForTesting(
+      userAgent: ua,
+      host: uri.host,
+      incomingReferer: incomingReferer,
+      noReferer: noReferer,
+    )) {
+      req.headers.set(HttpHeaders.refererHeader, 'https://www.bilibili.com');
     }
   }
 
@@ -498,11 +563,12 @@ class MediaProxy {
     HttpClient client,
     Uri uri,
     String? range,
-    HttpHeaders incomingHeaders,
-  ) async {
+    HttpHeaders incomingHeaders, {
+    bool noReferer = false,
+  }) async {
     try {
       final req = await client.getUrl(uri);
-      _applyHeaders(req, uri, incomingHeaders);
+      _applyHeaders(req, uri, incomingHeaders, noReferer: noReferer);
       if (range != null) {
         req.headers.set(HttpHeaders.rangeHeader, range);
       }

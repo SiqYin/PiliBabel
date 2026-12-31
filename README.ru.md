@@ -156,7 +156,7 @@ paru -S pilinara-bin         # или через AUR: pilinara-bin (готова
 
 <br/>
 
-## История изменений: 2.6.x → 3.13.17
+## История изменений: 2.6.x → 3.13.18
 
 Краткая сводка этапов; подробная история изменений ведётся в `CHANGELOG.md`.
 
@@ -193,6 +193,7 @@ paru -S pilinara-bin         # или через AUR: pilinara-bin (готова
 - **3.13.15** — Переносит значок длинного изображения на миниатюрах `ImageGridView` из правого нижнего угла в правый верхний с ограничением ширины и многоточием, исключая перекрытие с `CoverTranslateButton` (`promptRevision = 11` сохранён).
 - **3.13.16** — Включает все 24 исправления стабильности категории A из PiliNara и PiliPlus: ограниченный Range для Akamai (403), явные порты UPOS, кеш WBI, обновление `csrf`, очистка `onCloseAll`/`exitDesktopPip`, отсоединённый `xdg-open` и фикс Wayland на Linux, null-проверки плеера, перезапуск загрузки HTTP 200, защита пагинации, повтор загрузки главной и `replyCast` `memberV2` (`promptRevision = 11` сохранён).
 - **3.13.17** — Включает пакеты B1, B2, C1 и C2 из PiliPlus (24 пункта): восстановление `playOwner`, обязательный `isPipMode`, права эмодзи в эфире, переключатель прогресса фото, снятие ограничения даты поиска, чистые ссылки PGC, защита `app_logo.png`, панель фанатов, iOS `PingFang SC`, молния монет, доступность, порог жеста `14px`, gRPC `UpdateAck`/`GetTotalUnread`, обязательный `dimension`, `CommonReloadMixin` (19 файлов), `dlna_dart 0.1.4`, Linux AppStream, рефактор `PlayerBar` (миграция `skip`) и `ThemeExt.bold` в 42 файлах (`promptRevision = 11` сохранён).
+- **3.13.18** — Глубокое исправление аудиорежима (двойной звук, неработающая пауза, принудительный переход на резерв): приостановка `PlPlayerController` в `/audio`, изоляция `MediaProxy` (`video`/`audio`), отказ от `Referer` для `BiliDroid`/`noReferer`, перенос `stream-lavf-o` в `setProperty`, фильтр ошибок опций mpv и явные `play()`/`pause()` (`promptRevision = 11` сохранён).
 
 ## Журнал унаследованных возможностей (из PiliNara / PiliPlus)
 

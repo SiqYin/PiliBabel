@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.17
+## Cronologia delle modifiche: 2.6.x → 3.13.18
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -193,6 +193,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.15** — Sposta il badge di immagine lunga nelle miniature `ImageGridView` da in basso a destra a in alto a destra con larghezza limitata ed ellissi su una riga, evitando sovrapposizioni con `CoverTranslateButton` (`promptRevision = 11` mantenuto).
 - **3.13.16** — Integra tutte le 24 correzioni di stabilità categoria A di PiliNara e PiliPlus: Range limitato Akamai (403), porte esplicite UPOS, cache WBI, aggiornamento `csrf`, chiusura `onCloseAll`/`exitDesktopPip`, `xdg-open` scollegato e fix Wayland Linux, controlli null player, riavvio download HTTP 200, protezione paginazione, retry iniziale e `replyCast` `memberV2` (`promptRevision = 11` mantenuto).
 - **3.13.17** — Integra i lotti B1, B2, C1 e C2 di PiliPlus (24 elementi): ripristino `playOwner`, `isPipMode` obbligatorio, permessi emote live, opzione avanzamento immagine, date ricerca libere, URL PGC puliti, protezione `app_logo.png`, pannello fan live, fallback `PingFang SC` iOS, posizione fulmine monete, accessibilità, soglia gesti `14px`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension` obbligatorio, `CommonReloadMixin` (19 file), `dlna_dart 0.1.4`, AppStream Linux, refactor `PlayerBar` (migrazione `skip`) e `ThemeExt.bold` su 42 file (`promptRevision = 11` mantenuto).
+- **3.13.18** — Correzione profonda della modalità audio (doppio audio, play/pausa inattivo, passaggio forzato al backup): sospende `PlPlayerController` in `/audio`, isola `MediaProxy` per ambito `video`/`audio`, blocca `Referer` per `BiliDroid`/`noReferer`, sposta `stream-lavf-o` su `setProperty`, filtra errori opzioni mpv e usa `play()`/`pause()` espliciti (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

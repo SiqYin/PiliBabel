@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ཡང་ན་ AUR བརྒྱུད་ནས: 
 
 <br/>
 
-## འགྱུར་བའི་ཐོ་གཞུང་། 2.6.x → 3.13.17
+## འགྱུར་བའི་ཐོ་གཞུང་། 2.6.x → 3.13.18
 
 ཐོན་རིམ་དུས་མཚམས་ཁག་གི་སྙིང་བསྡུས། དོན་ཚན་རེ་རེའི་ལོ་རྒྱུས་ཆ་ཚང་ `CHANGELOG.md` ནང་ཡོད།
 
@@ -193,6 +193,7 @@ paru -S pilinara-bin         # ཡང་ན་ AUR བརྒྱུད་ནས: 
 - **3.13.15** — `ImageGridView` རིས་ཆུང་སྟེང་གི་རིས་རིང་མཚོན་རྟགས་གཡས་འོག་ནས་གཡས་སྟེང་དུ་སྤོས་ཤིང་`CoverTranslateButton` དང་མི་འདྲེས་པར་བཅོས་སོ (`promptRevision = 11` སོར་བཞག)།
 - **3.13.16** — PiliNara དང་ PiliPlus ཡི་Aརིགས་བརྟན་བརླིང་བཅོས་བཅོས24ཆ་ཚང་བསྡུས་སོ (Akamai Range, UPOS, WBI, `csrf`, `onCloseAll`, Linux `xdg-open`/Wayland, `replyCast`; `promptRevision = 11` སོར་བཞག)།
 - **3.13.17** — PiliPlus ཡི་B1, B2, C1, C2 ཚན་ཁག24བསྡུས་སོ (`playOwner`, `isPipMode`, emote, PGC, `app_logo.png`, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin`, `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`, `ThemeExt.bold`; `promptRevision = 11` སོར་བཞག)།
+- **3.13.18** — སྒྲ་ལམ་རྩ་བའི་བཅོས་བསྒྱུར (`PlPlayerController` `/audio` ནང་མཚམས་འཇོག, `MediaProxy` `video`/`audio` དབྱེ་བ, `BiliDroid`/`noReferer` `Referer` མེད, `stream-lavf-o` `setProperty`, `play()`/`pause()`; `promptRevision = 11` སོར་བཞག)།
 
 ## ཤུལ་བཞག་ཁྱད་ཆོས་ཐོ་གཞུང (PiliNara / PiliPlus)
 

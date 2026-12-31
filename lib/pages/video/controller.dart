@@ -631,6 +631,7 @@ class VideoDetailController extends GetxController
   @override
   void onInit() {
     super.onInit();
+    plPlayerController.resumeFromAudioPage();
     args = Get.arguments;
     bindNeedsPlayerInit();
     plPlayerController.onNeedLowerQuality = tryLowerQuality;
@@ -1379,6 +1380,7 @@ class VideoDetailController extends GetxController
     bool? autoplay,
     bool autoFullScreenFlag = false,
   }) async {
+    if (_abandonedForAudio || plPlayerController.suspendedForAudio) return;
     // 如果播放器单例已被外部销毁（例如在二级页面关闭了小窗），重新获取一个新实例
     if (plPlayerController.videoPlayerController == null) {
       plPlayerController = PlPlayerController.ensureInstance();
@@ -2476,6 +2478,8 @@ class VideoDetailController extends GetxController
     await task;
     if (resumeAfterManualSelection &&
         !isClosed &&
+        !_abandonedForAudio &&
+        !plPlayerController.suspendedForAudio &&
         generation == _subtitleGeneration) {
       await PlPlayerController.playIfExists();
     }
@@ -3415,7 +3419,9 @@ class VideoDetailController extends GetxController
           // 就永远等不到恢复条件——这里直接恢复播放，重试交给手动入口。
           if (_pausedForSubtitleTranslation) {
             _pausedForSubtitleTranslation = false;
-            await PlPlayerController.playIfExists();
+            if (!_abandonedForAudio && !plPlayerController.suspendedForAudio) {
+              await PlPlayerController.playIfExists();
+            }
           }
           final failedChunks = progress?.failedChunks ?? 0;
           final cause = subscription.lastError;
@@ -3501,7 +3507,9 @@ class VideoDetailController extends GetxController
     if (_pausedForSubtitleTranslation && !waitForComplete && !autoPauseForBuffer) {
       _pausedForSubtitleTranslation = false;
       _subtitlePauseStartedAt = null;
-      await PlPlayerController.playIfExists();
+      if (!_abandonedForAudio && !plPlayerController.suspendedForAudio) {
+        await PlPlayerController.playIfExists();
+      }
     }
     final realtimeReady = progress.isComplete || progress.currentPositionCovered;
     final mustWait = SubtitleRealtimeBufferPolicy.shouldBlockPlayback(
@@ -3541,7 +3549,9 @@ class VideoDetailController extends GetxController
         if (_subtitleBufferGiveUp) {
           _pausedForSubtitleTranslation = false;
           _subtitlePauseStartedAt = null;
-          if (!plPlayerController.playerStatus.isPlaying) {
+          if (!plPlayerController.playerStatus.isPlaying &&
+              !_abandonedForAudio &&
+              !plPlayerController.suspendedForAudio) {
             await PlPlayerController.playIfExists();
           }
           subtitleTranslationStatus.value = progress.failedChunks > 0
@@ -3599,7 +3609,9 @@ class VideoDetailController extends GetxController
         (progress.isComplete || realtimeReady)) {
       _pausedForSubtitleTranslation = false;
       _subtitlePauseStartedAt = null;
-      await PlPlayerController.playIfExists();
+      if (!_abandonedForAudio && !plPlayerController.suspendedForAudio) {
+        await PlPlayerController.playIfExists();
+      }
     }
   }
 
@@ -4592,17 +4604,18 @@ class VideoDetailController extends GetxController
     final p = plPlayerController;
     final videoPlayer = p.videoPlayerController;
     final ready =
-        videoPlayer != null && videoPlayer.state.duration > Duration.zero;
-    if (ready && videoUrl != null) {
-      p
-        ..suppressAutoplayOnce = true
-        ..pause();
+        !isQuerying &&
+        !p.processing &&
+        videoPlayer != null &&
+        videoPlayer.state.duration > Duration.zero &&
+        videoUrl != null &&
+        p.isCurrentVideoSource(bvid: bvid, cid: cid.value);
+    if (ready) {
+      p.suspendForAudioPage(stopMedia: false);
       return;
     }
     _autoPlayBeforeAudio = _autoPlay.value;
     _abandonedForAudio = true;
-    // 抑制本頁正在進行的 setDataSource 於載入完成後自動起播，否則會與聽視頻頁的音頻重疊
-    p.suppressAutoplayOnce = true;
     _queryGen++;
     isQuerying = false;
     _queryStartedAt = null;
@@ -4613,20 +4626,14 @@ class VideoDetailController extends GetxController
     // 按偏好记忆把字幕/译文轨挂回去，而不是留下一个已清空的空轨列表。
     vttSubtitlesIndex.value = -1;
     vttSubtitles.clear();
-    if (!PipOverlayService.isInPipMode && videoPlayer != null) {
-      // 卸载当前媒体（只清播放列表、不释放播放器本体），把线路让给听视频页
-      videoPlayer.stop().catchError((Object e) {
-        if (kDebugMode) {
-          debugPrint('abandonForAudioPage: stop failed: $e');
-        }
-      });
-    }
+    // 卸载当前媒体（只清播放列表、不释放播放器本体），并挂起看门狗与延迟报错，把线路让给听视频页
+    p.suspendForAudioPage(stopMedia: !PipOverlayService.isInPipMode);
     videoState.value = false;
   }
 
   /// 从听视频页返回时调用。返回 true 表示「刚才那条加载被作废了，必须重新取流」。
   bool resumeFromAudioPage() {
-    plPlayerController.suppressAutoplayOnce = false;
+    plPlayerController.resumeFromAudioPage();
     if (!_abandonedForAudio) {
       return false;
     }

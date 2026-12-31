@@ -122,6 +122,9 @@ class AudioController extends GetxController
   /// 媒体是否已经真的起来（拿到时长或进入播放）。为 false 时才算「起播失败」。
   bool _playerStarted = false;
 
+  /// 用户当前是否希望处于播放态（用于 open(play:) 与超时兜底对齐，避免竞态反转）。
+  bool _wantPlaying = true;
+
   bool _failoverInFlight = false;
   DateTime? _lastFailoverAt;
 
@@ -311,6 +314,7 @@ class AudioController extends GetxController
 
   /// 进页面后的第一步：自己取流、自己起播。与视频页完全无关。
   Future<void> _startPlayback() async {
+    _wantPlaying = true;
     _querySponsorBlock();
     loadHint.value = '正在加载音频';
     await _queryPlayUrl();
@@ -329,6 +333,9 @@ class AudioController extends GetxController
   }
 
   Future<void>? onPlay() {
+    _wantPlaying = true;
+    animController.forward();
+    audioSessionHandler?.setActive(true);
     return player?.play();
   }
 
@@ -365,6 +372,9 @@ class AudioController extends GetxController
   }
 
   Future<void>? onPause() {
+    _wantPlaying = false;
+    animController.reverse();
+    audioSessionHandler?.setActive(false);
     return player?.pause();
   }
 
@@ -593,8 +603,6 @@ class AudioController extends GetxController
     _trackVolume = volume ?? _trackVolume;
     _playerStarted = false;
     loadHint.value = '正在加载音频';
-    _openedAt = DateTime.now();
-    _armStartWatchdog();
     try {
       await _onOpenMedia(
         _candidates[index],
@@ -603,8 +611,8 @@ class AudioController extends GetxController
         recreatePlayer: recreatePlayer,
       );
     } catch (e) {
-      // open 本身失败（播放器被占/内核异常）：不在这里重入换线逻辑，
-      // 让已经挂上的起播看门狗按超时路径统一处理。
+      // open 本身失败（播放器被占/内核异常）：挂起起播看门狗按超时路径统一处理。
+      _armStartWatchdog();
       if (kDebugMode) {
         debugPrint('AudioController: open media failed: $e');
       }
@@ -761,20 +769,28 @@ class AudioController extends GetxController
     if (gen != _openGen || isClosed) return;
     final p = player;
     if (p == null) return;
-    // 音频 extras：在音量归一化之外补上媒体流参数（E2）。
-    // lavf 重连：音频一播几十分钟，断流要能自己接上；此前完全没配，
-    // 断一次就得重开。走本机代理时这些参数同样作用于代理请求。
-    final extras = <String, String>{
-      'stream-lavf-o':
-          'reconnect=1,reconnect_streamed=1,reconnect_delay_max=2,'
-          'multiple_requests=1',
-      'http-persistent': 'yes',
-    };
+    // 音频 extras：只放滤镜等不含未转义逗号的参数；stream-lavf-o 必须在 open 前
+    // 通过 setProperty 下发，避免 media_kit 拼接 Media.extras 时按逗号误拆。
+    final extras = <String, String>{};
     audioFilterExtras(volume, map: extras);
     _tokenOrigin = tokenOrigin;
     final isApp = tokenOrigin == _TokenOrigin.app;
     final startPos = _start;
     _start = null;
+    if (!isFileSource.value) {
+      final lavfOpt = VideoUtils.isAkamaiUrl(url)
+          ? 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=2,multiple_requests=1,request_size=4194304'
+          : 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=2,multiple_requests=1';
+      try {
+        p
+          ..setProperty('stream-lavf-o', lavfOpt)
+          ..setProperty('http-persistent', 'yes');
+      } catch (_) {}
+    } else {
+      try {
+        p.setProperty('stream-lavf-o', '');
+      } catch (_) {}
+    }
     p.setMediaHeader(
       // APP 令牌用官方 APP 的 UA；Web 令牌用 Safari UA——upos 的海外主机
       // （upos-*-mirror*ov）只认 Safari/macOS，其他 UA 一律 403。
@@ -783,10 +799,23 @@ class AudioController extends GetxController
       // 空值等于「不发 Referer」，正是 APP 同源直链要求的指纹。
       referer: isApp ? '' : HttpString.baseUrl,
     );
+    // 在真正调用 open 前再记录 _openedAt 并启动看门狗，避免 Player.create() 耗光宽限期。
+    _openedAt = DateTime.now();
+    _armStartWatchdog();
     try {
       await p
-          .open(Media(_mediaUrl(url), start: startPos, extras: extras))
+          .open(
+            Media(
+              _mediaUrl(url),
+              start: startPos,
+              extras: extras.isEmpty ? null : extras,
+            ),
+            play: _wantPlaying,
+          )
           .timeout(_openTimeout);
+      if (_wantPlaying) {
+        audioSessionHandler?.setActive(true);
+      }
     } catch (e) {
       if (gen != _openGen || isClosed) return;
       _playerStarted = false;
@@ -802,7 +831,11 @@ class AudioController extends GetxController
   /// 音频此前完全没接 MediaProxy，单连接顺序拉流在高延迟线路上很容易被播放追上
   /// （表现为卡一下）、拖动到未缓存位置要数秒甚至超时。`MediaProxy.wrap` 在关闭、
   /// 只连一条、异常或非 http 源时原样返回，所以这里可以直接用。
-  String _mediaUrl(String url) => MediaProxy.wrap(url);
+  String _mediaUrl(String url) => MediaProxy.wrap(
+    url,
+    scope: 'audio',
+    noReferer: _tokenOrigin == _TokenOrigin.app,
+  );
 
   Future<void> _recreatePlayer() async {
     final oldPlayer = player;
@@ -906,6 +939,57 @@ class AudioController extends GetxController
     _armStartWatchdog();
   }
 
+  /// 判断 libmpv 报错是否为真正的网络/起播致命错误（过滤选项解析、解码器提示等噪音）。
+  @visibleForTesting
+  static bool isFatalOpenError(String error) {
+    final lower = error.toLowerCase();
+    const ignored = [
+      'error parsing option',
+      'option not found',
+      'error setting option',
+      'unregistered id',
+      'could not open codec',
+      'cannot find codec',
+      'error running',
+    ];
+    for (final s in ignored) {
+      if (lower.contains(s)) return false;
+    }
+    const fatal = [
+      'failed to open',
+      'can not open',
+      'cannot open',
+      'http error',
+      '403',
+      '404',
+      '410',
+      '502',
+      '503',
+      '504',
+      'tcp:',
+      'tls:',
+      'connection refused',
+      'connection reset',
+      'timed out',
+      'name or service not known',
+      'no route to host',
+      'stream ends prematurely',
+      'error reading http response',
+      'invalid data found',
+      'i/o error',
+      'protocol not found',
+      'server returned',
+      'ffurl_read',
+    ];
+    for (final s in fatal) {
+      if (lower.contains(s)) return true;
+    }
+    return false;
+  }
+
+  @visibleForTesting
+  Future<void> openMediaForTesting(String url) => _onOpenMedia(url);
+
   @visibleForTesting
   bool get hasStartedForTesting => _playerStarted;
 
@@ -964,6 +1048,9 @@ class AudioController extends GetxController
           debugPrint('AudioController: stream error: $error');
         }
         if (_playerStarted || isClosed) {
+          return;
+        }
+        if (!isFatalOpenError(error)) {
           return;
         }
         final openedAt = _openedAt;
@@ -1259,21 +1346,34 @@ class AudioController extends GetxController
     );
   }
 
+  bool _isEffectivelyPlaying(Player p) {
+    try {
+      final raw = p.getProperty('pause').trim();
+      if (raw == 'yes') return false;
+      if (raw == 'no') return true;
+    } catch (_) {}
+    return p.state.playing;
+  }
+
   Future<void>? playOrPause() async {
     final p = player;
     if (p == null) return;
-    final wasPlaying = p.state.playing;
+    final targetPlaying = !_isEffectivelyPlaying(p);
+    _wantPlaying = targetPlaying;
+    if (targetPlaying) {
+      animController.forward();
+    } else {
+      animController.reverse();
+    }
+    audioSessionHandler?.setActive(targetPlaying);
     try {
-      await p.playOrPause().timeout(const Duration(seconds: 2));
+      await (targetPlaying ? p.play() : p.pause()).timeout(
+        const Duration(seconds: 2),
+      );
     } on TimeoutException {
-      // 兜底：若底层 lock.synchronized 被坏线路阻塞，直接经 FFI 切换 pause 属性并同步按钮状态
+      // 显式 play()/pause() 无反转风险：若底层锁被慢线路阻塞，直接经 FFI 设置目标态。
       try {
-        p.setProperty('pause', wasPlaying ? 'yes' : 'no');
-        if (wasPlaying) {
-          animController.reverse();
-        } else {
-          animController.forward();
-        }
+        p.setProperty('pause', targetPlaying ? 'no' : 'yes');
       } catch (_) {}
     } catch (_) {}
   }
@@ -1322,6 +1422,7 @@ class AudioController extends GetxController
 
   void playIndex(int index, {List<Int64>? subId}) {
     if (index == this.index && subId == null) return;
+    _wantPlaying = true;
     this.index = index;
     final audioItem = playlist![index];
     final item = audioItem.item;
@@ -1552,6 +1653,10 @@ class AudioController extends GetxController
     _openGen++;
     _startWatchdog?.cancel();
     _startWatchdog = null;
+    MediaProxy.cancelScope('audio');
+    if (Get.currentRoute != '/audio') {
+      PlPlayerController.instance?.resumeFromAudioPage();
+    }
     shutdownTimerService
       ..onPause = null
       ..isPlaying = null
