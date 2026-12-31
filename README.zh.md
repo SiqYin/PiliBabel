@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.14
+## 更新記錄：2.6.x → 3.13.15
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -194,6 +194,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.13.12** — 完成全站毛玻璃邊界稽核，將所有原本透明／漸層／無框的覆層（影片播放器上下控制列 `AppBarAni`、`GalleryViewer` 頁碼指示器、音訊播放控制區與背景模糊、動態頁頂條底板、我的頁頭部底板及彈窗遮罩模糊）全面恢復為純透明，僅於原本實色不透光的元件保留水晶毛玻璃；同時回滾 Android 手機端強制開啟的 `Pref.horizontalScreen`，讓影片詳情與直播間完全恢復原版手機橫置自動全屏（絕非平板分欄），僅在原版僅支援豎屏的瀏覽頁保留橫置適配（`promptRevision = 11` 保留快取）。
 - **3.13.13** — 修復 Android 手機端瀏覽頁（首頁／動態／我的）無法橫置的 5 處方向鎖定連鎖問題（移除 `DeviceUtils.isTablet` 誤鎖、`PlPlayerController` 僅於播放頁或全屏接管感測器、`resetScreenRotation()` 離開播放頁後恢復旋轉、`VideoDetailPageV`／`LiveRoomPage` 即時 `didPop`／`didPushNext`／`didPopNext` 作用域切換與 `MainApp` 強制同步），完整保留影片與直播間原版橫置自動全屏；補回動態頁與我的頁實色頂欄的水晶毛玻璃（透明覆層維持純透明），並將 Release Note 恢復為英文撰寫（`promptRevision = 11` 保留快取）。
 - **3.13.14** — 同步實現全平台橫屏／寬螢幕首頁（Android 手機橫版／平板橫版／Windows／Linux）頂欄分頁條隨左上三顆圓形按鈕收合平滑向左居中、展開時平滑向右回位（`layoutWideTopBar`）；同時修復聽視頻兩項嚴重 Bug：換線備用線路後進度條不動與暫停／播放失效（備線重建 `Player`、`open` 超時、移除合成 `playing=true` 誤清看門狗、FFI `pause` 兜底與交接無條件暫停影片）以及右下角總時長穩定永久消失（響應式 `playerReady`＋重入清理舊控制器；`promptRevision = 11` 保留快取）。
+- **3.13.15** — 將圖片網格縮略圖（`ImageGridView`）中的「長圖」角標從右下角移至右上角，並加上基於縮略圖寬度的單行省略限制，避免翻譯後的長標籤（例如日文 `長い画像`）與左下角的 `CoverTranslateButton` 重疊（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

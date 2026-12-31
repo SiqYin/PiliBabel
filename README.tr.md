@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.14
+## Değişiklik günlüğü: 2.6.x → 3.13.15
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -190,6 +190,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.12** — Küresel buzlu cam denetimi: başlangıçta şeffaf olan tüm katmanları (`AppBarAni` çubukları, `GalleryViewer` göstergesi, `AudioPage` kontrolleri/arka planı, `DynamicsPage`/`MinePage` üst şeritleri, diyalog bulanıklığı) yeniden şeffaf hâle getirir ve kristal camı yalnızca opak yüzeylerde tutar. Ayrıca Android telefonlarda yerel yatay davranışı (video/canlıda otomatik tam ekran) geri yükler (`promptRevision = 11` korundu).
 - **3.13.13** — Android telefonlarda Ana Sayfa, Akış ve Ben sayfalarında yatay dönüşü engelleyen 5 yön kilidi sorununu giderir ve video/canlıda otomatik tam ekranı korur. Opak `DynamicsPage`/`MinePage` üst şeritlerine kristal camı geri getirir ve `.github/release-notes.md` dosyasını yeniden İngilizce yapar (`promptRevision = 11` korundu).
 - **3.13.14** — Yatay/geniş ekranlarda sol üstteki 3 düğme gizlendiğinde üst sekme çubuğunu akıcı biçimde merkeze kaydırır (`layoutWideTopBar`). Ayrıca iki ciddi AudioPage hatasını giderir: yedek hatta geçişte donan ilerleme/oynat-duraklat ve kalıcı olarak kaybolan toplam süre (`promptRevision = 11` korundu).
+- **3.13.15** — `ImageGridView` küçük resimlerindeki uzun görsel rozetini sağ alttan sağ üste taşır ve genişlik sınırı/tek satır üç nokta ekleyerek `CoverTranslateButton` ile çakışmasını önler (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

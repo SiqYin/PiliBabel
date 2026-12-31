@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.13.14
+## Ændringslog: 2.6.x → 3.13.15
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -190,6 +190,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.13.12** — Global gennemgang af matteret glas: gendanner alle oprindeligt gennemsigtige overlays (`AppBarAni`-bjælker, `GalleryViewer`-indikator, `AudioPage`-kontroller/baggrund, `DynamicsPage`/`MinePage`-topbjælker, dialog-sløring) til gennemsigtige og beholder kun glas på uigennemsigtige flader. Gendanner også oprindelig liggende adfærd på Android-telefoner (automatisk fuld skærm i video/live; `promptRevision = 11` bevaret).
 - **3.13.13** — Retter 5 orienteringslåse, der forhindrede liggende tilstand på Hjem, Dynamik og Mig på Android-telefoner, mens automatisk fuld skærm i video/live bevares. Gendanner krystalglas på de uigennemsigtige topbjælker på `DynamicsPage`/`MinePage` og gendanner `.github/release-notes.md` på engelsk (`promptRevision = 11` bevaret).
 - **3.13.14** — Glider topfanebjælken jævnt ind til midten i liggende/bred visning, når de 3 knapper øverst til venstre skjules (`layoutWideTopBar`). Retter også to alvorlige AudioPage-fejl: frosset fremskridt/pause ved linjeskift og permanent forsvundet totalvarighed (`promptRevision = 11` bevaret).
+- **3.13.15** — Flytter mærket for langt billede på `ImageGridView`-miniaturer fra nederste højre til øverste højre hjørne med breddebegrænsning og ellipse, så oversatte labels ikke overlapper `CoverTranslateButton` (`promptRevision = 11` bevaret).
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

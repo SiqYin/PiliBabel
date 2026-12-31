@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.14
+## Muutoshistoria: 2.6.x → 3.13.15
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -190,6 +190,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.12** — Maailmanlaajuinen huurrelasin tarkistus: palauttaa kaikki alun perin läpinäkyvät kerrokset (`AppBarAni`-palkit, `GalleryViewer`-osoitin, `AudioPage`-ohjaimet/tausta, `DynamicsPage`/`MinePage`-yläpalkit, valintaikkunan sumennus) läpinäkyviksi ja säilyttää lasin vain läpinäkymättömillä pinnoilla. Palauttaa myös Android-puhelinten alkuperäisen vaaka-asennon (automaattinen koko näyttö videossa/livessä; `promptRevision = 11` säilytetty).
 - **3.13.13** — Korjaa 5 suunnanlukitusongelmaa, jotka estivät vaakatilan Android-puhelinten Etusivu-, Dynamiikka- ja Minä-sivuilla säilyttäen automaattisen koko näytön videossa/livessä. Palauttaa kristallilasin `DynamicsPage`- ja `MinePage`-yläpalkkeihin sekä englanninkielisen `.github/release-notes.md` (`promptRevision = 11` säilytetty).
 - **3.13.14** — Liu'uttaa ylävälilehtipalkin sujuvasti keskelle vaaka-/leveässä näkymässä, kun vasemman yläkulman 3 painiketta piilotetaan (`layoutWideTopBar`). Korjaa myös kaksi vakavaa AudioPage-bugia: jäätynyt eteneminen/tauko linjanvaihdossa ja pysyvästi kadonnut kokonaiskesto (`promptRevision = 11` säilytetty).
+- **3.13.15** — Siirtää pitkän kuvan merkin `ImageGridView`-pikkukuvissa oikeasta alakulmasta oikeaan yläkulmaan leveysrajoituksella ja yhden rivin katkaisulla, jotta käännökset eivät mene päällekkäin `CoverTranslateButton`-painikkeen kanssa (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

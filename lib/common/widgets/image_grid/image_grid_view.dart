@@ -17,6 +17,7 @@
 
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -256,7 +257,21 @@ class ImageGridView extends StatelessWidget {
                 if (item.isLivePhoto)
                   const PBadge(text: 'Live', right: 8, bottom: 8, type: .gray)
                 else if (item.isLongPic)
-                  PBadge(text: uiTx('长图'), right: 8, bottom: 8),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: math.max(0, width - 12),
+                      ),
+                      child: PBadge(
+                        text: uiTx('长图'),
+                        isStack: false,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
                 // 图片翻译：放在 Stack 最后一位，命中测试才优先于整块图片的点击
                 if (!item.isLivePhoto)
                   CoverTranslateButton(cover: item.url, isLongPic: item.isLongPic),

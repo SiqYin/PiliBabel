@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.14
+## Catatan perubahan: 2.6.x → 3.13.15
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -190,6 +190,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.12** — Audit kaca buram global: mengembalikan semua overlay yang semula transparan (bilah `AppBarAni`, indikator `GalleryViewer`, kontrol/latar `AudioPage`, bilah atas `DynamicsPage`/`MinePage`, blur latar dialog) ke transparan dan hanya mempertahankan kaca pada permukaan padat. Juga memulihkan perilaku lanskap asli ponsel Android (layar penuh otomatis di video/live; `promptRevision = 11` dipertahankan).
 - **3.13.13** — Memperbaiki 5 kebocoran kunci orientasi yang membuat halaman jelajah (Beranda/Dinamika/Saya) di ponsel Android gagal berputar lanskap sambil tetap menjaga layar penuh otomatis di video/live. Memulihkan kaca kristal pada header padat `DynamicsPage`/`MinePage` dan mengembalikan `.github/release-notes.md` ke bahasa Inggris (`promptRevision = 11` dipertahankan).
 - **3.13.14** — Menggeser bilah tab atas di mode lanskap/lebar dengan mulus tepat ke tengah saat 3 tombol kiri atas tersembunyi (`layoutWideTopBar`). Juga memperbaiki dua bug berat AudioPage: progres/putar-jeda beku saat pindah jalur cadangan dan durasi total hilang permanen (`promptRevision = 11` dipertahankan).
+- **3.13.15** — Memindahkan lencana gambar panjang pada thumbnail `ImageGridView` dari kanan bawah ke kanan atas dengan batas lebar dan elipsis satu baris agar tidak bertumpuk dengan `CoverTranslateButton` (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

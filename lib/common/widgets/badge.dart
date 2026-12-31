@@ -21,6 +21,8 @@ class PBadge extends StatelessWidget {
   final double fontSize;
   final bool isBold;
   final double? textScaleFactor;
+  final int? maxLines;
+  final TextOverflow? overflow;
 
   const PBadge({
     super.key,
@@ -36,6 +38,8 @@ class PBadge extends StatelessWidget {
     this.isBold = true,
     this.textScaleFactor,
     this.padding,
+    this.maxLines,
+    this.overflow,
   });
 
   @override
@@ -107,6 +111,9 @@ class PBadge extends StatelessWidget {
       ),
       child: Text(
         uiTx(text!),
+        maxLines: maxLines,
+        overflow: overflow,
+        softWrap: maxLines == 1 ? false : null,
         textScaler: textScaleFactor != null ? .linear(textScaleFactor!) : null,
         style: TextStyle(
           height: 1,

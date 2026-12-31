@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.14
+## Dziennik zmian: 2.6.x → 3.13.15
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -190,6 +190,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.12** — Globalny audyt matowego szkła: przywraca przezroczystość wszystkim pierwotnie przezroczystym nakładkom (paski `AppBarAni`, wskaźnik `GalleryViewer`, sterowanie/tło `AudioPage`, paski `DynamicsPage`/`MinePage`, rozmycie tła dialogów), zostawiając szkło tylko na nieprzezroczystych powierzchniach. Przywraca też natywne zachowanie trybu poziomego na telefonach Android (automatyczny pełny ekran w wideo/na żywo; `promptRevision = 11` zachowane).
 - **3.13.13** — Naprawia 5 blokad obrotu poziomego na stronach przeglądania (Główna, Dynamika, Ja) na telefonach Android przy zachowaniu automatycznego pełnego ekranu w wideo/na żywo. Przywraca szkło na nieprzezroczystych nagłówkach `DynamicsPage`/`MinePage` oraz angielskie `.github/release-notes.md` (`promptRevision = 11` zachowane).
 - **3.13.14** — Płynne przesunięcie górnego paska kart Strony głównej do środka na ekranach poziomych/szerokich przy zwijaniu 3 przycisków po lewej (`layoutWideTopBar`). Naprawia też dwa poważne błędy AudioPage: zamrożenie postępu/pauzy po przełączeniu łącza oraz trwałe znikanie całkowitego czasu (`promptRevision = 11` zachowane).
+- **3.13.15** — Przenosi plakietkę długiego obrazu na miniaturach `ImageGridView` z prawego dolnego rogu do prawego górnego z limitem szerokości i wielokropkiem, zapobiegając nakładaniu się na `CoverTranslateButton` (`promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

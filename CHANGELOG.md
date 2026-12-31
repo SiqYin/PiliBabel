@@ -1,3 +1,16 @@
+## 3.13.15（2026-12-31）
+
+**將圖片網格縮略圖（`ImageGridView`）中的「長圖」角標從右下角移至右上角，並加上基於縮略圖寬度的單行省略限制，徹底解決翻譯後的長標籤（如日文 `長い画像`）與左下角 `CoverTranslateButton` 重疊的問題（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **縮略圖「長圖」角標移至右上角並增加窄寬溢出保護**（`lib/common/widgets/badge.dart`、`lib/common/widgets/image_grid/image_grid_view.dart`）：
+  - `PBadge` 新增可選向後相容參數 `maxLines` 與 `overflow`（單行時自動關閉 `softWrap`）。
+  - 將 `ImageGridView` 縮略圖中的「長圖」角標從 `right: 8, bottom: 8` 移至 `top: 6, right: 6`，並以 `ConstrainedBox(maxWidth: max(0, width - 12))` + `maxLines: 1, overflow: TextOverflow.ellipsis` 限制最大寬度，確保在三欄窄縮略圖下即使超長譯文也不會超出縮略圖邊界或與左下角翻譯按鈕（`文A`）重疊。
+  - 文章頂部輪播大圖（`article/view.dart:601`）無 `CoverTranslateButton` 且右上角已放置 `1/N` 頁碼角標，保持不動；`Live` 實況角標原先已跳過 `CoverTranslateButton`，無衝突風險。
+- **測試與驗證**（`test/image_grid_long_pic_badge_test.dart`）：
+  - 新增 3 欄窄縮略圖長圖回歸測試，驗證日文 `長い画像` 與超長英文譯文下角標均位於上方、與 `CoverTranslateButton` 零重疊且完全收斂於縮略圖邊界內。
+  - `dart analyze`（3 檔）**`No issues found!`**；全量測試 **625/625 全部通過**，`flutter: 3.47.2` 鎖定不變。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.14（2026-12-31）
 
 **全平台橫屏／寬螢幕首頁（Android 手機橫版／平板橫版／Windows／Linux）頂欄分頁條隨左上三顆圓形按鈕收合同步平滑向左居中、展開平滑向右回位，並修復聽視頻兩項嚴重 Bug：換線備用線路後進度條停滯與暫停／播放失效，以及右下角總時長穩定永久消失（保留既有翻譯快取，`promptRevision = 11`）。**

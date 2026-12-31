@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.14
+## Tarihin canje-canje: 2.6.x → 3.13.15
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -190,6 +190,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.12** — Binciken gilashin hazo na gaba ɗaya: an mayar da duk rufin da suka kasance masu gaskiya (`AppBarAni`, `GalleryViewer`, `AudioPage`, `DynamicsPage`/`MinePage`, duhun baya na dialog) zuwa masu gaskiya kuma an bar gilashi kawai a saman abubuwa masu kauri. Haka kuma an dawo da halayen juyawa na asali na wayar Android (cikakken allo kai tsaye a bidiyo/live; `promptRevision = 11` an kiyaye).
 - **3.13.13** — An gyara kurakuran kulle juyawa guda 5 da suka hana shafukan Gida/Dynamics/Ni juyawa a kwance a wayar Android, yayin da bidiyo/live ke ci gaba da cikakken allo kai tsaye. An mayar da gilashin kristal kan `DynamicsPage`/`MinePage` da Turanci a `.github/release-notes.md` (`promptRevision = 11` an kiyaye).
 - **3.13.14** — Yana zame sandar shafuka ta sama zuwa tsakiya da sauƙi a yanayin kwance/faɗi idan maɓallan sama-hagu 3 suka ɓoye (`layoutWideTopBar`). Haka kuma an gyara manyan kurakuran AudioPage guda biyu: tsayawar ci gaba/dakatarwa a layin madadin da ɓacewar jimillar lokaci (`promptRevision = 11` an kiyaye).
+- **3.13.15** — An matsar da alamar dogon hoto a ƙananan hotunan `ImageGridView` daga ƙasa-dama zuwa sama-dama tare da iyakar faɗi da gajartawa layi ɗaya don kada ta yi karo da `CoverTranslateButton` (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

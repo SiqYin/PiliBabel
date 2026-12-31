@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.14
+## Talaan ng pagbabago: 2.6.x → 3.13.15
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -190,6 +190,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.12** — Pandaigdigang audit ng frosted glass: ibinalik sa transparent ang lahat ng dating transparent na overlay (`AppBarAni` bars, `GalleryViewer` indicator, `AudioPage` controls/backdrop, `DynamicsPage`/`MinePage` headers, dialog blur) at pinanatili lang ang salamin sa mga solid na surface. Ibinalik din ang orihinal na landscape behavior ng Android phone (auto-fullscreen sa video/live; `promptRevision = 11` panatili).
 - **3.13.13** — Inayos ang 5 orientation-lock bug na pumipigil sa landscape rotation ng Home/Dynamics/Mine sa Android phone habang pinananatili ang auto-fullscreen sa video/live. Ibinalik ang crystal glass sa solid headers ng `DynamicsPage`/`MinePage` at ibinalik sa English ang `.github/release-notes.md` (`promptRevision = 11` panatili).
 - **3.13.14** — Maayos na inililipat sa eksaktong gitna ang top tab bar sa landscape/wide mode kapag nakatago ang 3 button sa itaas-kaliwa (`layoutWideTopBar`). Inayos din ang dalawang malubhang AudioPage bug: frozen progress/play-pause sa backup failover at permanenteng nawawalang total duration (`promptRevision = 11` panatili).
+- **3.13.15** — Inilipat ang badge ng mahabang larawan sa mga thumbnail ng `ImageGridView` mula ibaba-kanan patungong itaas-kanan na may limitadong lapad at single-line ellipsis para hindi magpatong sa `CoverTranslateButton` (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 
