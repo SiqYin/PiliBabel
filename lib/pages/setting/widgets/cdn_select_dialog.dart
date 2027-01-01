@@ -382,7 +382,7 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
       CdnRegion.other => uiTx('海外线路'),
       CdnRegion.auto => uiTx('跟随 B 站就近'),
     };
-    return recommended ? '$name（${uiTx('推荐')}）' : name;
+    return recommended ? uiTxP('{0}（推荐）', [name]) : name;
   }
 
   @override

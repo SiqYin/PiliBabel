@@ -22,9 +22,9 @@ enum TransliteratorPackId {
     dirName: 'uey_to_uly',
     fileName: 'uey_to_uly_pack.json.gz',
     languageCode: 'ug-Latn',
-    expectedBytes: 1573,
+    expectedBytes: 1630,
     expectedSha256:
-        '5c978637746ec7d30320560fc68c171a4eeb4a8789cab587fbee2379db2f3dca',
+        'b0f5786a5429d46220fb8d0c52ca4fd9a413e1aa67223401b5911e2a4ff25ac2',
     title: '传统维文 → 拉丁维文转写器',
   ),
   cyrlToMong(

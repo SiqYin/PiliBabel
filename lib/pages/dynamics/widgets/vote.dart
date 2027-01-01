@@ -195,15 +195,17 @@ class _VotePanelState extends State<VotePanel> {
                                 ),
                                 subtitle: Text(
                                   style: const TextStyle(fontSize: 13),
-                                  e.votes
-                                      .map(
-                                        (vote) => _voteInfo.options
-                                            .firstWhereOrNull(
-                                              (e) => e.optIdx == vote,
-                                            )
-                                            ?.optDesc,
-                                      )
-                                      .join('、'),
+                                  uiListJoin(
+                                    e.votes
+                                        .map(
+                                          (vote) => _voteInfo.options
+                                              .firstWhereOrNull(
+                                                (e) => e.optIdx == vote,
+                                              )
+                                              ?.optDesc,
+                                        )
+                                        .whereType<String>(),
+                                  ),
                                 ),
                               ),
                             )

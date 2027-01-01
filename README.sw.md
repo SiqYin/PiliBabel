@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.20
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.21
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -196,6 +196,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.18** — Marekebisho ya msingi ya hali ya sauti (sauti mbili, cheza/sitisha haifanyi kazi, kuhamia laini ya akiba): sitisha `PlPlayerController` ndani ya `/audio`, tenganisha `MediaProxy` (`video`/`audio`), usiongeze `Referer` kwa `BiliDroid`/`noReferer`, hamisha `stream-lavf-o` kwenda `setProperty`, chuja makosa ya chaguo za mpv na tumia `play()`/`pause()` wazi (`promptRevision = 11` imehifadhiwa).
 - **3.13.19** — Imerekebisha Issue #19 (ukurasa wa utafutaji Windows): imepunguza urefu wa `appBar` ndani ya `SimpleScaffold`, imeongeza `24px` juu kwenye dirisha lisilo na fremu kuepuka `DragToMoveArea`, kapsuli yote ya utafutaji inabofya na kuongeza `Ctrl+K` (`Cmd+K`) (`promptRevision = 11` imehifadhiwa).
 - **3.13.20** — Imerekebisha utofautishaji wa viputo kwenye skrini nyeusi ya video na kipakiaji cha danmaku (kioo cheusi, maandishi meupe), imeongeza mipangilio ya tafsiri moja kwa istilahi maalum (chaguo-msingi IMEWASHWA), na kufupisha maeneo ya IP (`promptRevision = 11` imehifadhiwa).
+- **3.13.21** — Marekebisho makubwa ya alama za uakifishaji kwa lugha zote 159: kurekebisha alama katika Uyghur Kilatini (`ug-Latn`, ASCII `'`), kuongeza `punctuation_normalizer.dart` na kurekebisha akiba (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

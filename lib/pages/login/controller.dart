@@ -832,7 +832,7 @@ class LoginPageController extends GetxController
                   if (data['token_info'] == null ||
                       data['cookie_info'] == null) {
                     SmartDialog.showToast(
-                      '${uiTx('登录异常，接口未返回身份信息，可能是因为账号风控，请尝试其它登录方式。')}\n${oauth2AccessTokenRes["msg"]}，\n $data',
+                      '${uiTx('登录异常，接口未返回身份信息，可能是因为账号风控，请尝试其它登录方式。')}\n${oauth2AccessTokenRes["msg"]}\n$data',
                     );
                     return;
                   }
@@ -855,7 +855,7 @@ class LoginPageController extends GetxController
       }
       if (data['token_info'] == null || data['cookie_info'] == null) {
         SmartDialog.showToast(
-          '${uiTx('登录异常，接口未返回身份信息，可能是因为账号风控，请尝试其它登录方式。')}\n${res["msg"]}，\n $data',
+          '${uiTx('登录异常，接口未返回身份信息，可能是因为账号风控，请尝试其它登录方式。')}\n${res["msg"]}\n$data',
         );
         return;
       }

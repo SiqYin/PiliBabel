@@ -1,3 +1,26 @@
+## 3.13.21（2027-01-01）
+
+**全量檢查並全面大修全部 159 種語言的標點符號顯示：徹底修復拉丁維文（`ug-Latn`）右上角隔音符與句中逗號顯示為全角、新增跨 159 語原生標點歸一化管線、原地自動修復舊快取，並清理 UI 硬編碼中文標點拼接（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **修復拉丁維文（`ug-Latn`）隔音符與全角逗號問題（`lib/services/ui_translate/uyghur_converter/uyghur_uey_to_uly_converter.dart`、`tool/build_transliterator_packs.py`、`packs/transliterators/v1/uey_to_uly_pack.json.gz`、`lib/services/ui_translate/transliterator_pack_manager.dart`）**：
+  - 將 4 處硬編碼 `'\u2019'`（中文右單引號，在 `Locale("zh", "CN")` 系統字體如微軟雅黑下實測寬度達 `2048/2048 = 1.00em`）全面改為標準 ASCII 半角直撇號 `'`（`U+0027`），同時將離線詞表中的 `Me’shuqlar`／`Sür’et` 修正為 `Me'shuqlar`／`Sür'et`。
+  - 新增 Dart 側 `normalizeUlyPunctuation()`（即使未重新下載離線包亦立即生效），統一將阿拉伯與中文全角標點及 `’`/`‘`/`ʼ` 規範為 ASCII 半角並於需要時補齊自然空格（涵蓋緊鄰 URL／佔位符的 `nextAfter` 邊界），同步重建並鎖定 `uey_to_uly_pack.json.gz`（`1,630 bytes`，SHA-256 `b0f5786a5429d46220fb8d0c52ca4fd9a413e1aa67223401b5911e2a4ff25ac2`）。
+- **新增覆蓋全部 159 種語言的標點歸一化引擎（`lib/services/ui_translate/punctuation_normalizer.dart`）**：
+  - 為 `appLanguages` 全數 **159** 種語言逐一歸類 15 套 `PunctuationProfile`：`cjkChinese`（6）、`cjkJapanese`（1）、`uyghurLatin`（1）、`shavian`（1）、`mongolianTraditional`（1）、`tibetan`（1）、`myanmar`（1）、`khmer`（1）、`ethiopic`（2）、`armenian`（2）、`indicDanda`（8）、`arabicStandard`（12）、`urduFullStop`（1）、`thaana`（1）、`halfwidthWestern`（120）。
+  - 嚴格保護 URL、郵箱、`{0}`/`%s`/`%d` 佔位符、行內程式碼及 `1,000`／`3.14`／`12:30` 等數字格式；針對非中文語言清除混入的中文全角標點（`，`、`、`、`。`、`：`、`；`、`？`、`！`、`（`、`）`、`【`、`】`、`《`、`》`、`～`、`　` 等）與 1.00em 彎引號（`‘’“”`），轉為各語言原生標準標點（如阿／波／維／塔納 `، ؛ ؟`、烏爾都 `۔`、天城／孟加拉等 `।`、傳統蒙文 `᠂ ᠃ ᠄ ᠅ ᠁`、藏文 `།`、緬文 `၊ ။`、高棉文 `។`、埃塞俄比亞文 `፣ ። ፤ ፥`、亞美尼亞文 `։ «»`、日文僅修 `，`→`、` 與 `《》`→`『』`，保留夏威夷／烏茲別克 `ʻ` `U+02BB` 與肖伯納 `·`）。
+- **全管線接入與舊快取原地自癒（`lib/services/ui_translate/ui_translate_service.dart`、`lib/services/ui_translate/unified_terms.dart`、`lib/services/ui_translate/mongolian_converter/mongolian_converter.dart`、`lib/services/ui_translate/mongolian_ui_translations.dart`）**：
+  - `_finalizeTransliteratedOutputs()` 對全部 159 種語言收口執行 `normalizePunctuation()`（修正 `ug-Latn`／`mn-Mong`／`en-Shaw` 早返回漏洗問題）。
+  - `_loadCache()` 啟動時原地修復既有快取標點並回寫（不遞增 `promptRevision`，維持 `11`，完整保留所有語言快取）。
+  - `_glossaryTranslate()` 對遊戲術語表命中結果執行標點歸一化（修正英文／韓文詞條內的 `’`/`“”`/`：`）；同步修復 `mongolian_ui_translations.dart` `'影视'` 中的 `,` → `᠂`、`MongolianConverter.localizeSymbols()` 中文全角標點映射、全部 3 處 UI 翻譯 prompt 建構器的標點規範提示與 `_pinnedTranslations` 補齊 `'zh-TW'` 鍵。
+  - 新增頂層工具 `uiListJoin()` 與 `uiColonSep()`，並讓 `unified_terms.dart` 的 `formatIpLocation()` 統一委託 `localizedColonSeparator()`。
+- **清理 UI 頁面硬編碼中文標點拼接（9 檔）**：
+  - 更新 `user_info_card.dart`、`vote.dart`、`style_settings.dart`、`video_settings.dart`、`ui_translate/view.dart`、`cdn_select_dialog.dart`、`reply_new/view.dart`、`ai_chat/controller.dart`、`audio/view.dart`、`login/controller.dart`，統一改用 `uiListJoin()`／`uiColonSep()`／`uiTxP()`；複掃 `lib/pages/` 確認零殘留 UI 可見硬編碼中文標點拼接。
+- **測試與驗證**：
+  - 新增 `test/services/ui_translate/punctuation_normalization_all_languages_test.dart`（窮舉全數 159 種語言＋受保護片段＋快取自癒＋術語表＋`uiListJoin`／`uiColonSep`）並擴充 `test/services/ui_translate/uyghur_uey_to_uly_test.dart`。
+  - 靜態分析：`dart.exe analyze`（19 檔）→ **0 errors / 0 warnings**（僅既有 `info`）。
+  - 全量 `flutter test`：**688/688 全部通過**；45 語 `README*.md` **45/45 一致**（13 節 / 37 段）；`com.example.pilibabel.metainfo.xml` 通過 XML 校驗。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取原地自癒保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.20（2027-01-01）
 
 **修復影片黑屏氣泡與發送彈幕轉圈動畫對比度、新增「特定術語統一翻譯」設定，並將 IP 屬地國家／地區統一簡化為簡稱（保留既有翻譯快取，`promptRevision = 11`）。**

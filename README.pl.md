@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.20
+## Dziennik zmian: 2.6.x → 3.13.21
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -196,6 +196,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.18** — Naprawa trybu audio (podwójny dźwięk, martwe play/pause, wymuszone przełączanie zapasowe): zawieszenie `PlPlayerController` w `/audio`, izolacja `MediaProxy` (`video`/`audio`), brak `Referer` dla `BiliDroid`/`noReferer`, `stream-lavf-o` przez `setProperty`, filtr błędów opcji mpv oraz jawne `play()`/`pause()` (`promptRevision = 11` zachowane).
 - **3.13.19** — Naprawia Issue #19 (wyszukiwanie w Windows): ogranicza wysokość `appBar` w `SimpleScaffold`, dodaje `24px` u góry w oknach bez ramki (brak nakładania `DragToMoveArea`), czyni całą kapsułę wyszukiwania klikalną i dodaje skrót `Ctrl+K` (`Cmd+K` na macOS) (`promptRevision = 11` zachowane).
 - **3.13.20** — Poprawiono kontrast komunikatów na czarnym ekranie wideo i wskaźnika wysyłania danmaku (ciemne szkło, biały tekst), dodano ustawienie ujednoliconego tłumaczenia terminów (domyślnie WŁ.) oraz skrócono regiony IP (`Hongkong`, `Makau`, `Tajwan`, `USA` itd.) (`promptRevision = 11` zachowane).
+- **3.13.21** — Kompleksowa poprawa interpunkcji dla wszystkich 159 języków: naprawiono apostrof i przecinek w ujgurskim łacińskim (`ug-Latn`, ASCII `'`, `uey_to_uly_pack.json.gz` przebudowany), dodano `punctuation_normalizer.dart`, autonaprawę pamięci podręcznej (`promptRevision = 11` zachowane) i usunięto znaki CJK z UI.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

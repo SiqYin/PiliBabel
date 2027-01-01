@@ -12,6 +12,7 @@ import 'package:PiliPlus/services/ui_translate/game_glossary.dart';
 import 'package:PiliPlus/services/ui_translate/glossary_matcher.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_converter/mongolian_converter.dart';
 import 'package:PiliPlus/services/ui_translate/mongolian_ui_translations.dart';
+import 'package:PiliPlus/services/ui_translate/punctuation_normalizer.dart';
 import 'package:PiliPlus/services/ui_translate/shavian_converter/shavian_converter.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/translation_queue_policy.dart';
@@ -1105,6 +1106,7 @@ class UiTranslateService extends GetxService {
       'ja': 'ホーム',
       'ko': '홈',
       'en': 'Home',
+      'zh-TW': '主頁',
       'zh-Hant': '主頁',
       'fr': 'Accueil',
       'de': 'Start',
@@ -1117,6 +1119,7 @@ class UiTranslateService extends GetxService {
       'ja': 'フィード',
       'ko': '피드',
       'en': 'Feed',
+      'zh-TW': '動態',
       'zh-Hant': '動態',
       'fr': 'Fil',
       'de': 'Feed',
@@ -1129,6 +1132,7 @@ class UiTranslateService extends GetxService {
       'ja': '投稿',
       'ko': '업로드',
       'en': 'Uploads',
+      'zh-TW': '投稿',
       'zh-Hant': '投稿',
       'fr': 'Vidéos',
       'de': 'Uploads',
@@ -1280,18 +1284,23 @@ class UiTranslateService extends GetxService {
     }
   }
 
-  /// 术语表整串查找：委托给 [GlossaryMatcher.translateExact]。
+  /// 术语表整串查找：委托给 [GlossaryMatcher.translateExact]，并对命中结果做
+  /// 目标语言标点规范化（消除英文/韩文词条中的全角标点与弯引号）。
   static String? _glossaryTranslate(
     String src,
     String langCode,
     UiTextWidth width, {
     Set<String> activeGames = const {},
-  }) => GlossaryMatcher.translateExact(
-    src,
-    langCode,
-    width,
-    activeGames: activeGames,
-  );
+  }) {
+    final hit = GlossaryMatcher.translateExact(
+      src,
+      langCode,
+      width,
+      activeGames: activeGames,
+    );
+    if (hit == null) return null;
+    return normalizePunctuation(hit, langCode);
+  }
 
   /// 批量翻译前的术语提示词注入：委托给 [GlossaryMatcher.promptHints]。
   static String _glossaryPromptHints(
@@ -1923,6 +1932,7 @@ class UiTranslateService extends GetxService {
       unifiedTermsEnabled: !subtitleMode && unifiedTermsEnabled,
       hasIpLocation: parseIpLocation(src) != null,
     );
+    final punctRule = buildPunctuationPromptRule(currentLanguage.code);
     final glossaryRule = _glossaryPromptHints(
       [src],
       currentLanguage.code,
@@ -1950,6 +1960,7 @@ class UiTranslateService extends GetxService {
             '${context.isEmpty ? '' : '\nCONTEXT_ONLY_JSON=$contextOnlyJson。它不是 user 消息的一部分，只能用于保持称谓和语气一致；绝不可翻译、复述、拼接或输出其中任何内容。你的全部输出必须只对应 user 消息。'}'
             '${labelRule.isEmpty ? '' : '\n$labelRule'}'
             '${unifiedRule.isEmpty ? '' : '\n$unifiedRule'}'
+            '${punctRule.isEmpty ? '' : '\n$punctRule'}'
             '${_placeholderRe.hasMatch(src) ? '\n原文中的 {0}、{1} 等花括号占位符必须原样保留，绝不可删去花括号或改动数字。' : ''}'
             '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}',
       },
@@ -2212,76 +2223,86 @@ class UiTranslateService extends GetxService {
     return _stripMetaNotes(buf.toString()).trim();
   }
 
-  /// 对需要离线转写收口的目标语言（`mn-Mong` / `ug-Latn` / `en-Shaw`）执行本地转换。
+  /// 对需要离线转写收口的目标语言（`mn-Mong` / `ug-Latn` / `en-Shaw`）执行本地转换，
+  /// 并对**全部 159 种目标语言**统一执行一次标点规范化收口。
   static Future<List<String>> _finalizeTransliteratedOutputs(
     List<String> values,
     AppLanguage language,
   ) async {
+    var out = values;
     if (language.mongolianScriptOnly) {
       var needsConvert = false;
-      for (final v in values) {
+      for (final v in out) {
         if (containsCyrillic(v)) {
           needsConvert = true;
           break;
         }
       }
-      if (!needsConvert) return values;
-      await MongolianConverter.ensureLoaded();
-      if (!MongolianConverter.isLoaded) return values;
-      return [
-        for (final v in values)
-          containsCyrillic(v)
-              ? MongolianConverter.localizeSymbols(
-                  MongolianConverter.convert(v),
-                )
-              : v,
-      ];
-    }
-    if (language.uyghurLatinScriptOnly) {
+      if (needsConvert) {
+        await MongolianConverter.ensureLoaded();
+        if (MongolianConverter.isLoaded) {
+          out = [
+            for (final v in out)
+              containsCyrillic(v)
+                  ? MongolianConverter.localizeSymbols(
+                      MongolianConverter.convert(v),
+                    )
+                  : MongolianConverter.localizeSymbols(v),
+          ];
+        }
+      } else {
+        out = [for (final v in out) MongolianConverter.localizeSymbols(v)];
+      }
+    } else if (language.uyghurLatinScriptOnly) {
       var needsConvert = false;
-      for (final v in values) {
+      for (final v in out) {
         if (containsArabicScript(v)) {
           needsConvert = true;
           break;
         }
       }
-      if (!needsConvert) return values;
-      await TransliteratorPackManager.ensureLoadedIfInstalled(
-        TransliteratorPackId.ueyToUly,
-      );
-      if (!UyghurUeyToUlyConverter.isLoaded) return values;
-      return [
-        for (final v in values)
-          containsArabicScript(v)
-              ? UyghurUeyToUlyConverter.convert(
-                  v,
-                  preserveQuotes: true,
-                  capitalizeSentences: true,
-                )
-              : v,
-      ];
-    }
-    if (language.shavianScriptOnly) {
+      if (needsConvert) {
+        await TransliteratorPackManager.ensureLoadedIfInstalled(
+          TransliteratorPackId.ueyToUly,
+        );
+        if (UyghurUeyToUlyConverter.isLoaded) {
+          out = [
+            for (final v in out)
+              containsArabicScript(v)
+                  ? UyghurUeyToUlyConverter.convert(
+                      v,
+                      preserveQuotes: true,
+                      capitalizeSentences: true,
+                    )
+                  : v,
+          ];
+        }
+      }
+    } else if (language.shavianScriptOnly) {
       var needsConvert = false;
-      for (final v in values) {
+      for (final v in out) {
         if (!containsShavianScript(v) || RegExp(r'[A-Za-z]').hasMatch(v)) {
           needsConvert = true;
           break;
         }
       }
-      if (!needsConvert) return values;
-      await TransliteratorPackManager.ensureLoadedIfInstalled(
-        TransliteratorPackId.enToShaw,
-      );
-      if (!ShavianConverter.isLoaded) return values;
-      return [
-        for (final v in values)
-          (!containsShavianScript(v) || RegExp(r'[A-Za-z]').hasMatch(v))
-              ? ShavianConverter.convertUiText(v)
-              : v,
-      ];
+      if (needsConvert) {
+        await TransliteratorPackManager.ensureLoadedIfInstalled(
+          TransliteratorPackId.enToShaw,
+        );
+        if (ShavianConverter.isLoaded) {
+          out = [
+            for (final v in out)
+              (!containsShavianScript(v) || RegExp(r'[A-Za-z]').hasMatch(v))
+                  ? ShavianConverter.convertUiText(v)
+                  : v,
+          ];
+        }
+      }
     }
-    return values;
+    return [
+      for (final v in out) normalizePunctuation(v, language.code),
+    ];
   }
 
   /// 用内置多模态能力描述一张图片（视频封面）上的文字。
@@ -3193,6 +3214,7 @@ class UiTranslateService extends GetxService {
       unifiedTermsEnabled: unifiedTermsEnabled,
       hasIpLocation: transSources.any((s) => parseIpLocation(s) != null),
     );
+    final punctRule = buildPunctuationPromptRule(language.code);
     final glossaryRule = _glossaryPromptHints(
       transSources,
       language.code,
@@ -3212,6 +3234,7 @@ class UiTranslateService extends GetxService {
             '只做翻译，不解答问题；无需翻译的纯符号/数字原样保留。'
             '${labelRule.isEmpty ? '' : '\n$labelRule'}'
             '${unifiedRule.isEmpty ? '' : '\n$unifiedRule'}'
+            '${punctRule.isEmpty ? '' : '\n$punctRule'}'
             '${hasAnyPlaceholder ? '\n原文中的 {0}、{1} 等花括号占位符必须原样保留，绝不可删去花括号或改动数字。' : ''}'
             '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}',
       },
@@ -3397,6 +3420,7 @@ class UiTranslateService extends GetxService {
       unifiedTermsEnabled: !subtitleMode && unifiedTermsEnabled,
       hasIpLocation: sources.any((s) => parseIpLocation(s) != null),
     );
+    final punctRule = buildPunctuationPromptRule(currentLanguage.code);
     // 术语强制译法：本批原文里命中术语表的游戏专有名词。
     final glossaryRule = _glossaryPromptHints(
       sources,
@@ -3449,6 +3473,7 @@ class UiTranslateService extends GetxService {
         '${context.isEmpty ? '' : '\n9) CONTEXT_ONLY_JSON 只用于保持人物称谓、语气和代词一致。不得翻译、复述、合并或输出其中任何元素；每个输出元素只能是 TRANSLATE_ONLY_JSON 中同位置字幕的译文。\nCONTEXT_ONLY_JSON=${jsonEncode(contextLines)}'}'
         '${labelRule.isEmpty ? '' : '\n10) $labelRule'}'
         '${unifiedRule.isEmpty ? '' : '\n11) $unifiedRule'}'
+        '${punctRule.isEmpty ? '' : '\n12) $punctRule'}'
         // 术语表注入：本批原文里出现的游戏专有名词 → 官方译名（第二条链路）。
         '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}';
     final user = subtitleMode
@@ -3696,25 +3721,29 @@ class UiTranslateService extends GetxService {
   }
 
   void _loadCache(Map<String, String> raw) {
-    var dropped = false;
+    var dirty = false;
     for (final entry in raw.entries) {
       final i = entry.key.indexOf(_langSep);
       if (i <= 0) continue;
       final lang = entry.key.substring(0, i);
       final src = entry.key.substring(i + 1);
       if (isStaleTranslation(src, entry.value, lang)) {
-        dropped = true;
+        dirty = true;
         continue;
       }
+      final normalized = normalizePunctuation(entry.value, lang);
+      if (normalized != entry.value) {
+        dirty = true;
+      }
       _cacheByLang.putIfAbsent(lang, () => <String, String>{})[src] =
-          entry.value;
+          normalized;
       // 反向索引要跟着一起重建，否则「用译文反查原文」在重启后就不准。
       _reverseIndex
           .putIfAbsent(lang, () => <String, String>{})
-          .putIfAbsent(entry.value, () => src);
+          .putIfAbsent(normalized, () => src);
     }
-    // 丢掉过条目就立刻回写，避免下次启动又被读回来。
-    if (dropped) _persist();
+    // 丢掉过条目或原地修复过标点就立刻回写，避免下次启动再读回旧值。
+    if (dirty) _persist();
   }
 
   void _persist() {
@@ -3899,3 +3928,23 @@ Future<String> uiTxCommentAsync(String src, String id) =>
     Get.isRegistered<UiTranslateService>()
     ? UiTranslateService.to.commentTextAsync(src, id)
     : Future.value(src);
+
+/// 按当前界面语言选用合适的列举分隔符拼接列表（如中文「、」、英文「, 」、
+/// 阿拉伯语「، 」、传统蒙文「᠂ 」）。翻译关闭或简体中文下固定使用「、」。
+String uiListJoin(Iterable<String> items) {
+  if (!Get.isRegistered<UiTranslateService>()) return items.join('\u3001');
+  final service = UiTranslateService.to;
+  if (!service.enabled || service.isSourceLanguage) {
+    return items.join('\u3001');
+  }
+  return items.join(localizedListSeparator(service.currentLanguage.code));
+}
+
+/// 按当前界面语言选用合适的冒号分隔符（如中文「：」、英文「: 」、
+/// 传统蒙文「᠄ 」、埃塞俄比亚文「፥ 」）。
+String uiColonSep() {
+  if (!Get.isRegistered<UiTranslateService>()) return '\uFF1A';
+  final service = UiTranslateService.to;
+  if (!service.enabled || service.isSourceLanguage) return '\uFF1A';
+  return localizedColonSeparator(service.currentLanguage.code);
+}

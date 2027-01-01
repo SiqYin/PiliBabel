@@ -82,13 +82,13 @@ List<SettingsModel> get videoSettings => [
     getSubtitle: () {
       final detected = CdnRegionResolver.detected;
       if (CdnRegionResolver.isManual) {
-        return '手动指定：${uiTx(Pref.cdnRegion.desc)}';
+        return uiTxP('手动指定：{0}', [uiTx(Pref.cdnRegion.desc)]);
       }
       // 海外用户必须优先海外线路，否则视频流会被大陆镜像饿死
       // （画面卡住、丢帧而声音照常）。识别结果直接决定这件事，所以展示出来。
       return detected == null
           ? uiTx('自动识别（尚未识别，将按其他地区处理）')
-          : '自动识别：${uiTx(detected.desc)}';
+          : uiTxP('自动识别：{0}', [uiTx(detected.desc)]);
     },
     onTap: _showCdnRegionDialog,
   ),
@@ -161,62 +161,68 @@ List<SettingsModel> get videoSettings => [
     title: uiTx('全屏默认画质'),
     leading: const Icon(Icons.video_settings_outlined),
     getSubtitle: () =>
-        '当前画质：${VideoQuality.fromCode(Pref.defaultVideoQa).desc}',
+        uiTxP('当前画质：{0}', [VideoQuality.fromCode(Pref.defaultVideoQa).desc]),
     onTap: _showVideoQaDialog,
   ),
   NormalModel(
     title: uiTx('全屏蜂窝网络画质'),
     leading: const Icon(Icons.video_settings_outlined),
-    getSubtitle: () =>
-        '当前画质：${VideoQuality.fromCode(Pref.defaultVideoQaCellular).desc}',
+    getSubtitle: () => uiTxP('当前画质：{0}', [
+      VideoQuality.fromCode(Pref.defaultVideoQaCellular).desc,
+    ]),
     onTap: _showVideoCellularQaDialog,
   ),
   NormalModel(
     title: uiTx('默认音质'),
     leading: const Icon(Icons.music_video_outlined),
     getSubtitle: () =>
-        '当前音质：${AudioQuality.fromCode(Pref.defaultAudioQa).desc}',
+        uiTxP('当前音质：{0}', [AudioQuality.fromCode(Pref.defaultAudioQa).desc]),
     onTap: _showAudioQaDialog,
   ),
   NormalModel(
     title: uiTx('蜂窝网络音质'),
     leading: const Icon(Icons.music_video_outlined),
-    getSubtitle: () =>
-        '当前音质：${AudioQuality.fromCode(Pref.defaultAudioQaCellular).desc}',
+    getSubtitle: () => uiTxP('当前音质：{0}', [
+      AudioQuality.fromCode(Pref.defaultAudioQaCellular).desc,
+    ]),
     onTap: _showAudioCellularQaDialog,
   ),
   NormalModel(
     title: uiTx('直播默认画质'),
     leading: const Icon(Icons.video_settings_outlined),
-    getSubtitle: () => '当前画质：${LiveQuality.fromCode(Pref.liveQuality)?.desc}',
+    getSubtitle: () =>
+        uiTxP('当前画质：{0}', [LiveQuality.fromCode(Pref.liveQuality)?.desc]),
     onTap: _showLiveQaDialog,
   ),
   NormalModel(
     title: uiTx('蜂窝网络直播默认画质'),
     leading: const Icon(Icons.video_settings_outlined),
-    getSubtitle: () =>
-        '当前画质：${LiveQuality.fromCode(Pref.liveQualityCellular)?.desc}',
+    getSubtitle: () => uiTxP('当前画质：{0}', [
+      LiveQuality.fromCode(Pref.liveQualityCellular)?.desc,
+    ]),
     onTap: _showLiveCellularQaDialog,
   ),
   NormalModel(
     title: uiTx('首选解码格式'),
     leading: const Icon(Icons.movie_creation_outlined),
-    getSubtitle: () =>
-        '首选解码格式：${(Pref.preferCodecs.map((i) => i.name).join(","))}，请根据设备支持情况与需求调整',
+    getSubtitle: () => uiTxP('首选解码格式：{0}，请根据设备支持情况与需求调整', [
+      Pref.preferCodecs.map((i) => i.name).join(', '),
+    ]),
     onTap: _showCodecsDialog,
   ),
   NormalModel(
     title: uiTx('蜂窝网络首选解码格式'),
     leading: const Icon(Icons.movie_creation_outlined),
-    getSubtitle: () =>
-        '首选解码格式：${(Pref.preferCodecsCellular.map((i) => i.name).join(","))}，请根据设备支持情况与需求调整',
+    getSubtitle: () => uiTxP('首选解码格式：{0}，请根据设备支持情况与需求调整', [
+      Pref.preferCodecsCellular.map((i) => i.name).join(', '),
+    ]),
     onTap: _showCellularCodecsDialog,
   ),
   if (kDebugMode || Platform.isAndroid)
     NormalModel(
       title: uiTx('音频输出设备'),
       leading: const Icon(Icons.speaker_outlined),
-      getSubtitle: () => '当前：${Pref.audioOutput}',
+      getSubtitle: () => uiTxP('当前：{0}', [Pref.audioOutput]),
       onTap: _showAudioOutputDialog,
     ),
   SwitchModel(
@@ -235,14 +241,14 @@ List<SettingsModel> get videoSettings => [
     title: uiTx('缓冲大小'),
     leading: const Icon(Icons.storage_outlined),
     getSubtitle: () =>
-        '${uiTx('当前')}：${Pref.bufferSize}MB。${uiTx('点播视频的前向和后向缓冲区大小（此选项即 mpv 的 --demuxer-max-bytes，--demuxer-max-back-bytes）。直播流请设置下方的直播缓冲大小')}',
+        '${uiTx('当前')}${uiColonSep()}${Pref.bufferSize}MB${uiTx('。点播视频的前向和后向缓冲区大小（此选项即 mpv 的 --demuxer-max-bytes，--demuxer-max-back-bytes）。直播流请设置下方的直播缓冲大小')}',
     onTap: _showBufferSizeDialog,
   ),
   NormalModel(
     title: uiTx('缓冲时长'),
     leading: const Icon(Icons.av_timer),
     getSubtitle: () =>
-        '${uiTx('当前')}：${Pref.bufferSec}s。${uiTx('点播视频的实际缓冲为大小与时长二者的最小值（此选项即 mpv 的 --cache-secs）。直播流该选项无效，请设置下方的直播缓冲时长')}',
+        '${uiTx('当前')}${uiColonSep()}${Pref.bufferSec}s${uiTx('。点播视频的实际缓冲为大小与时长二者的最小值（此选项即 mpv 的 --cache-secs）。直播流该选项无效，请设置下方的直播缓冲时长')}',
     onTap: _showBufferSecDialog,
   ),
   NormalModel(
@@ -250,23 +256,25 @@ List<SettingsModel> get videoSettings => [
     leading: const Icon(Icons.multiple_stop_outlined),
     getSubtitle: () => Pref.mediaProxyConns <= 1
         ? uiTx('已关闭：内核单连接拉流。开启后由 App 把音视频流拆成多条连接并发下载，弱网或高延迟下起播/拖动更快')
-        : '${uiTx('当前')}：${Pref.mediaProxyConns} ${uiTx('条连接')}（${uiTx('视频与音频都生效，默认开启')}）',
+        : uiTxP('当前：{0} 条连接（视频与音频都生效，默认开启）', [Pref.mediaProxyConns]),
     onTap: _showMediaProxyDialog,
   ),
   NormalModel(
     title: uiTx('直播缓冲大小'),
     leading: const Icon(Icons.storage_outlined),
     getSubtitle: () => Pref.liveBufferSize > 0
-        ? '${uiTx('当前')}：${Pref.liveBufferSize}MB'
-        : '${uiTx('当前')}：${uiTx('跟随缓冲大小')}（${(Pref.bufferSize * 2).toStringAsFixed(0)}MB）。${uiTx('仅对直播流生效，小于等于 0 时使用缓冲大小的 2 倍（此选项即 mpv 的 --demuxer-max-bytes）')}',
+        ? '${uiTx('当前')}${uiColonSep()}${Pref.liveBufferSize}MB'
+        : uiTxP('当前：跟随缓冲大小（{0}MB）。仅对直播流生效，小于等于 0 时使用缓冲大小的 2 倍（此选项即 mpv 的 --demuxer-max-bytes）', [
+            (Pref.bufferSize * 2).toStringAsFixed(0),
+          ]),
     onTap: _showLiveBufferSizeDialog,
   ),
   NormalModel(
     title: uiTx('直播缓冲时长'),
     leading: const Icon(Icons.av_timer),
     getSubtitle: () => Pref.liveBufferSec > 0
-        ? '${uiTx('当前')}：${Pref.liveBufferSec}s'
-        : '${uiTx('当前')}：${uiTx('不限制')}。${uiTx('仅对直播流生效，大于 0 时可限制直播缓冲时长以降低延迟（此选项即 mpv 的 --cache-secs）')}',
+        ? '${uiTx('当前')}${uiColonSep()}${Pref.liveBufferSec}s'
+        : '${uiTx('当前')}${uiColonSep()}${uiTx('不限制')}${uiTx('。仅对直播流生效，大于 0 时可限制直播缓冲时长以降低延迟（此选项即 mpv 的 --cache-secs）')}',
     onTap: _showLiveBufferSecDialog,
   ),
   NormalModel(
@@ -312,7 +320,7 @@ Future<void> _showCdnRegionDialog(
     SmartDialog.showToast(
       detected == null
           ? uiTx('识别失败，将按其他地区处理')
-          : '${uiTx('已识别为')}：${uiTx(detected.desc)}',
+          : '${uiTx('已识别为')}${uiColonSep()}${uiTx(detected.desc)}',
     );
   }
   setState();

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.20
+## Wijzigingslog: 2.6.x → 3.13.21
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -196,6 +196,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.18** — Grondoorzaak-fix voor audiomodus (dubbele audio, dode play/pause, geforceerde back-upwissel): `PlPlayerController` gepauzeerd in `/audio`, `MediaProxy` gescheiden per `video`/`audio`, geen `Referer` bij `BiliDroid`/`noReferer`, `stream-lavf-o` via `setProperty`, filter voor mpv-optiefouten en expliciete `play()`/`pause()` (`promptRevision = 11` behouden).
 - **3.13.19** — Lost Issue #19 op (Windows-zoekpagina): begrenst `appBar`-hoogte in `SimpleScaffold`, voegt `24px` bovenruimte toe bij randloze vensters tegen `DragToMoveArea`-overlap, maakt de hele zoekpil klikbaar en voegt `Ctrl+K` (`Cmd+K` op macOS) toe (`promptRevision = 11` behouden).
 - **3.13.20** — Verbetert het contrast van video-zwartschermmeldingen en de danmaku-laadspinner (donker matglas, witte tekst, heldere indicator), voegt de instelling voor uniforme termvertaling toe (standaard AAN) en kort IP-regio's in (`Hongkong`, `Macau`, `Taiwan`, `VS`, enz.) (`promptRevision = 11` behouden).
+- **3.13.21** — Volledige interpunctie-herziening voor alle 159 talen: herstelt apostrof en komma in Oeigoers-Latijn (`ug-Latn`, ASCII `'` en halve breedte, `uey_to_uly_pack.json.gz` opnieuw opgebouwd), voegt `punctuation_normalizer.dart` toe, herstelt bestaande cache (`promptRevision = 11` behouden) en vervangt vaste CJK-interpunctie in de UI.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

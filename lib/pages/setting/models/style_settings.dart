@@ -225,8 +225,9 @@ List<SettingsModel> get styleSettings => [
     onTap: _showMsgUnReadDialog,
     title: uiTx('消息未读类型'),
     leading: const Icon(MdiIcons.bellCogOutline),
-    getSubtitle: () =>
-        '当前消息类型：${Pref.msgUnReadTypeV2.map((item) => item.title).join('、')}',
+    getSubtitle: () => uiTxP('当前消息类型：{0}', [
+      uiListJoin(Pref.msgUnReadTypeV2.map((item) => item.title)),
+    ]),
   ),
   PopupModel(
     title: uiTx('顶/底栏收起类型'),

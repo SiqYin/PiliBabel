@@ -951,7 +951,7 @@ class UserInfoCard extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              list.map((e) => e.name).join('、'),
+              uiListJoin(list.map((e) => e.name).whereType<String>()),
               maxLines: 1,
               overflow: .ellipsis,
               style: TextStyle(

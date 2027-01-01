@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.20
+## Änderungsverlauf: 2.6.x → 3.13.21
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -196,6 +196,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.18** — Grundursachen-Fix für AudioPage (Doppel-Audio, totes Play/Pause, erzwungener Backup-Wechsel): `PlPlayerController` in `/audio` pausiert, `MediaProxy` nach `video`/`audio` getrennt, kein `Referer` bei `BiliDroid`/`noReferer`, `stream-lavf-o` per `setProperty`, Filter für mpv-Optionsfehler und explizites `play()`/`pause()` (`promptRevision = 11` erhalten).
 - **3.13.19** — Behebt Issue #19 (Windows-Suchseite): begrenzt die `appBar`-Höhe in `SimpleScaffold`, ergänzt `24px` oberen Abstand bei rahmenlosen Fenstern gegen `DragToMoveArea`-Überlappung, macht die gesamte Suchpille anklickbar und fügt `Strg+K` (`Cmd+K` auf macOS) hinzu (`promptRevision = 11` erhalten).
 - **3.13.20** — Behebt den Kontrast von Video-Schwarzbild-Hinweisen und Danmaku-Ladespinner (dunkles Milchglas, weißer Text, heller Indikator), ergänzt die Einstellung „Einheitliche Übersetzung bestimmter Begriffe“ (standardmäßig AN) und kürzt IP-Regionen (`Hongkong`, `Macau`, `Taiwan`, `USA` usw.) (`promptRevision = 11` erhalten).
+- **3.13.21** — Umfassende Zeichensetzungs-Überarbeitung für alle 159 Sprachen: behebt Apostroph- und Komma-Darstellung in Uigurisch-Latein (`ug-Latn`, ASCII `'` und halbbreite Zeichen, `uey_to_uly_pack.json.gz` neu gebaut), ergänzt `punctuation_normalizer.dart`, repariert bestehende Caches direkt (`promptRevision = 11` erhalten) und entfernt fest codierte CJK-Satzzeichen.
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

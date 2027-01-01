@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.20
+## 更新記錄：2.6.x → 3.13.21
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -215,6 +215,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.18** — 根因修復「聽視頻」雙音頻、播放／暫停無效 kap 強制轉備線：`/audio` 期間完全掛起 `PlPlayerController`、`MediaProxy` 以 `video`/`audio` 隔離連線、`BiliDroid`／`noReferer` 無再誤加 `Referer`、`stream-lavf-o` 改用 `setProperty`、過濾選項噪音、`playOrPause()` 改用明確 `play()`/`pause()`（`promptRevision = 11` 保留快取）。
 - **3.13.19** — 修復 GitHub Issue #19（Windows 桌面搜尋頁）：`SimpleScaffold` 約束 `appBar` 高度避免遮住點擊、無邊框視窗補 `24px` 頂距避開 `DragToMoveArea`、搜尋膠囊規粒可點擊聚焦，並加入 `Ctrl+K`（macOS `Cmd+K`）快捷搜尋（`promptRevision = 11` 保留快取）。
 - **3.13.20** — 修復影片烏屏氣泡 kap 發送彈幕載入動畫對比度（深色毛玻璃配白字 kap 亮色轉圈），新增「特定術語統一翻譯」設定（預設開啟，統一「IP屬地」），並將 IP 屬地簡化為簡稱（香港、澳門、台灣等，`promptRevision = 11` 保留快取）。
+- **3.13.21** — 全 159 語標點全面大修：修復拉丁維文（`ug-Latn`）隔音符 kap 逗號全角顯示問題（改用半角 `'` kap 半角標點，重建 `uey_to_uly_pack.json.gz`），新增覆蓋 159 語 ê `punctuation_normalizer.dart`，原地修復舊快取（`promptRevision = 11` 保留）kap 清除 UI 硬編碼中文標點。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

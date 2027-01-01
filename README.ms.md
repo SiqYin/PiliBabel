@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.20
+## Senarai perubahan: 2.6.x → 3.13.21
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -196,6 +196,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.18** — Pembaikan punca mod audio (audio berganda, play/pause mati, paksa tukar talian sandaran): gantung `PlPlayerController` semasa `/audio`, asingkan skop `MediaProxy` (`video`/`audio`), henti suntikan `Referer` bagi `BiliDroid`/`noReferer`, pindah `stream-lavf-o` ke `setProperty`, tapis ralat opsyen mpv dan guna `play()`/`pause()` jelas (`promptRevision = 11` dikekalkan).
 - **3.13.19** — Pembaikan Issue #19 (halaman carian Windows): menghadkan tinggi `appBar` dalam `SimpleScaffold`, menambah inset atas `24px` pada tetingkap tanpa bingkai elak tindanan `DragToMoveArea`, keseluruhan pil carian boleh diklik serta tambah `Ctrl+K` (`Cmd+K` di macOS) (`promptRevision = 11` dikekalkan).
 - **3.13.20** — Membaiki kontras buih skrin hitam video dan penunjuk hantar danmaku (kaca gelap, teks putih, penunjuk cerah), menambah tetapan terjemahan seragam istilah khusus (lalai HIDUP), dan meringkaskan wilayah IP (`Hong Kong`, `Makau`, `Taiwan`, `AS`, dll.) (`promptRevision = 11` dikekalkan).
+- **3.13.21** — Penambahbaikan tanda baca menyeluruh untuk 159 bahasa: membaiki apostrof dan koma dalam Uyghur Latin (`ug-Latn`, ASCII `'` dan `uey_to_uly_pack.json.gz` dibina semula), menambah `punctuation_normalizer.dart`, dan membaiki cache secara automatik (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

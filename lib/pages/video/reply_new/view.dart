@@ -428,7 +428,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
       SmartDialog.showToast(
         warnings.isEmpty
             ? uiTx('未发现用 \$ 括起的公式')
-            : uiTxP('公式未能识别：{0}（已保留原文）', [warnings.join('、')]),
+            : uiTxP('公式未能识别：{0}（已保留原文）', [uiListJoin(warnings)]),
       );
       return;
     }
@@ -437,7 +437,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
     _latexOn.value = true;
     if (warnings.isNotEmpty) {
       SmartDialog.showToast(
-        uiTxP('无法识别：{0}（已保留原文）', [warnings.join('、')]),
+        uiTxP('无法识别：{0}（已保留原文）', [uiListJoin(warnings)]),
       );
     }
   }

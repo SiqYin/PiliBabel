@@ -751,9 +751,9 @@ class AiChatController extends GetxController {
     if (succeeded.length == 1) {
       final item = succeeded.first;
       final suffix = item.hasSubtitle ? '' : uiTx('（无字幕）');
-      return '${prefix}P${item.page}：${item.title}$suffix';
+      return '${prefix}P${item.page}${uiColonSep()}${item.title}$suffix';
     }
-    final labels = succeeded.map((e) => 'P${e.page}').join('、');
+    final labels = uiListJoin(succeeded.map((e) => 'P${e.page}'));
     final noSubCount = succeeded.where((e) => !e.hasSubtitle).length;
     final suffix =
         noSubCount > 0 ? uiTxP('（含 {0} 个无字幕）', [noSubCount]) : '';

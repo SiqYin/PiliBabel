@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.21" date="2027-01-01">
+      <description>
+        <p>Comprehensive punctuation overhaul for all 159 supported languages: fixes Uyghur Latin (ug-Latn) glottal stops and commas rendering as full-width glyphs (switching to ASCII straight apostrophe ' and half-width punctuation, rebuilding uey_to_uly_pack.json.gz), adds a span-protected punctuation_normalizer.dart applying native punctuation per script while eliminating leaked Chinese full-width marks and 1.00em curly quotes, auto-repairs existing caches in-place, normalizes glossary hits, and replaces hardcoded CJK punctuation concatenations across UI pages.</p>
+        <p xml:lang="zh-CN">全部 159 种语言标点符号全面大修：修复拉丁维文（ug-Latn）字母右上角隔音符与句中逗号显示为全角的问题（统一改用 ASCII 半角直撇号 ' 与半角标点，并重建 uey_to_uly_pack.json.gz），新增保护 URL/邮箱/占位符/代码的 punctuation_normalizer.dart 按各文字规范输出原生标点并消除混入的中文全角标点与 1.00em 弯引号，原地自动修复既有缓存，规范化术语表命中标点，并清理 UI 页面硬编码中文标点拼接。</p>
+        <p xml:lang="zh-TW">全部 159 種語言標點符號全面大修：修復拉丁維文（ug-Latn）字母右上角隔音符與句中逗號顯示為全角的問題（統一改用 ASCII 半角直撇號 ' 與半角標點，並重建 uey_to_uly_pack.json.gz），新增保護 URL／郵箱／佔位符／程式碼的 punctuation_normalizer.dart 依各文字規範輸出原生標點並消除混入的中文全角標點與 1.00em 彎引號，原地自動修復既有快取，規範化術語表命中標點，並清理 UI 頁面硬編碼中文標點拼接。</p>
+      </description>
+    </release>
     <release version="3.13.20" date="2027-01-01">
       <description>
         <p>Improves contrast for video black-screen toast/quality-downgrade bubbles and the danmaku-sending loading spinner (dark primary-tinted frosted HUD glass with crisp white text and luminous accent indicator across light and dark modes), adds the Unified Translation for Specific Terms setting (default ON) to keep recurring labels such as IP Location consistent within the same page, and simplifies IP location countries and regions to concise short names (including Hong Kong, Macau, and Taiwan without redundant prefixes).</p>

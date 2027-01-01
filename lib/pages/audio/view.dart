@@ -546,7 +546,7 @@ class _AudioPageState extends State<AudioPage> {
     // 只有一档时没什么可选的，直接按项目惯用的 toast 提示当前档位。
     if (qualities.length < 2) {
       SmartDialog.showToast(
-        '${uiTx('当前音质')}：${uiTx(_controller.currentAudioQa.value.desc)}',
+        '${uiTx('当前音质')}${uiColonSep()}${uiTx(_controller.currentAudioQa.value.desc)}',
       );
       return;
     }

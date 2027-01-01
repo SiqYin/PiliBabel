@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.20
+## Journal des modifications : 2.6.x → 3.13.21
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -196,6 +196,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.18** — Correction profonde du mode audio (double audio, lecture/pause inactive, bascule forcée vers la ligne de secours) : suspension de `PlPlayerController` dans `/audio`, isolation `video`/`audio` dans `MediaProxy`, arrêt de l'injection `Referer` pour `BiliDroid`/`noReferer`, `stream-lavf-o` via `setProperty`, filtrage des erreurs d'options mpv et `play()`/`pause()` explicites (`promptRevision = 11` préservé).
 - **3.13.19** — Corrige l'Issue #19 (page de recherche Windows) : borne la hauteur d'`appBar` dans `SimpleScaffold`, ajoute `24px` en haut sur fenêtre sans bordure pour éviter le chevauchement avec `DragToMoveArea`, rend toute la pilule de recherche cliquable et ajoute `Ctrl+K` (`Cmd+K` sous macOS) (`promptRevision = 11` préservé).
 - **3.13.20** — Corrige le contraste des bulles sur écran noir vidéo et du chargement d'envoi de danmaku (verre dépoli sombre, texte blanc, indicateur lumineux), ajoute le réglage « Traduction unifiée des termes spécifiques » (activé par défaut) et raccourcit les régions IP (`Hong Kong`, `Macau`, `Taiwan`, `USA`, etc.) (`promptRevision = 11` préservé).
+- **3.13.21** — Refonte complète de la ponctuation pour les 159 langues : corrige l’apostrophe et la virgule en ouïghour latin (`ug-Latn`, apostrophe ASCII `'` et ponctuation demi-chasse, `uey_to_uly_pack.json.gz` reconstruit), ajoute `punctuation_normalizer.dart` (159 langues), répare le cache en place (`promptRevision = 11` préservé) et remplace la ponctuation CJC figée dans l’UI.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

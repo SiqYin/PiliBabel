@@ -17,13 +17,13 @@ void main() {
   tearDown(UyghurUeyToUlyConverter.unload);
 
   group('Uyghur UEY -> ULY converter (pack-driven)', () {
-    test('passes all 10 golden test cases from embed guide §2.4', () {
+    test('passes all 10 golden test cases with ASCII half-width apostrophes & punctuation', () {
       expect(UyghurUeyToUlyConverter.convert('سالام'), 'salam');
       expect(UyghurUeyToUlyConverter.convert('ئۇيغۇر'), 'uyghur');
-      expect(UyghurUeyToUlyConverter.convert('ئائىلە'), 'a\u2019ile');
-      expect(UyghurUeyToUlyConverter.convert('نغ'), 'n\u2019gh');
-      expect(UyghurUeyToUlyConverter.convert('نگ'), 'n\u2019g');
-      expect(UyghurUeyToUlyConverter.convert('زھ'), 'z\u2019h');
+      expect(UyghurUeyToUlyConverter.convert('ئائىلە'), "a'ile");
+      expect(UyghurUeyToUlyConverter.convert('نغ'), "n'gh");
+      expect(UyghurUeyToUlyConverter.convert('نگ'), "n'g");
+      expect(UyghurUeyToUlyConverter.convert('زھ'), "z'h");
       expect(
         UyghurUeyToUlyConverter.convert('ياخشىمۇسىز؟ ئا، ب؛ س۔'),
         'yaxshimusiz? a, b; s.',
@@ -44,6 +44,21 @@ void main() {
         ),
         'Éghir. Özbek! Ün?',
       );
+    });
+
+    test('normalizes leaked Chinese full-width punctuation & curly apostrophes to ASCII', () {
+      expect(
+        UyghurUeyToUlyConverter.convert('ئائىلە，نغ、نگ。زھ：ئۇيغۇر（تېست）？！'),
+        "a'ile, n'gh, n'g. z'h: uyghur (tést)?!",
+      );
+      expect(
+        UyghurUeyToUlyConverter.normalizeUlyPunctuation(
+          'Sür\u2019et，Me\u2019shuqlar！https://example.com?a=1，2 {0}',
+        ),
+        "Sür'et, Me'shuqlar! https://example.com?a=1，2 {0}",
+      );
+      expect(UyghurUeyToUlyConverter.lookupOfflineUi('粉丝'), "Me'shuqlar");
+      expect(UyghurUeyToUlyConverter.lookupOfflineUi('倍速'), "Sür'et");
     });
 
     test('preserves placeholders, URLs, and proper noun casing', () {

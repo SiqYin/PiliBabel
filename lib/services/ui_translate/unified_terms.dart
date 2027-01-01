@@ -1,3 +1,5 @@
+import 'package:PiliPlus/services/ui_translate/punctuation_normalizer.dart';
+
 /// 特定術語統一翻譯與 IP 屬地國家／地區簡稱歸一化（純 Dart 模組，零 Flutter／GetX 依賴）。
 ///
 /// 解決兩類高頻問題：
@@ -722,15 +724,6 @@ const Map<String, Map<String, String>> kIpShortRegions = {
   '青海': {'zh-TW': '青海', 'yue-Hant': '青海', 'ja': '青海', 'ko': '칭하이', 'en': 'Qinghai'},
 };
 
-const Set<String> _kFullwidthColonLangs = {
-  'zh-TW',
-  'yue-Hant',
-  'wuu-Hans',
-  'wuu-Hant',
-  'nan-TW',
-  'ja',
-};
-
 /// 查詢固定統一介面術語（未命中返回 null）。
 String? lookupUnifiedUiTerm(String src, String langCode) =>
     kUnifiedUiTerms[src]?[langCode];
@@ -742,10 +735,8 @@ String? lookupIpShortRegion(String rawRegion, String langCode) {
 }
 
 /// 依目標語言慣例格式化 IP 屬地輸出字串。
-String formatIpLocation(String label, String region, String langCode) {
-  final sep = _kFullwidthColonLangs.contains(langCode) ? '：' : ': ';
-  return '$label$sep$region';
-}
+String formatIpLocation(String label, String region, String langCode) =>
+    '$label${localizedColonSeparator(langCode)}$region';
 
 /// 產生附加於翻譯 system prompt 的統一術語與 IP 屬地簡稱規則。
 String buildUnifiedTermsPromptRule({

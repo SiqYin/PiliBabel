@@ -124,7 +124,7 @@ paru -S pilinara-bin
 
 <br/>
 
-## ᠥᠭᠡᠷᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ: 2.6.x → 3.13.20
+## ᠥᠭᠡᠷᠡᠴᠢᠯᠡᠯ ᠦᠨ ᠵᠠᠭᠰᠠᠭᠠᠯᠲᠠ: 2.6.x → 3.13.21
 
 ᠦᠶ᠎ᠡ ᠱᠠᠲᠤ ᠶᠢᠨ ᠲᠣᠪᠴᠢ ᠬᠤᠷᠢᠶᠠᠩᠭᠤᠢ; ᠨᠠᠷᠢᠨ ᠳᠡᠯᠭᠡᠷᠡᠩᠭᠦᠢ ᠲᠡᠦᠬᠡ `CHANGELOG.md` ᠳᠣᠲᠣᠷ᠎ᠠ ᠪᠠᠢᠨ᠎ᠠ᠃
 
@@ -164,6 +164,7 @@ paru -S pilinara-bin
 - **3.13.18** — ᠠᠦ᠋ᠳᠢᠤ᠋ ᠭᠣᠷᠢᠮ ᠤᠨ ᠵᠠᠰᠠᠪᠤᠷᠢ: `/audio` ᠳᠣᠲᠣᠷᠠ `PlPlayerController` ᠲᠦᠷ ᠵᠣᠭᠰᠣᠭᠠᠬᠤ, `MediaProxy` (`video`/`audio`) ᠰᠠᠯᠭᠠᠬᠤ, `BiliDroid`/`noReferer` `Referer` ᠦᠭᠡᠢ, `stream-lavf-o` `setProperty`, `play()`/`pause()` (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 - **3.13.19** — Issue #19 ᠵᠠᠰᠠᠪᠤᠷᠢ: `SimpleScaffold` `appBar` ᠥᠨᠳᠥᠷ ᠬᠢᠵᠠᠭᠠᠷᠯᠠᠬᠤ, `24px` ᠳᠡᠭᠡᠳᠦ ᠵᠠᠢ (`DragToMoveArea`), ᠬᠠᠢᠯᠲᠠ ᠪᠦᠬᠦᠯᠢ ᠳᠠᠷᠤᠬᠤ ᠪᠠ `Ctrl+K` (`Cmd+K`) (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 - **3.13.20** — ᠪᠢᠳᠢᠤ᠋ ᠬᠠᠷᠠ ᠳᠡᠯᠭᠡᠴᠡ ᠪᠣᠯᠣᠨ ᠳ᠋ᠠᠨᠮᠠᠻᠦ ᠠᠴᠢᠶᠠᠯᠠᠬᠤ ᠥᠩᠭᠡ ᠵᠠᠰᠠᠪᠤᠷᠢ, ᠲᠣᠳᠣᠷᠬᠠᠢ ᠨᠡᠷᠡ ᠲᠣᠮᠢᠶᠠ ᠨᠢᠭᠡᠳᠬᠡᠬᠦ ᠲᠣᠬᠢᠷᠠᠭᠤᠯᠭᠠ ᠨᠡᠮᠡᠵᠦ, IP ᠣᠷᠣᠨ ᠲᠣᠪᠴᠢᠯᠠᠪᠠ (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
+- **3.13.21** — 159 ᠬᠡᠯᠡᠨ᠎ᠦ ᠴᠡᠭ ᠲᠠᠰᠤᠯᠠᠯ᠎ᠢ ᠪᠦᠷᠢᠨ ᠵᠠᠰᠠᠪᠠ: `ug-Latn` ᠳ᠋ᠤ ASCII `'` ᠬᠡᠷᠡᠭᠯᠡᠵᠦ `uey_to_uly_pack.json.gz` ᠳᠠᠬᠢᠨ ᠪᠦᠲᠦᠭᠡᠵᠦ, `punctuation_normalizer.dart` ᠨᠡᠮᠡᠵᠦ ᠻᠡᠱ᠎ᠢ ᠵᠠᠰᠠᠪᠠ (`promptRevision = 11` ᠬᠠᠳᠠᠭᠠᠯᠠᠭᠳᠠᠪᠠ).
 
 ## ᠥᠪᠯᠡᠭᠳᠡᠭᠰᠡᠨ ᠴᠢᠳᠠᠪᠤᠷᠢ ᠶᠢᠨ ᠪᠦᠷᠢᠳᠬᠡᠯ (PiliNara / PiliPlus)
 

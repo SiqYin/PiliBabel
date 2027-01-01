@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.20
+## Muutoshistoria: 2.6.x → 3.13.21
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -196,6 +196,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.18** — Äänitilan juurisyykorjaus (tuplaääni, toimimaton toisto/tauko, pakotettu varalinja): `PlPlayerController` keskeytetään `/audio`-tilassa, `MediaProxy` eristetty (`video`/`audio`), ei `Referer`-lisäystä `BiliDroid`/`noReferer`-osoitteisiin, `stream-lavf-o` `setProperty`-kutsulla, mpv-valintavirheiden suodatus ja eksplisiittiset `play()`/`pause()` (`promptRevision = 11` säilytetty).
 - **3.13.19** — Korjaa Issue #19 (Windows-hakusivu): rajoittaa `appBar`-korkeuden `SimpleScaffold`:ssa, lisää `24px` ylävälin reunattomissa ikkunoissa `DragToMoveArea`-päällekkäisyyden estämiseksi, tekee koko hakukapselin klikattavaksi ja lisää `Ctrl+K` (`Cmd+K` macOS:lla) (`promptRevision = 11` säilytetty).
 - **3.13.20** — Parannettu kontrastia videon mustan ruudun ilmoituksissa ja danmaku-latauskuvakkeessa (tumma lasi, valkoinen teksti), lisätty yhdenmukaisten termien asetus (oletuksena PÄÄLLÄ) ja lyhennetty IP-alueet (`Hongkong`, `Macao`, `Taiwan`, `USA` jne.) (`promptRevision = 11` säilytetty).
+- **3.13.21** — Kattava välimerkkiuudistus kaikille 159 kielelle: korjaa uiguurilatinan (`ug-Latn`) heittomerkin ja pilkun (ASCII `'`, `uey_to_uly_pack.json.gz` rakennettu uudelleen), lisää `punctuation_normalizer.dart`:n ja korjaa välimuistin automaattisesti (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

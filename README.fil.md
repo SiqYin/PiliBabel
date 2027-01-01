@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.20
+## Talaan ng pagbabago: 2.6.x → 3.13.21
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -196,6 +196,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.18** — Root-cause fix para sa AudioPage (doble audio, sirang play/pause, sapilitang backup line): suspend `PlPlayerController` habang nasa `/audio`, isolate `MediaProxy` (`video`/`audio`), iwasan ang `Referer` sa `BiliDroid`/`noReferer`, ilipat ang `stream-lavf-o` sa `setProperty`, i-filter ang mpv option errors, at explicit `play()`/`pause()` (`promptRevision = 11` panatili).
 - **3.13.19** — Inayos ang Issue #19 (Windows search page): nilimitahan ang taas ng `appBar` sa `SimpleScaffold`, nagdagdag ng `24px` top inset sa frameless window para hindi matakpan ng `DragToMoveArea`, clickable ang buong search pill, at may `Ctrl+K` (`Cmd+K` sa macOS) shortcut (`promptRevision = 11` panatili).
 - **3.13.20** — Inayos ang contrast ng video black-screen bubbles at danmaku loading spinner (madilim na salamin, puting teksto), idinagdag ang unified translation setting para sa partikular na termino (default ON), at pinaikli ang mga rehiyon ng IP (`Hong Kong`, `Macau`, `Taiwan`, `US`, atbp.) (`promptRevision = 11` panatili).
+- **3.13.21** — Komprehensibong pagsasaayos ng bantas para sa 159 wika: inayos ang apostrophe at kuwit sa Uyghur Latin (`ug-Latn`, ASCII `'` at muling binuo ang `uey_to_uly_pack.json.gz`), idinagdag ang `punctuation_normalizer.dart` (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

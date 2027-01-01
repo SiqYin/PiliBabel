@@ -564,7 +564,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                 title: Text(uiTx('内置模型档位')),
                 subtitle: Text(
                   pref == BuiltinTranslateModel.auto
-                      ? '${uiTx(pref.desc)} · ${uiTx('当前')}：$active'
+                      ? '${uiTx(pref.desc)} · ${uiTx('当前')}${uiColonSep()}$active'
                       : uiTx(pref.desc),
                 ),
                 trailing: const Icon(Icons.chevron_right),
