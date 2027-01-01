@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.19
+## Changelog: 2.6.x → 3.13.20
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -199,6 +199,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.17** — Merges upstream PiliPlus Batches B1, B2, C1, and C2 (24 landed items): play-owner recovery on modal close (`#3836`), required `isPipMode`, live emote permissions & lock badges, image viewer progress toggle & `GlobalData` `late` init (`#3868`), unlocked search end-date picker (`#3860`), clean PGC share URLs (`#3862`), dynamic `app_logo.png` cover guard, live fans panel button, iOS `PingFang SC` fallback (`#3886`), coin thunder positioning, tab/semantics accessibility fixes, non-fullscreen gesture threshold (`14px`), locked-controls initial guard (`#3917`), gRPC IM `UpdateAck` & `GetTotalUnread`, required `dimension` on `toVideoPage`, `CommonReloadMixin` jump-to-top across 19 files (`#3867`), `dlna_dart: ^0.1.4`, Linux AppStream metainfo (`#3834`), non-home TabBar height cleanup, `PlayerBar` slotted refactor with legacy `'skip'` migration (preserving `aiTranslate` & transparent bar), and global `ThemeExt.bold` font-weight alignment across 42 UI files (`#3805`, `promptRevision = 11` & `flutter: 3.47.2` preserved).
 - **3.13.18** — Root-cause fix for AudioPage double audio, dead Play/Pause, and forced backup-line failover: suspends `PlPlayerController` (timer/errors/setDataSource/subtitle wakeups/audio session) while `/audio` is active, isolates `MediaProxy` `_active` keys by `video`/`audio` scope, stops injecting `Referer` onto `BiliDroid`/`noReferer` APP-signed streams, moves `stream-lavf-o` out of comma-split `Media.extras` to `setProperty` (with Akamai `request_size=4194304`), filters non-network mpv option-parse errors, records `_openedAt` right before `open()`, and switches `AudioController.playOrPause()` to explicit `play()`/`pause()` with no `cycle pause` timeout reversal (`promptRevision = 11` & `flutter: 3.47.2` preserved).
 - **3.13.19** — Fixes GitHub Issue #19 (Windows desktop search page & sidebar): bounds `SimpleScaffold` `appBar` height by `PreferredSizeWidget.preferredSize.height + topPadding` so expanding `flexibleSpace` bars can never swallow body clicks, raises `MediaQuery` top `padding`/`viewPadding` by `24px` under frameless desktop windows so `DragToMoveArea` never overlaps sub-page toolbars or sidebar controls, makes the entire `40px` frosted-glass search pill clickable with a text cursor, and adds `Ctrl+K` (`Cmd+K` on macOS) desktop quick search (`promptRevision = 11` & `flutter: 3.47.2` preserved).
+- **3.13.20** — Fixes video black-screen toast/quality-bubble and danmaku-sending loading-spinner contrast (dark primary-tinted frosted HUD glass with crisp white text and luminous accent spinner across light/dark modes), adds the **Unified Translation for Specific Terms** setting (`uiTranslateUnifiedTerms`, default ON) so recurring labels like `IP Location` stay identical across the same page, and simplifies IP location countries/regions to concise short names (`Hong Kong`, `Macau`, `Taiwan`, `US`, `UK`, `UAE`, etc.) (`promptRevision = 11` & `flutter: 3.47.2` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

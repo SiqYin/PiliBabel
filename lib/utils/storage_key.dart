@@ -261,6 +261,7 @@ abstract final class SettingBoxKey {
       uiTranslateLangFollowSystem = 'uiTranslateLangFollowSystem',
       uiTranslateAutoSubtitle = 'uiTranslateAutoSubtitle',
       uiTranslateAutoDanmaku = 'uiTranslateAutoDanmaku',
+      uiTranslateUnifiedTerms = 'uiTranslateUnifiedTerms',
       uiTranslateModel = 'uiTranslateModel',
       uiTranslateApiUrl = 'uiTranslateApiUrl',
       uiTranslateApiKey = 'uiTranslateApiKey',

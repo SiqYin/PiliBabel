@@ -16,11 +16,12 @@ class LoadingWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
+    final colorScheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
       decoration: BoxDecoration(
-        color: theme.dialogTheme.backgroundColor,
+        color:
+            theme.dialogTheme.backgroundColor ?? colorScheme.surfaceContainerHigh,
         borderRadius: const BorderRadius.all(Radius.circular(15)),
       ),
       child: Column(
@@ -31,13 +32,13 @@ class LoadingWidget extends StatelessWidget {
           Obx(
             () => Arc(
               size: 40,
-              color: onSurfaceVariant,
+              color: colorScheme.primary,
               strokeWidth: 3,
               progress: progress.value,
             ),
           ),
           //msg
-          Text(msg, style: TextStyle(color: onSurfaceVariant)),
+          Text(msg, style: TextStyle(color: colorScheme.onSurface)),
         ],
       ),
     );

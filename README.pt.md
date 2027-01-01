@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.19
+## Histórico de alterações: 2.6.x → 3.13.20
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -195,6 +195,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.17** — Integra os lotes B1, B2, C1 e C2 de PiliPlus (24 itens): recuperação `playOwner`, `isPipMode` obrigatório, permissões de emotes ao vivo, opção de progresso de imagem, datas de busca livres, URLs PGC limpas, proteção `app_logo.png`, painel de fãs ao vivo, fallback `PingFang SC` iOS, posição do raio de moedas, acessibilidade, limiar gestual `14px`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension` obrigatório, `CommonReloadMixin` (19 arquivos), `dlna_dart 0.1.4`, AppStream Linux, refatoração `PlayerBar` (migração `skip`) e `ThemeExt.bold` em 42 arquivos (`promptRevision = 11` preservado).
 - **3.13.18** — Correção raiz no modo áudio (áudio duplo, play/pause inativo e troca forçada de linha): suspende `PlPlayerController` em `/audio`, isola `MediaProxy` por escopo `video`/`audio`, impede `Referer` em `BiliDroid`/`noReferer`, move `stream-lavf-o` para `setProperty`, filtra erros de opções mpv e usa `play()`/`pause()` explícitos (`promptRevision = 11` preservado).
 - **3.13.19** — Corrige a Issue #19 (busca no Windows): limita a altura da `appBar` em `SimpleScaffold`, adiciona `24px` no topo em janelas sem borda evitando sobreposição com `DragToMoveArea`, torna toda a pílula de busca clicável e adiciona `Ctrl+K` (`Cmd+K` no macOS) (`promptRevision = 11` preservado).
+- **3.13.20** — Corrige o contraste dos balões em tela preta de vídeo e do indicador ao enviar danmaku (vidro escuro, texto branco, spinner brilhante), adiciona a opção «Tradução unificada de termos específicos» (ativada por padrão) e abrevia regiões IP (`Hong Kong`, `Macau`, `Taiwan`, `EUA`, etc.) (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

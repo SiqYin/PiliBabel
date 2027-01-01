@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.19
+## 更新記錄：2.6.x → 3.13.20
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -199,6 +199,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.13.17** — 合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項落地）：彈窗關閉搶回 `playOwner`（#3836）、`isPipMode` 改為必填、直播表情權限壓灰與解鎖角標、大圖載入進度開關與 `GlobalData` `late`（#3868）、搜尋結束日期解鎖（#3860）、番劇分享連結預設不帶時間（#3862）、動態 `app_logo.png` 封面防呆、直播間粉絲團按鈕、iOS `PingFang SC` 回退（#3886，保護按需字體順序）、投幣閃電定位、分頁與語義無障礙修正、非全屏手勢邊緣門檻降至 `14px`、鎖屏控制列初始守衛（#3917）、gRPC `UpdateAck` 與 `GetTotalUnread`、`toVideoPage` `dimension` 必填、19 檔 `CommonReloadMixin` 重載回頂（#3867）、升級 `dlna_dart: ^0.1.4`、Linux AppStream metainfo（#3834）、非首頁 `TabBar` 高度清理、`PlayerBar` 重構含舊 `skip` 相容遷移（保留 `aiTranslate` 與透明條）及 42 檔 `ThemeExt.bold` 字重對齊（#3805，`promptRevision = 11` 保留快取）。
 - **3.13.18** — 根因修復「聽視頻」雙音頻重疊、播放／暫停按鈕無效與強制切換備用線路（6 項根因一併清除）：進入 `/audio` 期間完整掛起 `PlPlayerController`（停看門狗／靜音報錯／阻斷遲到 `setDataSource`／字幕回調與音頻焦點搶回）、`MediaProxy` 以 `video`/`audio` 作用域隔離避免同路徑互殺連線、修正 `BiliDroid` UA 與 `noReferer` 不再誤注入 `Referer` 觸發 403、將含逗號的 `stream-lavf-o` 移至 `setProperty`（含 Akamai `request_size=4194304`）、過濾選項解析類噪音報錯、延後 `_openedAt` 至 `open()` 前，並將 `playOrPause()` 改為顯式 `play()`/`pause()` 消除超時反轉（`promptRevision = 11` 保留快取）。
 - **3.13.19** — 修復 GitHub Issue #19（Windows 桌面端搜尋頁與側邊欄問題）：`SimpleScaffold` 依 `PreferredSizeWidget.preferredSize.height + topPadding` 約束 `appBar` 最大高度，徹底防止帶 `flexibleSpace` 的頂欄鋪滿視窗攔截點擊；無邊框桌面視窗自動補足頂部 `24px` `padding`/`viewPadding`，避免 `DragToMoveArea` 遮蔽搜尋頁／子頁頂欄與側邊欄；搜尋欄毛玻璃膠囊整枚可點擊聚焦並顯示文字游標；新增桌面端全局 `Ctrl+K`（macOS `Cmd+K`）快捷搜尋（`promptRevision = 11` 保留快取）。
+- **3.13.20** — 修復影片黑屏氣泡／降畫質氣泡與發送彈幕載入轉圈動畫的對比度（改用深色主題微染毛玻璃底色搭配純白文字與高亮度主題色轉圈），新增「特定術語統一翻譯」設定（預設開啟，統一「IP屬地」等高頻術語口徑），並將 IP 屬地國家與地區統一簡化為簡稱（香港、澳門、台灣、美國、英國、阿聯酋等，`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

@@ -1,27 +1,21 @@
-### PiliBabel v3.13.19
+## PiliBabel v3.13.20 (2027-01-01)
 
-Fixes **GitHub Issue #19** (Windows desktop search page unclickable / frameless title-bar drag overlay / desktop search UX), while preserving all PiliBabel customizations (`promptRevision = 11` and `flutter: 3.47.2`).
+Fixes HUD bubble contrast on video black screens and danmaku loading dialogs, introduces the **Unified Translation for Specific Terms** setting, and simplifies IP location countries and regions to concise short names (`promptRevision = 11` and existing translation caches preserved).
 
-#### Root Causes & Fixes
+### Highlights
+- **High-Contrast Video Black-Screen Toast & Quality Downgrade Bubble** (`lib/common/widgets/custom_toast.dart`, `lib/plugin/pl_player/widgets/quality_downgrade_bubble.dart`):
+  - Introduced `hudGlassFill()` (dark `#14161A` base lightly tinted with `colorScheme.primary`, alpha `0.86` with blur / `0.94` without blur), subtle white rim border (`0x38FFFFFF`), and crisp white foreground text (`0xF5FFFFFF`).
+  - Updated `CustomToast` and `QualityDowngradeBubble` expressive cards (including bright text, dismiss action, primary accent pill button, and countdown bar) so alerts remain clearly legible over pure black video screens, dark scrims, and pure white surfaces in both light and dark modes (WCAG AAA >= 7:1 contrast for primary text).
+- **Readable Danmaku-Sending Loading Spinner & Warning Bubble** (`lib/common/widgets/custom_toast.dart`, `lib/common/widgets/loading_widget.dart`):
+  - Added `hudSpinnerColor()` (bright primary-accented indicator blended toward white) with explicit `AlwaysStoppedAnimation<Color>` typing and subtle track contrast for `LoadingWidget` (e.g. while sending danmaku) and `NotifyWarning`, plus improved classic-mode surface/foreground fallbacks.
+- **Unified Translation for Specific Terms Setting** (`lib/services/ui_translate/unified_terms.dart`, `lib/services/ui_translate/ui_translate_service.dart`, `lib/pages/setting/ui_translate/view.dart`, `lib/utils/storage_key.dart`, `lib/utils/storage_pref.dart`, `lib/services/ui_translate/prewarm_strings.dart`):
+  - Added `Pref.uiTranslateUnifiedTerms` (default `true`) right below the auto-translate danmaku switch in the UI Translation settings page; toggling refreshes the UI immediately without clearing cached translations.
+  - Decomposes `IP Location: <region>` labels into a single shared prefix key plus a normalized short region so recurring labels stay consistent across the entire comment section instead of drifting between synonyms. Also injects unified-term rules into all 3 UI translation prompt builders.
+  - Aligned all language map keys in `unified_terms.dart` directly with `app_language.dart` (`zh-TW`, `yue-Hant`, `wuu-Hans`, `nan-TW`, `ukr-cyrl`, etc.).
+- **Short Country & Region Names for IP Locations** (`lib/services/ui_translate/unified_terms.dart`):
+  - Added `normalizeIpRegion()` and multilingual short-name mappings (`kIpShortRegions`) so verbose official country names shorten cleanly (`US`, `UK`, `UAE`, etc.), and Hong Kong, Macau, and Taiwan always render without redundant prefixes. Region simplification remains active even when the unified-terms toggle is turned off.
 
-- **Bound `SimpleScaffold` `appBar` height** (`lib/common/widgets/scaffold/simple_scaffold.dart`):
-  - `_RenderScaffoldLayout.performLayout()` previously laid out `appBar` with unbounded `maxHeight: double.infinity`. In `v3.13.5`, a raw `AppBar(flexibleSpace: GlassSurface(child: SizedBox.expand()))` expanded over the entire viewport and swallowed all pointer hits on `SearchPage` (keywords, history, and input field).
-  - Building on the `v3.13.8` `GlassAppBar` workaround, `SimpleScaffold` now bounds `appBar` height by `PreferredSizeWidget.preferredSize.height + MediaQuery.paddingOf(context).top` (and `constraints.maxHeight` for non-`PreferredSizeWidget` bars), eliminating this class of hit-testing bug app-wide.
-- **Prevent frameless desktop `DragToMoveArea` from overlapping top controls** (`lib/main.dart`):
-  - When `showWindowTitleBar` is disabled on desktop, the top `24px` `DragToMoveArea` previously sat over the entire `Navigator` while `MediaQuery.padding.top` stayed `0.0`, swallowing clicks on the top half of `SearchPage` / sub-page toolbars and sidebar controls.
-  - Adds `kDesktopFramelessDragBarHeight = 24.0` and `applyDesktopFramelessTopInset()` so non-fullscreen frameless desktop windows raise `padding.top` and `viewPadding.top` to at least `24.0` without shrinking larger values or double-padding `MainApp`.
-- **Full-pill click focus & desktop `Ctrl+K` / `Cmd+K` quick search** (`lib/pages/search/view.dart`, `lib/main.dart`):
-  - Wraps the `40px` frosted-glass search pill with `MouseRegion(cursor: SystemMouseCursors.text)` and `GestureDetector(behavior: HitTestBehavior.opaque)` so clicking anywhere in the pill padding focuses the `TextField` and restores selection cleanly.
-  - Adds global `Ctrl+K` (Windows/Linux) / `Cmd+K` (macOS) shortcut in `onAppKeyEvent()` to open `/search` from any tab when not fullscreen and no dialog is open.
-- **Guard `SliverHotKeyword` `Obx` subscription** (`lib/pages/search/widgets/hot_keyword.dart`):
-  - Explicitly reads `UiTranslateService.to.revision.value` (when registered) inside `Obx` to prevent GetX `improper use of a GetX` exceptions before translations load.
-
-#### Desktop Navigation Note
-- Since `v3.13.2`, PiliBabel defaults to the bottom floating bubble navigation bar on wide/desktop screens, placing the Search button at the top-left circular icon on the Home tab (and now `Ctrl+K` / `Cmd+K` from any tab). Users who prefer the fixed left sidebar can enable it under **Settings -> Appearance -> Use sidebar** and restart.
-
-#### Verification & Compatibility
-- **Static analysis**: `dart analyze` across all 5 modified/added files — **No issues found!** (0 errors, 0 warnings, 0 infos).
-- **Tests**: **654/654 passed** (added `test/pages/search/search_page_desktop_and_scaffold_test.dart`, 5/5).
-- **READMEs & AppStream**: **45/45 READMEs consistent** (13 sections / 35 bands); `com.example.pilibabel.metainfo.xml` validated.
-- **Translation cache preserved**: `promptRevision` remains `11`.
-- **Compatibility**: `flutter: 3.47.2` strictly pinned.
+### Verification
+- New regression tests: `toast_loading_contrast_test.dart` and `unified_terms_and_ip_location_test.dart` (targeted suite: **33/33 passed**).
+- Full test suite: **676/676 passed**; all 45 localized `README*.md` files synced and verified.
+- Compatibility: `promptRevision = 11` unchanged (existing translation caches preserved); `flutter: 3.47.2` pin unchanged.

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # သို့မဟုတ် AUR မှတစ်�
 
 <br/>
 
-## ပြောင်းလဲမှု မှတ်တမ်း: 2.6.x → 3.13.19
+## ပြောင်းလဲမှု မှတ်တမ်း: 2.6.x → 3.13.20
 
 ဗားရှင်းအဆင့်ဆင့် အကျဉ်းချုပ် — အသေးစိတ် မှတ်တမ်းအပြည့်အစုံကို `CHANGELOG.md` တွင် ကြည့်နိုင်ပါသည်။
 
@@ -195,6 +195,7 @@ paru -S pilinara-bin         # သို့မဟုတ် AUR မှတစ်�
 - **3.13.17** — PiliPlus မှ B1, B2, C1, C2 အစုလိုက် (၂၄ ခု) ကို ပေါင်းစည်းပြီးဖြစ်သည် (`playOwner`, `isPipMode`, live emote, image progress, search date, PGC URL, `app_logo.png`, fans panel, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin`, `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`, `ThemeExt.bold`; `promptRevision = 11` ထိန်းသိမ်းထား)။
 - **3.13.18** — အသံမုဒ်၏ မူလပြဿနာများ (အသံနှစ်ထပ်၊ ဖွင့်/ပိတ် မရ၊ အရန်လိုင်းသို့ အတင်းပြောင်းခြင်း) ကို ပြင်ဆင်ပြီး: `/audio` တွင် `PlPlayerController` ရပ်ဆိုင်း၊ `MediaProxy` `video`/`audio` ခွဲထုတ်၊ `BiliDroid`/`noReferer` တွင် `Referer` မထည့်၊ `stream-lavf-o` ကို `setProperty` သို့ ရွှေ့၊ `play()`/`pause()` ရှင်းလင်းစွာ သုံး (`promptRevision = 11` ထိန်းသိမ်းထား)။
 - **3.13.19** — Issue #19 ပြင်ဆင်ပြီး (Windows ရှာဖွေရေးစာမျက်နှာ): `SimpleScaffold` `appBar` အမြင့်ကို ကန့်သတ်ပြီး `DragToMoveArea` မဖုံးစေရန် အပေါ် `24px` နေရာထား၊ ရှာဖွေဘားတစ်ခုလုံး နှိပ်နိုင်ပြီး `Ctrl+K` (`Cmd+K`) ထည့်သွင်းထား (`promptRevision = 11` ထိန်းသိမ်းထား)။
+- **3.13.20** — ဗီဒီယို အနက်ရောင်မျက်နှာပြင် သတိပေးပူဖောင်းနှင့် danmaku ပို့သည့် loading spinner အရောင်ခြားနားချက်ကို ပြင်ဆင်ပြီး၊ သီးသန့်ဝေါဟာရ တစ်သမတ်တည်း ဘာသာပြန်ဆက်တင် (မူလ ဖွင့်ထား) ထည့်သွင်းကာ IP ဒေသအမည်များကို အတိုချုံးထား (`promptRevision = 11` ထိန်းသိမ်းထား)။
 
 ## ဆက်ခံရရှိသော လုပ်ဆောင်ချက်မှတ်တမ်း (PiliNara / PiliPlus မှ)
 

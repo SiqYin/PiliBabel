@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.19
+## Breytingaskrá: 2.6.x → 3.13.20
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -195,6 +195,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.17** — Sameinar PiliPlus B1, B2, C1 og C2 (24 atriði): `playOwner`, `isPipMode`, emote-réttindi, myndafremgangur, leitardagsetning, PGC-hlekkir, `app_logo.png`, aðdáandaspjald, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 skrár), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` og `ThemeExt.bold` í 42 skrám (`promptRevision = 11` varðveitt).
 - **3.13.18** — Rótarlagfæring á hljóðham (tvöfalt hljóð, óvirkt play/pause, þvinguð varalína): `PlPlayerController` stöðvað í `/audio`, `MediaProxy` aðskilið (`video`/`audio`), engin `Referer` á `BiliDroid`/`noReferer`, `stream-lavf-o` í `setProperty`, og skýrt `play()`/`pause()` (`promptRevision = 11` varðveitt).
 - **3.13.19** — Lagfærir Issue #19 (leitarsíða í Windows): takmarkar `appBar` hæð í `SimpleScaffold`, bætir við `24px` efri bili í rammalausum gluggum gegn `DragToMoveArea`, gerir alla leitarpilluna smellanlega og bætir við `Ctrl+K` (`Cmd+K` á macOS) (`promptRevision = 11` varðveitt).
+- **3.13.20** — Lagaði birtuskil á myndbands-skilaboðum og danmaku-hleðslu (dökkt gler, hvítur texti), bætti við stillingu fyrir samræmda þýðingu hugtaka (kveikt sjálfgefið) og stytti IP-svæði (`Hong Kong`, `Macau`, `Taiwan`, `US` o.fl.) (`promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

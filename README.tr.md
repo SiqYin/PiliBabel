@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.19
+## Değişiklik günlüğü: 2.6.x → 3.13.20
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -195,6 +195,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.17** — PiliPlus B1, B2, C1 ve C2 paketlerini (24 öğe) birleştirir: `playOwner` kurtarma, zorunlu `isPipMode`, canlı emoji izinleri, görsel ilerleme seçeneği, serbest arama tarihi, temiz PGC paylaşım bağlantıları, `app_logo.png` koruması, fan paneli, iOS `PingFang SC`, erişilebilirlik, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 dosya), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` yenilemesi (`skip` geçişi) ve 42 dosyada `ThemeExt.bold` (`promptRevision = 11` korundu).
 - **3.13.18** — Ses modu kök neden düzeltmesi (çift ses, çalışmayan oynat/duraklat, zorunlu yedek hat): `/audio` içinde `PlPlayerController` askıya alınır, `MediaProxy` `video`/`audio` olarak ayrılır, `BiliDroid`/`noReferer` için `Referer` eklenmez, `stream-lavf-o` `setProperty` ile ayarlanır, mpv seçenek hataları filtrelenir ve açık `play()`/`pause()` kullanılır (`promptRevision = 11` korundu).
 - **3.13.19** — Issue #19 düzeltildi (Windows arama sayfası): `SimpleScaffold` `appBar` yüksekliği sınırlandırıldı, çerçevesiz pencerelerde `DragToMoveArea` çakışmasını önlemek için üstten `24px` boşluk eklendi, arama kapsülünün tamamı tıklanabilir yapıldı ve `Ctrl+K` (`Cmd+K` macOS) eklendi (`promptRevision = 11` korundu).
+- **3.13.20** — Video siyah ekran bildirimleri ve danmaku gönderim yükleme göstergesinin kontrastı düzeltildi (koyu cam, beyaz metin, parlak gösterge), belirli terimler için birleşik çeviri ayarı eklendi (varsayılan AÇIK) ve IP bölgeleri kısaltıldı (`Hong Kong`, `Makao`, `Tayvan`, `ABD` vb.) (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

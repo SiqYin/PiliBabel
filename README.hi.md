@@ -156,7 +156,7 @@ paru -S pilinara-bin         # या AUR के ज़रिए: pilinara-bin (
 
 <br/>
 
-## परिवर्तन सूची: 2.6.x → 3.13.19
+## परिवर्तन सूची: 2.6.x → 3.13.20
 
 प्रमुख पड़ावों का सारांश; पूरा संस्करण-वार इतिहास `CHANGELOG.md` में है।
 
@@ -195,6 +195,7 @@ paru -S pilinara-bin         # या AUR के ज़रिए: pilinara-bin (
 - **3.13.17** — PiliPlus B1, B2, C1 और C2 बैच (24 आइटम) एकीकृत: `playOwner` रिकवरी, अनिवार्य `isPipMode`, लाइव इमोट अनुमतियाँ, इमेज प्रोग्रेस टॉगल, मुक्त खोज तिथि, स्वच्छ PGC लिंक, `app_logo.png` सुरक्षा, फैन पैनल, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 फ़ाइलें), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` रिफ़ैक्टर और 42 फ़ाइलों में `ThemeExt.bold` (`promptRevision = 11` सुरक्षित)।
 - **3.13.18** — ऑडियो मोड का मूल समाधान (दोहरा ऑडियो, प्ले/पॉज़ निष्क्रिय, जबरन बैकअप लाइन): `/audio` के दौरान `PlPlayerController` निलंबित, `MediaProxy` में `video`/`audio` अलगाव, `BiliDroid`/`noReferer` पर `Referer` रोक, `stream-lavf-o` को `setProperty` में स्थानांतरित, mpv विकल्प त्रुटियाँ फ़िल्टर और स्पष्ट `play()`/`pause()` (`promptRevision = 11` सुरक्षित)।
 - **3.13.19** — Issue #19 सुधार (Windows खोज पृष्ठ): `SimpleScaffold` में `appBar` ऊँचाई सीमित, बॉर्डरलेस विंडो में `DragToMoveArea` ओवरलैप रोकने हेतु ऊपर `24px` स्पेस, पूरा खोज कैप्सूल क्लिक करने योग्य और `Ctrl+K` (`Cmd+K` macOS) शॉर्टकट जोड़ा गया (`promptRevision = 11` सुरक्षित)।
+- **3.13.20** — वीडियो ब्लैक-स्क्रीन बबल और डैनमाकू भेजने के लोडिंग स्पिनर का कंट्रास्ट सुधारा गया (गहरा ग्लास, सफेद टेक्स्ट, चमकदार इंडिकेटर), विशिष्ट शब्दों के एकसमान अनुवाद की सेटिंग (डिफ़ॉल्ट चालू) जोड़ी गई और IP क्षेत्र संक्षिप्त किए गए (हांगकांग, मकाऊ, ताइवान, अमेरिका आदि) (`promptRevision = 11` सुरक्षित)।
 
 ## विरासत में मिली सुविधाओं का लॉग (PiliNara / PiliPlus से)
 

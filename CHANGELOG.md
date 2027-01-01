@@ -1,3 +1,23 @@
+## 3.13.20（2027-01-01）
+
+**修復影片黑屏氣泡與發送彈幕轉圈動畫對比度、新增「特定術語統一翻譯」設定，並將 IP 屬地國家／地區統一簡化為簡稱（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **修復影片黑屏提示氣泡／降畫質氣泡對比度（`lib/common/widgets/custom_toast.dart`、`lib/plugin/pl_player/widgets/quality_downgrade_bubble.dart`）**：
+  - 新增 `hudGlassFill()`（以 `#14161A` 為基底並輕微融入主題色，模糊開啟時透明度 `0.86`、關閉時 `0.94`）、`_kHudGlassBorder`（`0x38FFFFFF`）與純白高對比文字（`0xF5FFFFFF`），解決亮色與暗色主題下黑字／低對比氣泡融入影片黑屏或深色遮罩而無法閱讀的問題。
+  - `CustomToast` 與 `QualityDowngradeBubble` 均已升級為深色半透明 HUD 毛玻璃樣式（含亮色按鈕、清晰倒數條與 `primary`/`primaryContainer` 強調按鈕），在純黑與純白背景上皆達 WCAG AAA（≥ 7:1）對比度。
+- **修復發送彈幕載入轉圈氣泡與警告氣泡對比度（`lib/common/widgets/custom_toast.dart`、`lib/common/widgets/loading_widget.dart`）**：
+  - 新增 `hudSpinnerColor()`（高亮度主題色混白）並顯式標註 `AlwaysStoppedAnimation<Color>`，修復 `LoadingWidget`（含發送彈幕「發送中...」）與 `NotifyWarning` 的轉圈圖示、軌道與警示圖示在深色遮罩下看不清的問題；同時強化經典模式 fallback 的背景色與前景色對比。
+- **新增「特定術語統一翻譯」設定（`lib/services/ui_translate/unified_terms.dart`、`lib/services/ui_translate/ui_translate_service.dart`、`lib/pages/setting/ui_translate/view.dart`、`lib/utils/storage_key.dart`、`lib/utils/storage_pref.dart`、`lib/services/ui_translate/prewarm_strings.dart`）**：
+  - 新增開關 `Pref.uiTranslateUnifiedTerms`（預設開啟），位於「介面翻譯」設定頁的「自動翻譯彈幕」下方，切換後即時遞增 `revision` 重繪介面且不清空既有翻譯快取。
+  - 統一高頻介面術語（如 `IP属地`、`弹幕`、`投币`、`一键三连`、`稍后再看`、`合集`、`充电`、`番剧`、`国创` 等），並將 `IP属地：XXX` 拆解為共享前綴鍵 `'IP属地'` + 歸一化地區簡稱，徹底杜絕同一留言區內混用「所在地／屬地」的問題；亦將統一規則注入全部 3 處 UI 翻譯 prompt 建構器。
+  - **語言碼校準修復**：於回歸測試中捕獲並修正 `unified_terms.dart` 內 5 組與 `app_language.dart` 不一致的語言碼（`zh-Hant` → `zh-TW` 85 處、`yue` → `yue-Hant` 77 處、`wuu` → `wuu-Hans` 5 處、`nan` → `nan-TW` 5 處、`uk` → `ukr-cyrl` 11 處），確保繁體中文、粵語、吳語、閩南語與烏克蘭語 100% 精準命中。
+- **IP 屬地國家與地區統一簡稱化（`lib/services/ui_translate/unified_terms.dart`）**：
+  - 內建 `normalizeIpRegion()` 與多語簡稱表 `kIpShortRegions`，約 40 個常見冗長正式國名統一收斂為簡短通用簡稱（如美國／US、英國／UK、阿聯酋／UAE、俄羅斯、法國、德國、印尼等），並強制將「中國香港／中國香港特別行政區／香港特別行政區」簡化為「香港」、「中國澳門／…」簡化為「澳門」、「中國台灣／中國台灣省／台灣省」簡化為「台灣」（無多餘前綴）。關閉「特定術語統一翻譯」時，地區簡稱歸一化仍然維持生效。
+- **測試與驗證**：
+  - 新增 `test/common/widgets/toast_loading_contrast_test.dart`（驗證亮暗模式與模糊開關下對純黑／純白／遮罩背景的高對比度）與 `test/services/ui_translate/unified_terms_and_ip_location_test.dart`（覆蓋解析、簡稱歸一化、prompt 規則、多語統一與設定頁開關持久化）。
+  - 定向回歸測試：**33/33 全部通過**；全量 `flutter test`：**676/676 全部通過**；45 語 `README*.md` **45/45 一致**（13 節 / 36 段）；`com.example.pilibabel.metainfo.xml` 通過 XML 校驗。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.19（2026-12-31）
 
 **修復 GitHub Issue #19（Windows 桌面端搜尋頁無法點擊／無邊框視窗拖曳區遮蔽／搜尋體驗補強，保留既有翻譯快取，`promptRevision = 11`）。**

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # किंवा AUR मार्फत: pilinara-
 
 <br/>
 
-## बदलांची यादी: 2.6.x → 3.13.19
+## बदलांची यादी: 2.6.x → 3.13.20
 
 प्रमुख टप्प्यांचा सारांश; संपूर्ण तपशीलवार इतिहास `CHANGELOG.md` मध्ये आहे.
 
@@ -195,6 +195,7 @@ paru -S pilinara-bin         # किंवा AUR मार्फत: pilinara-
 - **3.13.17** — PiliPlus B1, B2, C1 व C2 बॅच (24 बाबी) समाविष्ट: `playOwner`, अनिवार्य `isPipMode`, लाइव्ह इमोट परवानग्या, इमेज प्रोग्रेस टॉगल, मुक्त शोध तारीख, PGC दुवे, `app_logo.png`, फॅन पॅनेल, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 फाइल्स), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` आणि 42 फाइल्समध्ये `ThemeExt.bold` (`promptRevision = 11` कायम).
 - **3.13.18** — ऑडिओ मोडचे मूळ निराकरण (दुहेरी ऑडिओ, प्ले/पॉझ निष्क्रिय, सक्तीची बॅकअप लाइन): `/audio` दरम्यान `PlPlayerController` निलंबित, `MediaProxy` मध्ये `video`/`audio` विलगीकरण, `BiliDroid`/`noReferer` वर `Referer` बंद, `stream-lavf-o` `setProperty` द्वारे, mpv पर्याय त्रुटी फिल्टर व स्पष्ट `play()`/`pause()` (`promptRevision = 11` कायम).
 - **3.13.19** — Issue #19 दुरुस्ती (Windows शोध पृष्ठ): `SimpleScaffold` मध्ये `appBar` उंची मर्यादित, फ्रेमलेस विंडोमध्ये `DragToMoveArea` टाळण्यासाठी वर `24px` अंतर, संपूर्ण शोध कॅप्सूल क्लिक करण्यायोग्य आणि `Ctrl+K` (`Cmd+K` macOS) शॉर्टकट जोडला (`promptRevision = 11` कायम).
+- **3.13.20** — व्हिडिओ काळ्या स्क्रीनवरील बबल व डॅनमाकू लोडिंग स्पिनरचा कॉन्ट्रास्ट सुधारला (गडद ग्लास, पांढरा मजकूर), विशिष्ट संज्ञांचे एकसमान भाषांतर सेटिंग (डीफॉल्ट सुरू) जोडले आणि IP प्रदेश संक्षिप्त केले (`promptRevision = 11` कायम).
 
 ## वारसात मिळालेल्या वैशिष्ट्यांचा लॉग (PiliNara / PiliPlus कडून)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.19
+## Endringslogg: 2.6.x → 3.13.20
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -195,6 +195,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.13.17** — Integrerer PiliPlus-batch B1, B2, C1 og C2 (24 punkter): `playOwner`, påkrevd `isPipMode`, live-emote-rettigheter, bildefremgang, fri søkedato, rene PGC-lenker, `app_logo.png`, fanpanel, iOS `PingFang SC`, tilgjengelighet, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 filer), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`-refaktor (`skip`-migrering) og `ThemeExt.bold` i 42 filer (`promptRevision = 11` bevart).
 - **3.13.18** — Rotårsaksretting for lydmodus (dobbel lyd, død play/pause, tvunget reserve): suspenderer `PlPlayerController` i `/audio`, isolerer `MediaProxy` (`video`/`audio`), ingen `Referer` for `BiliDroid`/`noReferer`, `stream-lavf-o` via `setProperty`, filtrerer mpv-feil og eksplisitt `play()`/`pause()` (`promptRevision = 11` bevart).
 - **3.13.19** — Retter Issue #19 (søkeside på Windows): begrenser `appBar`-høyde i `SimpleScaffold`, legger til `24px` toppmargin på rammeløse vinduer mot `DragToMoveArea`-overlapp, gjør hele søkekapselen klikkbar og legger til `Ctrl+K` (`Cmd+K` på macOS) (`promptRevision = 11` bevart).
+- **3.13.20** — Forbedret kontrast på varsler over svart videoskjerm og danmaku-lasting (mørkt glass, hvit tekst), ny innstilling for enhetlig termoversettelse (PÅ som standard) og forkortede IP-regioner (`Hongkong`, `Macao`, `Taiwan`, `USA` m.fl.) (`promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

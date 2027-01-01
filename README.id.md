@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.19
+## Catatan perubahan: 2.6.x → 3.13.20
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -195,6 +195,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.17** — Menggabungkan batch B1, B2, C1, dan C2 dari PiliPlus (24 item): pemulihan `playOwner`, `isPipMode` wajib, izin emote live, opsi progres gambar, tanggal pencarian bebas, tautan PGC bersih, proteksi `app_logo.png`, panel fans live, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 berkas), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` (migrasi `skip`), dan `ThemeExt.bold` di 42 berkas (`promptRevision = 11` dipertahankan).
 - **3.13.18** — Perbaikan akar masalah mode audio (audio ganda, play/pause mati, paksa pindah jalur cadangan): tangguhkan `PlPlayerController` saat di `/audio`, isolasi scope `MediaProxy` (`video`/`audio`), hentikan injeksi `Referer` untuk `BiliDroid`/`noReferer`, pindahkan `stream-lavf-o` ke `setProperty`, saring error opsi mpv, dan gunakan `play()`/`pause()` eksplisit (`promptRevision = 11` dipertahankan).
 - **3.13.19** — Perbaikan Issue #19 (halaman pencarian Windows): membatasi tinggi `appBar` di `SimpleScaffold`, menambah inset atas `24px` pada jendela tanpa bingkai agar tidak tertimpa `DragToMoveArea`, membuat seluruh pil pencarian dapat diklik, serta menambah `Ctrl+K` (`Cmd+K` di macOS) (`promptRevision = 11` dipertahankan).
+- **3.13.20** — Memperbaiki kontras gelembung layar hitam video dan spinner kirim danmaku (kaca gelap, teks putih, indikator terang), menambah pengaturan terjemahan seragam istilah tertentu (default AKTIF), dan menyingkat wilayah IP (`Hong Kong`, `Makau`, `Taiwan`, `AS`, dll.) (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

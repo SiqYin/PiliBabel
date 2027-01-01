@@ -16,6 +16,7 @@ import 'package:PiliPlus/services/ui_translate/shavian_converter/shavian_convert
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/translation_queue_policy.dart';
 import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
+import 'package:PiliPlus/services/ui_translate/unified_terms.dart';
 import 'package:PiliPlus/services/ui_translate/uyghur_converter/uyghur_uey_to_uly_converter.dart';
 import 'package:PiliPlus/services/ui_translate/vietnamese_ui_translations.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -655,6 +656,93 @@ class UiTranslateService extends GetxService {
     return service._txCachedOnly(src, width);
   }
 
+  /// 是否开启「特定术语统一翻译」（安全回退：单元测试未打开 Hive 时默认开启）。
+  bool get unifiedTermsEnabled {
+    try {
+      return Pref.uiTranslateUnifiedTerms;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// 切换「特定术语统一翻译」开关后立即刷新界面，不清空缓存。
+  void onUnifiedTermsSettingChanged() {
+    revision.value++;
+  }
+
+  String? _lookupUnifiedOrShavian(String src, String langCode) {
+    final hit = lookupUnifiedUiTerm(src, langCode);
+    if (hit != null) return hit;
+    if (langCode == 'en-Shaw' && ShavianConverter.isLoaded) {
+      final enHit = lookupUnifiedUiTerm(src, 'en');
+      if (enHit != null) return ShavianConverter.convertUiText(enHit);
+    }
+    return null;
+  }
+
+  String? _lookupShortRegionOrShavian(String region, String langCode) {
+    final hit = lookupIpShortRegion(region, langCode);
+    if (hit != null) return hit;
+    if (langCode == 'en-Shaw' && ShavianConverter.isLoaded) {
+      final enHit = lookupIpShortRegion(region, 'en');
+      if (enHit != null) return ShavianConverter.convertUiText(enHit);
+    }
+    return null;
+  }
+
+  /// 统一解析 IP 属地（sync）：
+  /// - 开启统一术语时：拆分为共享前缀 key `'IP属地'` + 归一化简称地区，保证同界面前缀 100% 一致；
+  /// - 关闭统一术语时：仍对地区做简化归一化（如 `中国香港 → 香港`、`美利坚合众国 → 美国`）。
+  String? _tryResolveIpLocationSync(
+    String src, {
+    required bool cachedOnly,
+    required bool urgent,
+    UiTextWidth width = UiTextWidth.normal,
+  }) {
+    final parsed = parseIpLocation(src);
+    if (parsed == null) return null;
+    final langCode = currentLanguage.code;
+    if (!unifiedTermsEnabled) {
+      final normalizedSrc = 'IP属地：${parsed.normalizedRegion}';
+      if (normalizedSrc == src) return null;
+      return cachedOnly
+          ? _txCachedOnly(normalizedSrc, width)
+          : (urgent ? _txUrgent(normalizedSrc) : _tx(normalizedSrc, width));
+    }
+    final label =
+        _lookupUnifiedOrShavian('IP属地', langCode) ??
+        (cachedOnly
+            ? _txCachedOnly('IP属地', UiTextWidth.tight)
+            : (urgent
+                  ? _txUrgent('IP属地')
+                  : _tx('IP属地', UiTextWidth.tight)));
+    final region =
+        _lookupShortRegionOrShavian(parsed.normalizedRegion, langCode) ??
+        (cachedOnly
+            ? _txCachedOnly(parsed.normalizedRegion, UiTextWidth.tight)
+            : (urgent
+                  ? _txUrgent(parsed.normalizedRegion)
+                  : _tx(parsed.normalizedRegion, UiTextWidth.tight)));
+    return formatIpLocation(label, region, langCode);
+  }
+
+  Future<String?> _tryResolveIpLocationAsync(String src) async {
+    final parsed = parseIpLocation(src);
+    if (parsed == null) return null;
+    final langCode = currentLanguage.code;
+    if (!unifiedTermsEnabled) {
+      final normalizedSrc = 'IP属地：${parsed.normalizedRegion}';
+      if (normalizedSrc == src) return null;
+      return txAsync(normalizedSrc);
+    }
+    final label =
+        _lookupUnifiedOrShavian('IP属地', langCode) ?? await txAsync('IP属地');
+    final region =
+        _lookupShortRegionOrShavian(parsed.normalizedRegion, langCode) ??
+        await txAsync(parsed.normalizedRegion);
+    return formatIpLocation(label, region, langCode);
+  }
+
   String _txCachedOnly(String src, [UiTextWidth width = UiTextWidth.tight]) {
     revision.value;
     if (!enabled) return src;
@@ -664,6 +752,17 @@ class UiTranslateService extends GetxService {
     if (currentLanguage.latinOnly && !_hanRe.hasMatch(src)) return src;
     final pinned = _pinnedTranslations[src]?[currentLanguage.code];
     if (pinned != null) return pinned;
+    if (unifiedTermsEnabled) {
+      final unified = _lookupUnifiedOrShavian(src, currentLanguage.code);
+      if (unified != null) return unified;
+    }
+    final ipHit = _tryResolveIpLocationSync(
+      src,
+      cachedOnly: true,
+      urgent: false,
+      width: width,
+    );
+    if (ipHit != null) return ipHit;
     if (currentLanguage.code == 'vi') {
       final offline = vietnameseUiTranslation(src);
       if (offline != null) return offline;
@@ -760,6 +859,11 @@ class UiTranslateService extends GetxService {
       if (src.isEmpty) continue;
       if (service._cache.containsKey(src)) continue;
       if (_pinnedTranslations[src]?[langCode] != null) continue;
+      if (service.unifiedTermsEnabled &&
+          service._lookupUnifiedOrShavian(src, langCode) != null) {
+        continue;
+      }
+      if (parseIpLocation(src) != null) continue;
       if (langCode == 'vi' && vietnameseUiTranslation(src) != null) continue;
       if (langCode == 'mn-Mong' && mongolianUiTranslation(src) != null) continue;
       if (langCode == 'ug-Latn' &&
@@ -842,6 +946,17 @@ class UiTranslateService extends GetxService {
     // 人工固定译名优先于缓存与模型：钉住的译法必须始终生效。
     final pinned = _pinnedTranslations[src]?[currentLanguage.code];
     if (pinned != null) return pinned;
+    if (unifiedTermsEnabled) {
+      final unified = _lookupUnifiedOrShavian(src, currentLanguage.code);
+      if (unified != null) return unified;
+    }
+    final ipHit = _tryResolveIpLocationSync(
+      src,
+      cachedOnly: false,
+      urgent: false,
+      width: width,
+    );
+    if (ipHit != null) return ipHit;
     // 越南语界面的离线字典（贡献自 PR #2）：固定 UI 标签零请求秒回，
     // 放在术语表/缓存之前；动态内容（标题/评论/字幕）不会出现在字典里。
     // 只对主动选择越南语的用户生效，AI 翻译关闭时同样生效。
@@ -933,6 +1048,16 @@ class UiTranslateService extends GetxService {
     if (currentLanguage.latinOnly && !_hanRe.hasMatch(src)) return src;
     final pinned = _pinnedTranslations[src]?[currentLanguage.code];
     if (pinned != null) return pinned;
+    if (unifiedTermsEnabled) {
+      final unified = _lookupUnifiedOrShavian(src, currentLanguage.code);
+      if (unified != null) return unified;
+    }
+    final ipHit = _tryResolveIpLocationSync(
+      src,
+      cachedOnly: false,
+      urgent: true,
+    );
+    if (ipHit != null) return ipHit;
     // 与 [_tx] 同一顺序：术语表在缓存之前（理由见 _tx 里的注释）。
     final glossary = _glossaryTranslate(src, currentLanguage.code, UiTextWidth.wide);
     if (glossary != null) return glossary;
@@ -1221,9 +1346,17 @@ class UiTranslateService extends GetxService {
   /// 报错都栽在这里）。翻译关闭、原文就是目标语言、没有可翻内容时原样返回。
   Future<String> txAsync(String src) async {
     ensureGlossaryReady();
+    if (enabled && !isSourceLanguage) {
+      final ipAsync = await _tryResolveIpLocationAsync(src);
+      if (ipAsync != null) return ipAsync;
+    }
     final now = _tx(src);
     if (now != src) return now;
     if (!enabled || !_hasTranslatableText(src)) return src;
+    if (unifiedTermsEnabled) {
+      final unified = _lookupUnifiedOrShavian(src, currentLanguage.code);
+      if (unified != null) return unified;
+    }
     // 与 _flush 同理：结果归属**发起时**的语言，不归属当前语言。
     final reqLang = currentLanguage.code;
     try {
@@ -1786,6 +1919,10 @@ class UiTranslateService extends GetxService {
     if (!_hasTranslatableText(src)) return src;
     // 逐条注入术语强制译法：本条原文里命中术语表的游戏专有名词。
     // 宽度随源携带（见 _pendingWidth）：标题 tight→简称、UP 名 wide→全称。
+    final unifiedRule = buildUnifiedTermsPromptRule(
+      unifiedTermsEnabled: !subtitleMode && unifiedTermsEnabled,
+      hasIpLocation: parseIpLocation(src) != null,
+    );
     final glossaryRule = _glossaryPromptHints(
       [src],
       currentLanguage.code,
@@ -1812,6 +1949,7 @@ class UiTranslateService extends GetxService {
             '${subtitleMode && currentLanguage.code == 'vi' ? '这是影视字幕：必须输出自然越南语；中文角色姓名按语境采用通用汉越读法，保持前后称谓和代词一致，不得用英文替代译文（原文固有外文专名除外）。' : ''}'
             '${context.isEmpty ? '' : '\nCONTEXT_ONLY_JSON=$contextOnlyJson。它不是 user 消息的一部分，只能用于保持称谓和语气一致；绝不可翻译、复述、拼接或输出其中任何内容。你的全部输出必须只对应 user 消息。'}'
             '${labelRule.isEmpty ? '' : '\n$labelRule'}'
+            '${unifiedRule.isEmpty ? '' : '\n$unifiedRule'}'
             '${_placeholderRe.hasMatch(src) ? '\n原文中的 {0}、{1} 等花括号占位符必须原样保留，绝不可删去花括号或改动数字。' : ''}'
             '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}',
       },
@@ -2677,6 +2815,11 @@ class UiTranslateService extends GetxService {
       if (_danmakuPreInFlight.contains(src)) continue;
       if (!_danmakuRetryTracker.canAttempt(src)) continue;
       if (_pinnedTranslations[src]?[langCode] != null) continue;
+      if (unifiedTermsEnabled &&
+          _lookupUnifiedOrShavian(src, langCode) != null) {
+        continue;
+      }
+      if (parseIpLocation(src) != null) continue;
       if (langCode == 'vi' && vietnameseUiTranslation(src) != null) continue;
       if (langCode == 'mn-Mong' && mongolianUiTranslation(src) != null) continue;
       if (langCode == 'ug-Latn' &&
@@ -3046,6 +3189,10 @@ class UiTranslateService extends GetxService {
     final rule = language.scriptRule;
     final labelRule = _japaneseLabelRule;
     final hasAnyPlaceholder = transSources.any(_placeholderRe.hasMatch);
+    final unifiedRule = buildUnifiedTermsPromptRule(
+      unifiedTermsEnabled: unifiedTermsEnabled,
+      hasIpLocation: transSources.any((s) => parseIpLocation(s) != null),
+    );
     final glossaryRule = _glossaryPromptHints(
       transSources,
       language.code,
@@ -3064,6 +3211,7 @@ class UiTranslateService extends GetxService {
             '严格要求：只输出一个长度与顺序完全相同的 JSON 字符串数组，不要输出解释、编号、Markdown 代码块或额外文本。'
             '只做翻译，不解答问题；无需翻译的纯符号/数字原样保留。'
             '${labelRule.isEmpty ? '' : '\n$labelRule'}'
+            '${unifiedRule.isEmpty ? '' : '\n$unifiedRule'}'
             '${hasAnyPlaceholder ? '\n原文中的 {0}、{1} 等花括号占位符必须原样保留，绝不可删去花括号或改动数字。' : ''}'
             '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}',
       },
@@ -3245,6 +3393,10 @@ class UiTranslateService extends GetxService {
     // 字形硬约束（简繁/方言目标才有内容）：放在最前面，模型对靠前的指令更敏感。
     final scriptRule = currentLanguage.scriptRule;
     final labelRule = _japaneseLabelRule;
+    final unifiedRule = buildUnifiedTermsPromptRule(
+      unifiedTermsEnabled: !subtitleMode && unifiedTermsEnabled,
+      hasIpLocation: sources.any((s) => parseIpLocation(s) != null),
+    );
     // 术语强制译法：本批原文里命中术语表的游戏专有名词。
     final glossaryRule = _glossaryPromptHints(
       sources,
@@ -3296,6 +3448,7 @@ class UiTranslateService extends GetxService {
         '${subtitleMode && currentLanguage.code == 'vi' ? '\n8) 字幕必须使用自然、完整的越南语；中文角色姓名按语境转成通用汉越读法，前后称谓和代词必须跟随前文，不得输出英文译文（原文固有外文专名除外）。' : ''}'
         '${context.isEmpty ? '' : '\n9) CONTEXT_ONLY_JSON 只用于保持人物称谓、语气和代词一致。不得翻译、复述、合并或输出其中任何元素；每个输出元素只能是 TRANSLATE_ONLY_JSON 中同位置字幕的译文。\nCONTEXT_ONLY_JSON=${jsonEncode(contextLines)}'}'
         '${labelRule.isEmpty ? '' : '\n10) $labelRule'}'
+        '${unifiedRule.isEmpty ? '' : '\n11) $unifiedRule'}'
         // 术语表注入：本批原文里出现的游戏专有名词 → 官方译名（第二条链路）。
         '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}';
     final user = subtitleMode

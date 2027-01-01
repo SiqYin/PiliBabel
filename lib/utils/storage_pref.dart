@@ -2571,6 +2571,11 @@ static set glossaryDefaultsApplied(bool value) =>
   static set motionFollowSystemReduce(bool value) =>
       _setting.put(SettingBoxKey.motionFollowSystemReduce, value);
 
+  static bool get uiTranslateUnifiedTerms =>
+      _setting.get(SettingBoxKey.uiTranslateUnifiedTerms, defaultValue: true);
+  static set uiTranslateUnifiedTerms(bool value) =>
+      _setting.put(SettingBoxKey.uiTranslateUnifiedTerms, value);
+
   static bool get lowSpecDeviceChecked =>
       _setting.get(SettingBoxKey.lowSpecDeviceChecked, defaultValue: false);
   static set lowSpecDeviceChecked(bool value) =>

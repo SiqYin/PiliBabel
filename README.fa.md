@@ -156,7 +156,7 @@ paru -S pilinara-bin         # یا از طریق AUR: pilinara-bin (پیش‌س
 
 <br/>
 
-## تاریخچه تغییرات: 2.6.x → 3.13.19
+## تاریخچه تغییرات: 2.6.x → 3.13.20
 
 خلاصهٔ نقاط عطف نسخه‌ها؛ فهرست کامل تغییرات در `CHANGELOG.md` آمده است.
 
@@ -195,6 +195,7 @@ paru -S pilinara-bin         # یا از طریق AUR: pilinara-bin (پیش‌س
 - **3.13.17** — بسته‌های B1، B2، C1 و C2 از PiliPlus (۲۴ مورد) ادغام شد: بازیابی `playOwner`، الزامی کردن `isPipMode`، مجوز ایموت لایو، گزینه نوار پیشرفت تصویر، تاریخ جستجوی آزاد، لینک PGC تمیز، محافظت `app_logo.png`، پنل هواداران، `PingFang SC` در iOS، gRPC `UpdateAck`/`GetTotalUnread`، `dimension`، `CommonReloadMixin` (۱۹ فایل)، `dlna_dart 0.1.4`، Linux AppStream، بازسازی `PlayerBar` و `ThemeExt.bold` در ۴۲ فایل (`promptRevision = 11` حفظ شد).
 - **3.13.18** — رفع ریشه‌ای مشکلات حالت صوتی (صدای دوگانه، کارنکردن پخش/توقف، تغییر اجباری خط پشتیبان): تعلیق `PlPlayerController` در `/audio`، جداسازی `MediaProxy` با دامنه `video`/`audio`، حذف تزریق `Referer` برای `BiliDroid`/`noReferer`، انتقال `stream-lavf-o` به `setProperty`، فیلتر خطاهای گزینه mpv و `play()`/`pause()` صریح (`promptRevision = 11` حفظ شد).
 - **3.13.19** — رفع Issue #19 (صفحه جستجو در Windows): محدودکردن ارتفاع `appBar` در `SimpleScaffold`، افزودن `24px` فاصله بالایی در پنجره‌های بی‌حاشیه برای جلوگیری از هم‌پوشانی `DragToMoveArea`، قابل کلیک‌کردن کل کپسول جستجو و افزودن `Ctrl+K` (`Cmd+K` در macOS) (`promptRevision = 11` حفظ شد).
+- **3.13.20** — رفع کنتراست حباب‌های صفحه سیاه ویدیو و نشانگر ارسال دانماکو (شیشه تیره، متن سفید، نشانگر روشن)، افزودن تنظیم ترجمه یکدست اصطلاحات خاص (پیش‌فرض روشن) و کوتاه‌سازی نام مناطق IP (هنگ‌کنگ، ماکائو، تایوان، آمریکا و غیره) (`promptRevision = 11` حفظ شد).
 
 ## گزارش ویژگی‌های به‌ارث‌رسیده (از PiliNara / PiliPlus)
 

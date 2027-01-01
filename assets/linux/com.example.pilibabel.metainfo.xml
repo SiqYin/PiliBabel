@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.20" date="2027-01-01">
+      <description>
+        <p>Improves contrast for video black-screen toast/quality-downgrade bubbles and the danmaku-sending loading spinner (dark primary-tinted frosted HUD glass with crisp white text and luminous accent indicator across light and dark modes), adds the Unified Translation for Specific Terms setting (default ON) to keep recurring labels such as IP Location consistent within the same page, and simplifies IP location countries and regions to concise short names (including Hong Kong, Macau, and Taiwan without redundant prefixes).</p>
+        <p xml:lang="zh-CN">优化视频黑屏提示气泡、降画质提示气泡及发送弹幕加载动画的对比度（改用深色主题微染毛玻璃底色搭配纯白文字与高亮度主题色转圈，亮暗模式均清晰可读），新增「特定术语统一翻译」设置（默认开启，统一「IP属地」等高频术语口径），并将 IP 属地国家与地区统一简化为简称（香港、澳门、台湾等不再带冗余前缀）。</p>
+        <p xml:lang="zh-TW">最佳化影片黑屏提示氣泡、降畫質提示氣泡及發送彈幕載入動畫的對比度（改用深色主題微染毛玻璃底色搭配純白文字與高亮度主題色轉圈，亮暗模式皆清晰可讀），新增「特定術語統一翻譯」設定（預設開啟，統一「IP屬地」等高頻術語口徑），並將 IP 屬地國家與地區統一簡化為簡稱（香港、澳門、台灣等不再帶冗餘前綴）。</p>
+      </description>
+    </release>
     <release version="3.13.19" date="2026-12-31">
       <description>
         <p>Fixes GitHub Issue #19 (Windows desktop search page and sidebar): bounds SimpleScaffold appBar height to prevent expanding flexibleSpace bars from swallowing clicks, raises top padding/viewPadding to 24px under frameless desktop windows so DragToMoveArea never overlaps toolbars or sidebar controls, makes the entire 40px search pill clickable, adds Ctrl+K / Cmd+K quick search, and guards HotKeyword Obx subscription.</p>

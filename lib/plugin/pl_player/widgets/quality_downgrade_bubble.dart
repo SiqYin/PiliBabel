@@ -163,111 +163,129 @@ class _QualityDowngradeBubbleState extends State<QualityDowngradeBubble>
     bool useBlur,
   ) {
     final radius = BorderRadius.circular(24);
+    final hudFill = Color.alphaBlend(
+      colorScheme.primary.withValues(alpha: isDark ? 0.06 : 0.10),
+      const Color(0xFF14161A),
+    ).withValues(alpha: useBlur ? 0.86 : 0.94);
+    final accentBg = isDark
+        ? colorScheme.primary
+        : colorScheme.primaryContainer;
+    final accentFg = isDark
+        ? colorScheme.onPrimary
+        : colorScheme.onPrimaryContainer;
     final inner = Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 14, 10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.network_check_rounded,
-                        size: 20,
-                        color: colorScheme.onPrimaryContainer,
-                      ),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 14, 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary.withValues(alpha: 0.28),
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        uiTxP('当前网速带不动该画质，是否降到 {0}？', [widget.nextDesc]),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w500,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  alignment: WrapAlignment.end,
-                  children: [
-                    PressableScale(
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          shape: const StadiumBorder(),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 8,
-                          ),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        onPressed: () => _close(accepted: false),
-                        child: Text(uiTx('暂不')),
-                      ),
-                    ),
-                    PressableScale(
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          shape: const StadiumBorder(),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        onPressed: () => _close(accepted: true),
-                        child: Text(uiTxP('降到 {0}', [widget.nextDesc])),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          // 底部极细倒计时条
-          SizedBox(
-            height: 2.5,
-            child: AnimatedBuilder(
-              animation: _countdownCtrl,
-              builder: (context, _) {
-                return Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FractionallySizedBox(
-                    widthFactor: _countdownCtrl.value.clamp(0.0, 1.0),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withValues(alpha: 0.65),
-                      ),
-                      child: const SizedBox.expand(),
+                    child: Icon(
+                      Icons.network_check_rounded,
+                      size: 20,
+                      color: Color.lerp(accentBg, Colors.white, 0.35)!,
                     ),
                   ),
-                );
-              },
-            ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      uiTxP('当前网速带不动该画质，是否降到 {0}？', [widget.nextDesc]),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.96),
+                        fontWeight: FontWeight.w500,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                alignment: WrapAlignment.end,
+                children: [
+                  PressableScale(
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white.withValues(alpha: 0.86),
+                        shape: const StadiumBorder(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () => _close(accepted: false),
+                      child: Text(uiTx('暂不')),
+                    ),
+                  ),
+                  PressableScale(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: accentBg,
+                        foregroundColor: accentFg,
+                        shape: const StadiumBorder(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () => _close(accepted: true),
+                      child: Text(uiTxP('降到 {0}', [widget.nextDesc])),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
-      );
+        ),
+        // 底部极细倒计时条
+        SizedBox(
+          height: 2.5,
+          child: AnimatedBuilder(
+            animation: _countdownCtrl,
+            builder: (context, _) {
+              return Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FractionallySizedBox(
+                  widthFactor: _countdownCtrl.value.clamp(0.0, 1.0),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: accentBg.withValues(alpha: 0.85),
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
 
     return GlassSurface(
       tier: GlassTier.elevated,
       borderRadius: radius,
+      overrideColor: hudFill,
+      borderSide: BorderSide(
+        color: Colors.white.withValues(alpha: 0.22),
+        width: 0.9,
+      ),
       showShadow: true,
       enabled: useBlur,
       child: inner,

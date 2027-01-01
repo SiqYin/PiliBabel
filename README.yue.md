@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 
 <br/>
 
-## 更新紀錄：2.6.x → 3.13.19
+## 更新紀錄：2.6.x → 3.13.20
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -195,6 +195,7 @@ paru -S pilinara-bin         # 或者經 AUR：pilinara-bin（預編譯）/ pili
 - **3.13.17** — 合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項）：彈窗關閉搶回 `playOwner`、`isPipMode` 必填、直播表情權限、大圖載入進度開關、搜尋結束日期解鎖、番劇乾淨分享連結、動態 `app_logo.png` 防呆、直播粉絲團掣、iOS `PingFang SC` 回退、投幣閃電修正、無障礙與手勢優化、gRPC `UpdateAck`／`GetTotalUnread`、`dimension` 必填、19 檔重載回頂、`dlna_dart 0.1.4`、Linux AppStream、`PlayerBar` 重構同 42 檔 `ThemeExt.bold` 字重對齊（`promptRevision = 11` 保留快取）。
 - **3.13.18** — 根因修復「聽視頻」雙音頻重疊、播放／暫停無效同強制轉備線：進入 `/audio` 期間完全掛起 `PlPlayerController`、`MediaProxy` 按 `video`/`audio` 分開連線避免互殺、`BiliDroid`／`noReferer` 唔再誤加 `Referer` 致 403、`stream-lavf-o` 改用 `setProperty`（含 Akamai `request_size=4194304`）、過濾選項報錯、`playOrPause()` 改用明確 `play()`/`pause()`（`promptRevision = 11` 保留快取）。
 - **3.13.19** — 修復 GitHub Issue #19（Windows 桌面搜尋頁）：`SimpleScaffold` 限制 `appBar` 高度防止鋪滿視窗食點擊、無邊框視窗補 `24px` 頂部安全距離免被 `DragToMoveArea` 遮住、搜尋膠囊成粒可點擊聚焦，並新增桌面 `Ctrl+K`（macOS `Cmd+K`）快捷搜尋（`promptRevision = 11` 保留快取）。
+- **3.13.20** — 修復影片黑屏氣泡／降畫質氣泡同發送彈幕轉圈動畫對比度（深色微染毛玻璃配白字與亮色轉圈），新增「特定術語統一翻譯」設定（預設開啟，統一「IP屬地」口徑），並將 IP 屬地簡化為簡稱（香港、澳門、台灣、美國、英國等，`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

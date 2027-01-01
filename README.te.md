@@ -156,7 +156,7 @@ paru -S pilinara-bin         # లేదా AUR ద్వారా: pilinara-bin
 
 <br/>
 
-## మార్పుల జాబితా: 2.6.x → 3.13.19
+## మార్పుల జాబితా: 2.6.x → 3.13.20
 
 ప్రధాన మైలురాళ్ల సారాంశం; పూర్తి వివరాలు `CHANGELOG.md` లో ఉన్నాయి.
 
@@ -195,6 +195,7 @@ paru -S pilinara-bin         # లేదా AUR ద్వారా: pilinara-bin
 - **3.13.17** — PiliPlus B1, B2, C1, C2 బ్యాచ్‌లు (24 అంశాలు) చేర్చబడ్డాయి: `playOwner`, `isPipMode`, లైవ్ ఎమోట్ అనుమతి, చిత్ర పురోగతి సెట్టింగ్, శోధన తేదీ, PGC లింక్‌లు, `app_logo.png`, ఫ్యాన్ ప్యానెల్, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 ఫైళ్లు), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` మరియు 42 ఫైళ్లలో `ThemeExt.bold` (`promptRevision = 11` సంరక్షించబడింది).
 - **3.13.18** — ఆడియో మోడ్ మూల పరిష్కారం (రెట్టింపు ఆడియో, ప్లే/పాజ్ పనిచేయకపోవడం, బలవంతపు బ్యాకప్ లైన్): `/audio` సమయంలో `PlPlayerController` నిలిపివేత, `MediaProxy` లో `video`/`audio` విభజన, `BiliDroid`/`noReferer` పై `Referer` నిరోధం, `stream-lavf-o` `setProperty` ద్వారా, mpv ఎంపిక లోపాల వడపోత మరియు స్పష్టమైన `play()`/`pause()` (`promptRevision = 11` సంరక్షించబడింది).
 - **3.13.19** — Issue #19 పరిష్కారం (Windows శోధన పేజీ): `SimpleScaffold` `appBar` ఎత్తు పరిమితం, ఫ్రేమ్‌లెస్ విండోలో `DragToMoveArea` నివారಿಸಲು పైన `24px` ఖాళీ, మొత్తం శోధన క్యాప్సూల్ క్లిక్ చేయదగినది మరియు `Ctrl+K` (`Cmd+K` macOS) జోడించబడింది (`promptRevision = 11` సంరక్షించబడింది).
+- **3.13.20** — వీడియో బ్లాక్-స్క్రీన్ బబుల్స్ మరియు డాన్మాకు లోడింగ్ స్పిన్నర్ కాంట్రాస్ట్ సవరించబడింది (ముదురు గ్లాస్, తెలుపు అక్షరాలు), నిర్దిష్ట పదాల ఏకరీతి అనువాద సెట్టింగ్ జోడించబడింది, IP ప్రాంతాలు సంక్షిప్తపరచబడ్డాయి (`promptRevision = 11` సంరక్షించబడింది).
 
 ## వారసత్వ ఫీచర్ లాగ్ (PiliNara / PiliPlus నుండి)
 

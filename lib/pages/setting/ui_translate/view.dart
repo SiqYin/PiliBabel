@@ -480,6 +480,30 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                 ),
               ),
             ),
+            StatefulBuilder(
+              builder: (context, setLocalState) => RepaintBoundary(
+                child: Obx(
+                  () => SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(uiTx('特定术语统一翻译')),
+                    subtitle: Text(
+                      uiTx(
+                        '统一「IP属地」等高频界面术语的译法（同一界面下口径一致），'
+                        '并将 IP 属地中的国家与地区统一简化为简称（如香港、澳门、台湾）',
+                      ),
+                    ),
+                    value: Pref.uiTranslateUnifiedTerms,
+                    onChanged: (value) {
+                      Pref.uiTranslateUnifiedTerms = value;
+                      setLocalState(() {});
+                      if (Get.isRegistered<UiTranslateService>()) {
+                        UiTranslateService.to.onUnifiedTermsSettingChanged();
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
             // 术语集：每个词表一个开关，默认全开。点进去是独立页面，
             // 避免把十几个开关平铺在 AI 翻译设置页里。
             Obx(() {

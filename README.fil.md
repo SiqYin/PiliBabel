@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.19
+## Talaan ng pagbabago: 2.6.x → 3.13.20
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -195,6 +195,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.17** — Isinama ang B1, B2, C1, at C2 batches mula sa PiliPlus (24 items): `playOwner`, required `isPipMode`, live emote permissions, image progress toggle, search end date, clean PGC links, `app_logo.png`, live fans panel, iOS `PingFang SC`, gRPC `UpdateAck`/`GetTotalUnread`, `dimension`, `CommonReloadMixin` (19 files), `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar`, at `ThemeExt.bold` sa 42 files (`promptRevision = 11` panatili).
 - **3.13.18** — Root-cause fix para sa AudioPage (doble audio, sirang play/pause, sapilitang backup line): suspend `PlPlayerController` habang nasa `/audio`, isolate `MediaProxy` (`video`/`audio`), iwasan ang `Referer` sa `BiliDroid`/`noReferer`, ilipat ang `stream-lavf-o` sa `setProperty`, i-filter ang mpv option errors, at explicit `play()`/`pause()` (`promptRevision = 11` panatili).
 - **3.13.19** — Inayos ang Issue #19 (Windows search page): nilimitahan ang taas ng `appBar` sa `SimpleScaffold`, nagdagdag ng `24px` top inset sa frameless window para hindi matakpan ng `DragToMoveArea`, clickable ang buong search pill, at may `Ctrl+K` (`Cmd+K` sa macOS) shortcut (`promptRevision = 11` panatili).
+- **3.13.20** — Inayos ang contrast ng video black-screen bubbles at danmaku loading spinner (madilim na salamin, puting teksto), idinagdag ang unified translation setting para sa partikular na termino (default ON), at pinaikli ang mga rehiyon ng IP (`Hong Kong`, `Macau`, `Taiwan`, `US`, atbp.) (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

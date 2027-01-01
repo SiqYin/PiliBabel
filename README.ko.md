@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.13.19
+## 변경 기록: 2.6.x → 3.13.20
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -195,6 +195,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.13.17** — PiliPlus 상류 B1·B2·C1·C2 배치(24건) 통합: 모달 후 `playOwner` 복구, `isPipMode` 필수화, 라이브 이모티콘 권한 표시, 이미지 뷰어 진행률 설정, 검색 종료일 제한 해제, 방영 공유 URL 개선, `app_logo.png` 커버 보호, 라이브 팬단 버튼, iOS `PingFang SC` 폴백, 코인 번개 위치 수정, 접근성·제스처 개선, gRPC `UpdateAck`/`GetTotalUnread`, `dimension` 필수화, 19개 파일 리로드 상단 복귀, `dlna_dart 0.1.4`, Linux AppStream, `PlayerBar` 리팩터링(구 `skip` 마이그레이션) 및 42개 파일 `ThemeExt.bold` 정렬(`promptRevision = 11` 유지).
 - **3.13.18** — 오디오 모드 이중 재생·재생/일시정지 무반응·강제 예비 회선 전환 근본 수정: `/audio` 활성 중 `PlPlayerController` 완전 일시중지, `MediaProxy` `video`/`audio` 스코프 분리, `BiliDroid`/`noReferer` 오인 `Referer` 주입 제거, `stream-lavf-o`를 `setProperty`로 이동(Akamai `request_size=4194304`), 옵션 파싱 오류 필터링 및 `playOrPause()` 명시적 `play()`/`pause()` 전환(`promptRevision = 11` 유지).
 - **3.13.19** — GitHub Issue #19(Windows 데스크톱 검색 페이지) 수정: `SimpleScaffold` `appBar` 높이 제한으로 클릭 가로채기 방지, 프레임리스 창 상단 `24px` `padding`/`viewPadding` 확보로 `DragToMoveArea` 겹침 제거, 검색 캡슐 전체 클릭 포커스 및 `Ctrl+K`(macOS `Cmd+K`) 빠른 검색 추가(`promptRevision = 11` 유지).
+- **3.13.20** — 영상 검은 화면 토스트/화질 안내 버블 및 탄막 전송 로딩 스피너 대비 수정(다크 글래스+흰색 텍스트+밝은 스피너), '특정 용어 통일 번역' 설정(기본 켜짐, `IP 위치` 등 통일) 추가 및 IP 위치 국가/지역 약칭화(홍콩·마카오·대만·미국·영국 등, `promptRevision = 11` 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 
