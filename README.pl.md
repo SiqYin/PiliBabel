@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.23
+## Dziennik zmian: 2.6.x → 3.13.24
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -199,6 +199,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.21** — Kompleksowa poprawa interpunkcji dla wszystkich 159 języków: naprawiono apostrof i przecinek w ujgurskim łacińskim (`ug-Latn`, ASCII `'`, `uey_to_uly_pack.json.gz` przebudowany), dodano `punctuation_normalizer.dart`, autonaprawę pamięci podręcznej (`promptRevision = 11` zachowane) i usunięto znaki CJK z UI.
 - **3.13.22** — Naprawiono okno aktualizacji: usunięto dodatkowy link do commitów pod opisem, naprawiono przycisk `Github` przy fallbacku 302 (zawsze otwiera stronę Release) oraz dodano pobieranie notatek bez limitu REST (`promptRevision = 11` zachowane).
 - **3.13.23** — Naprawiono częściowe zasłonięcie nagłówka strony profilu po tłumaczeniu: gdy przetłumaczone teksty przychodzą asynchronicznie i nagłówek rośnie, przypięty pasek aplikacji nie mierzył ponownie wysokości rozwiniętej, przez co ostatnie wiersze (lista doładowań i flota) były ucinane za paskiem kart; wysokość jest teraz mierzona ponownie przy każdej przebudowie delegate'a i nasłuchuje rewizji tłumaczenia (`promptRevision = 11` zachowane).
+- **3.13.24** — Wbudowany silnik transliteracji na pismo Shaviana (`en-Shaw`) zaktualizowano do shavian-transliteratar v1.0.0: poprawiono pisownię amerykańską (ligatury r, np. `car` → 𐑒𐑸, samogłoska LOT 𐑪, znak `and` 𐑯) i dodano oba standardy: ReadLex (domyślny) oraz General American; suwak ReadLex / General American płynnie rozwija się i zwija pod wyborem języka aplikacji tylko przy wybranym angielskim (Shavian) (`promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

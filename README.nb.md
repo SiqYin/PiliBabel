@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.23
+## Endringslogg: 2.6.x → 3.13.24
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -199,6 +199,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.13.21** — Omfattende tegnsettingsgjennomgang for alle 159 språk: retter apostrof og komma i uigurisk latin (`ug-Latn`, ASCII `'`, `uey_to_uly_pack.json.gz` gjenbygget), legger til `punctuation_normalizer.dart` og reparerer hurtigbuffer (`promptRevision = 11` bevart).
 - **3.13.22** — Retter oppdateringsdialogen: fjerner ekstra commit-lenke under beskrivelsen, fikser `Github`-knappen ved 302-fallback (åpner alltid Release-siden) og henter notater uten REST-kvote (`promptRevision = 11` bevart).
 - **3.13.23** — Retter at sidehodet på profilsiden delvis ble dekket etter oversettelse: når oversatte tekster ankommer asynkront og sidehodet blir høyere, mappet ikke den festede app-baren den utvidede høyden på nytt, slik at de nederste radene (ladeliste og flåte) ble kuttet bak fanelinjen; høyden mappes nå på nytt ved gjenoppbygging av delegate og lytter på oversettelsesrevisjonen (`promptRevision = 11` bevart).
+- **3.13.24** — Oppgraderer den innebygde Shavian-translitereringsmotoren (`en-Shaw`) til shavian-transliteratar v1.0.0: retter amerikansk stavning (r-ligaturer som `car` → 𐑒𐑸, LOT-vokal 𐑪, `and`-tegnet 𐑯) og støtter både ReadLex (standard) og General American; en ReadLex / General American-glideknapp åpnes og lukkes mykt under app-språkvalget, kun når engelsk (Shavian) er valgt (`promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

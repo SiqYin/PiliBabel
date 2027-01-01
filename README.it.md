@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.23
+## Cronologia delle modifiche: 2.6.x → 3.13.24
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -199,6 +199,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.21** — Revisione completa della punteggiatura per tutte le 159 lingue: corregge apostrofo e virgola in uiguro latino (`ug-Latn`, ASCII `'` e punteggiatura standard, `uey_to_uly_pack.json.gz` ricreato), aggiunge `punctuation_normalizer.dart`, ripara la cache esistente (`promptRevision = 11` mantenuto) e rimuove punteggiatura CJK fissa nella UI.
 - **3.13.22** — Corregge il popup di aggiornamento: rimuove il link commit extra sotto la descrizione, ripara il pulsante `Github` inattivo nel fallback 302 (apre sempre la pagina Release) e recupera le note senza quota REST (`promptRevision = 11` mantenuto).
 - **3.13.23** — Corregge la copertura parziale dell'intestazione della pagina utente dopo la traduzione: quando i testi tradotti arrivano in modo asincrono e l'intestazione cresce, la barra superiore fissata non rimisurava l'altezza espansa, così le ultime righe (lista delle ricariche e flotta) venivano tagliate dietro la barra delle schede; ora l'altezza viene rimisurata a ogni ricostruzione del delegate e viene osservata la revisione della traduzione (`promptRevision = 11` mantenuto).
+- **3.13.24** — Aggiorna il motore di traslitterazione in shaviano (`en-Shaw`) integrato a shavian-transliteratar v1.0.0: corregge la grafia americana (legature r-coloured come `car` → 𐑒𐑸, vocale LOT 𐑪, segno `and` 𐑯) e supporta entrambi gli standard ReadLex (predefinito) e General American; uno slider ReadLex / General American si espande e si richiude morbidamente sotto la scelta della lingua dell'app solo quando è selezionato l'inglese (Shavian) (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

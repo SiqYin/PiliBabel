@@ -6,6 +6,8 @@ import 'package:PiliPlus/pages/setting/ui_translate/glossary_tables.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/language_search.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/transliterator_download_dialog.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
+import 'package:PiliPlus/services/ui_translate/shavian_converter/shavian_converter.dart'
+    show ShavianConverter;
 import 'package:PiliPlus/services/ui_translate/onboarding.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/translate_provider.dart';
@@ -596,7 +598,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                           context,
                           lang.code,
                         );
-                        if (selected != null && mounted) {
+                        if (selected != null && mounted && context.mounted) {
                           final ready = await ensureTransliteratorPackReady(
                             context,
                             selected,
@@ -614,6 +616,46 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
                         child: Text(lang.name),
                       ),
                     ),
+                  ),
+                  // 肖伯纳字母（en-Shaw）拼写标准滑块：仅在选中肖伯纳字母时展开，
+                  // 平滑撑开并把下方内容顺势下移；切到其它语言时收合消失、下方回位。
+                  _ShavianStandardExpander(
+                    expanded: lang.code == 'en-Shaw',
+                    child: Obx(() {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 2, bottom: 6),
+                            child: Text(
+                              uiTx('肖伯纳字母拼写标准'),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.outline,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: BubbleSegmentedControl<String>(
+                              options: [
+                                const BubbleSegmentOption<String>(
+                                  value: ShavianConverter.standardReadlex,
+                                  label: 'ReadLex',
+                                ),
+                                BubbleSegmentOption<String>(
+                                  value: ShavianConverter
+                                      .standardGeneralAmerican,
+                                  label: uiTx('通用美式'),
+                                ),
+                              ],
+                              selectedValue: controller.shavianStandard.value,
+                              onChanged: controller.saveShavianStandard,
+                              height: 40,
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
                   ),
                   const SizedBox(height: 6),
                   // 同样必须包 Obx，否则译文回来后不会重建（见上面声轨那处的说明）
@@ -1424,6 +1466,116 @@ class _ModelPicker extends StatelessWidget {
           onChanged: onSelect,
         );
       }),
+    );
+  }
+}
+
+/// 「肖伯纳字母拼写标准」滑块的展开／收合容器。
+///
+/// 只在应用语言选中肖伯纳字母（`en-Shaw`）时展开：高度因子与透明度同时
+/// 从 0 平滑过渡到 1，下方原有内容随 Column 重新布局顺势下移；切换为其它
+/// 语言时反向收合，动画结束后子树才移出，下方内容重新上移补位。
+/// 遵循「布局风格与动效」级别：完整 = 标准时长；精简 = 缩短；关闭 = 瞬切。
+class _ShavianStandardExpander extends StatefulWidget {
+  const _ShavianStandardExpander({
+    required this.expanded,
+    required this.child,
+  });
+
+  final bool expanded;
+  final Widget child;
+
+  @override
+  State<_ShavianStandardExpander> createState() =>
+      _ShavianStandardExpanderState();
+}
+
+class _ShavianStandardExpanderState extends State<_ShavianStandardExpander>
+    with SingleTickerProviderStateMixin {
+  static const Duration _kExpandDuration = Duration(milliseconds: 320);
+  static const Duration _kCollapseDuration = Duration(milliseconds: 260);
+  static const Duration _kReducedExpandDuration = Duration(milliseconds: 180);
+  static const Duration _kReducedCollapseDuration = Duration(milliseconds: 150);
+
+  late final AnimationController _controller;
+  late final Animation<double> _curve;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _visible = widget.expanded;
+    _controller = AnimationController(
+      vsync: this,
+      duration: _kExpandDuration,
+      reverseDuration: _kCollapseDuration,
+      value: widget.expanded ? 1.0 : 0.0,
+    );
+    _curve = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _ShavianStandardExpander oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.expanded == oldWidget.expanded) return;
+    final level = AppDesignConfig.effectiveMotion(context);
+    if (level == AppMotionLevel.off) {
+      _controller.value = widget.expanded ? 1.0 : 0.0;
+      setState(() => _visible = widget.expanded);
+      return;
+    }
+    final full = level == AppMotionLevel.full;
+    _controller.duration = full ? _kExpandDuration : _kReducedExpandDuration;
+    _controller.reverseDuration = full
+        ? _kCollapseDuration
+        : _kReducedCollapseDuration;
+    if (widget.expanded) {
+      setState(() => _visible = true);
+      _controller.forward(from: 0.0);
+    } else {
+      _controller.reverse(from: 1.0).whenComplete(() {
+        if (mounted && !widget.expanded) {
+          setState(() => _visible = false);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_visible) return const SizedBox.shrink();
+    return ClipRect(
+      child: AnimatedBuilder(
+        animation: _curve,
+        builder: (context, child) {
+          final t = _curve.value.clamp(0.0, 1.0);
+          return Align(
+            alignment: Alignment.topCenter,
+            heightFactor: t,
+            child: Opacity(
+              opacity: t,
+              child: IgnorePointer(
+                ignoring: !widget.expanded,
+                child: child,
+              ),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: widget.child,
+        ),
+      ),
     );
   }
 }

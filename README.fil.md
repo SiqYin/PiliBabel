@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.23
+## Talaan ng pagbabago: 2.6.x → 3.13.24
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -199,6 +199,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.21** — Komprehensibong pagsasaayos ng bantas para sa 159 wika: inayos ang apostrophe at kuwit sa Uyghur Latin (`ug-Latn`, ASCII `'` at muling binuo ang `uey_to_uly_pack.json.gz`), idinagdag ang `punctuation_normalizer.dart` (`promptRevision = 11` panatili).
 - **3.13.22** — Inayos ang update dialog: inalis ang dagdag na commit link sa ilalim ng deskripsyon, inayos ang `Github` button sa 302 fallback (laging binubuksan ang Release page) (`promptRevision = 11` panatili).
 - **3.13.23** — Inayos ang bahagyang pagtakip sa header ng profile page pagkatapos ng pagsasalin: kapag dumarating nang async ang mga salin at tumaas ang header, hindi muling sumukat ang naka-pin na app bar ng pinalawak na taas kaya napuputol ang mga huling hilera (charging list at guard fleet) sa likod ng tab bar; ngayon ay muling sinusukat ang taas sa bawat pag-rebuild ng delegate at nakasubscribe sa translation revision (`promptRevision = 11` panatili).
+- **3.13.24** — In-upgrade ang built-in na Shavian (`en-Shaw`) transliteration engine sa shavian-transliteratar v1.0.0: inayos ang Amerikanong ispeling (mga ligatura ng r tulad ng `car` → 𐑒𐑸, patinig na LOT 𐑪, tandang `and` 𐑯) at sinusuportahan ang parehong ReadLex (default) at General American; ang slider na ReadLex / General American ay lumalabas at tumutupi nang maayos sa ilalim ng opsyon ng wika ng app kapag English (Shavian) lamang ang napili (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

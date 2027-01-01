@@ -570,6 +570,22 @@ class UiTranslateService extends GetxService {
     }
     _loadCache(Pref.uiTranslateCache);
     _loadReverseCache(Pref.uiTranslateQueryCache);
+    // 肖伯纳字母转写引擎升级（v0.2.0 → v1.0.0：ReadLex + 通用美式两套标准，
+    // r 化合字 / LOT 𐑪 / and 𐑯 修正）：旧标准下缓存的 `en-Shaw` 译文已过期，
+    // 只清 `en-Shaw` 这一个桶并让它按新标准重译，其余语言缓存完整保留。
+    const shavianCacheVersion = 1;
+    if (Pref.uiTranslateShavianCacheVersion < shavianCacheVersion) {
+      final removed = _cacheByLang.remove('en-Shaw') != null;
+      final removedRev = _reverseIndex.remove('en-Shaw') != null;
+      _reverseCacheByLang.remove('en-Shaw');
+      Pref.uiTranslateShavianCacheVersion = shavianCacheVersion;
+      if (removed) _persist();
+      if (removedRev) _persistQuery();
+    }
+    // 肖伯纳字母（en-Shaw）拼写标准：与用户偏好保持同步（默认 ReadLex）。
+    ShavianConverter.standard = ShavianConverter.normalizeStandard(
+      Pref.uiTranslateShavianStandard,
+    );
     // 预热术语表索引：5 万多条形态的构建挪到启动后台，避免首帧卡死。
     // 只在已启用翻译时才需要；默认所有词表关闭，构建出来也是空表。
     warmGlossary();
@@ -3834,6 +3850,40 @@ class UiTranslateService extends GetxService {
     Pref.uiTranslateQueryCache = {};
     _flushSeq++;
     _activeWorkers = 0;
+    languageEpoch.value++;
+    revision.value++;
+  }
+
+  /// 肖伯纳字母（`en-Shaw`）拼写标准由 ReadLex 切换到通用美式（或反向）后调用。
+  ///
+  /// 已缓存的 `en-Shaw` 译文是按旧标准转写出来的（两套标准的拼法不同，如
+  /// car 的 r 化合字、hot 的 LOT 元音、and 的缩写），必须只清 `en-Shaw` 这一个
+  /// 语言桶并让界面重新转写，其它语言的译文缓存保持不变。
+  void onShavianStandardChanged(String standard) {
+    ShavianConverter.standard = ShavianConverter.normalizeStandard(standard);
+    _cacheByLang.remove('en-Shaw');
+    _reverseIndex.remove('en-Shaw');
+    _reverseCacheByLang.remove('en-Shaw');
+    _queryInFlight.clear();
+    _retryTracker.clear();
+    _danmakuPreInFlight.clear();
+    _danmakuRetryTracker.clear();
+    _retryWakeTimer?.cancel();
+    _pending.clear();
+    _pendingSecondary.clear();
+    _pendingUrgent.clear();
+    _pendingPrecache.clear();
+    _inFlight.clear();
+    _cancelAllActiveFlushes('shavian standard changed');
+    _debounce?.cancel();
+    _debounce = null;
+    _revisionCoalescer.cancel();
+    _pendingWidth.clear();
+    lastError.value = null;
+    _flushSeq++;
+    _activeWorkers = 0;
+    _persist();
+    _persistQuery();
     languageEpoch.value++;
     revision.value++;
   }

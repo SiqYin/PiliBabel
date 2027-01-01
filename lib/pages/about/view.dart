@@ -288,7 +288,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
               uiTxP('按需字体：{0}', [AppFont.bundledShavianLabel]),
             ),
             subtitle: Text(
-              'Noto Sans Shavian · SIL OFL 1.1 · CMUdict BSD · FrequencyWords CC BY-SA 4.0',
+              'Noto Sans Shavian · SIL OFL 1.1 · ReadLex MIT · CMUdict BSD · FrequencyWords CC BY-SA 4.0',
               style: subTitleStyle,
             ),
           ),

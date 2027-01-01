@@ -40,9 +40,9 @@ enum TransliteratorPackId {
     dirName: 'en_to_shaw',
     fileName: 'en_shaw_pack.zip',
     languageCode: 'en-Shaw',
-    expectedBytes: 879402,
+    expectedBytes: 1705239,
     expectedSha256:
-        '94ea12ea246b6ee0f64fdfe41988b9fc86320aaa1e9d536c42414cec2342c382',
+        '2bfe0bbc05958e6724639867865c32612df2e0eb4cc838ce31f4e97ec85ed86a',
     title: '英文 → 肖伯纳字母转写器',
   );
 
@@ -92,6 +92,7 @@ abstract final class TransliteratorPackManager {
     'CMUdict-LICENSE.txt',
     'CC-BY-SA-4.0.txt',
     'OFL-1.1.txt',
+    'ReadLex-LICENSE.txt',
   ];
 
   static const List<String> _defaultMirrorTemplates = <String>[
@@ -292,6 +293,11 @@ abstract final class TransliteratorPackManager {
           final fontBytes = await File(_shavianFontPath()).readAsBytes();
           await _registerShavianFont(fontBytes);
         }
+        try {
+          ShavianConverter.standard = ShavianConverter.normalizeStandard(
+            Pref.uiTranslateShavianStandard,
+          );
+        } catch (_) {}
         stateRevision.value++;
         return true;
       } else {

@@ -89,6 +89,7 @@ abstract final class PrewarmStrings {
     '点开视频时自动在后台预翻译弹幕（含弹幕载入时的批量预翻译）；'
         '关闭后需要手动点封面上的「翻译弹幕」',
     '内置模型档位',
+    '肖伯纳字母拼写标准', '通用美式',
     '自动（极速优先 / 智能降级）',
     '极速稳定（Index-Translate-2B）',
     '均衡（Index-Translate-9B）',

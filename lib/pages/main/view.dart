@@ -90,10 +90,15 @@ class _MainAppState extends PopScopeState<MainApp>
       if (packId != null) {
         if (TransliteratorPackManager.isInstalled(packId)) {
           TransliteratorPackManager.ensureLoadedIfInstalled(packId).then((ok) {
-            if (ok &&
-                packId == TransliteratorPackId.cyrlToMong &&
-                mounted) {
-              Get.updateMyAppTheme();
+            if (!mounted) return;
+            if (ok) {
+              if (packId == TransliteratorPackId.cyrlToMong) {
+                Get.updateMyAppTheme();
+              }
+            } else {
+              // 已安装的包无法加载（例如旧版 en-Shaw 包缺少 ReadLex 数据）：
+              // 走无二次确认的平滑下载弹窗重新获取当前版本的转写包。
+              ensureTransliteratorPackReady(context, langCode);
             }
           });
         } else {

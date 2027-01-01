@@ -1,7 +1,18 @@
-/// Pure Dart port of `shavian-transliteratar/web/engine.js` forward pipeline (v0.2.0).
+/// Pure Dart port of `shavian-transliteratar/web/engine.js` forward pipeline
+/// (v1.0.0: ReadLex and General American spelling standards).
 ///
-/// Zero pre-bundled dictionary: rules, tables, and the CMUdict-derived lexicon
-/// are loaded dynamically from the on-demand `en_shaw_pack.zip` (`shavian_pack.json.gz`).
+/// Zero pre-bundled dictionary: rules, tables, the CMUdict-derived lexicon and
+/// the ReadLex lexicon are loaded dynamically from the on-demand
+/// `en_shaw_pack.zip` (`shavian_pack.json.gz`, payload version 2).
+///
+/// Two spelling standards:
+/// * ReadLex (`mode: 'readlex'`, default): spelling and IPA come from the
+///   ReadLex lexicon; words it lacks fall through to the General American
+///   speller.
+/// * General American (`mode: 'ga'` / `'us'`): CMUdict pronunciations spelled
+///   with the ReadLex conventions (r-coloured ligatures, LOT = On 𐑪,
+///   unstressed vowels, final happy vowel); when a ReadLex spelling differs
+///   only by convention (`sameSounds`) the conventional spelling is kept.
 library;
 
 import 'dart:convert';
@@ -40,6 +51,20 @@ class _LexEntry {
   final List<List<ShavianPhone>> variants;
 }
 
+class _SpellOption {
+  const _SpellOption(this.shavian, this.ipa, [this.phones]);
+  final String shavian;
+  final String ipa;
+  final List<ShavianPhone>? phones;
+}
+
+class _ReadlexEntry {
+  const _ReadlexEntry(this.rp, this.us, this.options);
+  final int rp;
+  final int us;
+  final List<_SpellOption> options;
+}
+
 class _CurrencySpec {
   const _CurrencySpec(this.one, this.many, this.cent, this.cents);
   final String one;
@@ -49,6 +74,13 @@ class _CurrencySpec {
 }
 
 abstract final class ShavianConverter {
+  /// Current spelling standard (`'readlex'` or `'ga'`), kept in sync with the
+  /// user preference by the settings controller / pack manager.
+  static String standard = 'readlex';
+
+  static const String standardReadlex = 'readlex';
+  static const String standardGeneralAmerican = 'ga';
+
   static Map<String, String> _phByChar = <String, String>{};
   static Map<String, String> _charByPh = <String, String>{};
   static Map<String, String> _abbrevMap = <String, String>{};
@@ -56,6 +88,9 @@ abstract final class ShavianConverter {
   static Map<String, String> _lexMap = <String, String>{};
   static Map<String, List<String>> _varMap = <String, List<String>>{};
   static Map<String, int> _rankMap = <String, int>{};
+  static Map<String, String> _readlexMap = <String, String>{};
+  static final Map<String, _ReadlexEntry?> _readlexCache =
+      <String, _ReadlexEntry?>{};
   static final Map<String, _LexEntry?> _decodedCache = <String, _LexEntry?>{};
   static ShavianPhonetics? _phonetics;
   static ShavianG2p? _g2p;
@@ -63,12 +98,28 @@ abstract final class ShavianConverter {
 
   static bool get isLoaded => _loaded;
 
+  /// Payload version required for the ReadLex + General American engine.
+  static const int packPayloadVersion = 2;
+
+  /// `'ga'` / `'us'` -> General American; anything else -> ReadLex.
+  static String normalizeStandard(String? mode) =>
+      (mode == 'ga' || mode == 'us') ? standardGeneralAmerican : standardReadlex;
+
   static void loadFromGzipBytes(Uint8List gzBytes) {
     final jsonBytes = gzip.decode(gzBytes);
     final payload = jsonDecode(utf8.decode(jsonBytes)) as Map<String, dynamic>;
+    final version = (payload['version'] as num?)?.toInt() ?? 1;
     final tables = payload['tables'] as Map<String, dynamic>;
     final lts = payload['lts'] as Map<String, dynamic>;
     final data = payload['data'] as Map<String, dynamic>;
+    final readlexText = data['readlex'] as String? ?? '';
+    if (version < packPayloadVersion || readlexText.isEmpty) {
+      // Outdated on-demand pack (v0.2.0 engine: no ReadLex data, old `and`
+      // abbreviation). Reject it so the caller re-downloads the new pack.
+      throw const FormatException(
+        'Outdated Shavian pack: ReadLex data missing (payload version < 2)',
+      );
+    }
 
     final phones = (tables['phones'] as List<dynamic>).cast<String>();
     final phChars = data['phChars'] as String;
@@ -110,6 +161,13 @@ abstract final class ShavianConverter {
       if (w.isNotEmpty) rankMap.putIfAbsent(w, () => i);
     }
 
+    // ReadLex lines: "word \t rpUs \t code \t ipa [\t code \t ipa ...]".
+    final readlexMap = <String, String>{};
+    for (final line in readlexText.split('\n')) {
+      final tab = line.indexOf('\t');
+      if (tab > 0) readlexMap[line.substring(0, tab)] = line.substring(tab + 1);
+    }
+
     final phonetics = ShavianPhonetics(tables);
     final g2p = ShavianG2p(
       rawRules: lts['rules'] as List<dynamic>,
@@ -124,6 +182,8 @@ abstract final class ShavianConverter {
     _lexMap = lexMap;
     _varMap = varMap;
     _rankMap = rankMap;
+    _readlexMap = readlexMap;
+    _readlexCache.clear();
     _decodedCache.clear();
     _phonetics = phonetics;
     _g2p = g2p;
@@ -138,6 +198,8 @@ abstract final class ShavianConverter {
     _lexMap = <String, String>{};
     _varMap = <String, List<String>>{};
     _rankMap = <String, int>{};
+    _readlexMap = <String, String>{};
+    _readlexCache.clear();
     _decodedCache.clear();
     _phonetics = null;
     _g2p = null;
@@ -194,6 +256,26 @@ abstract final class ShavianConverter {
     r'\{[A-Za-z0-9_]+\}|'
     r'%[sd]',
   );
+
+  /// Regex of ReadLex capitals that stand for word signs or reinserted r.
+  static final RegExp _kReadlexIpaRe = RegExp(r'[\u00d0TNVFR\u00c6\u2c6d\u018fIr]');
+
+  static const Map<String, String> _kReadlexIpa = <String, String>{
+    '\u00d0': '\u00f0\u0259', // Ð (the)  -> ðə
+    'T': 'tu\u02d0', // T (to)    -> tuː
+    'N': '\u00e6nd', // N (and)   -> ænd
+    'V': '\u0252v', // V (of)    -> ɒv
+    'F': 'f\u0254\u02d0\u0279', // F (for) -> fɔːɹ
+    'R': '\u0279', // reinserted r -> ɹ
+    '\u00c6': '\u00e6', // Æ -> æ
+    '\u2c6d': '\u0251', // Ɑ -> ɑ
+    '\u018f': '\u0259', // Ə -> ə
+    'I': '\u026a', // I -> ɪ
+    'r': '\u0279', // r -> ɹ
+  };
+
+  /// Conventional spellings that do not follow the dictionary pronunciation.
+  static const Set<String> _kFixedSpellings = <String>{'an', 'mr', 'mrs'};
 
   static const Set<String> _kAcronymWords = <String>{
     'NASA', 'NATO', 'AIDS', 'LASER', 'RADAR', 'SCUBA', 'COVID', 'ASCII',
@@ -330,13 +412,110 @@ abstract final class ShavianConverter {
     return res;
   }
 
-  static List<ShavianPhone>? _chooseVariant(String wordRaw, int variantIndex) {
-    final r = _lookup(wordRaw);
-    if (r == null) return null;
-    if (variantIndex > 0 && variantIndex - 1 < r.variants.length) {
-      return r.variants[variantIndex - 1];
+  /* --------------------------------------------------------------- readlex */
+
+  /// Compact ReadLex code: one ASCII char per Shavian letter, U+10450 -> '0'.
+  static String _fromCode(String code) {
+    final buf = StringBuffer();
+    for (var i = 0; i < code.length; i++) {
+      buf.writeCharCode(0x10450 + code.codeUnitAt(i) - 48);
     }
-    return r.phones;
+    return buf.toString();
+  }
+
+  /// ReadLex marks word signs and reinserted r with capitals in its IPA.
+  static String _rlIpa(String s) => s.replaceAllMapped(
+    _kReadlexIpaRe,
+    (m) => _kReadlexIpa[m.group(0)!] ?? m.group(0)!,
+  );
+
+  static _ReadlexEntry? _readlexEntry(String word) {
+    if (_readlexCache.containsKey(word)) return _readlexCache[word];
+    final raw = _readlexMap[word];
+    if (raw == null) {
+      _readlexCache[word] = null;
+      return null;
+    }
+    final cols = raw.split('\t');
+    final options = <_SpellOption>[];
+    for (var i = 1; i + 1 < cols.length; i += 2) {
+      options.add(_SpellOption(_fromCode(cols[i]), _rlIpa(cols[i + 1])));
+    }
+    final freq = cols[0];
+    final entry = _ReadlexEntry(
+      freq.isNotEmpty ? int.parse(freq[0], radix: 36) : 0,
+      freq.length > 1 ? int.parse(freq[1], radix: 36) : 0,
+      options,
+    );
+    if (_readlexCache.length > 6000) _readlexCache.clear();
+    _readlexCache[word] = entry;
+    return entry;
+  }
+
+  /// General American spelling of one pronunciation.
+  static _SpellOption _americanOption(
+    List<ShavianPhone> phones,
+    _ReadlexEntry? entry,
+  ) {
+    final phonetics = _phonetics!;
+    final tokens = phonetics.spellTokens(phones);
+    final shavian = tokens.map((t) => t.c).join();
+    final known = entry?.options ?? const <_SpellOption>[];
+    _SpellOption? hit;
+    for (final o in known) {
+      if (o.shavian == shavian) {
+        hit = o;
+        break;
+      }
+    }
+    if (hit == null) {
+      for (final o in known) {
+        if (phonetics.sameSounds(tokens, o.shavian)) {
+          hit = o;
+          break;
+        }
+      }
+    }
+    return _SpellOption(
+      hit?.shavian ?? shavian,
+      phonetics.phonesToIpa(phones),
+      phones,
+    );
+  }
+
+  /// All spellings of a word under a standard, the preferred one first.
+  static List<_SpellOption>? _spellings(String word, String standard) {
+    final entry = _readlexEntry(word);
+    if (entry != null &&
+        (standard == standardReadlex || _kFixedSpellings.contains(word))) {
+      return entry.options;
+    }
+    final found = _lookup(word);
+    if (found == null) {
+      return entry?.options;
+    }
+    final seen = <String>{};
+    final out = <_SpellOption>[];
+    for (final phones in [found.phones, ...found.variants]) {
+      final o = _americanOption(phones, entry);
+      if (seen.add(o.shavian)) out.add(o);
+    }
+    return out;
+  }
+
+  static ({String shavian, String ipa, int chosen})? _chooseSpelling(
+    String word,
+    String standard,
+    int index,
+  ) {
+    final options = _spellings(word, standard);
+    if (options == null || options.isEmpty) return null;
+    final chosen = (index >= 0 && index < options.length) ? index : 0;
+    return (
+      shavian: options[chosen].shavian,
+      ipa: options[chosen].ipa,
+      chosen: chosen,
+    );
   }
 
   static bool _isInitialism(String piece) {
@@ -351,7 +530,7 @@ abstract final class ShavianConverter {
     final n = letters.length;
     for (var i = 0; i < n; i++) {
       final letter = letters[i];
-      final name = (mode == 'uk' && letter == 'z')
+      final name = (mode == standardReadlex && letter == 'z')
           ? const [
               ShavianPhone('Z', 0),
               ShavianPhone('EH', 1),
@@ -386,36 +565,38 @@ abstract final class ShavianConverter {
   static ({String shavian, String ipa}) _convertSpoken(
     String spoken,
     String mode,
+    bool abbrev,
   ) {
     final phonetics = _phonetics!;
     final g2p = _g2p!;
     final built = StringBuffer();
     final ipaParts = <String>[];
+
+    void emit(String pt) {
+      if (!_kAlphaApos.hasMatch(pt)) {
+        built.write(pt);
+        return;
+      }
+      final word = pt.toLowerCase();
+      final pick = _chooseSpelling(word, mode, 0);
+      final guess = pick == null ? (g2p.lts(word) ?? const <ShavianPhone>[]) : null;
+      if (abbrev && _abbrevMap.containsKey(word)) {
+        built.write(_abbrevMap[word]!);
+      } else if (pick != null) {
+        built.write(pick.shavian);
+      } else {
+        built.write(phonetics.phonesToShavian(guess!));
+      }
+      ipaParts.add(pick != null ? pick.ipa : phonetics.phonesToIpa(guess!));
+    }
+
     var pos = 0;
     for (final m in _kSpokenSplit.allMatches(spoken)) {
-      if (m.start > pos) {
-        final pt = spoken.substring(pos, m.start);
-        if (!_kAlphaApos.hasMatch(pt)) {
-          built.write(pt);
-        } else {
-          final pph = _chooseVariant(pt, 0) ?? g2p.lts(pt) ?? const [];
-          built.write(phonetics.phonesToShavian(pph, mode, pt));
-          ipaParts.add(phonetics.phonesToIpa(pph, mode, pt));
-        }
-      }
+      if (m.start > pos) emit(spoken.substring(pos, m.start));
       built.write(m.group(0)!);
       pos = m.end;
     }
-    if (pos < spoken.length) {
-      final pt = spoken.substring(pos);
-      if (!_kAlphaApos.hasMatch(pt)) {
-        built.write(pt);
-      } else {
-        final pph = _chooseVariant(pt, 0) ?? g2p.lts(pt) ?? const [];
-        built.write(phonetics.phonesToShavian(pph, mode, pt));
-        ipaParts.add(phonetics.phonesToIpa(pph, mode, pt));
-      }
-    }
+    if (pos < spoken.length) emit(spoken.substring(pos));
     return (shavian: built.toString(), ipa: ipaParts.join(' '));
   }
 
@@ -437,16 +618,22 @@ abstract final class ShavianConverter {
         out.write(ch);
         continue;
       }
-      out.write(phonetics.phonesToShavian(ph, mode, ch));
-      ipaParts.add(phonetics.phonesToIpa(ph, mode, ch));
+      out.write(phonetics.phonesToShavian(ph));
+      ipaParts.add(phonetics.phonesToIpa(ph));
     }
     return (shavian: out.toString(), ipa: ipaParts.join('.'));
   }
 
+  /// English text -> Shavian.
+  ///
+  /// [mode] selects the spelling standard: `'readlex'` (default) or
+  /// `'ga'`/`'us'` for General American. [abbrev] defaults to `true` (the five
+  /// classic word signs `the of and to for`, same as shavian-transliteratar
+  /// 1.0.0).
   static ShavianResult textToShavian(
     String text, {
-    String mode = 'us',
-    bool abbrev = false,
+    String mode = 'readlex',
+    bool abbrev = true,
     bool namerDot = true,
     bool nameAtStart = false,
     Map<String, int>? variants,
@@ -459,7 +646,7 @@ abstract final class ShavianConverter {
         unknown: const [],
       );
     }
-    final effMode = mode == 'uk' ? 'uk' : 'us';
+    final effMode = normalizeStandard(mode);
     final phonetics = _phonetics!;
     final g2p = _g2p!;
     final out = StringBuffer();
@@ -521,21 +708,38 @@ abstract final class ShavianConverter {
         var anySpell = false;
         for (final piece in rawPieces) {
           final folded = foldWord(piece);
-          List<ShavianPhone>? picked;
+          String? pickedShavian;
+          String? pickedIpa;
           var status = 'dict';
           if (_isInitialism(piece)) {
             final spPhones = _spellOut(piece, effMode);
             if (spPhones != null) {
-              picked = spPhones;
+              pickedShavian = phonetics.phonesToShavian(spPhones);
+              pickedIpa = phonetics.phonesToIpa(spPhones);
               status = 'spell';
             }
           }
-          if (picked == null) {
+          if (pickedShavian == null) {
             final pick = variants?[folded] ?? 0;
-            picked = _chooseVariant(folded, pick);
+            final chosen = _chooseSpelling(folded, effMode, pick);
+            if (chosen != null && !abbrev && _abbrevMap.containsKey(folded)) {
+              final full = _lookup(folded);
+              if (full != null) {
+                pickedShavian = phonetics.phonesToShavian(full.phones);
+                pickedIpa = chosen.ipa;
+              } else {
+                pickedShavian = chosen.shavian;
+                pickedIpa = chosen.ipa;
+              }
+            } else if (chosen != null) {
+              pickedShavian = chosen.shavian;
+              pickedIpa = chosen.ipa;
+            }
           }
-          if (picked == null) {
-            picked = g2p.lts(folded) ?? const [];
+          if (pickedShavian == null) {
+            final g = g2p.lts(folded) ?? const <ShavianPhone>[];
+            pickedShavian = phonetics.phonesToShavian(g);
+            pickedIpa = phonetics.phonesToIpa(g);
             status = 'guess';
             anyGuess = true;
             if (folded.isNotEmpty && !unknown.contains(folded)) {
@@ -543,8 +747,8 @@ abstract final class ShavianConverter {
             }
           }
           if (status == 'spell') anySpell = true;
-          builtParts.add(phonetics.phonesToShavian(picked, effMode, folded));
-          ipaParts.add(phonetics.phonesToIpa(picked, effMode, folded));
+          builtParts.add(pickedShavian);
+          ipaParts.add(pickedIpa ?? '');
         }
 
         var propWord = false;
@@ -605,7 +809,7 @@ abstract final class ShavianConverter {
           skipPctAt = afterIdx;
         }
         if (neg) spoken = 'minus $spoken';
-        final conv = _convertSpoken(spoken, effMode);
+        final conv = _convertSpoken(spoken, effMode, abbrev);
         out.write(conv.shavian);
         if (conv.ipa.isNotEmpty) ipaTokens.add('/${conv.ipa}/');
         segments.add(
@@ -650,20 +854,31 @@ abstract final class ShavianConverter {
   }
 
   /// Safe UI helper that preserves `{0}`/`{name}`/`%s`, URLs, and emails.
-  static String convertUiText(String englishText) {
+  ///
+  /// [standard] defaults to [ShavianConverter.standard] (kept in sync with the
+  /// user's ReadLex / General American preference).
+  static String convertUiText(String englishText, {String? standard}) {
     if (!_loaded || englishText.isEmpty) return englishText;
+    final std = normalizeStandard(standard ?? ShavianConverter.standard);
     try {
       final buf = StringBuffer();
       var pos = 0;
       for (final m in _kProtectedSpanRe.allMatches(englishText)) {
         if (m.start > pos) {
-          buf.write(textToShavian(englishText.substring(pos, m.start)).shavian);
+          buf.write(
+            textToShavian(
+              englishText.substring(pos, m.start),
+              mode: std,
+            ).shavian,
+          );
         }
         buf.write(m.group(0)!);
         pos = m.end;
       }
       if (pos < englishText.length) {
-        buf.write(textToShavian(englishText.substring(pos)).shavian);
+        buf.write(
+          textToShavian(englishText.substring(pos), mode: std).shavian,
+        );
       }
       final result = buf.toString();
       return result.isEmpty ? englishText : result;

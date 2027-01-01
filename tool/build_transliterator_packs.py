@@ -22,7 +22,11 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "packs" / "transliterators" / "v1"
-SHAVIAN_SRC = pathlib.Path(r"C:\Users\29736\WorkBuddy\2026-12-30-14-40-08\shavian-transliteratar")
+# shavian-transliteratar v1.0.0 source worktree (ReadLex + General American standards).
+SHAVIAN_SRC = pathlib.Path(
+    r"D:\项目上下文归档\2027-1-1萧伯纳字母输入法\repo"
+)
+SHAVIAN_SOURCE_COMMIT = "1fc500842f0f3ab3f741f251211ca1e6f9dbce65"
 
 # Exact PRES_TO_BASE mapping from uyghur_uey_to_uly_embed_guide.md §1.3
 PRES_TO_BASE: dict[str, str] = {
@@ -271,17 +275,17 @@ def build_shavian_pack() -> tuple[pathlib.Path, int, str]:
         "const fs=require('fs'),vm=require('vm'),path=require('path');"
         "const src=process.argv[1];"
         "global.window=global;"
-        "for(const f of ['tables.js','lts.js','data.js']){"
+        "for(const f of ['tables.js','lts.js','data.js','readlex.js']){"
         "  vm.runInThisContext(fs.readFileSync(path.join(src,'web',f),'utf8'),{filename:f});"
         "}"
         "const d=global.SHAVIAN_DATA;"
         "const payload={"
-        "  version:1,"
+        "  version:2,"
         "  id:'en_to_shaw',"
-        "  sourceCommit:'fa18953f00fd6004fc48782f81f9bea201d2ae2e',"
+        "  sourceCommit:'" + SHAVIAN_SOURCE_COMMIT + "',"
         "  tables:global.SHAVIAN_TABLES,"
         "  lts:global.SHAVIAN_LTS,"
-        "  data:{phChars:d.phChars,words:d.words,variants:d.variants||'',common:d.common||'',counts:d.counts||{}}"
+        "  data:{phChars:d.phChars,words:d.words,variants:d.variants||'',common:d.common||'',counts:d.counts||{},readlex:global.SHAVIAN_READLEX||''}"
         "};"
         "process.stdout.write(JSON.stringify(payload));"
     )
@@ -319,6 +323,7 @@ def build_shavian_pack() -> tuple[pathlib.Path, int, str]:
         ("CMUdict-LICENSE.txt", (SHAVIAN_SRC / "licenses" / "CMUdict-LICENSE.txt").read_bytes()),
         ("CC-BY-SA-4.0.txt", (SHAVIAN_SRC / "licenses" / "CC-BY-SA-4.0.txt").read_bytes()),
         ("OFL-1.1.txt", (SHAVIAN_SRC / "licenses" / "OFL-1.1.txt").read_bytes()),
+        ("ReadLex-LICENSE.txt", (SHAVIAN_SRC / "licenses" / "ReadLex-LICENSE.txt").read_bytes()),
     ]
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:

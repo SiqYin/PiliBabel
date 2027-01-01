@@ -1,3 +1,21 @@
+## 3.13.24（2027-01-02）
+
+**蕭伯納字母（`en-Shaw`）轉寫引擎由 v0.2.0 全面升級對齊轉換站 v1.0.0：修正 r 化元音合字與 LOT 元音（通用美式）及 `and` 縮寫，並同時內建「ReadLex（預設）」與「通用美式」兩套拼寫標準；AI 翻譯設定頁選中蕭伯納字母時以流暢展開／收合動效顯示標準滑塊（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **檢查結論（升級前）**：PiliBabel 內嵌的是 `shavian-transliteratar` v0.2.0（來源提交 `fa18953`）的純 Dart 正向引擎：預設 `us` 模式直接按音素一對一映射（`car` → 𐑒𐑭𐑮、`hot` → 𐑣𐑭𐑑，沒有 r 化合字、LOT 仍是 𐑭），另有一套舊的規則式 `uk` 近似模式；轉寫包 `en_shaw_pack.zip` 內的 `and` 縮寫是錯的 𐑟，且完全沒有 ReadLex 資料。既不是 ReadLex 標準，也不是轉換站 1.0.0 的通用美式標準。
+- **引擎移植對齊 1.0.0（`lib/services/ui_translate/shavian_converter/`）**：
+  - `shavian_phonetics.dart`：以 `spellTokens`（r 化元音合字 Are／Or／Air／Err／Array／Ear／Ian／Yew、LOT 元音 On 𐑪、非重讀 AH→Ado／IY→If、詞尾 happy 元音降重音、UH+R → Wool+Array）與 `sameSounds`（合字展開比對；ALWAYS／UNSTRESSED 元音對）取代 v0.2.0 的 UK 規則層。
+  - `shavian_converter.dart`：新增 ReadLex 詞庫路徑（`readlexEntry`：字母碼解碼、ReadLex IPA 中大寫詞符與重插 r 還原）、`normaliseStandard`（`readlex` 預設；`ga`／`us` 走通用美式；舊 `uk` 一律歸 ReadLex）、`spellings`／`americanOption`／`chooseSpelling`（ReadLex 未收詞以 CMUdict + 通用美式拼寫兜底；通用美式下若 ReadLex 拼法僅屬慣例差異則沿用；`an`／`mr`／`mrs` 固定用 ReadLex）、字母名 Z 在 ReadLex 讀 zed、通用美式讀 zee；`and` 縮寫改為標準 𐑯，五個經典詞符（the／of／and／to／for）改為預設開啟（`abbrev` 預設 `true`）；`convertUiText` 依 `ShavianConverter.standard` 或顯式 `standard:` 參數轉寫。
+  - 改動檔 `dart analyze`：**`No issues found!`**；以轉換站 Node 引擎為對照跑 5,959 行語料（6,000 常用詞＋短語，兩套標準）：**0 不一致**。
+- **按需轉寫包重建（`packs/transliterators/v1/en_shaw_pack.zip`、`tool/build_transliterator_packs.py`）**：payload `version: 2`、`sourceCommit: 1fc5008`，`tables.js` 更新（`and` → 𐑯、Up 字母 IPA 校正）、新增 `data.readlex`（ReadLex 71,500 詞條，MIT）、新增 `ReadLex-LICENSE.txt`；包體 `879,402 → 1,705,239 bytes`，SHA-256 `2bfe0bbc…5ed86a` 已寫入 `transliterator_pack_manager.dart`；舊版包（version < 2 或缺 ReadLex 資料）會被辨識為過期並拒絕載入，啟動或選語言時走原無二次確認的平滑下載彈窗自動更新（`pages/main/view.dart`）。
+- **兩套標準與設定（`storage_key.dart`、`storage_pref.dart`、`ai_setting/controller.dart`、`ui_translate_service.dart`）**：
+  - 新增 `Pref.uiTranslateShavianStandard`（`'readlex'` 預設／`'ga'`）與 `Pref.uiTranslateShavianCacheVersion`；`AiSettingController.shavianStandard` 響應式狀態＋`saveShavianStandard()`。
+  - `UiTranslateService.onShavianStandardChanged()`：切換標準只清 `en-Shaw` 語言桶（譯文快取、反向索引、反向快取、佇列與在途請求）並重新預熱，其它語言快取完整保留；`onInit` 一次性作廢舊引擎留下的 `en-Shaw` 快取（`shavianCacheVersion = 1`），其餘語言不動。
+- **設定頁滑塊（`pages/setting/ui_translate/view.dart`）**：於「選擇應用語言」下方新增 `_ShavianStandardExpander`＋`BubbleSegmentedControl<String>`（左 `ReadLex`／右 `通用美式`），僅在選中蕭伯納字母時顯示；展開時以 `heightFactor`＋透明度曲線（320ms，`easeOutCubic`）自高度 0 撐開，下方既有內容（說明文字、跟隨系統語言開關等）順勢下移；切到其它語言時反向收合（260ms，`easeInCubic`）後才移出子樹，下方內容上移補位；遵循動效級別（精簡縮短為 180／150ms，關閉則即時切換）。文案已加入預熱清單。
+- **其他**：關於頁蕭伯納字型署名補上 `ReadLex MIT`；語言選擇器 `en-Shaw` 藍字說明改為 `ReadLex / General American`；`prewarm_strings.dart` 新增「肖伯納字母拼寫標準」「通用美式」。
+- **測試與驗證**：改寫 `test/services/ui_translate/shavian_converter_test.dart`（46 例：ReadLex／通用美式標準向量、兩套標準差異詞、r 化合字與 LOT 修正、`and` 𐑯、縮寫關閉、zed／zee、ReadLex 未收詞兜底、LTS OOV、`convertUiText` 標準切換、舊包拒絕）；新增 `test/pages/setting/ui_translate/shavian_standard_slider_test.dart`（4 例：偏好預設／正規化、切換只清 `en-Shaw` 桶、升級清舊快取、元件展開／收合／切換／記住選擇）；全量 `flutter test`：**730/730 全部通過**。
+- **相容性**：`promptRevision` 維持 `11`；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.23（2027-01-01）
 
 **修復 UP 主個人主頁翻譯後頭部被遮擋：界面譯文異步到達使頭部變高後，pinned 頂欄未重新測量展開高度，導致最下方「充電／大航海」兩行被分頁氣泡條遮住一部分（保留既有翻譯快取，`promptRevision = 11`）。**

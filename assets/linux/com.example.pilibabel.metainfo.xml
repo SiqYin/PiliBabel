@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.24" date="2027-01-02">
+      <description>
+        <p>Upgrades the built-in English to Shavian transliteration engine to v1.0.0: fixes General American spellings (r-coloured ligatures such as car, LOT vowel, the and word sign) and adds both the ReadLex (default) and General American spelling standards, with an animated standard slider shown under the application language option whenever English (Shavian) is selected.</p>
+        <p xml:lang="zh-CN">内置萧伯纳字母转写引擎升级至 v1.0.0：修复通用美式拼写（car 等 r 化元音合字、LOT 元音、and 缩写），同时内置 ReadLex（默认）与通用美式两套拼写标准；AI 翻译设置页选中萧伯纳字母时以平滑展开/收合动效显示标准滑块。</p>
+        <p xml:lang="zh-TW">內建蕭伯納字母轉寫引擎升級至 v1.0.0：修復通用美式拼寫（car 等 r 化元音合字、LOT 元音、and 縮寫），同時內建 ReadLex（預設）與通用美式兩套拼寫標準；AI 翻譯設定頁選中蕭伯納字母時以平滑展開／收合動效顯示標準滑塊。</p>
+      </description>
+    </release>
     <release version="3.13.23" date="2027-01-01">
       <description>
         <p>Fixes the member profile header being partially covered after UI translation: when async translated texts make the expanded header taller, the pinned sliver app bar now re-measures its expanded height on every delegate rebuild and subscribes to the translation revision, so the bottom charging and guard-fleet rows are no longer clipped behind the tab bar.</p>

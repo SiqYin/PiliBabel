@@ -2155,6 +2155,33 @@ abstract final class Pref {
   static set uiTranslateLangFollowSystem(bool value) =>
       _setting.put(SettingBoxKey.uiTranslateLangFollowSystem, value);
 
+  /// 肖伯纳字母（en-Shaw）拼写标准：`'readlex'`（默认，左侧）或 `'ga'`
+  /// （通用美式，右侧）。
+  static String get uiTranslateShavianStandard {
+    final v = _setting.get(
+      SettingBoxKey.uiTranslateShavianStandard,
+      defaultValue: 'readlex',
+    );
+    return v == 'ga' ? 'ga' : 'readlex';
+  }
+
+  static set uiTranslateShavianStandard(String value) => _setting.put(
+    SettingBoxKey.uiTranslateShavianStandard,
+    value == 'ga' ? 'ga' : 'readlex',
+  );
+
+  /// 肖伯纳字母转写引擎缓存版本：低于当前版本时只清 `en-Shaw` 缓存桶。
+  static int get uiTranslateShavianCacheVersion =>
+      (_setting.get(
+                SettingBoxKey.uiTranslateShavianCacheVersion,
+                defaultValue: 0,
+              )
+              as int)
+          .toInt();
+
+  static set uiTranslateShavianCacheVersion(int value) =>
+      _setting.put(SettingBoxKey.uiTranslateShavianCacheVersion, value);
+
   /// 每个字幕分块的句子数（10-40，默认 20）。
   static int get subtitleChunkSize =>
       (_setting.get(SettingBoxKey.subtitleChunkSize, defaultValue: 20) as int)

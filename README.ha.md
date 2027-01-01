@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.23
+## Tarihin canje-canje: 2.6.x → 3.13.24
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -199,6 +199,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.21** — Babban gyaran alamomin rubutu na dukkan harsuna 159: an gyara apostrophe da waƙafi a Uyghur Latin (`ug-Latn`, ASCII `'`), an ƙara `punctuation_normalizer.dart` kuma an gyara cache ta atomatik (`promptRevision = 11` an kiyaye).
 - **3.13.22** — An gyara tagar sabuntawa: an cire ƙarin hanyar haɗin commit, an gyara maɓallin `Github` a 302 fallback (yana buɗe shafin Release koyaushe) (`promptRevision = 11` an kiyaye).
 - **3.13.23** — An gyara rufaffiyar sashin kan shafi bayan fassara: idan fassarori suka iso a hanci ba zato ba tsammani kuma kan shafi ya yi tsayi, mashigin app ɗin da aka pin baya sake auna tsayin faɗaɗadden sashi, don haka layukan ƙasa (jerin caji da balagar jiragen ruwa) sun yanke bayan mashigin shafukan; yanzu ana sake auna tsayin duk lokacin da aka sake gina delegate kuma ana bi sai da nau'in fassara (`promptRevision = 11` an kiyaye).
+- **3.13.24** — An inganta injin rubutu zuwa Shavian (`en-Shaw`) da aka gina a ciki zuwa shavian-transliteratar v1.0.0: an gyara rubutun Amurka (haɗaɗɗun r kamar `car` → 𐑒𐑸, wasalin LOT 𐑪, alamar `and` 𐑯) kuma ana goyon bayan ka'idojin ReadLex (tsoho) da General American; slider na ReadLex / General American yana buɗewa da rufewa a hankali ƙasa da zaɓin harshen app kawai idan an zaɓi Turanci (Shavian) (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

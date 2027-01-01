@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.23
+## 更新記錄：2.6.x → 3.13.24
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -218,6 +218,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.21** — 全 159 語標點全面大修：修復拉丁維文（`ug-Latn`）隔音符 kap 逗號全角顯示問題（改用半角 `'` kap 半角標點，重建 `uey_to_uly_pack.json.gz`），新增覆蓋 159 語 ê `punctuation_normalizer.dart`，原地修復舊快取（`promptRevision = 11` 保留）kap 清除 UI 硬編碼中文標點。
 - **3.13.22** — 修復偶發更新彈窗問題：移除說明下底多出來 ê commit 連結文字，修復右下角 `Github` 按鈕點擊無效（統一跳去 Release 頁面），並免配額抓更新說明（`promptRevision = 11` 保留）。
 - **3.13.23** — 修復 UP 主個人主頁翻了後頭部予擋著的問題：界面譯文異步到、頭部變較懸了後，pinned 頂欄無重頭量展開的高度，予上尾「充電／大航海」兩行予分頁條遮去一箍；這馬 delegate 重建的時會重頭量展開高度，嘛有訂閱翻譯版本（`promptRevision = 11` 保留）。
+- **3.13.24** — 內建蕭伯納字母（`en-Shaw`）轉寫引擎升級對齊 shavian-transliteratar v1.0.0：修正通用美式拼寫（r 化元音合字像 `car` → 𐑒𐑸、LOT 元音 𐑪、`and` 詞符 𐑯），同時支援 ReadLex（預設）佮通用美式兩套標準；佇 AI 翻譯設定頁選著蕭伯納字母的時，應用語言選項下面會用流暢展開／收合的動效顯示 ReadLex／通用美式滑塊（`promptRevision = 11` 保留）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

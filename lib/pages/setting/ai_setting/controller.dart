@@ -24,6 +24,8 @@ class AiSettingController extends GetxController {
   final uiTranslateProvider = TranslateProvider.builtin.obs;
   final uiTranslateBuiltinModel = BuiltinTranslateModel.auto.obs;
   final uiTranslateLang = 'zh-CN'.obs;
+  /// 肖伯纳字母（en-Shaw）拼写标准：`'readlex'`（默认，左侧）／`'ga'`（通用美式，右侧）。
+  final shavianStandard = 'readlex'.obs;
   final translateApiUrl = ''.obs;
   final translateApiKey = ''.obs;
   final translateModel = ''.obs;
@@ -54,6 +56,7 @@ class AiSettingController extends GetxController {
     uiTranslateProvider.value = Pref.uiTranslateProvider;
     uiTranslateBuiltinModel.value = Pref.uiTranslateBuiltinModel;
     uiTranslateLang.value = Pref.uiTranslateLang;
+    shavianStandard.value = Pref.uiTranslateShavianStandard;
 
     translateApiUrl.value = Pref.uiTranslateApiUrl;
     translateApiKey.value = Pref.uiTranslateApiKey;
@@ -269,6 +272,27 @@ class AiSettingController extends GetxController {
     // 下一帧；以前紧接着同步调 forceAppUpdate，有些页面会在标脏之前就重建完，
     // 于是仍旧渲染上一门语言的译文，而且之后不会再被顶掉。
     // 放到下一帧，保证「先标脏、再重建」。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.forceAppUpdate();
+    });
+  }
+
+  /// 切换肖伯纳字母（`en-Shaw`）拼写标准：ReadLex（左侧，默认）／通用美式（右侧）。
+  ///
+  /// 两套标准拼法不同，切换后只清除 `en-Shaw` 的缓存并在下一帧整树刷新，
+  /// 让界面上的萧伯纳字母译文按新标准重新转写。
+  void saveShavianStandard(String value) {
+    final next = value == 'ga' ? 'ga' : 'readlex';
+    if (shavianStandard.value == next) return;
+    shavianStandard.value = next;
+    Pref.uiTranslateShavianStandard = next;
+    if (Get.isRegistered<UiTranslateService>()) {
+      final service = UiTranslateService.to
+        ..onShavianStandardChanged(next);
+      if (service.enabled && service.currentLanguage.code == 'en-Shaw') {
+        service.prewarm();
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Get.forceAppUpdate();
     });

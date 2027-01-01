@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.23
+## Nhật ký thay đổi: 2.6.x → 3.13.24
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -199,6 +199,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.21** — Cải tổ toàn diện dấu câu cho cả 159 ngôn ngữ: sửa dấu nháy trên và dấu phẩy ở tiếng Duy Ngô Nhĩ Latin (`ug-Latn`, dùng ASCII `'` và dựng lại `uey_to_uly_pack.json.gz`), thêm `punctuation_normalizer.dart` và tự sửa bộ nhớ đệm (`promptRevision = 11` giữ nguyên).
 - **3.13.22** — Sửa hộp thoại cập nhật: xóa liên kết commit thừa bên dưới mô tả, sửa nút `Github` không phản hồi khi dự phòng 302 (luôn mở trang Release) và lấy ghi chú không tốn hạn mức REST (`promptRevision = 11` giữ nguyên).
 - **3.13.23** — Sửa phần đầu trang hồ sơ bị che một phần sau khi dịch: khi bản dịch đến không đồng thời và phần đầu cao hơn, thanh ứng dụng đã ghim không đo lại chiều cao mở rộng nên các dòng dưới cùng (danh sách sạc và đội tàu) bị cắt sau thanh tab; giờ chiều cao được đo lại mỗi khi delegate được dựng lại và theo dõi bản dịch thay đổi (`promptRevision = 11` giữ nguyên).
+- **3.13.24** — Nâng cấp công cụ chuyển tự chữ Shavian (`en-Shaw`) tích hợp lên shavian-transliteratar v1.0.0: sửa cách viết tiếng Anh Mỹ (các chữ ghép vần r như `car` → 𐑒𐑸, nguyên âm LOT 𐑪, dấu `and` 𐑯) và hỗ trợ cả hai chuẩn ReadLex (mặc định) và General American; thanh trượt ReadLex / General American mở ra/thu lại mượt mà dưới mục ngôn ngữ ứng dụng chỉ khi chọn tiếng Anh (Shavian) (`promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

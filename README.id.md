@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.23
+## Catatan perubahan: 2.6.x → 3.13.24
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -199,6 +199,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.21** — Perombakan tanda baca menyeluruh untuk 159 bahasa: memperbaiki apostrof dan koma di Uyghur Latin (`ug-Latn`, ASCII `'` dan `uey_to_uly_pack.json.gz` dibangun ulang), menambah `punctuation_normalizer.dart`, dan memperbaiki cache otomatis (`promptRevision = 11` dipertahankan).
 - **3.13.22** — Memperbaiki dialog pembaruan: menghapus tautan commit tambahan di bawah deskripsi, memperbaiki tombol `Github` yang tidak merespons pada fallback 302 (selalu membuka halaman Release), dan memuat catatan tanpa kuota REST (`promptRevision = 11` dipertahankan).
 - **3.13.23** — Memperbaiki header halaman profil yang sebagian tertutup setelah terjemahan: ketika teks hasil terjemahan tiba secara asinkron dan header menjadi lebih tinggi, app bar yang dipin tidak mengukur ulang tinggi terurai sehingga baris terbawah (daftar pengisian dan armada) terpotong di belakang bilah tab; kini tinggi diukur ulang setiap kali delegate dibangun ulang dan berlangganan revisi terjemahan (`promptRevision = 11` dipertahankan).
+- **3.13.24** — Memperbarui mesin transliterasi aksara Shavian (`en-Shaw`) bawaan ke shavian-transliteratar v1.0.0: memperbaiki ejaan Amerika (ligatur r seperti `car` → 𐑒𐑸, vokal LOT 𐑪, tanda `and` 𐑯) dan mendukung kedua standar ReadLex (bawaan) serta General American; penggeser ReadLex / General American mengembang dan menutup mulus di bawah pilihan bahasa aplikasi hanya saat bahasa Inggris (Shavian) dipilih (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

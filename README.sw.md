@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.23
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.24
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -199,6 +199,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.21** — Marekebisho makubwa ya alama za uakifishaji kwa lugha zote 159: kurekebisha alama katika Uyghur Kilatini (`ug-Latn`, ASCII `'`), kuongeza `punctuation_normalizer.dart` na kurekebisha akiba (`promptRevision = 11` imehifadhiwa).
 - **3.13.22** — Imerekebisha kisanduku cha sasisho: imeondoa kiungo cha ziada cha commit, imerekebisha kitufe cha `Github` kwenye 302 fallback (hufungua ukurasa wa Release kila wakati) (`promptRevision = 11` imehifadhiwa).
 - **3.13.23** — Imerekebisha kichwa cha ukurasa wa wasifu kufunikwa sehemu baada ya tafsiri: pale tafsiri zinapofika bila mpangilio na kichwa kinapokuwa ndefu zaidi, upau wa programu uliopini hukuangazwa upya urefu uliopanuliwa, hivyo mistari ya chini (orodha ya mchango na timu ya baharini) ilikatika nyuma ya upau wa vichupo; sasa urefu hupimwa upya kila delegate inapojengwa upya na kusikiliza marekebisho ya tafsiri (`promptRevision = 11` imehifadhiwa).
+- **3.13.24** — Injini ya ndani ya uhamishaji wa Shavian (`en-Shaw`) imeboreshwa hadi shavian-transliteratar v1.0.0: imerekebisha tahajia ya Kimarekani (herufi za r kama `car` → 𐑒𐑸, vokali ya LOT 𐑪, alama ya `and` 𐑯) na inasaidia viwango vyote viwili vya ReadLex (chaguo-msingi) na General American; kitelezi cha ReadLex / General American hufunguka na kufungwa kwa upole chini ya chaguo la lugha ya programu tu wakati Kiingereza (Shavian) kimechaguliwa (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 
