@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.22
+## Senarai perubahan: 2.6.x → 3.13.23
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -198,6 +198,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.20** — Membaiki kontras buih skrin hitam video dan penunjuk hantar danmaku (kaca gelap, teks putih, penunjuk cerah), menambah tetapan terjemahan seragam istilah khusus (lalai HIDUP), dan meringkaskan wilayah IP (`Hong Kong`, `Makau`, `Taiwan`, `AS`, dll.) (`promptRevision = 11` dikekalkan).
 - **3.13.21** — Penambahbaikan tanda baca menyeluruh untuk 159 bahasa: membaiki apostrof dan koma dalam Uyghur Latin (`ug-Latn`, ASCII `'` dan `uey_to_uly_pack.json.gz` dibina semula), menambah `punctuation_normalizer.dart`, dan membaiki cache secara automatik (`promptRevision = 11` dikekalkan).
 - **3.13.22** — Membaiki dialog kemas kini: membuang pautan commit tambahan di bawah penerangan, membaiki butang `Github` pada fallback 302 (sentiasa membuka halaman Release) dan mengambil nota tanpa kuota REST (`promptRevision = 11` dikekalkan).
+- **3.13.23** — Membaiki pengepala halaman profil yang sebahagian tertutup selepas terjemahan: apabila teks terjemahan tiba secara tak segerak dan pengepala menjadi lebih tinggi, bar aplikasi yang dipin tidak mengukur semula tinggi terkembang, menyebabkan barisan bawah (senarai caj dan armada) terpotong di sebalik bar tab; kini tinggi diukur semula setiap kali delegate dibina semula dan melanggan semakan terjemahan (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

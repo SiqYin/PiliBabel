@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.22
+## Değişiklik günlüğü: 2.6.x → 3.13.23
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -198,6 +198,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.20** — Video siyah ekran bildirimleri ve danmaku gönderim yükleme göstergesinin kontrastı düzeltildi (koyu cam, beyaz metin, parlak gösterge), belirli terimler için birleşik çeviri ayarı eklendi (varsayılan AÇIK) ve IP bölgeleri kısaltıldı (`Hong Kong`, `Makao`, `Tayvan`, `ABD` vb.) (`promptRevision = 11` korundu).
 - **3.13.21** — 159 dilin tamamı için kapsamlı noktalama düzeltmesi: Latin Uygurca (`ug-Latn`) kesme işareti ve virgül tam genişlik sorunu giderildi (ASCII `'`, `uey_to_uly_pack.json.gz` yeniden oluşturuldu), `punctuation_normalizer.dart` eklendi ve önbellek yerinde onarıldı (`promptRevision = 11` korundu).
 - **3.13.22** — Güncelleme penceresi düzeltildi: açıklamanın altındaki fazladan commit bağlantısı kaldırıldı, 302 yedeğinde çalışmayan `Github` düğmesi düzeltildi (her zaman Release sayfasını açar) ve notlar REST kotası olmadan alınır (`promptRevision = 11` korundu).
+- **3.13.23** — Çeviri sonrası profil sayfası başlığının kısmen kapanması düzeltildi: çevrilen metinler eşzamansız gelip başlık uzadığında sabitlenmiş app bar, genişletilmiş yüksekliği yeniden ölçmüyor, alt satırlar (destekçi listesi ve donanma) sekme çubuğunun arkasında kırpılıyordu; artık yükseklik delegate her yeniden derlendiğinde yeniden ölçülüyor ve çeviri sürümü izleniyor (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

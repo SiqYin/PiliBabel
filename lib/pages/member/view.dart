@@ -109,9 +109,16 @@ class _MemberPageState extends State<MemberPage> {
             headerSliverBuilder: (context, innerBoxIsScrolled) {
               if (response != null) {
                 return [
-                  DynamicSliverAppBar.medium(
-                    actions: _actions(theme),
-                    title: Text(_userController.username ?? ''),
+                  // 订阅界面翻译版本：译文异步到达（如「添加备注」多折一行）后
+                  // 头部自然高度会变化，重建 delegate 让 pinned header 重新测量
+                  // 展开高度，避免底部「充电／大航海」行被下方 Tab 条遮挡。
+                  Obx(() {
+                    if (Get.isRegistered<UiTranslateService>()) {
+                      UiTranslateService.to.revision.value;
+                    }
+                    return DynamicSliverAppBar.medium(
+                      actions: _actions(theme),
+                      title: Text(_userController.username ?? ''),
                     flexibleSpace: Obx(
                       () => UserInfoCard(
                         isOwner:
@@ -133,7 +140,8 @@ class _MemberPageState extends State<MemberPage> {
                         guardCount: _userController.guardCount,
                       ),
                     ),
-                  ),
+                    );
+                  }),
                 ];
               }
               return [

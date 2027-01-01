@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.22
+## Breytingaskrá: 2.6.x → 3.13.23
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -198,6 +198,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.20** — Lagaði birtuskil á myndbands-skilaboðum og danmaku-hleðslu (dökkt gler, hvítur texti), bætti við stillingu fyrir samræmda þýðingu hugtaka (kveikt sjálfgefið) og stytti IP-svæði (`Hong Kong`, `Macau`, `Taiwan`, `US` o.fl.) (`promptRevision = 11` varðveitt).
 - **3.13.21** — Heildarendurskoðun greinarmerkja fyrir öll 159 tungumálin: lagar úrfellingarmerki og kommu í latneskri úígúrsku (`ug-Latn`, ASCII `'`), bætir við `punctuation_normalizer.dart` og lagar skyndiminni sjálfkrafa (`promptRevision = 11` varðveitt).
 - **3.13.22** — Lagar uppfærslugluggann: fjarlægir auka commit-tengil, lagar `Github`-hnappinn í 302-varaferli (opnar alltaf Release-síðuna) og sækir útgáfuskýringar án REST-kvóta (`promptRevision = 11` varðveitt).
+- **3.13.23** — Lagar að síðuhaus notandasíðunnar fólst að hluta eftir þýðingu: þegar þýddur texti berst ósamstæðum og haussins verður hærra, endurmældi festi app-barinn ekki útfellda hæðina og neðri línurnar (hleðslulisti og flotinn) skáru af fyrir flipastiku; nú er hæðin endurmæld í hverri endurgerð delegate og breytingar á þýðingarútgáfu eru fylgst með (`promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

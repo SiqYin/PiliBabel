@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.22
+## 更新記錄：2.6.x → 3.13.23
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -217,6 +217,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.20** — 修復影片烏屏氣泡 kap 發送彈幕載入動畫對比度（深色毛玻璃配白字 kap 亮色轉圈），新增「特定術語統一翻譯」設定（預設開啟，統一「IP屬地」），並將 IP 屬地簡化為簡稱（香港、澳門、台灣等，`promptRevision = 11` 保留快取）。
 - **3.13.21** — 全 159 語標點全面大修：修復拉丁維文（`ug-Latn`）隔音符 kap 逗號全角顯示問題（改用半角 `'` kap 半角標點，重建 `uey_to_uly_pack.json.gz`），新增覆蓋 159 語 ê `punctuation_normalizer.dart`，原地修復舊快取（`promptRevision = 11` 保留）kap 清除 UI 硬編碼中文標點。
 - **3.13.22** — 修復偶發更新彈窗問題：移除說明下底多出來 ê commit 連結文字，修復右下角 `Github` 按鈕點擊無效（統一跳去 Release 頁面），並免配額抓更新說明（`promptRevision = 11` 保留）。
+- **3.13.23** — 修復 UP 主個人主頁翻了後頭部予擋著的問題：界面譯文異步到、頭部變較懸了後，pinned 頂欄無重頭量展開的高度，予上尾「充電／大航海」兩行予分頁條遮去一箍；這馬 delegate 重建的時會重頭量展開高度，嘛有訂閱翻譯版本（`promptRevision = 11` 保留）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

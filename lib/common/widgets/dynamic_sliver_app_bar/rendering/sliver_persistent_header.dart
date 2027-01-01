@@ -185,6 +185,16 @@ class RenderSliverPinnedHeader extends RenderSliverPersistentHeader {
     );
   }
 
+  // The flexible-space background can change its natural height after the
+  // first measurement (e.g. async UI translations make texts wrap onto more
+  // lines). Whenever the delegate is rebuilt, drop the cached extent so the
+  // next layout re-measures the expanded height from scratch.
+  @override
+  void triggerRebuild() {
+    _maxExtent = null;
+    markNeedsLayout();
+  }
+
   @override
   void performLayout() {
     final constraints = this.constraints;
@@ -197,6 +207,17 @@ class RenderSliverPinnedHeader extends RenderSliverPersistentHeader {
         overlapsContent: overlapsContent,
       );
       _rawLayout();
+      if (constraints.scrollOffset > 0.0) {
+        // Re-measured while scrolled down: rebuild the child once more with
+        // the fresh extent so it is displayed collapsed instead of expanded.
+        _needsUpdateChild = true;
+        updateChildIfNeeded(
+          constraints.scrollOffset,
+          _maxExtent?.maxExtent,
+          overlapsContent: overlapsContent,
+        );
+        _layout();
+      }
     } else {
       if (_maxExtent!.crossAxisExtent == constraints.crossAxisExtent) {
         updateChildIfNeeded(

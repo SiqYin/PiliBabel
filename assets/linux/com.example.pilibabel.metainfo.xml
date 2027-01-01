@@ -79,6 +79,9 @@
     </screenshot>
   </screenshots>
   <releases>
+  <release version="3.13.23" date="2027-01-01">
+    <p>Fixes the member profile header being partially covered after UI translation: the pinned sliver app bar now re-measures its expanded height when async translated texts make the header taller, so the bottom charging / guard-fleet rows are no longer clipped behind the tab bar.</p>
+  </release>
     <release version="3.13.22" date="2027-01-01">
       <description>
         <p>Fixes the intermittent broken update dialog: removes the extra commit-history link below the release notes, ensures the bottom-right Github button always opens the release page when assets are empty (302 web fallback) via resolveReleasePageUrl and resolveDownloadUrl, and fetches tag release notes directly without using GitHub REST API quota.</p>

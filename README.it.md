@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.22
+## Cronologia delle modifiche: 2.6.x → 3.13.23
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -198,6 +198,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.20** — Corregge il contrasto dei popup su schermo nero e dello spinner di invio danmaku (vetro scuro, testo bianco, indicatore luminoso), aggiunge l'opzione «Traduzione unificata dei termini specifici» (attiva per impostazione predefinita) e abbrevia le regioni IP (`Hong Kong`, `Macao`, `Taiwan`, `USA`, ecc.) (`promptRevision = 11` mantenuto).
 - **3.13.21** — Revisione completa della punteggiatura per tutte le 159 lingue: corregge apostrofo e virgola in uiguro latino (`ug-Latn`, ASCII `'` e punteggiatura standard, `uey_to_uly_pack.json.gz` ricreato), aggiunge `punctuation_normalizer.dart`, ripara la cache esistente (`promptRevision = 11` mantenuto) e rimuove punteggiatura CJK fissa nella UI.
 - **3.13.22** — Corregge il popup di aggiornamento: rimuove il link commit extra sotto la descrizione, ripara il pulsante `Github` inattivo nel fallback 302 (apre sempre la pagina Release) e recupera le note senza quota REST (`promptRevision = 11` mantenuto).
+- **3.13.23** — Corregge la copertura parziale dell'intestazione della pagina utente dopo la traduzione: quando i testi tradotti arrivano in modo asincrono e l'intestazione cresce, la barra superiore fissata non rimisurava l'altezza espansa, così le ultime righe (lista delle ricariche e flotta) venivano tagliate dietro la barra delle schede; ora l'altezza viene rimisurata a ogni ricostruzione del delegate e viene osservata la revisione della traduzione (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

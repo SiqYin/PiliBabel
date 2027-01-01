@@ -1,3 +1,19 @@
+## 3.13.23（2027-01-01）
+
+**修復 UP 主個人主頁翻譯後頭部被遮擋：界面譯文異步到達使頭部變高後，pinned 頂欄未重新測量展開高度，導致最下方「充電／大航海」兩行被分頁氣泡條遮住一部分（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **根因確認（`lib/common/widgets/dynamic_sliver_app_bar/rendering/sliver_persistent_header.dart`）**：
+  1. UP 主主頁頭部由 `DynamicSliverAppBar.medium`（`SliverPinnedHeader`）承載，展開高度 `maxExtent` 在首次佈局時測量一次後快取於 `_maxExtent`，其後僅在寬度（crossAxisExtent）變化時才重測。
+  2. 界面翻譯是異步到達的（`UserInfoCard` 內 `Obx` 訂閱 `UiTranslateService.revision`）：譯文（如「添加備注」→日文多一行）使頭部自然高度增加，但 sliver 高度快取不會失效，超出部分被 `CustomHeightWidget` 裁掉，最下方「充電／大航海」行被下方分頁條遮擋。
+- **修復內容**：
+  - `RenderSliverPinnedHeader.triggerRebuild()` 重寫為先清空 `_maxExtent` 快取再 `markNeedsLayout()`：delegate 重建（含翻譯版本變化觸發的重建）時強制重新測量展開高度。
+  - `performLayout()` 於滾動狀態下重測後，補一次折疊高度 child 佈局，避免滾動中途重測時子元素仍以展開高度繪製。
+  - `lib/pages/member/view.dart` 以 `Obx` 訂閱 `UiTranslateService.to.revision` 包裹 `DynamicSliverAppBar.medium`，譯文到達即重建 delegate 觸發重測；`dynamics_topic` 頂欄同組件一併受益。
+- **測試與驗證**：
+  - `dart analyze`（改動 2 檔）：**`No issues found!`**；全庫 165 個既有 info/warning 基線不變、無新增。
+  - 定向 `flutter test test/services/ui_translate/`：**277/277 通過**；全量 `flutter test`：**693/693 全部通過**。
+  - 45 語 `README*.md` **45/45 一致**；`flutter: 3.47.2` 鎖定不變。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留。
 ## 3.13.22（2027-01-01）
 
 **修復偶發更新彈窗異常：移除說明下方多餘的 commit 連結文字行，並修復 302 兜底（`assets` 為空）時右下角 `Github` 按鈕點擊失效的問題（保留既有翻譯快取，`promptRevision = 11`）。**

@@ -1,15 +1,14 @@
-## PiliBabel v3.13.22 (2027-01-01)
+## PiliBabel v3.13.23 (2027-01-01)
 
-Fixes the intermittent broken update dialog where an extra commit-history link appeared below the release description and the bottom-right `Github` button silently did nothing (`promptRevision = 11` and existing translation caches preserved).
+Fixes the member profile header being partially covered after UI translation: when async translated texts arrive and make the expanded header taller (e.g. an extra wrapped line), the pinned sliver app bar kept its stale measured height, so the bottom rows (charging list and guard fleet) were clipped behind the tab bar (`promptRevision = 11` and existing translation caches preserved).
 
-### Root Causes & Fixes (`lib/utils/update.dart`)
-- **Removed extra commit link below release description**: Deleted the extra `TextButton` linking to `/commits/main` from the update dialog body so navigation is always unified through the bottom-right action button(s).
-- **Fixed dead bottom-right `Github` button on empty `assets` / 302 fallback**: Previously `onDownload()` silently returned when `data['assets']` was empty (such as after GitHub REST API rate-limiting triggered `_fetchLatestReleaseViaWebRedirect()`). Added `resolveReleasePageUrl()` and `resolveDownloadUrl()` so every fallback, missing/empty `assets` list, or unmatched platform asset reliably opens the GitHub Release page URL (`https://github.com/SiqYin/PiliBabel/releases/tag/<tag>`).
-- **Quota-free release notes on 302 fallback**: After resolving the latest release tag via `HEAD /releases/latest`, `_fetchLatestReleaseViaWebRedirect()` now races Dio and direct connections (4s timeout) to fetch that tag's `.github/release-notes.md` directly without consuming GitHub REST API quota.
-- **Testable dialog builder**: Extracted `Update.buildUpdateDialog(...)` and updated fallback prompt copy to guide users straight to the bottom-right button.
+### Root Cause & Fixes (`lib/common/widgets/dynamic_sliver_app_bar/`)
+- **Stale expanded-height cache**: `RenderSliverPinnedHeader` measured its expanded `maxExtent` once and only re-measured on width changes. Async UI translations (subscribed via `UiTranslateService.revision` inside `UserInfoCard`) grow the header afterwards, and the overflow was clipped by the header viewport.
+- **Re-measure on delegate rebuild**: `triggerRebuild()` now drops the cached extent and re-measures the expanded height from scratch whenever the delegate is rebuilt.
+- **Correct collapsed layout while scrolled**: after a re-measure under scroll offset, the child is laid out once more with the fresh extent so it displays collapsed instead of expanded.
+- **Subscribe to translation revision**: `lib/pages/member/view.dart` wraps `DynamicSliverAppBar.medium` in an `Obx` that reads `UiTranslateService.to.revision`, rebuilding the delegate as soon as translations arrive.
 
 ### Verification
-- Expanded `test/utils/update_check_test.dart` with unit tests for `resolveReleasePageUrl` / `resolveDownloadUrl` (empty `assets` on Android/Windows/Linux, matched assets, explicit URLs) and widget tests verifying the extra link is absent and the `Github` button always routes to the release page URL.
-- Static analysis: `dart.exe analyze` (`update.dart`, `update_check_test.dart`) -> **No issues found!**.
-- Full test suite: **693/693 passed** (including **10/10** in `update_check_test.dart`).
+- Static analysis: `dart analyze` on the two changed files -> **No issues found!**; the pre-existing 165-issue repo baseline is unchanged with no new findings.
+- Targeted `flutter test test/services/ui_translate/`: **277/277 passed**; full suite: **693/693 passed**.
 - All 45 localized `README*.md` files synced and verified; `promptRevision = 11` and `flutter: 3.47.2` pin unchanged.

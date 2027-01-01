@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.22
+## Muutoshistoria: 2.6.x → 3.13.23
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -198,6 +198,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.20** — Parannettu kontrastia videon mustan ruudun ilmoituksissa ja danmaku-latauskuvakkeessa (tumma lasi, valkoinen teksti), lisätty yhdenmukaisten termien asetus (oletuksena PÄÄLLÄ) ja lyhennetty IP-alueet (`Hongkong`, `Macao`, `Taiwan`, `USA` jne.) (`promptRevision = 11` säilytetty).
 - **3.13.21** — Kattava välimerkkiuudistus kaikille 159 kielelle: korjaa uiguurilatinan (`ug-Latn`) heittomerkin ja pilkun (ASCII `'`, `uey_to_uly_pack.json.gz` rakennettu uudelleen), lisää `punctuation_normalizer.dart`:n ja korjaa välimuistin automaattisesti (`promptRevision = 11` säilytetty).
 - **3.13.22** — Korjaa päivitysikkunan: poistaa ylimääräisen commit-linkin kuvauksen alta, korjaa `Github`-painikkeen 302-varareitillä (avaa aina Release-sivun) ja hakee muistiinpanot ilman REST-kiintiötä (`promptRevision = 11` säilytetty).
+- **3.13.23** — Korjaa profiilisivun yläpalkin jäämisen osittain peittoon käännösten jälkeen: kun käännetyt tekstit saapuvat epäsynkronisesti ja yläpalkki kasvaa, kiinnitetty palkki ei mitannut laajennettua korkeutta uudelleen, joten alarivit (latauslista ja laivasto) leikkautuivat välilehtipalkin taakse; korkeus mitataan nyt uudelleen delegaatin uudelleenrakennuksessa ja kuuntelee käännösversion muutoksia (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.22
+## Ändringslogg: 2.6.x → 3.13.23
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -198,6 +198,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.20** — Förbättrad kontrast på aviseringar över svart videoskärm och danmaku-laddning (mörkt glas, vit text), ny inställning för enhetlig termöversättning (PÅ som standard) och förkortade IP-regioner (`Hongkong`, `Macao`, `Taiwan`, `USA` m.fl.) (`promptRevision = 11` bevarad).
 - **3.13.21** — Omfattande skiljeteckenöversyn för alla 159 språk: åtgärdar apostrof och kommatecken i uigurisk latin (`ug-Latn`, ASCII `'`, `uey_to_uly_pack.json.gz` ombyggd), lägger till `punctuation_normalizer.dart` och reparerar cache på plats (`promptRevision = 11` bevarad).
 - **3.13.22** — Åtgärdar uppdateringsdialogen: tar bort extra commit-länk under beskrivningen, fixar `Github`-knappen vid 302-fallback (öppnar alltid Release-sidan) och hämtar notes utan REST-kvot (`promptRevision = 11` bevarad).
+- **3.13.23** — Åtgärdar att sidhuvudet på profilsidan delvis täcktes efter översättning: när översatta texter anländer asynkront och sidhuvudet blir högre, mätte den fastnålade app-baren inte den utvikt höjden på nytt, så de nedersta raderna (laddningslista och flotta) klipptes bakom fliklisten; höjden mätts nu om vid varje ombyggnad av delegate och lyssnar på översättningsrevisionen (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

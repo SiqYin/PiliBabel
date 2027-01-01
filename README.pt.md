@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.22
+## Histórico de alterações: 2.6.x → 3.13.23
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -198,6 +198,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.20** — Corrige o contraste dos balões em tela preta de vídeo e do indicador ao enviar danmaku (vidro escuro, texto branco, spinner brilhante), adiciona a opção «Tradução unificada de termos específicos» (ativada por padrão) e abrevia regiões IP (`Hong Kong`, `Macau`, `Taiwan`, `EUA`, etc.) (`promptRevision = 11` preservado).
 - **3.13.21** — Revisão completa de pontuação para os 159 idiomas: corrige apóstrofo e vírgula em uigur latino (`ug-Latn`, ASCII `'` e pontuação meia-largura, `uey_to_uly_pack.json.gz` reconstruído), adiciona `punctuation_normalizer.dart`, repara o cache existente (`promptRevision = 11` preservado) e remove pontuação CJK fixa na UI.
 - **3.13.22** — Corrige a janela de atualização: remove o link extra de commit abaixo da descrição, conserta o botão `Github` sem resposta no fallback 302 (sempre abre a página Release) e busca notas sem cota REST (`promptRevision = 11` preservado).
+- **3.13.23** — Corrige o cabeçalho da página de perfil parcialmente encoberto após a tradução: quando os textos traduzidos chegam de forma assíncrona e o cabeçalho fica mais alto, a barra fixada não media de novo a altura expandida, e as últimas linhas (lista de apoios e frota) ficavam cortadas atrás da barra de abas; a altura agora é medida novamente a cada reconstrução do delegate e observa a revisão da tradução (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 
