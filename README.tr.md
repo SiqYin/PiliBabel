@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.21
+## Değişiklik günlüğü: 2.6.x → 3.13.22
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -197,6 +197,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.19** — Issue #19 düzeltildi (Windows arama sayfası): `SimpleScaffold` `appBar` yüksekliği sınırlandırıldı, çerçevesiz pencerelerde `DragToMoveArea` çakışmasını önlemek için üstten `24px` boşluk eklendi, arama kapsülünün tamamı tıklanabilir yapıldı ve `Ctrl+K` (`Cmd+K` macOS) eklendi (`promptRevision = 11` korundu).
 - **3.13.20** — Video siyah ekran bildirimleri ve danmaku gönderim yükleme göstergesinin kontrastı düzeltildi (koyu cam, beyaz metin, parlak gösterge), belirli terimler için birleşik çeviri ayarı eklendi (varsayılan AÇIK) ve IP bölgeleri kısaltıldı (`Hong Kong`, `Makao`, `Tayvan`, `ABD` vb.) (`promptRevision = 11` korundu).
 - **3.13.21** — 159 dilin tamamı için kapsamlı noktalama düzeltmesi: Latin Uygurca (`ug-Latn`) kesme işareti ve virgül tam genişlik sorunu giderildi (ASCII `'`, `uey_to_uly_pack.json.gz` yeniden oluşturuldu), `punctuation_normalizer.dart` eklendi ve önbellek yerinde onarıldı (`promptRevision = 11` korundu).
+- **3.13.22** — Güncelleme penceresi düzeltildi: açıklamanın altındaki fazladan commit bağlantısı kaldırıldı, 302 yedeğinde çalışmayan `Github` düğmesi düzeltildi (her zaman Release sayfasını açar) ve notlar REST kotası olmadan alınır (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

@@ -160,97 +160,12 @@ abstract final class Update {
         }
         SmartDialog.show(
           animationType: SmartAnimationType.centerFade_otherSlide,
-          builder: (context) {
-            final colorScheme = ColorScheme.of(context);
-            Widget downloadBtn(String text, {String? ext, String? url}) =>
-                TextButton(
-                  onPressed: () => onDownload(data, ext: ext, url: url),
-                  child: Text(text),
-                );
-            // 整个弹窗包在 Obx 里：Release 说明正文走 uiTx——
-            // 弹窗先以原文出现，译文在后台翻好后随 revision 自动刷新；
-            // 缓存按语言持久化，同一版本的正文只翻译一次。
-            //
-            // 正文是 GitHub 的 Markdown 原文，**必须先压成纯文本**，否则
-            // `**`、`` ` ``、`###` 这些排版符号会直接显示出来，也会被送去翻译
-            // （见 MarkdownText）。
-            final plainBody = MarkdownText.toDialogText('${data['body'] ?? ''}');
-            return Obx(
-              () => AlertDialog(
-                title: Text(uiTx('🎉 发现新版本 ')),
-                content: SizedBox(
-                  height: 280,
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${data['tag_name']}',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                        const SizedBox(height: 8),
-                        // 走**高优先级**队列：这个弹窗是用户一进 App 就看到的，
-                        // 不能和主界面几十条文案排队（见 txUrgent）。
-                        Text(
-                          uiTxUrgent(
-                            plainBody.isEmpty
-                                ? '检测到新版本，点击下方按钮前往 GitHub 下载更新。'
-                                : plainBody,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => PageUtils.launchURL(
-                            '${Constants.sourceCodeUrl}/commits/main',
-                          ),
-                          child: Text(uiTx("点此查看完整更新(即commit)内容"),
-                            style: TextStyle(color: colorScheme.primary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                actions: [
-                  if (isAuto)
-                    TextButton(
-                      onPressed: () {
-                        SmartDialog.dismiss();
-                        GStorage.setting.put(
-                          SettingBoxKey.skipVersion,
-                          data['tag_name'],
-                        );
-                      },
-                      child: Text(uiTx('不再提醒'),
-                        style: TextStyle(color: colorScheme.outline),
-                      ),
-                    ),
-                  TextButton(
-                    onPressed: SmartDialog.dismiss,
-                    child: Text(uiTx('取消'),
-                      style: TextStyle(color: colorScheme.outline),
-                    ),
-                  ),
-                  if (Platform.isWindows) ...[
-                    downloadBtn('zip', ext: 'zip'),
-                    downloadBtn('exe', ext: 'exe'),
-                  ] else if (Platform.isLinux) ...[
-                    downloadBtn('rpm', ext: 'rpm'),
-                    downloadBtn('deb', ext: 'deb'),
-                    downloadBtn('targz', ext: 'tar.gz'),
-                  ] else if (Platform.isAndroid) ...[
-                    if (bestAsset != null)
-                      downloadBtn(
-                        uiTxP('下载 APK ({0})', [bestAsset['name']]),
-                        url: bestAsset['browser_download_url'],
-                      )
-                    else
-                      downloadBtn('Github'),
-                  ] else
-                    downloadBtn('Github'),
-                ],
-              ),
-            );
-          },
+          builder: (context) => buildUpdateDialog(
+            context,
+            data: data,
+            isAuto: isAuto,
+            bestAsset: bestAsset,
+          ),
         );
       }
     } catch (e) {
@@ -260,42 +175,184 @@ abstract final class Update {
     }
   }
 
-  // 下载适用于当前系统的安装包
+  /// 解析最可靠的 Release 详情页地址（绝不返回空串）。
+  @visibleForTesting
+  static String resolveReleasePageUrl(Map data) {
+    final htmlUrl = data['html_url'];
+    if (htmlUrl is String && htmlUrl.trim().isNotEmpty) {
+      return htmlUrl.trim();
+    }
+    final tag = '${data['tag_name'] ?? ''}'.trim();
+    if (tag.isNotEmpty) {
+      return '${Constants.sourceCodeUrl}/releases/tag/$tag';
+    }
+    return '${Constants.sourceCodeUrl}/releases/latest';
+  }
+
+  /// 解析下载或跳转目标 URL：若显式传入 [url] 则直接采用；否则尝试匹配
+  /// [data]['assets']；一旦 assets 缺失、为空或无匹配项，一律回退至
+  /// [resolveReleasePageUrl]，绝不静默无响应。
+  @visibleForTesting
+  static String resolveDownloadUrl(
+    Map data, {
+    String? ext,
+    String? url,
+    required String platform,
+    List<String> androidAbis = const [],
+  }) {
+    if (url != null && url.trim().isNotEmpty) {
+      return url.trim();
+    }
+    final rawAssets = data['assets'];
+    if (rawAssets is List && rawAssets.isNotEmpty) {
+      final targets = platform == 'android' ? androidAbis : <String>[platform];
+      for (final target in targets) {
+        if (target.isEmpty) continue;
+        for (final item in rawAssets) {
+          if (item is! Map) continue;
+          final name = item['name'];
+          final downloadUrl = item['browser_download_url'];
+          if (name is! String ||
+              downloadUrl is! String ||
+              downloadUrl.trim().isEmpty) {
+            continue;
+          }
+          if (name.contains(target) &&
+              (ext == null || ext.isEmpty || name.endsWith(ext))) {
+            return downloadUrl.trim();
+          }
+        }
+      }
+    }
+    return resolveReleasePageUrl(data);
+  }
+
+  /// 构造统一的更新提示弹窗：正文仅展示版本号与更新说明（移除额外 commit
+  /// 跳转文本），所有跳转统一由右下角按钮触发且始终有有效目标链接。
+  @visibleForTesting
+  static Widget buildUpdateDialog(
+    BuildContext context, {
+    required Map data,
+    required bool isAuto,
+    Map<String, dynamic>? bestAsset,
+    void Function(Map data, {String? ext, String? url})? onDownloadTap,
+    VoidCallback? onDismiss,
+    VoidCallback? onSkip,
+  }) {
+    final colorScheme = ColorScheme.of(context);
+    final releasePageUrl = resolveReleasePageUrl(data);
+    final rawAssets = data['assets'];
+    final hasAssets = rawAssets is List && rawAssets.isNotEmpty;
+    final triggerDownload = onDownloadTap ?? onDownload;
+    final dismiss = onDismiss ?? SmartDialog.dismiss;
+    final skip =
+        onSkip ??
+        () {
+          SmartDialog.dismiss();
+          GStorage.setting.put(SettingBoxKey.skipVersion, data['tag_name']);
+        };
+
+    Widget downloadBtn(String text, {String? ext, String? url}) => TextButton(
+      onPressed: () => triggerDownload(data, ext: ext, url: url),
+      child: Text(text),
+    );
+
+    // 正文是 GitHub 的 Markdown 原文，**必须先压成纯文本**，否则
+    // `**`、`` ` ``、`###` 这些排版符号会直接显示出来，也会被送去翻译
+    // （见 MarkdownText）。
+    final plainBody = MarkdownText.toDialogText('${data['body'] ?? ''}');
+
+    Widget buildDialog() => AlertDialog(
+      title: Text(uiTx('🎉 发现新版本 ')),
+      content: SizedBox(
+        height: 280,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${data['tag_name']}',
+                style: const TextStyle(fontSize: 20),
+              ),
+              const SizedBox(height: 8),
+              // 走**高优先级**队列：这个弹窗是用户一进 App 就看到的，
+              // 不能和主界面几十条文案排队（见 txUrgent）。
+              Text(
+                uiTxUrgent(
+                  plainBody.isEmpty
+                      ? '检测到新版本，点击右下角按钮前往 GitHub 查看并下载更新。'
+                      : plainBody,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        if (isAuto)
+          TextButton(
+            onPressed: skip,
+            child: Text(
+              uiTx('不再提醒'),
+              style: TextStyle(color: colorScheme.outline),
+            ),
+          ),
+        TextButton(
+          onPressed: dismiss,
+          child: Text(
+            uiTx('取消'),
+            style: TextStyle(color: colorScheme.outline),
+          ),
+        ),
+        if (!hasAssets)
+          downloadBtn('Github', url: releasePageUrl)
+        else if (Platform.isWindows) ...[
+          downloadBtn('zip', ext: 'zip'),
+          downloadBtn('exe', ext: 'exe'),
+        ] else if (Platform.isLinux) ...[
+          downloadBtn('rpm', ext: 'rpm'),
+          downloadBtn('deb', ext: 'deb'),
+          downloadBtn('targz', ext: 'tar.gz'),
+        ] else if (Platform.isAndroid) ...[
+          if (bestAsset != null)
+            downloadBtn(
+              uiTxP('下载 APK ({0})', [bestAsset['name']]),
+              url: bestAsset['browser_download_url'],
+            )
+          else
+            downloadBtn('Github', url: releasePageUrl),
+        ] else
+          downloadBtn('Github', url: releasePageUrl),
+      ],
+    );
+
+    return Get.isRegistered<UiTranslateService>()
+        ? Obx(buildDialog)
+        : buildDialog();
+  }
+
+  // 下载适用于当前系统的安装包（任何情况下都保证跳转至有效链接，绝不静默失效）
   static Future<void> onDownload(Map data, {String? ext, String? url}) async {
     SmartDialog.dismiss();
-    if (url != null) {
-      PageUtils.launchURL(url);
+    if (url != null && url.trim().isNotEmpty) {
+      PageUtils.launchURL(url.trim());
       return;
     }
     try {
-      void download(String plat) {
-        if (data['assets'].isNotEmpty) {
-          for (Map<String, dynamic> i in data['assets']) {
-            final String name = i['name'];
-            if (name.contains(plat) &&
-                (ext == null || ext.isEmpty ? true : name.endsWith(ext))) {
-              PageUtils.launchURL(i['browser_download_url']);
-              return;
-            }
-          }
-          throw UnsupportedError('platform not found: $plat');
-        }
-      }
-
-      if (Platform.isAndroid) {
-        // 获取设备信息
-        AndroidDeviceInfo androidInfo = await DeviceInfoPlugin().androidInfo;
-        // [arm64-v8a]
-        download(androidInfo.supportedAbis.first);
-      } else {
-        download(Platform.operatingSystem);
-      }
+      final androidAbis = Platform.isAndroid
+          ? (await DeviceInfoPlugin().androidInfo).supportedAbis
+          : const <String>[];
+      final targetUrl = resolveDownloadUrl(
+        data,
+        ext: ext,
+        url: url,
+        platform: Platform.operatingSystem,
+        androidAbis: androidAbis,
+      );
+      PageUtils.launchURL(targetUrl);
     } catch (e) {
       if (kDebugMode) debugPrint('download error: $e');
-      PageUtils.launchURL(
-        (data['html_url'] as String?) ??
-            '${Constants.sourceCodeUrl}/releases/latest',
-      );
+      PageUtils.launchURL(resolveReleasePageUrl(data));
     }
   }
 
@@ -499,7 +556,8 @@ abstract final class Update {
   }
 
   /// 免 REST API 配额兜底：并发请求 `github.com/.../releases/latest`（不跟随重定向），
-  /// 从 `Location` 提取最新正式版 tag。
+  /// 从 `Location` 提取最新正式版 tag，并尝试拉取对应 tag 的 `.github/release-notes.md`
+  /// 填充弹窗更新说明（零 REST API 配额）。
   static Future<Map<String, dynamic>?> _fetchLatestReleaseViaWebRedirect() {
     final completer = Completer<Map<String, dynamic>?>();
     var done = false;
@@ -510,14 +568,28 @@ abstract final class Update {
       if (done) return;
       if (tag != null && tag.isNotEmpty) {
         done = true;
-        completer.complete(<String, dynamic>{
-          'tag_name': tag,
-          'draft': false,
-          'prerelease': tag.contains('-'),
-          'body': '',
-          'html_url': '${Constants.sourceCodeUrl}/releases/tag/$tag',
-          'assets': const <Map<String, dynamic>>[],
-        });
+        _fetchReleaseNotesForTag(tag).then(
+          (notes) {
+            completer.complete(<String, dynamic>{
+              'tag_name': tag,
+              'draft': false,
+              'prerelease': tag.contains('-'),
+              'body': notes,
+              'html_url': '${Constants.sourceCodeUrl}/releases/tag/$tag',
+              'assets': const <Map<String, dynamic>>[],
+            });
+          },
+          onError: (_) {
+            completer.complete(<String, dynamic>{
+              'tag_name': tag,
+              'draft': false,
+              'prerelease': tag.contains('-'),
+              'body': '',
+              'html_url': '${Constants.sourceCodeUrl}/releases/tag/$tag',
+              'assets': const <Map<String, dynamic>>[],
+            });
+          },
+        );
         return;
       }
       settled++;
@@ -535,6 +607,70 @@ abstract final class Update {
       finishWithTag,
       onError: (_) => finishWithTag(null),
     );
+    return completer.future;
+  }
+
+  /// 免 REST API 配额拉取对应 tag 的 `.github/release-notes.md`（Dio/直连竞速，4s 超时）。
+  static Future<String> _fetchReleaseNotesForTag(String tag) {
+    final url =
+        'https://raw.githubusercontent.com/SiqYin/PiliBabel/$tag/.github/release-notes.md';
+    final completer = Completer<String>();
+    var done = false;
+    var settled = 0;
+    const total = 2;
+
+    void onResult(String? text) {
+      if (done) return;
+      if (text != null && text.trim().isNotEmpty) {
+        done = true;
+        completer.complete(text.trim());
+        return;
+      }
+      settled++;
+      if (settled == total && !done) {
+        done = true;
+        completer.complete('');
+      }
+    }
+
+    Request.dio
+        .get<String>(
+          url,
+          options: Options(
+            responseType: ResponseType.plain,
+            headers: {'user-agent': BrowserUa.mob},
+            extra: {'account': const NoAccount()},
+          ),
+        )
+        .timeout(const Duration(seconds: 4))
+        .then(
+          (res) => onResult(res.statusCode == HttpStatus.ok ? res.data : null),
+          onError: (_) => onResult(null),
+        );
+
+    () async {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 4)
+        ..idleTimeout = const Duration(seconds: 2)
+        ..findProxy = ((_) => 'DIRECT');
+      try {
+        final req = await client
+            .getUrl(Uri.parse(url))
+            .timeout(const Duration(seconds: 4));
+        req.headers.set('user-agent', BrowserUa.mob);
+        final res = await req.close().timeout(const Duration(seconds: 4));
+        if (res.statusCode != HttpStatus.ok) return null;
+        return await res
+            .transform(utf8.decoder)
+            .join()
+            .timeout(const Duration(seconds: 4));
+      } catch (_) {
+        return null;
+      } finally {
+        client.close(force: true);
+      }
+    }().then(onResult, onError: (_) => onResult(null));
+
     return completer.future;
   }
 

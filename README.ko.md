@@ -156,7 +156,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 
 <br/>
 
-## 변경 기록: 2.6.x → 3.13.21
+## 변경 기록: 2.6.x → 3.13.22
 
 버전별 주요 요약이며, 전체 상세 내역은 `CHANGELOG.md`에 있습니다.
 
@@ -197,6 +197,7 @@ paru -S pilinara-bin         # 또는 AUR: pilinara-bin(미리 빌드됨) / pili
 - **3.13.19** — GitHub Issue #19(Windows 데스크톱 검색 페이지) 수정: `SimpleScaffold` `appBar` 높이 제한으로 클릭 가로채기 방지, 프레임리스 창 상단 `24px` `padding`/`viewPadding` 확보로 `DragToMoveArea` 겹침 제거, 검색 캡슐 전체 클릭 포커스 및 `Ctrl+K`(macOS `Cmd+K`) 빠른 검색 추가(`promptRevision = 11` 유지).
 - **3.13.20** — 영상 검은 화면 토스트/화질 안내 버블 및 탄막 전송 로딩 스피너 대비 수정(다크 글래스+흰색 텍스트+밝은 스피너), '특정 용어 통일 번역' 설정(기본 켜짐, `IP 위치` 등 통일) 추가 및 IP 위치 국가/지역 약칭화(홍콩·마카오·대만·미국·영국 등, `promptRevision = 11` 유지).
 - **3.13.21** — 전체 159개 언어 문장부호 전면 개편: 라틴 위구르어(`ug-Latn`) 아포스트로피/쉼표 전각 표시 수정(ASCII 반각 `'` 및 반각 문장부호, `uey_to_uly_pack.json.gz` 재빌드), 159개 언어 대응 `punctuation_normalizer.dart` 추가, 기존 캐시 자동 복구(`promptRevision = 11` 유지) 및 UI 고정 전각 문장부호 제거.
+- **3.13.22** — 업데이트 팝업 오류 수정: 설명 아래 불필요한 commit 링크 제거, 302 폴백(`assets` 비어 있음) 시 우하단 `Github` 버튼 무반응 수정(Release 페이지로 항상 이동) 및 할당량 없는 릴리스 노트 조회 추가(`promptRevision = 11` 유지).
 
 ## 상속된 기능 목록 (PiliNara / PiliPlus 출처)
 

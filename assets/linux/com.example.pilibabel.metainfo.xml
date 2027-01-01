@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.22" date="2027-01-01">
+      <description>
+        <p>Fixes the intermittent broken update dialog: removes the extra commit-history link below the release notes, ensures the bottom-right Github button always opens the release page when assets are empty (302 web fallback) via resolveReleasePageUrl and resolveDownloadUrl, and fetches tag release notes directly without using GitHub REST API quota.</p>
+        <p xml:lang="zh-CN">修复偶发更新弹窗异常：移除版本说明下方多余的 commit 链接文字行，通过 resolveReleasePageUrl 与 resolveDownloadUrl 确保 302 兜底（assets 为空）时右下角 Github 按钮始终跳转至 Release 详情页，并在 302 兜底时免 REST 配额拉取对应 tag 的更新说明。</p>
+        <p xml:lang="zh-TW">修復偶發更新彈窗異常：移除版本說明下方多餘的 commit 連結文字行，透過 resolveReleasePageUrl 與 resolveDownloadUrl 確保 302 兜底（assets 為空）時右下角 Github 按鈕始終跳轉至 Release 詳情頁，並在 302 兜底時免 REST 配額拉取對應 tag 的更新說明。</p>
+      </description>
+    </release>
     <release version="3.13.21" date="2027-01-01">
       <description>
         <p>Comprehensive punctuation overhaul for all 159 supported languages: fixes Uyghur Latin (ug-Latn) glottal stops and commas rendering as full-width glyphs (switching to ASCII straight apostrophe ' and half-width punctuation, rebuilding uey_to_uly_pack.json.gz), adds a span-protected punctuation_normalizer.dart applying native punctuation per script while eliminating leaked Chinese full-width marks and 1.00em curly quotes, auto-repairs existing caches in-place, normalizes glossary hits, and replaces hardcoded CJK punctuation concatenations across UI pages.</p>

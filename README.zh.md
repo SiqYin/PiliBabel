@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.21
+## 更新記錄：2.6.x → 3.13.22
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -201,6 +201,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.13.19** — 修復 GitHub Issue #19（Windows 桌面端搜尋頁與側邊欄問題）：`SimpleScaffold` 依 `PreferredSizeWidget.preferredSize.height + topPadding` 約束 `appBar` 最大高度，徹底防止帶 `flexibleSpace` 的頂欄鋪滿視窗攔截點擊；無邊框桌面視窗自動補足頂部 `24px` `padding`/`viewPadding`，避免 `DragToMoveArea` 遮蔽搜尋頁／子頁頂欄與側邊欄；搜尋欄毛玻璃膠囊整枚可點擊聚焦並顯示文字游標；新增桌面端全局 `Ctrl+K`（macOS `Cmd+K`）快捷搜尋（`promptRevision = 11` 保留快取）。
 - **3.13.20** — 修復影片黑屏氣泡／降畫質氣泡與發送彈幕載入轉圈動畫的對比度（改用深色主題微染毛玻璃底色搭配純白文字與高亮度主題色轉圈），新增「特定術語統一翻譯」設定（預設開啟，統一「IP屬地」等高頻術語口徑），並將 IP 屬地國家與地區統一簡化為簡稱（香港、澳門、台灣、美國、英國、阿聯酋等，`promptRevision = 11` 保留快取）。
 - **3.13.21** — 全 159 語標點符號全面大修：修復拉丁維文（`ug-Latn`）右上角隔音符與逗號顯示為全角問題（改用 ASCII 半角直撇號 `'` 與半角標點，重建 `uey_to_uly_pack.json.gz`），新增覆蓋全部 159 種語言的 `punctuation_normalizer.dart`（保護 URL／郵箱／佔位符／程式碼片段，依各文字慣例輸出原生標點並清除混入的中文全角標點與 1em 彎引號），原地自動修復既有快取（維持 `promptRevision = 11`），並統一替換 UI 頁面硬編碼中文標點拼接為 `uiListJoin`／`uiColonSep`。
+- **3.13.22** — 修復偶發更新彈窗異常：移除版本說明下方多餘的 commit 跳轉文字行，修復 302 兜底（`assets` 為空）時右下角 `Github` 按鈕點擊失效（統一回退跳轉 Release 詳情頁），並在 302 兜底時免 REST 配額拉取對應 tag 更新說明（`promptRevision = 11` 保留快取）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

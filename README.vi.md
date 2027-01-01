@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.21
+## Nhật ký thay đổi: 2.6.x → 3.13.22
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -197,6 +197,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.19** — Sửa Issue #19 (trang tìm kiếm Windows): giới hạn chiều cao `appBar` trong `SimpleScaffold`, thêm khoảng đệm trên `24px` cho cửa sổ không viền tránh chồng lấp `DragToMoveArea`, cho phép nhấp toàn bộ thanh tìm kiếm và thêm `Ctrl+K` (`Cmd+K` trên macOS) (`promptRevision = 11` giữ nguyên).
 - **3.13.20** — Sửa độ tương phản bong bóng trên màn hình đen video và vòng xoay gửi danmaku (kính tối, chữ trắng, vòng xoay sáng), thêm cài đặt dịch thống nhất thuật ngữ cụ thể (mặc định BẬT) và rút gọn khu vực IP (Hồng Kông, Ma Cao, Đài Loan, Mỹ, v.v.) (`promptRevision = 11` giữ nguyên).
 - **3.13.21** — Cải tổ toàn diện dấu câu cho cả 159 ngôn ngữ: sửa dấu nháy trên và dấu phẩy ở tiếng Duy Ngô Nhĩ Latin (`ug-Latn`, dùng ASCII `'` và dựng lại `uey_to_uly_pack.json.gz`), thêm `punctuation_normalizer.dart` và tự sửa bộ nhớ đệm (`promptRevision = 11` giữ nguyên).
+- **3.13.22** — Sửa hộp thoại cập nhật: xóa liên kết commit thừa bên dưới mô tả, sửa nút `Github` không phản hồi khi dự phòng 302 (luôn mở trang Release) và lấy ghi chú không tốn hạn mức REST (`promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

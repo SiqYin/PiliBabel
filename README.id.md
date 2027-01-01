@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.21
+## Catatan perubahan: 2.6.x → 3.13.22
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -197,6 +197,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.19** — Perbaikan Issue #19 (halaman pencarian Windows): membatasi tinggi `appBar` di `SimpleScaffold`, menambah inset atas `24px` pada jendela tanpa bingkai agar tidak tertimpa `DragToMoveArea`, membuat seluruh pil pencarian dapat diklik, serta menambah `Ctrl+K` (`Cmd+K` di macOS) (`promptRevision = 11` dipertahankan).
 - **3.13.20** — Memperbaiki kontras gelembung layar hitam video dan spinner kirim danmaku (kaca gelap, teks putih, indikator terang), menambah pengaturan terjemahan seragam istilah tertentu (default AKTIF), dan menyingkat wilayah IP (`Hong Kong`, `Makau`, `Taiwan`, `AS`, dll.) (`promptRevision = 11` dipertahankan).
 - **3.13.21** — Perombakan tanda baca menyeluruh untuk 159 bahasa: memperbaiki apostrof dan koma di Uyghur Latin (`ug-Latn`, ASCII `'` dan `uey_to_uly_pack.json.gz` dibangun ulang), menambah `punctuation_normalizer.dart`, dan memperbaiki cache otomatis (`promptRevision = 11` dipertahankan).
+- **3.13.22** — Memperbaiki dialog pembaruan: menghapus tautan commit tambahan di bawah deskripsi, memperbaiki tombol `Github` yang tidak merespons pada fallback 302 (selalu membuka halaman Release), dan memuat catatan tanpa kuota REST (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

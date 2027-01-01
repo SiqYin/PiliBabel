@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.21
+## Ändringslogg: 2.6.x → 3.13.22
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -197,6 +197,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.19** — Fixar Issue #19 (söksida på Windows): begränsar `appBar`-höjd i `SimpleScaffold`, lägger till `24px` övre marginal på ramlösa fönster mot `DragToMoveArea`-överlapp, gör hela sökkapseln klickbar och lägger till `Ctrl+K` (`Cmd+K` på macOS) (`promptRevision = 11` bevarad).
 - **3.13.20** — Förbättrad kontrast på aviseringar över svart videoskärm och danmaku-laddning (mörkt glas, vit text), ny inställning för enhetlig termöversättning (PÅ som standard) och förkortade IP-regioner (`Hongkong`, `Macao`, `Taiwan`, `USA` m.fl.) (`promptRevision = 11` bevarad).
 - **3.13.21** — Omfattande skiljeteckenöversyn för alla 159 språk: åtgärdar apostrof och kommatecken i uigurisk latin (`ug-Latn`, ASCII `'`, `uey_to_uly_pack.json.gz` ombyggd), lägger till `punctuation_normalizer.dart` och reparerar cache på plats (`promptRevision = 11` bevarad).
+- **3.13.22** — Åtgärdar uppdateringsdialogen: tar bort extra commit-länk under beskrivningen, fixar `Github`-knappen vid 302-fallback (öppnar alltid Release-sidan) och hämtar notes utan REST-kvot (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

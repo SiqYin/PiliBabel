@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.21
+## Änderungsverlauf: 2.6.x → 3.13.22
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -197,6 +197,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.19** — Behebt Issue #19 (Windows-Suchseite): begrenzt die `appBar`-Höhe in `SimpleScaffold`, ergänzt `24px` oberen Abstand bei rahmenlosen Fenstern gegen `DragToMoveArea`-Überlappung, macht die gesamte Suchpille anklickbar und fügt `Strg+K` (`Cmd+K` auf macOS) hinzu (`promptRevision = 11` erhalten).
 - **3.13.20** — Behebt den Kontrast von Video-Schwarzbild-Hinweisen und Danmaku-Ladespinner (dunkles Milchglas, weißer Text, heller Indikator), ergänzt die Einstellung „Einheitliche Übersetzung bestimmter Begriffe“ (standardmäßig AN) und kürzt IP-Regionen (`Hongkong`, `Macau`, `Taiwan`, `USA` usw.) (`promptRevision = 11` erhalten).
 - **3.13.21** — Umfassende Zeichensetzungs-Überarbeitung für alle 159 Sprachen: behebt Apostroph- und Komma-Darstellung in Uigurisch-Latein (`ug-Latn`, ASCII `'` und halbbreite Zeichen, `uey_to_uly_pack.json.gz` neu gebaut), ergänzt `punctuation_normalizer.dart`, repariert bestehende Caches direkt (`promptRevision = 11` erhalten) und entfernt fest codierte CJK-Satzzeichen.
+- **3.13.22** — Behebt den Update-Dialog: entfernt den zusätzlichen Commit-Link unter der Beschreibung, repariert den wirkungslosen `Github`-Button beim 302-Fallback (öffnet immer die Release-Seite) und lädt Release Notes ohne REST-Kontingent (`promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

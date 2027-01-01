@@ -1,3 +1,20 @@
+## 3.13.22（2027-01-01）
+
+**修復偶發更新彈窗異常：移除說明下方多餘的 commit 連結文字行，並修復 302 兜底（`assets` 為空）時右下角 `Github` 按鈕點擊失效的問題（保留既有翻譯快取，`promptRevision = 11`）。**
+
+- **根因確認**：
+  1. `Update.onDownload()` 原先僅在 `data['assets'].isNotEmpty` 時才尋找下載連結並拋出例外；當 GitHub REST API 限流（403／429）或超時觸發 `_fetchLatestReleaseViaWebRedirect()` 302 兜底時，`data['assets']` 為空陣列 `[]`，導致 `onDownload()` 靜默返回、不執行任何跳轉，右下角 `Github` 按鈕形同失效。
+  2. 更新彈窗正文下方額外硬編碼了一行 `TextButton("点此查看完整更新(即commit)内容")` 連向 `/commits/main`，在 302 兜底（正文為空）搭配按鈕失效時，用戶會誤看到只剩該連結可用。
+- **修復內容（`lib/utils/update.dart`）**：
+  - 徹底移除正文下方多餘的 `TextButton("点此查看完整更新(即commit)内容")`，所有版本跳轉統一由右下角按鈕執行。
+  - 新增 `resolveReleasePageUrl(data)` 與 `resolveDownloadUrl(...)`：一旦 `assets` 缺失、為空或無匹配產物，一律保證回退至 Release 詳情頁 URL，絕不靜默失效；`onDownload()` 捕獲所有異常並保證呼叫 `PageUtils.launchURL(...)`。
+  - 抽離 `buildUpdateDialog(...)` 以便元件回歸測試，並強化 `_fetchLatestReleaseViaWebRedirect()`：從 302 `Location` 解析出 `tag` 後，併發免 REST 配額拉取對應 tag 的 `.github/release-notes.md`（Dio／直連競速、`4s` 超時），盡可能顯示真實更新說明。
+- **測試與驗證**：
+  - 擴充 `test/utils/update_check_test.dart`，覆蓋 `resolveReleasePageUrl`、`resolveDownloadUrl`（含空 `assets` 跨平台回退）與 `buildUpdateDialog` 元件測試（確認無「點此查看」／`commit` 連結且 `Github` 按鈕精準觸發 Release URL）。
+  - `dart.exe analyze`（2 檔）：**`No issues found!`**（0 errors / 0 warnings / 0 infos）。
+  - 全量 `flutter test`：**693/693 全部通過**；45 語 `README*.md` **45/45 一致**（13 節 / 38 段）；`com.example.pilibabel.metainfo.xml` 通過 XML 校驗。
+- **相容性與快取**：`promptRevision` 維持 `11`，既有翻譯快取完整保留；`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.21（2027-01-01）
 
 **全量檢查並全面大修全部 159 種語言的標點符號顯示：徹底修復拉丁維文（`ug-Latn`）右上角隔音符與句中逗號顯示為全角、新增跨 159 語原生標點歸一化管線、原地自動修復舊快取，並清理 UI 硬編碼中文標點拼接（保留既有翻譯快取，`promptRevision = 11`）。**

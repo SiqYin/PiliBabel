@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.21
+## Historial de cambios: 2.6.x → 3.13.22
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -197,6 +197,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.19** — Corrige el Issue #19 (búsqueda en Windows): limita la altura de `appBar` en `SimpleScaffold`, añade `24px` superiores en ventanas sin borde para evitar el solapamiento con `DragToMoveArea`, hace clicable toda la cápsula de búsqueda y añade `Ctrl+K` (`Cmd+K` en macOS) (`promptRevision = 11` preservado).
 - **3.13.20** — Corrige el contraste de los avisos sobre pantalla negra de vídeo y el indicador de carga al enviar danmaku (cristal oscuro, texto blanco, spinner brillante), añade el ajuste «Traducción unificada de términos específicos» (activado por defecto) y abrevia las regiones IP (`Hong Kong`, `Macao`, `Taiwán`, `EE. UU.`, etc.) (`promptRevision = 11` preservado).
 - **3.13.21** — Revisión integral de puntuación para los 159 idiomas: corrige apóstrofo y coma en uigur latino (`ug-Latn`, ASCII `'` y puntuación de medio ancho, `uey_to_uly_pack.json.gz` reconstruido), añade `punctuation_normalizer.dart`, repara la caché existente (`promptRevision = 11` preservado) y elimina puntuación CJK fija en la interfaz.
+- **3.13.22** — Corrige el diálogo de actualización: elimina el enlace de commit adicional bajo la descripción, repara el botón `Github` inactivo en el respaldo 302 (siempre abre la página Release) y obtiene notas sin cuota REST (`promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

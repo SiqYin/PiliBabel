@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.21
+## Tarihin canje-canje: 2.6.x → 3.13.22
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -197,6 +197,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.19** — An gyara Issue #19 (shafin bincike na Windows): an iyakance tsayin `appBar` a `SimpleScaffold`, an ƙara `24px` saman taga mara iyaka don hana `DragToMoveArea` rufe wuri, duka kwayar bincike tana dannuwa kuma an ƙara `Ctrl+K` (`Cmd+K`) (`promptRevision = 11` an kiyaye).
 - **3.13.20** — An gyara bambancin launi na kumfan bidiyo mai baƙin allo da juyin aika danmaku (gilashi mai duhu, rubutu fari), an ƙara saitin daidaita fassarar kalmomi na musamman (tsoho KUNNE), kuma an taƙaita yankunan IP (`promptRevision = 11` an kiyaye).
 - **3.13.21** — Babban gyaran alamomin rubutu na dukkan harsuna 159: an gyara apostrophe da waƙafi a Uyghur Latin (`ug-Latn`, ASCII `'`), an ƙara `punctuation_normalizer.dart` kuma an gyara cache ta atomatik (`promptRevision = 11` an kiyaye).
+- **3.13.22** — An gyara tagar sabuntawa: an cire ƙarin hanyar haɗin commit, an gyara maɓallin `Github` a 302 fallback (yana buɗe shafin Release koyaushe) (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 
