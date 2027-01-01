@@ -79,9 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
-  <release version="3.13.23" date="2027-01-01">
-    <p>Fixes the member profile header being partially covered after UI translation: the pinned sliver app bar now re-measures its expanded height when async translated texts make the header taller, so the bottom charging / guard-fleet rows are no longer clipped behind the tab bar.</p>
-  </release>
+    <release version="3.13.23" date="2027-01-01">
+      <description>
+        <p>Fixes the member profile header being partially covered after UI translation: when async translated texts make the expanded header taller, the pinned sliver app bar now re-measures its expanded height on every delegate rebuild and subscribes to the translation revision, so the bottom charging and guard-fleet rows are no longer clipped behind the tab bar.</p>
+        <p xml:lang="zh-CN">修复 UP 主个人主页翻译后头部被遮挡：界面译文异步到达使头部变高后，pinned 顶栏未重新测量展开高度，导致最下方“充电／大航海”两行被分页条遮住一部分；现在 delegate 重建时重新测量展开高度并订阅翻译版本。</p>
+        <p xml:lang="zh-TW">修復 UP 主個人主頁翻譯後頭部被遮擋：界面譯文異步到達使頭部變高後，pinned 頂欄未重新測量展開高度，導致最下方「充電／大航海」兩行被分頁條遮住一部分；現在 delegate 重建時重新測量展開高度並訂閱翻譯版本。</p>
+      </description>
+    </release>
     <release version="3.13.22" date="2027-01-01">
       <description>
         <p>Fixes the intermittent broken update dialog: removes the extra commit-history link below the release notes, ensures the bottom-right Github button always opens the release page when assets are empty (302 web fallback) via resolveReleasePageUrl and resolveDownloadUrl, and fetches tag release notes directly without using GitHub REST API quota.</p>
