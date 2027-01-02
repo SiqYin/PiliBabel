@@ -26,6 +26,7 @@ import java.io.InputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class OfficialCacheBridge(private val activity: Activity) {
     companion object {
@@ -417,8 +418,7 @@ class OfficialCacheBridge(private val activity: Activity) {
         }
 
         val latch = CountDownLatch(1)
-        @Volatile
-        var bindError: Throwable? = null
+        val bindError = AtomicReference<Throwable?>(null)
         val args = Shizuku.UserServiceArgs(
             ComponentName(activity.packageName, ShizukuFileService::class.java.name),
         )
@@ -451,7 +451,7 @@ class OfficialCacheBridge(private val activity: Activity) {
                 serviceConnection = conn
                 Shizuku.bindUserService(args, conn)
             } catch (e: Throwable) {
-                bindError = e
+                bindError.set(e)
                 latch.countDown()
             }
         }
@@ -460,7 +460,7 @@ class OfficialCacheBridge(private val activity: Activity) {
         if (svc != null) {
             return svc
         }
-        val err = bindError
+        val err = bindError.get()
         if (err != null) {
             throw IllegalStateException("Shizuku bindUserService failed: ${err.message ?: err}", err)
         }
