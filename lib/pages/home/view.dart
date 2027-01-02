@@ -138,6 +138,53 @@ class _HomePageState extends CommonPageState<HomePage>
     });
   }
 
+  Widget _msgBubbleSlot({required double size}) {
+    return Obx(() {
+      final count = _mainController.msgUnReadCount.value;
+      final isNumBadge = _mainController.msgBadgeMode == .number;
+      return DraggablePopBadge(
+        visible:
+            _mainController.accountService.isLogin.value &&
+            _mainController.msgBadgeMode != .hidden &&
+            count != null,
+        label: isNumBadge && count != null ? count : null,
+        compact: true,
+        alignment: Alignment.topRight,
+        offset: size <= 38 ? const Offset(-3, 3) : const Offset(-4, 4),
+        onPopped: () {
+          _mainController
+            ..clearUnreadMsg()
+            ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+          unawaited(
+            ImGrpc.clearUnread(
+              pageType: SessionPageType.SESSION_PAGE_TYPE_HOME,
+            ),
+          );
+        },
+        child: _circleBubbleShell(
+          size: size,
+          child: IconButton(
+            tooltip: uiTx('消息'),
+            padding: EdgeInsets.zero,
+            constraints: BoxConstraints.tightFor(width: size, height: size),
+            style: IconButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size(size, size),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: () {
+              _mainController
+                ..clearUnreadMsg()
+                ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+              Get.toNamed('/whisper');
+            },
+            icon: const Icon(Icons.notifications_none, size: 20),
+          ),
+        ),
+      );
+    });
+  }
+
   Widget _wideUnifiedTopRow() {
     final screenSize = MediaQuery.sizeOf(context);
     final screenWidth = screenSize.width;
@@ -197,10 +244,7 @@ class _HomePageState extends CommonPageState<HomePage>
             padding: const EdgeInsets.only(left: 10),
             child: KeyedSubtree(
               key: const ValueKey('wide_home_msg_button'),
-              child: _circleBubbleShell(
-                size: circleSize,
-                child: msgBadge(_mainController, compact: true),
-              ),
+              child: _msgBubbleSlot(size: circleSize),
             ),
           );
         }),
@@ -659,10 +703,7 @@ class _HomePageState extends CommonPageState<HomePage>
     }
 
     final msgSlotChild = RepaintBoundary(
-      child: _circleBubbleShell(
-        size: circleSize,
-        child: msgBadge(_mainController, compact: true),
-      ),
+      child: _msgBubbleSlot(size: circleSize),
     );
     final avatarSlotChild = RepaintBoundary(
       child: _avatarBubbleSlot(size: circleSize),
@@ -967,47 +1008,42 @@ Widget msgBadge(MainController mainController, {bool compact = false}) {
       if (mainController.accountService.isLogin.value) {
         final count = mainController.msgUnReadCount.value;
         final isNumBadge = mainController.msgBadgeMode == .number;
-        return IconButton(
-          tooltip: uiTx('消息'),
-          padding: compact ? EdgeInsets.zero : null,
-          constraints: compact
-              ? const BoxConstraints.tightFor(width: 36, height: 36)
-              : null,
-          style: compact
-              ? IconButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(36, 36),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                )
-              : null,
-          onPressed: () {
+        return DraggablePopBadge(
+          visible: mainController.msgBadgeMode != .hidden && count != null,
+          label: isNumBadge && count != null ? count : null,
+          compact: compact,
+          alignment: Alignment.topRight,
+          offset: compact ? const Offset(-3, 3) : const Offset(-8, 8),
+          onPopped: () {
             mainController
               ..clearUnreadMsg()
               ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
-            Get.toNamed('/whisper');
+            unawaited(
+              ImGrpc.clearUnread(
+                pageType: SessionPageType.SESSION_PAGE_TYPE_HOME,
+              ),
+            );
           },
-          icon: DraggablePopBadge(
-            visible: mainController.msgBadgeMode != .hidden && count != null,
-            label: isNumBadge && count != null ? count : null,
-            compact: compact,
-            alignment: compact
-                ? (isNumBadge
-                      ? const Alignment(0.85, -0.95)
-                      : const Alignment(0.95, -0.95))
-                : (isNumBadge
-                      ? const Alignment(0.75, -0.95)
-                      : const Alignment(1.0, -0.95)),
-            onPopped: () {
+          child: IconButton(
+            tooltip: uiTx('消息'),
+            padding: compact ? EdgeInsets.zero : null,
+            constraints: compact
+                ? const BoxConstraints.tightFor(width: 36, height: 36)
+                : null,
+            style: compact
+                ? IconButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(36, 36),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  )
+                : null,
+            onPressed: () {
               mainController
                 ..clearUnreadMsg()
                 ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
-              unawaited(
-                ImGrpc.clearUnread(
-                  pageType: SessionPageType.SESSION_PAGE_TYPE_HOME,
-                ),
-              );
+              Get.toNamed('/whisper');
             },
-            child: Icon(
+            icon: Icon(
               Icons.notifications_none,
               size: compact ? 20 : null,
             ),

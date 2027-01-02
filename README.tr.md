@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.27
+## Değişiklik günlüğü: 2.6.x → 3.13.28
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -203,6 +203,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.25** — Renk döndürme sırasında ara sıra ana çerçevenin en alt arka planının katı bir tema rengine (ör. koyu yeşil) dönüşüp bir sonraki renk değişimine kadar takılı kalması hatası düzeltildi. Açık modda en alt arka plan artık düz opak bir renk katmanı olarak çiziliyor ve anahtarı arka plan rengine ve döndürme kuşağına göre değişen ayrı bir RepaintBoundary içine alınıyor; her renk değişiminde yeni bir katman oluşturuluyor. Şeffaf Material ise mürekkep efektlerini koruyor.
 - **3.13.26** — Altyazı çevirisinde kod halüsinasyonu ve sonsuz tekrar döngüleri düzeltildi: birleşik bozulma algılama, erken akış kesme ve `9B` yeniden deneme, hatalı JSON yuvalarını reddetme ve önbellek doğrulaması için `verifierVersion = 3` (`promptRevision = 11` korundu).
 - **3.13.27** — Tüm görseller ve kapaklar için HDR ve Canlı Fotoğraf uyumluluğu eklendi (sol üst mikro rozetler, gri→turuncu oynatma geçişi, Android 14+ donanım HDR, yüklemede özgün veri koruma ve görünüm ayarları) ile Material You buzlu cam okunmamış baloncukları ve QQ tarzı sürükleyip patlatma/yukarıdan aşağı kademeli temizleme (`promptRevision = 11` korundu).
+- **3.13.28** — Sürüklenebilir Material You buzlu cam okunmamış baloncuğu yenilendi: nokta, 1–2 hane ve `99+` için tam yuvarlak ve daha sade görünüm, bildirim zilini kapatmayan ve kesilmeyen sağ üst konumlandırma, gecikmesiz 1:1 takip ve yaylı geri dönüş ile daha canlı QQ tarzı patlama efekti (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

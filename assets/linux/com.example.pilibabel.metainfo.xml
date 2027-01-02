@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.28" date="2027-01-02">
+      <description>
+        <p>Polishes the draggable Material You frosted-glass unread notification badge: turns the badge into a true perfect circle across dots, 1-digit, 2-digit, and 99+ counts with a cleaner minimalist crimson glass finish, fixes the top-right corner layout so the badge no longer blocks the notification bell center or gets clipped by circular bubble shells, adds zero-lag 1:1 finger tracking with real spring recoil, and upgrades the burst effect to a lively QQ-style pop with a brief flash, whisper-thin ripple, frosted cloud puffs, and micro-droplets biased along the drag/fling vector.</p>
+        <p xml:lang="zh-CN">优化可拖拽 Material You 毛玻璃未读提醒气泡：将红点、1 位、2 位与 99+ 未读气泡统一改为纯圆形并精简高光边框质感；修复布局委托将气泡准确锚定在通知铃铛、动态分栏与消息分类图标右上角（外包圆形毛玻璃壳避免裁剪，不再遮挡图标中心）；升级为基于全局坐标的 1:1 跟手拖拽与弹簧回弹，并重做仿 QQ 灵动破泡爆破动效（短闪、细纹涟漪、5 团珍珠粉霜云雾与 3 颗飞沫微粒）。</p>
+        <p xml:lang="zh-TW">最佳化可拖曳 Material You 毛玻璃未讀提醒氣泡：將紅點、1 位、2 位與 99+ 未讀氣泡統一改為純圓形並精簡高光邊框質感；修復版面配置委派將氣泡準確錨定在通知鈴鐺、動態分欄與訊息分類圖示右上角（外包圓形毛玻璃殼避免裁剪，不再遮擋圖示中心）；升級為基於全域座標的 1:1 跟手拖曳與彈簧回彈，並重做仿 QQ 靈動破泡爆破動效（短閃、細紋漣漪、5 團珍珠粉霜雲霧與 3 顆飛沫微粒）。</p>
+      </description>
+    </release>
     <release version="3.13.27" date="2027-01-02">
       <description>
         <p>Adds HDR and Live Photo compatibility across images and video covers with unified top-left micro-badges matching cover translate controls (gray-to-orange interactive Live Photo toggle, Android 14+ hardware Ultra HDR GainMap rendering via native ImageView and COLOR_MODE_HDR, original-metadata upload preservation, and full appearance-settings probe controls defaulting to viewer-only to save data), plus Material You frosted-glass unread bubbles with QQ-style 360-degree elastic drag-to-pop and top-to-bottom cascade clearing in Whisper messages.</p>

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.27
+## Cronologia delle modifiche: 2.6.x → 3.13.28
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -203,6 +203,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.25** — Risolve un bug raro per cui lo sfondo inferiore del riquadro principale assumeva un colore di tema pieno (ad esempio verde scuro) e restava bloccato fino al cambio colore successivo in modalità chiara. Lo sfondo ora viene disegnato come un semplice strato di colore opaco racchiuso in una RepaintBoundary dedicata la cui chiave cambia con il colore di sfondo e la generazione della rotazione, creando un nuovo strato a ogni cambio colore; un Material trasparente mantiene gli effetti inchiostro.
 - **3.13.26** — Corregge allucinazioni di codice e loop infiniti nella traduzione dei sottotitoli: rilevamento unificato di degenerazione, interruzione anticipata dello stream con retry `9B`, rifiuto degli slot non validi nel micro-batch JSON e `verifierVersion = 3` per riverificare le VTT in cache (`promptRevision = 11` mantenuto).
 - **3.13.27** — Aggiunge compatibilità HDR e Live Photo per immagini e copertine (micro-badge in alto a sinistra, cambio grigio→arancione, HDR hardware Android 14+, preservazione al caricamento e impostazioni aspetto) oltre a bolle non lette in vetro smerigliato Material You con trascinamento elastico e scoppio a cascata (`promptRevision = 11` mantenuto).
+- **3.13.28** — Perfeziona la bolla non letta in vetro smerigliato Material You: cerchio perfetto (punto, 1–2 cifre, `99+`) più essenziale, posizione in alto a destra corretta senza coprire la campanella né ritagli, trascinamento 1:1 senza ritardo con molla reale e scoppio vivace in stile QQ (lampo, onda sottile, nuvolette perlate e goccioline; `promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

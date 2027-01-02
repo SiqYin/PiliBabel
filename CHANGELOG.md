@@ -1,3 +1,20 @@
+## 3.13.28（2027-01-02）
+
+**可拖曳 Material You 毛玻璃未讀提醒氣泡精修：改為純圓極簡毛玻璃外觀、修復右上角定位不再遮擋通知圖示且避免被圓形氣泡殼裁剪，並升級仿 QQ 1:1 跟手拖曳、彈簧回彈與靈動破泡爆破動效。**
+
+- **純圓極簡毛玻璃外觀（`lib/common/widgets/draggable_pop_badge.dart`）**：
+  - `GlassUnreadBadge` 由橫向膠囊改為**幾何純圓（`BoxShape.circle`，寬高相等）**：純紅點 `9px`、1 位數 `16/18px`、2 位數 `18/20px`、`99+` 等 3+ 字元 `20/22px`，內部以 `FittedBox(fit: BoxFit.scaleDown)` 置中顯示等寬數字。
+  - 精簡邊框與色階（`0.5px` 柔白微高光邊、徑向高光漸層、柔和外陰影），持續即時訂閱 `AppDesignConfig.glassIntensity`（微弱 `0.90`／標準 `0.80`／濃郁 `0.66`）與深淺色主題。
+- **修復右上角定位與圓殼裁剪（`draggable_pop_badge.dart`、`home/view.dart`、`main/view.dart`、`whisper/view.dart`）**：
+  - 根因：原 `Align(widthFactor: 1, heightFactor: 1)` 將對齊容器收縮至氣泡自身大小，導致 `alignment` 失效並被 `Stack(alignment: Alignment.center)` 擺在圖示正中央。
+  - 改以 `_BadgeAnchorLayoutDelegate`（`CustomSingleChildLayout`）精確將氣泡中心錨定於目標圖示右上角並將觸控熱區收斂至 `4px`。
+  - 在 `home/view.dart` 新增 `_msgBubbleSlot` 並調整 `msgBadge`，將 `DraggablePopBadge` **外包於 `_circleBubbleShell`／`IconButton` 之外**，徹底消除 `ClipOval` 裁剪與圖示中心遮擋；同步微調底欄動態分頁與訊息分類圖示偏移量。
+- **仿 QQ 1:1 跟手拖曳與靈動破泡爆破（`draggable_pop_badge.dart`）**：
+  - 消除觸控閾值（touch slop）滯後：`_onPanStart` 與 `_onPanUpdate` 直接依 `details.globalPosition - _anchorGlobalCenter` 計算偏移，實現零延遲 1:1 跟手拖曳；支援速度感知的甩出斷線爆破（預設 `breakDistance = 68px`）。
+  - 未達斷線門檻放開時改用真實 `SpringSimulation(mass: 1.0, stiffness: 520.0, damping: 18.0)` 彈性回彈；重繪 `_BubbleBurstPainter`（`260ms`、`easeOutQuart`）為「短閃＋細紋漣漪＋5 團非對稱珍珠粉霜雲霧＋3 顆飛沫微粒」，並沿拖曳／甩出方向偏移消散。
+- **相容性與快取**：`promptRevision` 維持 `11`、`flutter: 3.47.2` 鎖定不變。
+- **測試與驗證**：於 `test/common/widgets/draggable_pop_badge_test.dart` 新增純圓幾何斷言（紅點／`5`／`95`／`99+`，`compact` 雙態）與右上角象限回歸斷言；`dart.exe analyze` 復核 **`No issues found!`**；全量 `flutter test` **758/758 全部通過**（756 → 758）；45 語 `README*.md` **45/45 一致**（13 節 / 44 段）；`com.example.pilibabel.metainfo.xml` `XML_OK`；`.github/release-notes.md` 純英文（`CJK_IN_RELEASE_NOTES: 0`）。
+
 ## 3.13.27（2027-01-02）
 
 **兩大新功能合集：① 全站圖片／影片封面 HDR 與動態照片相容適配（統一左上角微膠囊角標、灰→橙點擊播放、Android 14+ 真硬體 HDR 渲染、上傳保留原圖元數據、外觀設定完整探測選項預設僅大圖省流量）；② Material You 毛玻璃未讀氣泡＋仿 QQ 360° 彈性拖曳爆破與訊息頁自上而下級聯破泡已讀。**

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (præ-bygget) / pilin
 
 <br/>
 
-## Ændringslog: 2.6.x → 3.13.27
+## Ændringslog: 2.6.x → 3.13.28
 
 Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 
@@ -203,6 +203,7 @@ Oversigt over udgivelsesmilepæle; den fulde historik findes i `CHANGELOG.md`.
 - **3.13.25** — Retter en sjælden fejl, hvor hovedrammens nederste baggrund i lys tilstand kunne skifte til en ren temafarve (fx mørkegrøn) og blive hængende indtil næste farveskift under farverotation. Den nederste baggrund tegnes nu som et almindeligt ugennemsigtigt farvelag inde i en separat RepaintBoundary, hvis nøgle ændrer sig med baggrundsfarven og rotationsgenerationen, så hvert farveskift bygger et nyt lag; en gennemsigtig Material bevarer blækeffekterne.
 - **3.13.26** — Retter kodehallucinationer og uendelige gentagelsesløkker i undertekstoversættelse: ensartet degenereringsdetektion, tidlig stream-afbrydelse med `9B`-genforsøg, afvisning af fejlslagne JSON-pladser og `verifierVersion = 3` (`promptRevision = 11` bevaret).
 - **3.13.27** — Tilføjer HDR- og Live Photo-understøttelse til billeder og covers (mikromærker øverst til venstre, grå→orange skift, Android 14+ hardware-HDR, metadata bevaret ved upload) samt frostede glas-ulæst-bobler med elastisk træk-og-spræng og kaskade fra top til bund (`promptRevision = 11` bevaret).
+- **3.13.28** — Forfiner Material You-glasboblen for ulæste: perfekt cirkel (prik, 1–2 cifre, `99+`) med renere finish, rettet placering øverst til højre uden at dække klokken eller klippes, 1:1-træk uden forsinkelse med fjederretur og livlig QQ-lignende sprængning (`promptRevision = 11` bevaret).
 
 ## Arvet funktionslog (fra PiliNara / PiliPlus)
 

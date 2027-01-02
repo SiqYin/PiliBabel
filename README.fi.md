@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.27
+## Muutoshistoria: 2.6.x → 3.13.28
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -203,6 +203,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.25** — Korjaa harvinaisen virheen, jossa pääkehyksen alin tausta valoisassa tilassa muuttui yksiväriseksi teemaväriksi (esim. tummanvihreäksi) ja jäi jumiin seuraavaan värivaihtoon asti värien kiertäessä. Alinta taustaa piirretään nyt yksinkertaisella läpinäkymättömällä värikerroksella erillisessä RepaintBoundary-komponentissa, jonka avain vaihtuu taustavärin ja kiertopolven mukaan, joten jokainen värivaihto rakentaa uuden kerroksen; läpinäkyvä Material säilyttää muste-efektit.
 - **3.13.26** — Korjaa koodihallusinaatiot ja loputtomat toistosilmukat tekstityskäännöksessä: yhtenäinen rappeutumistunnistus, virtauksen aikainen katkaisu ja `9B`-uudelleenyritys, viallisten JSON-paikkojen hylkäys ja `verifierVersion = 3` (`promptRevision = 11` säilytetty).
 - **3.13.27** — Lisää HDR- ja Live Photo -tuen kuville ja kansille (pienet merkit vasemmassa yläkulmassa, harmaa→oranssi vaihto, Android 14+ laitteisto-HDR, metatietojen säilytys lähetyksessä) sekä huurrelasi-lukemattomien kuplat joustavalla vedä-ja-puhkaise-toiminnolla ja ylhäältä alas -ketjulla (`promptRevision = 11` säilytetty).
+- **3.13.28** — Viimeistelee Material You -lukemattomien huurrelasikuplan: täydellinen ympyrä (piste, 1–2 numeroa, `99+`) pelkistetymmällä ilmeellä, korjattu oikean yläkulman sijoittelu peittämättä kelloa tai leikkautumatta, viiveetön 1:1-seuranta jousipalautuksella ja elävä QQ-tyylinen poksahdus (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

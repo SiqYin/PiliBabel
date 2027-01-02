@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.27
+## Tarihin canje-canje: 2.6.x → 3.13.28
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -203,6 +203,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.25** — An gyara matsala da ke faruwa lokacin juyawan launi: a yanayin haske, background na ƙasa na babban shafin na iya canza zuwa launi guda (kamar kore mai duhu) ya kuma tsaya a turke har sai launin gaba. A yanzu background na ƙasa yana da shafi ɗaya na solid color a cikin RepaintBoundary da a ke canza key dinsa tare da launin background da generation na juyawa, don haka kowace canje canza launi na gina shafi na sabo.
 - **3.13.26** — An gyara kuskuren lamba da maimaitawa marar iyaka a fassarar subtitle: gano lalacewa na bai daya, dakatar da stream da wuri da sake gwadawa da `9B`, kin karbar gurbatattun JSON slot, da `verifierVersion = 3` (`promptRevision = 11` an kiyaye).
 - **3.13.27** — An ƙara dacewar HDR da Live Photo a dukkan hotuna (alamomi a saman hagu, toka→lemu, HDR na Android 14+) tare da kumfan saƙonnin da ba a karanta ba na gilashin Material You da za a iya jawo su su fashe daga sama zuwa ƙasa (`promptRevision = 11` an kiyaye).
+- **3.13.28** — An inganta kumfan saƙonnin Material You: siffar da'ira cikakke (digo, lamba 1–2, `99+`), gyara wurin sama-dama ba tare da rufe kararrawa ba, bin yatsa 1:1 ba tare da jinkiri ba da fashewa mai rai irin ta QQ (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

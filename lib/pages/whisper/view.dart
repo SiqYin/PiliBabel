@@ -243,7 +243,7 @@ class _WhisperPageState extends State<WhisperPage> {
                             label: count > 99 ? '99+' : count.toString(),
                             cascadeCoordinator: _cascadeCoordinator,
                             alignment: Alignment.topRight,
-                            offset: const Offset(4, -3),
+                            offset: const Offset(-2, 2),
                             onPopped: () {
                               _controller.unreadCounts[index] = 0;
                               if (Get.isRegistered<MainController>()) {

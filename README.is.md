@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.27
+## Breytingaskrá: 2.6.x → 3.13.28
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -203,6 +203,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.25** — Lagfært sjaldgæfa villu: í ljósham gat neðsti bakgrunnurinn orðið einn ákveðinn litur (t.d. dökkgrænn) og staðið fast allt til næsta litaskiptis. Nú er bakgrunnurinn teiknaður sem venjulegur solid litalagur og settur í RepaintBoundary sem byrjar á nýju lagi við hvert litaskipti; yfirlagið er með transparent Material svo ink áhrif virka.
 - **3.13.26** — Lagar kóðaofskynjanir og endalausar endurtekningarlykkjur í skjátextaþýðingum: samræmd gæðagreining, snemmbúin stöðvun straums með `9B`-endurreynslu, höfnun gallaðra JSON-hólfa og `verifierVersion = 3` (`promptRevision = 11` varðveitt).
 - **3.13.27** — Bætir við HDR- og Live Photo-stuðningi fyrir myndir og forsíður (örmerki efst til vinstri, grár→appelsínugulur skipting, Android 14+ vélbúnaðar-HDR) ásamt mattri glerbólu fyrir ólesin skilaboð með teygjanlegu draga-og-sprengja og keðjuverkun að ofan niður (`promptRevision = 11` varðveitt).
+- **3.13.28** — Fægir Material You-glerbóluna fyrir ólesin: fullkominn hringur (punktur, 1–2 stafir, `99+`) með hreinna útliti, lagfærð staðsetning efst til hægri án þess að hylja bjölluna, tafarlaus 1:1 elting með fjöður og líflegri QQ-sprengingu (`promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

@@ -26,6 +26,62 @@ void main() {
     }
   });
 
+  testWidgets('GlassUnreadBadge is always a perfect circle', (tester) async {
+    final labels = <String?>[null, '5', '95', '99+'];
+    for (final compact in [false, true]) {
+      for (final label in labels) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: GlassUnreadBadge(label: label, compact: compact),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final size = tester.getSize(find.byType(GlassUnreadBadge));
+        expect(
+          size.width,
+          equals(size.height),
+          reason: 'compact=$compact label=$label should be circular, got $size',
+        );
+      }
+    }
+  });
+
+  testWidgets('DraggablePopBadge positions badge cleanly at top-right corner', (
+    tester,
+  ) async {
+    const childKey = ValueKey('target_icon');
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: DraggablePopBadge(
+              visible: true,
+              label: '95',
+              alignment: Alignment.topRight,
+              offset: Offset(-4, 4),
+              child: SizedBox(key: childKey, width: 42, height: 42),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final childRect = tester.getRect(find.byKey(childKey));
+    final badgeRect = tester.getRect(find.byType(GlassUnreadBadge));
+    final childCenter = childRect.center;
+    final badgeCenter = badgeRect.center;
+
+    expect(badgeCenter.dx, greaterThan(childCenter.dx));
+    expect(badgeCenter.dy, lessThan(childCenter.dy));
+    expect(badgeCenter.dx, greaterThanOrEqualTo(childRect.right - 10));
+    expect(badgeCenter.dy, lessThanOrEqualTo(childRect.top + 10));
+  });
+
   testWidgets('short drag springs back without firing onPopped', (tester) async {
     var popped = 0;
     await tester.pumpWidget(

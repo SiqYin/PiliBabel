@@ -790,7 +790,8 @@ class _MainAppState extends PopScopeState<MainApp>
                     ? dynCount.toString()
                     : null,
                 compact: true,
-                alignment: const Alignment(1.15, -0.95),
+                alignment: Alignment.topRight,
+                offset: const Offset(2, -1),
                 onPopped: () => _mainController.setDynCount(0),
                 child: icon,
               );

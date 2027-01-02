@@ -3,11 +3,12 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:PiliPlus/common/design/design.dart';
+import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Material You 毛玻璃未读提醒气泡（数字胶囊 / 纯红点）。
+/// Material You 毛玻璃未读提醒气泡（纯圆数字气泡 / 纯红点）。
 ///
 /// 实时订阅 `AppDesignConfig.glassIntensity` 与当前 `ColorScheme`，
 /// 完整接入 PiliBabel 内置毛玻璃强度与降级机制。
@@ -28,6 +29,14 @@ class GlassUnreadBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDot = label == null || label!.isEmpty;
+    final diameter = isDot
+        ? dotSize
+        : switch (label!.length) {
+            <= 1 => compact ? 16.0 : 18.0,
+            2 => compact ? 18.0 : 20.0,
+            _ => compact ? 20.0 : 22.0,
+          };
+
     return Obx(() {
       // Touch reactive glass intensity so changing settings updates badges live.
       AppDesignConfig.glassIntensity.value;
@@ -38,72 +47,70 @@ class GlassUnreadBadge extends StatelessWidget {
       );
       final isDark = ColorScheme.of(context).brightness == Brightness.dark;
       final crimsonBase = isDark
-          ? const Color(0xFFFF4D67)
-          : const Color(0xFFFF3855);
+          ? const Color(0xFFFF5263)
+          : const Color(0xFFFF3B4E);
       final fillAlpha = glass.blurEnabled
           ? (switch (AppDesignConfig.glassIntensity.value) {
               AppGlassIntensity.subtle => 0.90,
               AppGlassIntensity.standard => 0.80,
-              AppGlassIntensity.rich => 0.68,
+              AppGlassIntensity.rich => 0.66,
             })
-          : 0.96;
+          : 0.95;
       final tintColor = Color.alphaBlend(
         crimsonBase.withValues(alpha: fillAlpha),
         glass.fillColor,
       );
       final borderColor = Colors.white.withValues(
-        alpha: glass.blurEnabled ? (isDark ? 0.36 : 0.62) : 0.30,
+        alpha: glass.blurEnabled ? (isDark ? 0.24 : 0.42) : 0.18,
       );
 
-      final pillHeight = compact ? 15.0 : 17.5;
-      final radius = BorderRadius.circular(999);
-
       Widget core = Container(
-        height: isDot ? dotSize : pillHeight,
-        width: isDot ? dotSize : null,
-        constraints: isDot ? null : BoxConstraints(minWidth: pillHeight),
-        padding: isDot
-            ? null
-            : (padding ?? EdgeInsets.symmetric(horizontal: compact ? 4.0 : 5.5)),
-        alignment: isDot ? null : Alignment.center,
+        width: diameter,
+        height: diameter,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: radius,
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            center: const Alignment(-0.35, -0.4),
+            radius: 0.95,
             colors: [
               Color.alphaBlend(
-                Colors.white.withValues(alpha: glass.blurEnabled ? 0.24 : 0.14),
+                Colors.white.withValues(alpha: glass.blurEnabled ? 0.18 : 0.10),
                 tintColor,
               ),
               tintColor,
             ],
           ),
-          border: Border.all(color: borderColor, width: 0.85),
+          border: Border.all(color: borderColor, width: 0.5),
         ),
         child: isDot
             ? null
-            : Text(
-                label!,
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  fontSize: compact ? 9.5 : 10.5,
-                  height: 1.0,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+            : Padding(
+                padding: padding ?? const EdgeInsets.symmetric(horizontal: 2.0),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label!,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: compact ? 9.5 : 10.5,
+                      height: 1.0,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
               ),
       );
 
       if (glass.blurEnabled && glass.sigma > 0) {
-        core = ClipRRect(
-          borderRadius: radius,
+        core = ClipOval(
           child: BackdropFilter(
             filter: ImageFilter.blur(
-              sigmaX: math.min(glass.sigma, 10.0),
-              sigmaY: math.min(glass.sigma, 10.0),
+              sigmaX: math.min(glass.sigma, 9.0),
+              sigmaY: math.min(glass.sigma, 9.0),
             ),
             child: core,
           ),
@@ -112,12 +119,12 @@ class GlassUnreadBadge extends StatelessWidget {
 
       return DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: radius,
+          shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: crimsonBase.withValues(alpha: isDark ? 0.42 : 0.32),
-              blurRadius: compact ? 6 : 8,
-              offset: const Offset(0, 2),
+              color: crimsonBase.withValues(alpha: isDark ? 0.34 : 0.24),
+              blurRadius: compact ? 5 : 7,
+              offset: const Offset(0, 1.5),
             ),
           ],
         ),
@@ -135,9 +142,8 @@ class WhisperCascadePopCoordinator {
   void _register(_DraggablePopBadgeState badge) => _badges.add(badge);
   void _unregister(_DraggablePopBadgeState badge) => _badges.remove(badge);
 
-  int get registeredVisibleCount => _badges
-      .where((b) => b.mounted && b.isCurrentlyVisible)
-      .length;
+  int get registeredVisibleCount =>
+      _badges.where((b) => b.mounted && b.isCurrentlyVisible).length;
 
   /// 按当前屏幕全局 Y 坐标（同高按 X）从上到下依次触发气泡爆破。
   Future<void> triggerCascadePop({
@@ -172,7 +178,7 @@ class WhisperCascadePopCoordinator {
   }
 }
 
-/// 支持 360° 弹性橡皮筋拖拽、断线爆破粒子消散的 Material You 毛玻璃未读气泡。
+/// 支持 360° 1:1 跟手弹性橡皮筋拖拽、断线爆破粒子消散的 Material You 毛玻璃圆形未读气泡。
 class DraggablePopBadge extends StatefulWidget {
   const DraggablePopBadge({
     super.key,
@@ -183,7 +189,7 @@ class DraggablePopBadge extends StatefulWidget {
     this.offset = Offset.zero,
     this.compact = false,
     this.dotSize = 9.0,
-    this.breakDistance = 72.0,
+    this.breakDistance = 68.0,
     this.onPopped,
     this.cascadeCoordinator,
     this.participateInCascade = true,
@@ -262,7 +268,8 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
   Size _badgeSize() {
     final box = _anchorKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) {
-      return Size(widget.compact ? 15 : 18, widget.compact ? 15 : 18);
+      final fallback = widget.compact ? 18.0 : 20.0;
+      return Size(fallback, fallback);
     }
     return box.size;
   }
@@ -276,8 +283,8 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
     if (!isCurrentlyVisible || _bursting) return;
     _springController?.stop();
     _anchorGlobalCenter = _globalCenter();
-    _dragOffset = Offset.zero;
-    _tetherBroken = false;
+    _dragOffset = details.globalPosition - _anchorGlobalCenter;
+    _tetherBroken = _dragOffset.distance >= widget.breakDistance;
     _dragging = true;
     final motion = AppDesignConfig.effectiveMotion(context);
     if (motion == AppMotionLevel.full) {
@@ -288,7 +295,7 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
 
   void _onPanUpdate(DragUpdateDetails details) {
     if (!_dragging) return;
-    _dragOffset += details.delta;
+    _dragOffset = details.globalPosition - _anchorGlobalCenter;
     final dist = _dragOffset.distance;
     if (!_tetherBroken && dist >= widget.breakDistance) {
       _tetherBroken = true;
@@ -301,11 +308,16 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
     if (!_dragging) return;
     final releasedOffset = _dragOffset;
     final dist = releasedOffset.distance;
+    final velocity = details.velocity.pixelsPerSecond;
     _dragging = false;
 
-    if (dist >= widget.breakDistance) {
+    final shouldPop =
+        dist >= widget.breakDistance ||
+        (dist >= widget.breakDistance * 0.58 && velocity.distance >= 780);
+    if (shouldPop) {
       final burstPos = _anchorGlobalCenter + releasedOffset;
-      final dir = dist > 0.001 ? releasedOffset / dist : Offset.zero;
+      final rawDir = releasedOffset + velocity * 0.035;
+      final dir = rawDir.distance > 0.001 ? rawDir / rawDir.distance : Offset.zero;
       _removeDragOverlay();
       unawaited(_playBurstAt(burstPos, direction: dir, invokeCallback: true));
       return;
@@ -318,18 +330,18 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
       return;
     }
 
-    final controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 360),
-    );
+    final controller = AnimationController.unbounded(vsync: this);
     _springController?.dispose();
     _springController = controller;
-    final anim = Tween<Offset>(begin: releasedOffset, end: Offset.zero).animate(
-      CurvedAnimation(parent: controller, curve: Curves.elasticOut),
+    final simulation = SpringSimulation(
+      const SpringDescription(mass: 1.0, stiffness: 520.0, damping: 18.0),
+      0.0,
+      1.0,
+      0.0,
     );
     controller
       ..addListener(() {
-        _dragOffset = anim.value;
+        _dragOffset = Offset.lerp(releasedOffset, Offset.zero, controller.value)!;
         _dragOverlay?.markNeedsBuild();
       })
       ..addStatusListener((status) {
@@ -339,7 +351,7 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
           if (mounted) setState(() {});
         }
       })
-      ..forward();
+      ..animateWith(simulation);
   }
 
   void _onPanCancel() {
@@ -354,9 +366,9 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
     final isDark = ColorScheme.of(context).brightness == Brightness.dark;
-    final crimson = isDark ? const Color(0xFFFF4D67) : const Color(0xFFFF3855);
+    final crimson = isDark ? const Color(0xFFFF5263) : const Color(0xFFFF3B4E);
     final size = _badgeSize();
-    final baseRadius = math.max(size.width, size.height) * 0.42;
+    final baseRadius = math.min(size.width, size.height) * 0.44;
 
     _dragOverlay = OverlayEntry(
       builder: (_) {
@@ -372,9 +384,9 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
                     painter: _ElasticTetherPainter(
                       anchor: _anchorGlobalCenter,
                       current: targetCenter,
-                      anchorRadius: baseRadius * (1.0 - progress * 0.62),
-                      headRadius: baseRadius * 0.85,
-                      color: crimson.withValues(alpha: 0.82),
+                      anchorRadius: baseRadius * (0.76 - progress * 0.60),
+                      headRadius: baseRadius * 0.90,
+                      color: crimson.withValues(alpha: 0.86 - progress * 0.16),
                     ),
                   ),
                 ),
@@ -382,7 +394,7 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
                 left: targetCenter.dx - size.width / 2,
                 top: targetCenter.dy - size.height / 2,
                 child: Transform.scale(
-                  scale: _tetherBroken ? 1.12 : 1.0 + progress * 0.08,
+                  scale: _tetherBroken ? 1.08 : 1.0 + progress * 0.05,
                   child: GlassUnreadBadge(
                     label: widget.label,
                     compact: widget.compact,
@@ -424,7 +436,9 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
       final overlay = Overlay.maybeOf(context, rootOverlay: true);
       if (overlay != null) {
         final isDark = ColorScheme.of(context).brightness == Brightness.dark;
-        final color = isDark ? const Color(0xFFFF4D67) : const Color(0xFFFF3855);
+        final color = isDark
+            ? const Color(0xFFFF5263)
+            : const Color(0xFFFF3B4E);
         await _BubbleBurstOverlay.play(
           overlay: overlay,
           center: center,
@@ -460,7 +474,7 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
       onPanEnd: _onPanEnd,
       onPanCancel: _onPanCancel,
       child: Padding(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(4),
         child: badge,
       ),
     );
@@ -474,22 +488,48 @@ class _DraggablePopBadgeState extends State<DraggablePopBadge>
     }
     return Stack(
       clipBehavior: Clip.none,
-      alignment: Alignment.center,
       children: [
         widget.child!,
         if (show)
-          Align(
-            alignment: widget.alignment,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Transform.translate(
-              offset: widget.offset,
+          Positioned.fill(
+            child: CustomSingleChildLayout(
+              delegate: _BadgeAnchorLayoutDelegate(
+                alignment: widget.alignment,
+                offset: widget.offset,
+              ),
               child: _buildBadge(),
             ),
           ),
       ],
     );
   }
+}
+
+class _BadgeAnchorLayoutDelegate extends SingleChildLayoutDelegate {
+  const _BadgeAnchorLayoutDelegate({
+    required this.alignment,
+    required this.offset,
+  });
+
+  final Alignment alignment;
+  final Offset offset;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final anchor = alignment.alongSize(size) + offset;
+    return Offset(
+      anchor.dx - childSize.width / 2,
+      anchor.dy - childSize.height / 2,
+    );
+  }
+
+  @override
+  bool shouldRelayout(covariant _BadgeAnchorLayoutDelegate oldDelegate) =>
+      oldDelegate.alignment != alignment || oldDelegate.offset != offset;
 }
 
 class _ElasticTetherPainter extends CustomPainter {
@@ -513,7 +553,10 @@ class _ElasticTetherPainter extends CustomPainter {
     final dist = diff.distance;
     if (dist <= 1) return;
     final normal = Offset(-diff.dy / dist, diff.dx / dist);
-    final mid = Offset((anchor.dx + current.dx) / 2, (anchor.dy + current.dy) / 2);
+    final mid = Offset(
+      (anchor.dx + current.dx) / 2,
+      (anchor.dy + current.dy) / 2,
+    );
 
     final a1 = anchor + normal * anchorRadius;
     final a2 = anchor - normal * anchorRadius;
@@ -596,7 +639,7 @@ class _BubbleBurstOverlayState extends State<_BubbleBurstOverlay>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: widget.reduced ? 180 : 320),
+      duration: Duration(milliseconds: widget.reduced ? 160 : 260),
     )
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) {
@@ -647,33 +690,104 @@ class _BubbleBurstPainter extends CustomPainter {
   final Color color;
   final bool reduced;
 
+  static const List<double> _puffAngles = [-0.52, 0.48, 1.56, 2.74, -1.96];
+  static const List<double> _puffSpeeds = [1.14, 0.96, 0.86, 1.04, 0.90];
+  static const List<double> _puffMaxRadii = [5.2, 4.4, 3.6, 4.8, 3.9];
+  static const List<double> _dropAngles = [-0.14, 1.05, -1.28];
+
   @override
   void paint(Canvas canvas, Size size) {
-    final eased = Curves.easeOutCubic.transform(progress);
-    final fade = (1.0 - progress).clamp(0.0, 1.0);
+    final eased = Curves.easeOutQuart.transform(progress);
 
-    // Expanding translucent shockwave ring.
-    final ringPaint = Paint()
-      ..color = color.withValues(alpha: fade * 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (1.0 - eased) * 3.0 + 0.8;
-    canvas.drawCircle(center, 8 + eased * (reduced ? 18 : 28), ringPaint);
+    // 1. Brief frosted blush-white pop flash (0.00 -> 0.24).
+    if (progress < 0.24) {
+      final flashT = (progress / 0.24).clamp(0.0, 1.0);
+      final flashColor = Color.alphaBlend(
+        Colors.white.withValues(alpha: 0.72),
+        color,
+      ).withValues(alpha: (1.0 - flashT) * 0.62);
+      canvas.drawCircle(
+        center,
+        5.0 + flashT * 8.0,
+        Paint()..color = flashColor,
+      );
+    }
+
+    // 2. Whisper-thin expanding ripple ring (0.00 -> 0.68).
+    if (progress < 0.68) {
+      final ringT = Curves.easeOutQuart.transform(
+        (progress / 0.68).clamp(0.0, 1.0),
+      );
+      final ringAlpha = (1.0 - ringT) * 0.42;
+      final ringPaint = Paint()
+        ..color = color.withValues(alpha: ringAlpha)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.7 - ringT * 1.4;
+      canvas.drawCircle(
+        center,
+        6.0 + ringT * (reduced ? 11.0 : 17.0),
+        ringPaint,
+      );
+    }
 
     if (reduced) return;
 
-    // 8 radial glass droplets biased slightly toward drag direction.
-    const dropletCount = 8;
-    for (var i = 0; i < dropletCount; i++) {
-      final angle = (math.pi * 2 / dropletCount) * i + 0.25;
+    final baseAngle = direction.distance > 0.01
+        ? math.atan2(direction.dy, direction.dx)
+        : 0.0;
+
+    // 3a. 5 asymmetric frosted pearl-blush cloud puffs.
+    final puffBaseColor = Color.alphaBlend(
+      Colors.white.withValues(alpha: 0.58),
+      color,
+    );
+    for (var i = 0; i < _puffAngles.length; i++) {
+      final angle = baseAngle + _puffAngles[i];
       final radial = Offset(math.cos(angle), math.sin(angle));
-      final drift = radial * (6 + eased * 24) + direction * (eased * 12);
-      final r = (1.0 - eased * 0.78) * (i.isEven ? 3.8 : 2.6);
-      final dotPaint = Paint()
-        ..color = Color.alphaBlend(
-          Colors.white.withValues(alpha: 0.35),
-          color,
-        ).withValues(alpha: fade * 0.92);
-      canvas.drawCircle(center + drift, math.max(0.4, r), dotPaint);
+      final drift =
+          radial * (4.0 + eased * 21.0 * _puffSpeeds[i]) +
+          direction * (eased * 10.0);
+
+      final double sizeFactor;
+      final double alpha;
+      if (progress < 0.26) {
+        final grow = progress / 0.26;
+        sizeFactor = 0.35 + grow * 0.65;
+        alpha = 0.90;
+      } else {
+        final shrink = ((progress - 0.26) / 0.74).clamp(0.0, 1.0);
+        final curved = 1.0 - shrink;
+        sizeFactor = curved * curved;
+        alpha = curved;
+      }
+
+      final r = _puffMaxRadii[i] * sizeFactor;
+      if (r <= 0.2 || alpha <= 0.01) continue;
+      canvas.drawCircle(
+        center + drift,
+        r,
+        Paint()..color = puffBaseColor.withValues(alpha: alpha * 0.88),
+      );
+    }
+
+    // 3b. 3 crisp micro-droplets zipping slightly farther outward.
+    if (progress < 0.75) {
+      final dropT = (progress / 0.75).clamp(0.0, 1.0);
+      final dropEased = Curves.easeOutQuart.transform(dropT);
+      final dropColor = Color.alphaBlend(
+        Colors.white.withValues(alpha: 0.42),
+        color,
+      ).withValues(alpha: (1.0 - dropT) * 0.92);
+      final dropPaint = Paint()..color = dropColor;
+      final r = 2.0 * (1.0 - dropT);
+      if (r > 0.15) {
+        for (var i = 0; i < _dropAngles.length; i++) {
+          final angle = baseAngle + _dropAngles[i];
+          final radial = Offset(math.cos(angle), math.sin(angle));
+          final drift = radial * (6.0 + dropEased * 28.0) + direction * (dropEased * 12.0);
+          canvas.drawCircle(center + drift, r, dropPaint);
+        }
+      }
     }
   }
 
