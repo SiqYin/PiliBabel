@@ -1,14 +1,21 @@
-## PiliBabel v3.13.25 (2027-01-02)
+## PiliBabel v3.13.26
 
-Fixes a rare, persistent background-tint bug during automatic color rotation: in light mode, the main frame's bottom background (the area outside white cards and frosted-glass bubbles) could occasionally turn into a solid accent color — for example, a deep green — and stay stuck until the next color change. This patch forces the bottom background layer to be recreated from scratch on every color change.
+Fixes subtitle translation collapsing into hallucinated code or infinite repetition loops (for example, a short subtitle cue expanding into `UserManager.getUserById(...)` and repeating `NavControllerNavController...` across the entire video frame).
 
-### Root cause analysis
-- Reproduced scope: light mode, main-frame tabs (Home / Dynamics / Mine); white cards and glass bubbles on top stayed normal, and exiting and returning rotated to the next theme color, which cleared the stuck tint.
-- Using the exact pinned dependencies (`flex_seed_scheme 5.0.1` and `material_ui 1.2.0`), we ran the real `SeedColorScheme.fromSeeds` generator across **109,620** combinations (every `FlexSchemeVariant`, all 15 palette swatches, cyclic and never-repeat rotation formulas, and extreme-hue seeds): the minimum lightness of `colorScheme.surface` and `ThemeData.canvasColor` was always tone **97.83** (near-white), while `surfaceContainerLowest` (cards) stayed tone **100**. That rules out a dark HCT surface value and points to the bottom background layer's rendering / raster caching not being refreshed.
-
-### Patch
-- New `MainFrameBackground` (`lib/common/widgets/main_frame_background.dart`), wired into `MainApp` (`lib/pages/main/view.dart`):
-  - The bottom background is now painted by a plain opaque `ColoredBox` (same `Theme.of(context).canvasColor` as before) instead of the default `Material`'s `PhysicalModel` layer.
-  - An outer `RepaintBoundary` carries a `ValueKey` derived from the background color's ARGB value and `ThemeColorRotationService.revision`, so every swatch change or rotation step creates a brand-new, freshly rasterized compositor layer instead of reusing a potentially stale background cache.
-  - Inside it, a `MaterialType.transparency` `Material` still provides the ancestor `Material` / ink controller for `InkWell` ripples without painting its own background. The optional main-frame gradient background setting (`enableGradientBg`) continues to work unchanged when enabled.
-- Verification: `dart analyze` on changed files reports **No issues found!**; 2 new widget tests added (`test/common/widgets/main_frame_background_test.dart`); full `flutter test` suite passes **732/732**; READMEs updated **45/45** (`promptRevision = 11` and `flutter: 3.47.2` unchanged).
+### What Changed
+- **Unified Degeneration & Hallucination Detection (`subtitle_text_quality.dart`)**:
+  - Adds `hasRepetitionLoop` to catch glued/periodic substring loops (such as `NavControllerNavController...` and glued non-Latin repeats) as well as dominant repeated long tokens, while sparing laughter, ellipsis, and normal lyrics.
+  - Adds `codeHallucinationScore` / `looksLikeCodeHallucination` to reject fabricated code chains when the source cue does not contain code syntax, preserving legitimate programming tutorial subtitles.
+  - Adds `hasRunawayLengthExplosion` with separate CJK and non-CJK ceilings to stop unbounded expansions while leaving ample headroom for verbose target languages (German, Vietnamese, Tamil, Shavian, Uyghur Latin, Traditional Mongolian, etc.).
+  - Adds `looksDegenerateTranslation` (source-aware) and `looksDegenerateText` (conservative source-free check).
+- **Streaming Early-Abort & Context-Free Escalation (`ui_translate_service.dart`)**:
+  - Adds `collectGuardedStream` and `_streamChatGuarded` across built-in single-line, built-in batch, and custom API translation streams to cancel runaway or looping streams immediately instead of waiting for server cutoff.
+  - Retries degenerate single-line outputs once with a minimal context-free prompt (escalating `Index-Translate-2B` to `Index-Translate-9B` in `auto` mode) and escalates degenerate `2B` batches to `9B` once before per-line fallback; persistently degenerate outputs throw `FormatException` and are never cached or shown.
+  - Rejects degenerate slots individually in `parseBuiltinBatchJson` so healthy cues in the same batch are preserved.
+  - Extends `looksSelfLooped` and `isStaleTranslation` so legacy looped/degenerate UI and danmaku cache entries are pruned automatically on load.
+- **Validation, Cache Re-Verification & Player Safety**:
+  - Enforces `looksDegenerateTranslation` inside `SubtitleTranslationOutput._validateLine`.
+  - Bumps `SubtitleTextQuality.verifierVersion` from `2` to `3` and checks `looksDegenerateText` in `_storedArtifactIsIntact` and the video player's live VTT update handler so previously cached corrupted subtitle chunks are automatically reopened and re-translated while clean chunks are kept.
+  - Keeps `promptRevision = 11` unchanged so valid UI translation caches remain intact.
+- **Regression Tests**:
+  - Adds coverage for the exact hallucination/loop payload, short code hallucinations, glued non-Latin loops, legitimate coding tutorials, lyrics, verbose languages, selective chunk reopening from `verifierVersion: 2` checkpoints, micro-batch slot rejection, and streaming early-abort.

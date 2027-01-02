@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show max;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -14,6 +15,7 @@ import 'package:PiliPlus/services/ui_translate/mongolian_converter/mongolian_con
 import 'package:PiliPlus/services/ui_translate/mongolian_ui_translations.dart';
 import 'package:PiliPlus/services/ui_translate/punctuation_normalizer.dart';
 import 'package:PiliPlus/services/ui_translate/shavian_converter/shavian_converter.dart';
+import 'package:PiliPlus/services/ui_translate/subtitle_text_quality.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_proxy.dart';
 import 'package:PiliPlus/services/ui_translate/translation_queue_policy.dart';
 import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
@@ -1922,6 +1924,99 @@ class UiTranslateService extends GetxService {
     return buf.toString().trim().isNotEmpty;
   }
 
+  /// Collects a streamed LLM response while aborting immediately when the
+  /// output exceeds [maxChars] or enters a glued/periodic repetition loop.
+  @visibleForTesting
+  static Future<String> collectGuardedStream(
+    Stream<String> chunks, {
+    required int maxChars,
+    void Function()? onAbort,
+  }) async {
+    final buf = StringBuffer();
+    var nextCheckAt = 160;
+    var aborted = false;
+    try {
+      await for (final chunk in chunks) {
+        buf.write(chunk);
+        final len = buf.length;
+        if (len > maxChars) {
+          aborted = true;
+          onAbort?.call();
+          throw const FormatException('Translation stream degenerated');
+        }
+        if (len >= nextCheckAt) {
+          final current = buf.toString();
+          final tail = current.length > 600
+              ? current.substring(current.length - 600)
+              : current;
+          if (SubtitleTextQuality.hasRepetitionLoop(tail)) {
+            aborted = true;
+            onAbort?.call();
+            throw const FormatException('Translation stream degenerated');
+          }
+          nextCheckAt = len + 128;
+        }
+      }
+    } catch (_) {
+      if (aborted) {
+        throw const FormatException('Translation stream degenerated');
+      }
+      rethrow;
+    }
+    return buf.toString();
+  }
+
+  Future<String> _streamChatGuarded({
+    required List<Map<String, String>> messages,
+    required String model,
+    required int maxChars,
+    Map<String, dynamic>? extraBody,
+    Duration? receiveTimeout,
+    SubtitleTranslationProxy? subtitleProxy,
+    CancelToken? cancelToken,
+    AiStreamPool pool = AiStreamPool.interactive,
+  }) async {
+    final localCancel = CancelToken();
+    if (cancelToken != null) {
+      if (cancelToken.isCancelled) {
+        localCancel.cancel(cancelToken.cancelError?.error ?? 'cancelled');
+      } else {
+        unawaited(
+          cancelToken.whenCancel.then((err) {
+            if (!localCancel.isCancelled) {
+              localCancel.cancel(err.error ?? 'cancelled');
+            }
+          }),
+        );
+      }
+    }
+    try {
+      return await collectGuardedStream(
+        AiChatService.streamChat(
+          messages: messages,
+          model: model,
+          apiUrl: translateApiUrl,
+          apiKey: translateApiKey,
+          extraBody: extraBody,
+          receiveTimeout: receiveTimeout,
+          subtitleProxy: subtitleProxy,
+          cancelToken: localCancel,
+          pool: pool,
+        ),
+        maxChars: maxChars,
+        onAbort: () {
+          if (!localCancel.isCancelled) {
+            localCancel.cancel('degenerate_stream');
+          }
+        },
+      );
+    } finally {
+      if (!localCancel.isCancelled) {
+        localCancel.cancel('stream_done');
+      }
+    }
+  }
+
   Future<String> _builtinTranslateOne(
     String src, {
     required bool bridgeMongolian,
@@ -1983,33 +2078,38 @@ class UiTranslateService extends GetxService {
       {'role': 'user', 'content': src},
     ];
 
-    Future<String> streamOnce(String modelId) async {
-      final buf = StringBuffer();
-      await for (final chunk in AiChatService.streamChat(
-        messages: messages,
+    final streamPool =
+        pool ??
+        (subtitleMode ? AiStreamPool.background : AiStreamPool.interactive);
+    final maxStreamChars = max(480, src.length * 20);
+
+    Future<String> streamOnce(
+      String modelId,
+      List<Map<String, String>> reqMessages,
+    ) async {
+      final rawStream = await _streamChatGuarded(
+        messages: reqMessages,
         model: modelId,
-        apiUrl: translateApiUrl,
-        apiKey: translateApiKey,
+        maxChars: maxStreamChars,
         extraBody: const <String, dynamic>{'enable_thinking': false},
         receiveTimeout: receiveTimeout,
         subtitleProxy: subtitleProxy,
         cancelToken: cancelToken,
-        pool:
-            pool ??
-            (subtitleMode ? AiStreamPool.background : AiStreamPool.interactive),
-      )) {
-        buf.write(chunk);
-      }
-      return buf.toString().trim();
+        pool: streamPool,
+      );
+      return rawStream.trim();
     }
 
     final usedModel = _resolveBuiltinModelForTask(
       isUiLive: !subtitleMode || fastLane,
     );
-    String raw;
+    String raw = '';
+    var degeneratedOnPrimary = false;
     try {
-      raw = await streamOnce(usedModel);
+      raw = await streamOnce(usedModel, messages);
       if (usingBuiltinTranslate) _recordBuiltinSuccess(usedModel);
+    } on FormatException {
+      degeneratedOnPrimary = true;
     } catch (e) {
       if (usingBuiltinTranslate &&
           !(cancelToken?.isCancelled ?? false) &&
@@ -2017,16 +2117,26 @@ class UiTranslateService extends GetxService {
           BuiltinModelCircuitBreaker.isTransientServerError(e)) {
         _recordBuiltinFailure(usedModel);
         // 首次瞬时故障/超时即刻使用 2B 单条救援，无需等待第二次 10s+ 超时。
-        raw = await streamOnce(BuiltinTranslate.defaultFallbackModel);
-        _recordBuiltinSuccess(BuiltinTranslate.defaultFallbackModel);
+        try {
+          raw = await streamOnce(
+            BuiltinTranslate.defaultFallbackModel,
+            messages,
+          );
+          _recordBuiltinSuccess(BuiltinTranslate.defaultFallbackModel);
+        } on FormatException {
+          degeneratedOnPrimary = true;
+        }
       } else {
         rethrow;
       }
     }
 
     // 安全网：模型会在译文中间插入自己的说明句（见 _stripMetaNotes）。
-    var out = _stripMetaNotes(raw).trim();
-    if (currentLanguage.latinOnly && out.isNotEmpty && containsHan(out)) {
+    var out = degeneratedOnPrimary ? '' : _stripMetaNotes(raw).trim();
+    if (!degeneratedOnPrimary &&
+        currentLanguage.latinOnly &&
+        out.isNotEmpty &&
+        containsHan(out)) {
       final stricter = await _retranslateLatinOnly(
         src,
         receiveTimeout: receiveTimeout,
@@ -2038,6 +2148,50 @@ class UiTranslateService extends GetxService {
           stricter.isNotEmpty &&
           !containsHan(stricter)) {
         out = stricter;
+      }
+    }
+
+    bool isDegenerateOut(String candidate) =>
+        looksSelfLooped(candidate) ||
+        SubtitleTextQuality.looksDegenerateTranslation(
+          source: src,
+          output: candidate,
+          targetLanguage: currentLanguage.code,
+        );
+
+    if (degeneratedOnPrimary || (out.isNotEmpty && isDegenerateOut(out))) {
+      var recovered = false;
+      if (usingBuiltinTranslate && !(cancelToken?.isCancelled ?? false)) {
+        final retryModel =
+            usedModel == BuiltinTranslate.model2b &&
+                Pref.uiTranslateBuiltinModel == BuiltinTranslateModel.auto
+            ? BuiltinTranslate.model9b
+            : usedModel;
+        final minimalMessages = [
+          {
+            'role': 'system',
+            'content': '${rule.isEmpty ? '' : '$rule\n\n'}'
+                '${currentLanguage.latinOnly ? '译文只能由拉丁字母、声调附加符号、连字号与标点组成，一个汉字都不能出现。\n\n' : ''}'
+                '${currentLanguage.mongolianScriptOnly && !bridgeMongolian ? '全文只能使用传统蒙文字母（U+1800–U+18AF）按从左到右横排书写；不能输出西里尔字母或汉字。\n\n' : ''}'
+                '请将 user 消息翻译为$lang。只输出译文本身，不要解释、补充或输出代码。'
+                '${punctRule.isEmpty ? '' : '\n$punctRule'}',
+          },
+          {'role': 'user', 'content': src},
+        ];
+        try {
+          final retryRaw = await streamOnce(retryModel, minimalMessages);
+          final retryOut = _stripMetaNotes(retryRaw).trim();
+          if (retryOut.isNotEmpty && !isDegenerateOut(retryOut)) {
+            out = retryOut;
+            recovered = true;
+            _recordBuiltinSuccess(retryModel);
+          }
+        } catch (_) {
+          // Handled below by throwing FormatException.
+        }
+      }
+      if (!recovered) {
+        throw const FormatException('Subtitle translation degenerated');
       }
     }
     if (out.isEmpty && _hasTranslatableText(src)) {
@@ -3014,29 +3168,40 @@ class UiTranslateService extends GetxService {
             ? const Duration(seconds: 12)
             : const Duration(seconds: 35));
 
-    Future<String> requestBatch(String modelId) async {
-      final buffer = StringBuffer();
-      await for (final piece in AiChatService.streamChat(
-        messages: messages,
-        model: modelId,
-        apiUrl: translateApiUrl,
-        apiKey: translateApiKey,
-        extraBody: const <String, dynamic>{'enable_thinking': false},
-        receiveTimeout: effectiveTimeout,
-        subtitleProxy: subtitleProxy,
-        cancelToken: cancelToken,
-        pool: pool,
-      )) {
-        buffer.write(piece);
-      }
-      return buffer.toString();
-    }
+    final maxBatchChars = max(
+      4000,
+      sources.fold<int>(0, (sum, item) => sum + item.length) * 24,
+    );
+
+    Future<String> requestBatch(String modelId) => _streamChatGuarded(
+      messages: messages,
+      model: modelId,
+      maxChars: maxBatchChars,
+      extraBody: const <String, dynamic>{'enable_thinking': false},
+      receiveTimeout: effectiveTimeout,
+      subtitleProxy: subtitleProxy,
+      cancelToken: cancelToken,
+      pool: pool,
+    );
 
     var raw = '';
     final usedModel = _resolveBuiltinModelForTask(isUiLive: fastLane);
     try {
       raw = await requestBatch(usedModel);
       if (usingBuiltinTranslate) _recordBuiltinSuccess(usedModel);
+    } on FormatException {
+      if (!enabled) throw StateError('Translation is disabled');
+      if (usingBuiltinTranslate &&
+          usedModel == BuiltinTranslate.model2b &&
+          Pref.uiTranslateBuiltinModel == BuiltinTranslateModel.auto &&
+          !(cancelToken?.isCancelled ?? false)) {
+        try {
+          raw = await requestBatch(BuiltinTranslate.model9b);
+          _recordBuiltinSuccess(BuiltinTranslate.model9b);
+        } catch (_) {
+          if (!enabled) throw StateError('Translation is disabled');
+        }
+      }
     } catch (e) {
       if (!enabled) throw StateError('Translation is disabled');
       if (usingBuiltinTranslate &&
@@ -3161,7 +3326,14 @@ class UiTranslateService extends GetxService {
       if (_hasTranslatableText(src) && cleaned.isEmpty) continue;
       if (hasMissingPlaceholders(src, cleaned)) continue;
       if (latinOnly && containsHan(cleaned)) continue;
-      if (looksSelfLooped(cleaned)) continue;
+      if (looksSelfLooped(cleaned) ||
+          SubtitleTextQuality.looksDegenerateTranslation(
+            source: src,
+            output: cleaned,
+            targetLanguage: langCode,
+          )) {
+        continue;
+      }
       out[i] = cleaned.isEmpty ? src : cleaned;
     }
     return out;
@@ -3503,27 +3675,27 @@ class UiTranslateService extends GetxService {
     final extraBody = <String, dynamic>{'enable_thinking': thinking};
 
     // 走翻译独立的接口地址与密钥；仍使用已验证可用的流式通道。
-    final buf = StringBuffer();
-    await for (final chunk in AiChatService.streamChat(
+    final maxChunkChars = max(
+      4000,
+      sources.fold<int>(0, (sum, item) => sum + item.length) * 24,
+    );
+    final rawChunk = await _streamChatGuarded(
       messages: [
         {'role': 'system', 'content': system},
         {'role': 'user', 'content': user},
       ],
       model: translateModel,
-      apiUrl: translateApiUrl,
-      apiKey: translateApiKey,
+      maxChars: maxChunkChars,
       extraBody: extraBody,
       receiveTimeout: receiveTimeout,
       subtitleProxy: subtitleProxy,
       cancelToken: cancelToken,
       pool: subtitleMode ? AiStreamPool.background : AiStreamPool.interactive,
-    )) {
-      buf.write(chunk);
-    }
+    );
     return _finalizeTransliteratedOutputs(
       _normalizeScripts(
         _parseArray(
-          buf.toString(),
+          rawChunk,
           sources.length,
           strictLength: subtitleMode,
         ),
@@ -3711,6 +3883,13 @@ class UiTranslateService extends GetxService {
       return true;
     }
     if (looksSelfLooped(d)) return true;
+    if (SubtitleTextQuality.looksDegenerateTranslation(
+      source: src,
+      output: d,
+      targetLanguage: lang,
+    )) {
+      return true;
+    }
     return false;
   }
 
@@ -3720,8 +3899,9 @@ class UiTranslateService extends GetxService {
   /// `Ìn-sīn ê ìn-sīn, ìn-sīn ê ìn-sīn, ìn-sīn ê ìn-sīn.` ——
   /// 三个分句是同一段的复读，原文并不是三个重复项。这种输出既不是翻译、
   /// 也没有信息量，还会被写进缓存长期显示，所以按废译处理：
-  /// 分句去重后只剩一种，或某个分句重复出现 3 次以上。
+  /// 分句去重后只剩一种，或某个分句重复出现 3 次以上；同时覆盖无逗号粘连复读。
   static bool looksSelfLooped(String text) {
+    if (SubtitleTextQuality.hasRepetitionLoop(text)) return true;
     final parts = text
         .split(RegExp(r'[，,、;；]'))
         .map((s) => s.trim())

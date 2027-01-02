@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.25
+## Historial de cambios: 2.6.x → 3.13.26
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -201,6 +201,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.23** — Corrige que la cabecera del perfil quedara parcialmente cubierta tras la traducción: cuando los textos traducidos llegan de forma asíncrona y la cabecera crece, la barra superior fija no volvía a medir su altura expandida, por lo que las últimas filas (lista de cargas y flota) quedaban recortadas tras la barra de pestañas; ahora la altura se vuelve a medir en cada reconstrucción del delegate y se suscribe a la revisión de traducción (`promptRevision = 11` preservado).
 - **3.13.24** — Actualiza el motor de transliteración al shaviano (`en-Shaw`) a shavian-transliteratar v1.0.0: corrige la ortografía estadounidense (ligaduras róticas como `car` → 𐑒𐑸, vocal LOT 𐑪, signo `and` 𐑯) y admite los dos estándares, ReadLex (predeterminado) y General American; un selector ReadLex / General American se despliega suavemente bajo la opción de idioma de la aplicación solo cuando se elige inglés (Shavian) (`promptRevision = 11` preservado).
 - **3.13.25** — Corrige un fallo ocasional por el que el fondo inferior del marco principal cambiaba a un color de tema sólido (p. ej. verde oscuro) y quedaba bloqueado hasta el siguiente cambio de color en modo claro. El fondo se dibuja ahora con una capa de color opaca sencilla envuelta en un RepaintBoundary cuya clave cambia con el color de fondo y la generación de rotación, creando una capa nueva en cada cambio; un Material transparente conserva los efectos de tinta.
+- **3.13.26** — Corrige alucinaciones de código y bucles infinitos en la traducción de subtítulos: detección unificada de degeneración, cancelación temprana de flujo con reintento `9B`, rechazo de ranuras inválidas en micro-lotes JSON y `verifierVersion = 3` para reverificar VTT en caché (`promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

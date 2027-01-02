@@ -528,6 +528,15 @@ abstract final class SubtitleTranslationOutput {
         normalized.contains('TRANSLATE_ONLY_JSON')) {
       throw const FormatException('Subtitle translation echoed prompt data');
     }
+    if (SubtitleTextQuality.looksDegenerateTranslation(
+      source: source,
+      output: normalized,
+      targetLanguage: targetLanguage,
+    )) {
+      throw const FormatException(
+        'Subtitle translation is degenerate or looped',
+      );
+    }
     final sourceHasHan = SubtitleTextQuality.containsHan(source);
     // 逐行「和原文一样」不能判死：簡體→繁體、中文→日文（汉字词）、
     // 以及人名/数字行，本来就有大量行译文与原文完全相同。以前这里逐行抛异常，

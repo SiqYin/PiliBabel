@@ -70,5 +70,57 @@ void main() {
         [null, 'Lí-hó'],
       );
     });
+
+    test('单条代码幻觉或粘连循环仅标记对应槽位为 null', () {
+      const sources = ['小美满', '相爱就像风一样', '正常句子'];
+      final loopedTail = 'NavController' * 8;
+      final raw = '["$loopedTail", "UserManager.getUserById(1).displayName || navController.currentDestination?.route.toString()", "普通の文"]';
+      expect(
+        UiTranslateService.parseBuiltinBatchJson(
+          raw,
+          sources,
+          langCode: 'ja',
+        ),
+        [null, null, '普通の文'],
+      );
+    });
+
+    test('collectGuardedStream 在粘连循环流中提前中止并触发 onAbort', () async {
+      var aborted = false;
+      Stream<String> endlessLoop() async* {
+        for (var i = 0; i < 100; i++) {
+          yield 'NavController';
+        }
+      }
+
+      await expectLater(
+        () => UiTranslateService.collectGuardedStream(
+          endlessLoop(),
+          maxChars: 2000,
+          onAbort: () => aborted = true,
+        ),
+        throwsFormatException,
+      );
+      expect(aborted, isTrue);
+    });
+
+    test('collectGuardedStream 在超长流中提前中止并触发 onAbort', () async {
+      var aborted = false;
+      Stream<String> tooLong() async* {
+        for (var i = 0; i < 50; i++) {
+          yield 'あいうえおかきくけこ';
+        }
+      }
+
+      await expectLater(
+        () => UiTranslateService.collectGuardedStream(
+          tooLong(),
+          maxChars: 100,
+          onAbort: () => aborted = true,
+        ),
+        throwsFormatException,
+      );
+      expect(aborted, isTrue);
+    });
   });
 }

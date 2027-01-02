@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.26" date="2027-01-02">
+      <description>
+        <p>Fixes subtitle translation collapsing into hallucinated code or infinite repetition loops: adds unified degeneration detection (glued/periodic repetition, dominant repeated tokens, code-hallucination scoring, and runaway length bounds) in SubtitleTextQuality, streaming early-abort with context-free Index-Translate-9B escalation, micro-batch JSON slot rejection, player/artifact screening, and bumps verifierVersion to 3 to re-verify cached subtitle VTT artifacts while purging degenerate cache entries.</p>
+        <p xml:lang="zh-CN">修复字幕翻译偶发塌缩为代码幻觉或无限重复循环：在 SubtitleTextQuality 中新增统一退化检测（粘连/周期重复、主导长词复读、代码幻觉评分与异常长度爆炸），为流式请求加上提前中止与去上下文 Index-Translate-9B 升级重试，微批 JSON 单槽位拒收退化项，在播放页与产物校验处拦截异常译文，并将 verifierVersion 升至 3 以自动复验旧缓存 VTT 并剔除退化缓存条目。</p>
+        <p xml:lang="zh-TW">修復字幕翻譯偶發塌縮為程式碼幻覺或無限重複循環：在 SubtitleTextQuality 中新增統一退化檢測（粘連/週期重複、主導長詞復讀、程式碼幻覺評分與異常長度爆炸），為串流請求加上提前中止與去上下文 Index-Translate-9B 升級重試，微批 JSON 單槽位拒收退化項，在播放頁與產物校驗處攔截異常譯文，並將 verifierVersion 升至 3 以自動複驗舊快取 VTT 並剔除退化快取條目。</p>
+      </description>
+    </release>
     <release version="3.13.25" date="2027-01-02">
       <description>
         <p>Fixes an occasional bug where the main frame's bottom background could turn into a solid theme accent color (such as dark green) and remain stuck until the next color change: the background now uses a plain opaque color layer wrapped in a per-color repaint boundary so every theme change creates a fresh layer.</p>

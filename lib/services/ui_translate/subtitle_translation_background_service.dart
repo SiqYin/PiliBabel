@@ -1432,6 +1432,7 @@ abstract final class SubtitleTranslationBackgroundService {
       for (var index = 0; index < cues.length; index++) {
         final text = cues[index].text;
         if (text != texts[index] ||
+            SubtitleTextQuality.looksDegenerateText(text) ||
             (artifact.targetLanguage.toLowerCase().startsWith('vi') &&
                 SubtitleTextQuality.containsHan(text))) {
           return false;

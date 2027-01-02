@@ -3262,16 +3262,24 @@ class VideoDetailController extends GetxController
           // 繁體中文/粵語/吳語/閩南語/日語/韓語的译文本来就带汉字，
           // 以前这里无条件拒收，导致这些语言永远挂不上译文轨、
           // 状态一直停在「译文仍含中文，正在重试出错分块」。
+          final translatedCues = SubtitleCues.fromVtt(vtt);
           final containsHan =
               !SubtitleTranslationOutput.targetUsesHan(target) &&
-              SubtitleCues.fromVtt(
-                vtt,
-              ).any((cue) => SubtitleTextQuality.containsHan(cue.text));
-          if (!timelineValid || containsHan) {
+              translatedCues.any(
+                (cue) => SubtitleTextQuality.containsHan(cue.text),
+              );
+          final hasDegenerate = translatedCues.any(
+            (cue) => SubtitleTextQuality.looksDegenerateText(cue.text),
+          );
+          if (!timelineValid || containsHan || hasDegenerate) {
             subtitleTranslationRunning.value = false;
             subtitleTranslationRetryAvailable.value = true;
             subtitleTranslationStatus.value = uiTx(
-              containsHan ? '译文仍含中文，正在重试出错分块' : '译文时间轴异常，正在重试出错分块',
+              hasDegenerate
+                  ? '译文出现异常重复，正在重试出错分块'
+                  : containsHan
+                  ? '译文仍含中文，正在重试出错分块'
+                  : '译文时间轴异常，正在重试出错分块',
             );
             return;
           }

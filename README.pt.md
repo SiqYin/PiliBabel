@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.25
+## Histórico de alterações: 2.6.x → 3.13.26
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -201,6 +201,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.23** — Corrige o cabeçalho da página de perfil parcialmente encoberto após a tradução: quando os textos traduzidos chegam de forma assíncrona e o cabeçalho fica mais alto, a barra fixada não media de novo a altura expandida, e as últimas linhas (lista de apoios e frota) ficavam cortadas atrás da barra de abas; a altura agora é medida novamente a cada reconstrução do delegate e observa a revisão da tradução (`promptRevision = 11` preservado).
 - **3.13.24** — Atualiza o motor de transliteração xaviano (`en-Shaw`) integrado para shavian-transliteratar v1.0.0: corrige a ortografia americana (ligaduras róticas como `car` → 𐑒𐑸, vogal LOT 𐑪, sinal `and` 𐑯) e suporta os dois padrões, ReadLex (predefinido) e General American; um seletor ReadLex / General American expande-se suavemente sob a opção de idioma do aplicativo somente quando o inglês (Shavian) está selecionado (`promptRevision = 11` preservado).
 - **3.13.25** — Corrige uma falha rara em que o fundo inferior do quadro principal mudava para uma cor sólida de tema (por exemplo verde-escuro) e ficava preso até a próxima mudança de cor no modo claro. O fundo agora é desenhado por uma camada simples de cor opaca dentro de um RepaintBoundary cuja chave muda com a cor de fundo e a geração da rotação, criando uma nova camada a cada mudança; um Material transparente preserva os efeitos de tinta.
+- **3.13.26** — Corrige alucinações de código e loops infinitos na tradução de legendas: detecção unificada de degeneração, interrupção antecipada do stream com nova tentativa `9B`, rejeição de slots inválidos no micro-lote JSON e `verifierVersion = 3` para reverificar VTTs em cache (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

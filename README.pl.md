@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.25
+## Dziennik zmian: 2.6.x → 3.13.26
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -201,6 +201,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.23** — Naprawiono częściowe zasłonięcie nagłówka strony profilu po tłumaczeniu: gdy przetłumaczone teksty przychodzą asynchronicznie i nagłówek rośnie, przypięty pasek aplikacji nie mierzył ponownie wysokości rozwiniętej, przez co ostatnie wiersze (lista doładowań i flota) były ucinane za paskiem kart; wysokość jest teraz mierzona ponownie przy każdej przebudowie delegate'a i nasłuchuje rewizji tłumaczenia (`promptRevision = 11` zachowane).
 - **3.13.24** — Wbudowany silnik transliteracji na pismo Shaviana (`en-Shaw`) zaktualizowano do shavian-transliteratar v1.0.0: poprawiono pisownię amerykańską (ligatury r, np. `car` → 𐑒𐑸, samogłoska LOT 𐑪, znak `and` 𐑯) i dodano oba standardy: ReadLex (domyślny) oraz General American; suwak ReadLex / General American płynnie rozwija się i zwija pod wyborem języka aplikacji tylko przy wybranym angielskim (Shavian) (`promptRevision = 11` zachowane).
 - **3.13.25** — Naprawia rzadki błąd, w którym dolne tło głównej ramki w jasnym trybie zmieniało się na pełny kolor motywu (np. ciemnozielony) i zastygało aż do następnej zmiany koloru podczas rotacji. Dolne tło jest teraz rysowane jako zwykła nieprzezroczysta warstwa koloru w osobnej RepaintBoundary, której klucz zmienia się wraz z kolorem tła i generacją rotacji, więc każda zmiana koloru tworzy nową warstwę; przezroczysty Material zachowuje efekty atramentu.
+- **3.13.26** — Naprawiono halucynacje kodu i pętle powtórzeń w tłumaczeniu napisów: ujednolicone wykrywanie degeneracji, wczesne przerywanie strumienia z ponowieniem `9B`, odrzucanie błędnych slotów JSON oraz `verifierVersion = 3` do ponownej weryfikacji cache VTT (`promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

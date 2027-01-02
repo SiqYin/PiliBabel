@@ -5,6 +5,7 @@ import 'package:PiliPlus/services/ui_translate/subtitle_translation_artifact.dar
 import 'package:PiliPlus/services/ui_translate/subtitle_selection.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_source_resolver.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_task_state.dart';
+import 'package:PiliPlus/services/ui_translate/subtitle_text_quality.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_translation_job.dart';
 import 'package:PiliPlus/services/ui_translate/subtitle_video_key.dart';
 import 'package:PiliPlus/utils/subtitle_utils.dart';
@@ -666,7 +667,7 @@ void main() {
           sourceLan: 'zh-CN',
           sourceIdentity: 'src',
           cueCount: 1,
-          verifierVersion: 2,
+          verifierVersion: SubtitleTextQuality.verifierVersion,
           cacheFilePath: 'cache.json',
           vttFilePath: 'track.vtt',
           completedAt: DateTime(2026, 1, 1),

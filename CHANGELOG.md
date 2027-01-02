@@ -1,3 +1,17 @@
+## 3.13.26（2027-01-02）
+
+**修復字幕翻譯偶發塌縮為程式碼幻覺或無限重複循環（如單條短字幕被譯成 `UserManager.getUserById(...)` 並以 `NavControllerNavController...` 無限復讀鋪滿整個畫面）：建立「串流攔截＋退化檢測＋升級重試＋快取自動複驗」五層防護，同時保留既有有效翻譯快取（`promptRevision = 11` 不變）。**
+
+- **根因確認**：
+  1. 快車道字幕翻譯預設使用 `Index-Translate-2B`，串流過程未設長度與復讀提前中止機制，一旦小模型自回歸塌縮陷入程式碼語料幻覺或無限循環，會一路輸出至伺服器 token 上限。
+  2. `UiTranslateService.looksSelfLooped()` 原先僅依 `[，,、;；]` 分句判重，對無逗號粘連循環（`NavControllerNavController...`）與主導長詞復讀完全無效。
+  3. `_builtinTranslateOne()` 與 `SubtitleTranslationOutput._validateLine()` 缺乏退化、程式碼幻覺與異常長度爆炸校驗；舊快取產物缺少 `verifierVersion` 升級與逐句退化複驗，導致損毀 VTT 會被長期保留並鋪滿螢幕顯示。
+- **核心修復**：
+  - **統一退化檢測與版本升級（`lib/services/ui_translate/subtitle_text_quality.dart`）**：將 `verifierVersion` 由 `2` 升至 `3`；新增 `hasRepetitionLoop()`（涵蓋粘連/週期重複與長字串主導 token 復讀，避開笑聲、省略號與正常歌詞）、`codeHallucinationScore()` / `looksLikeCodeHallucination()`（僅在原文無程式語法時攔截，保留程式教學字幕）、`hasRunawayLengthExplosion()`（區分 CJK 與非 CJK 語言，給德/越/泰米爾/蕭伯納/拉丁維文/傳統蒙文充足餘量）、`looksDegenerateTranslation()` 與無原文保守判定 `looksDegenerateText()`。
+  - **串流提前中止與去上下文升級重試（`lib/services/ui_translate/ui_translate_service.dart`）**：新增 `collectGuardedStream()` 與 `_streamChatGuarded()`，串流長度超標或尾端進入復讀循環即刻 `cancel()` 並中止；`_builtinTranslateOne()` 在檢測到退化後執行一次「去 `CONTEXT_ONLY_JSON` 干擾」重試（`auto` 檔下由 `2B` 升級至 `9B`），仍退化則拋出 `FormatException` 絕不寫入垃圾譯文；`_translateBuiltinSubtitleBatch()` 亦支援 `2B → 9B` 退化升級，並在 `parseBuiltinBatchJson()` 中僅將退化槽位標為 `null` 局部重翻。同步強化 `looksSelfLooped()` 與 `isStaleTranslation()`，啟動載入時自動清除舊退化 UI／彈幕快取。
+  - **分塊校驗、產物複驗與播放頁防線（`subtitle_translation_job.dart`、`subtitle_translation_background_service.dart`、`pages/video/controller.dart`、`prewarm_strings.dart`）**：`_validateLine()` 與 `_storedArtifactIsIntact()` 接入退化攔截，播放頁 `onUpdate` 同步攔截異常譯文並提示「譯文出現異常重複，正在重試出錯分塊」（已納入預熱詞表）。
+- **測試與驗證**：擴充 `subtitle_text_quality_test.dart` 與 `builtin_batch_parse_test.dart`，覆蓋截圖原始 payload、無尾巴短程式碼幻覺、粘連日文循環、程式教學零誤殺、歌詞/長句譯文零誤殺、`verifierVersion: 2 → 3` 僅重開退化分塊，以及 `collectGuardedStream` 提前中止與 `onAbort`；`subtitle_pr_audit_regression_test.dart` 對齊 `SubtitleTextQuality.verifierVersion`。`dart.exe analyze` 0 errors / 0 warnings（2 個既有未改動行 `avoid_slow_async_io` info）；全量 `flutter test` **742/742 全部通過**（732 → 742）；45 語 `README*.md` **45/45 一致**（13 節 / 42 段）；`com.example.pilibabel.metainfo.xml` 通過 XML 校驗；`promptRevision = 11` 與 `flutter: 3.47.2` 鎖定保持不變。
+
 ## 3.13.25（2027-01-02）
 
 **修復色彩輪換期間偶發的「主框架底色變成某種具體主題色（例如深綠色）並一直保持到下次換色才恢復」問題：底層背景不再依賴預設 `Material` 的 `PhysicalModel` 繪製／緩存路徑，改為純色圖層＋按背景色與輪換代次更換鍵值的獨立重繪邊界（`RepaintBoundary`），強制每次切色／輪換都建立並光柵化全新圖層。**
