@@ -48,6 +48,8 @@ class BiliDownloadEntryInfo with MultiSelectData {
   final String? autoFolderTitle;
   final String? autoFolderSourceKey;
   Volume? volume;
+  final bool migratedFromOfficial;
+  final bool isOfflineArchived;
 
   late String pageDirPath;
   late String entryDirPath;
@@ -89,6 +91,12 @@ class BiliDownloadEntryInfo with MultiSelectData {
                 height: 38,
                 child: Text(uiTx('查看详情页'), style: const TextStyle(fontSize: 13)),
                 onTap: () {
+                  if (isOfflineArchived) {
+                    SmartDialog.showToast(
+                      uiTx('该稿件原链接已失效，当前仅支持本地离线播放'),
+                    );
+                    return;
+                  }
                   if (ep case final ep?) {
                     if (ep.from == VideoType.pugv.name) {
                       PageUtils.viewPugv(
@@ -189,6 +197,8 @@ class BiliDownloadEntryInfo with MultiSelectData {
     this.autoFolderTitle,
     this.autoFolderSourceKey,
     this.volume,
+    this.migratedFromOfficial = false,
+    this.isOfflineArchived = false,
   });
 
   factory BiliDownloadEntryInfo.fromJson(Map<String, dynamic> json) =>
@@ -233,6 +243,8 @@ class BiliDownloadEntryInfo with MultiSelectData {
         volume: json['volume'] == null
             ? null
             : Volume.fromCache(json['volume'] as Map<String, dynamic>),
+        migratedFromOfficial: json['migrated_from_official'] as bool? ?? false,
+        isOfflineArchived: json['is_offline_archived'] as bool? ?? false,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -267,6 +279,8 @@ class BiliDownloadEntryInfo with MultiSelectData {
     'auto_folder_title': ?autoFolderTitle,
     'auto_folder_source_key': ?autoFolderSourceKey,
     'volume': ?volume?.toJson(),
+    if (migratedFromOfficial) 'migrated_from_official': true,
+    if (isOfflineArchived) 'is_offline_archived': true,
   };
 
   @override

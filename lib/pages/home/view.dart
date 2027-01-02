@@ -139,6 +139,7 @@ class _HomePageState extends CommonPageState<HomePage>
   }
 
   Widget _msgBubbleSlot({required double size}) {
+    final inset = size * 0.285;
     return Obx(() {
       final count = _mainController.msgUnReadCount.value;
       final isNumBadge = _mainController.msgBadgeMode == .number;
@@ -150,7 +151,7 @@ class _HomePageState extends CommonPageState<HomePage>
         label: isNumBadge && count != null ? count : null,
         compact: true,
         alignment: Alignment.topRight,
-        offset: size <= 38 ? const Offset(-3, 3) : const Offset(-4, 4),
+        offset: Offset(-inset, inset),
         onPopped: () {
           _mainController
             ..clearUnreadMsg()
@@ -1013,7 +1014,7 @@ Widget msgBadge(MainController mainController, {bool compact = false}) {
           label: isNumBadge && count != null ? count : null,
           compact: compact,
           alignment: Alignment.topRight,
-          offset: compact ? const Offset(-3, 3) : const Offset(-8, 8),
+          offset: compact ? const Offset(-10, 10) : const Offset(-13, 13),
           onPopped: () {
             mainController
               ..clearUnreadMsg()

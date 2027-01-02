@@ -30,11 +30,11 @@ class GlassUnreadBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDot = label == null || label!.isEmpty;
     final diameter = isDot
-        ? dotSize
+        ? (compact ? math.min(dotSize, 8.0) : dotSize)
         : switch (label!.length) {
-            <= 1 => compact ? 16.0 : 18.0,
-            2 => compact ? 18.0 : 20.0,
-            _ => compact ? 20.0 : 22.0,
+            <= 1 => compact ? 14.5 : 18.0,
+            2 => compact ? 16.0 : 20.0,
+            _ => compact ? 17.5 : 22.0,
           };
 
     return Obx(() {

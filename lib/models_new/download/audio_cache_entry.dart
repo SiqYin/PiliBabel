@@ -29,6 +29,8 @@ class AudioCacheEntry {
 
   int fileSize;
   final int timeCreateStamp;
+  final String? localCoverPath;
+  final bool isOfflineArchived;
 
   AudioCacheEntry({
     required this.avid,
@@ -45,6 +47,8 @@ class AudioCacheEntry {
     required this.ext,
     this.fileSize = 0,
     required this.timeCreateStamp,
+    this.localCoverPath,
+    this.isOfflineArchived = false,
   });
 
   String get id => '${bvid}_$cid';
@@ -71,6 +75,8 @@ class AudioCacheEntry {
         ext: json['ext'] as String? ?? 'm4a',
         fileSize: json['file_size'] as int? ?? 0,
         timeCreateStamp: json['time_create_stamp'] as int? ?? 0,
+        localCoverPath: json['local_cover_path'] as String?,
+        isOfflineArchived: json['is_offline_archived'] as bool? ?? false,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -88,5 +94,7 @@ class AudioCacheEntry {
     'ext': ext,
     'file_size': fileSize,
     'time_create_stamp': timeCreateStamp,
+    if (localCoverPath != null) 'local_cover_path': localCoverPath,
+    if (isOfflineArchived) 'is_offline_archived': true,
   };
 }

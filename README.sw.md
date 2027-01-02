@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.28
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.29
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -204,6 +204,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.26** — Imerekebisha upotoshaji wa msimbo na marudio yasiyoisha katika tafsiri ya manukuu: ugunduzi mmoja wa uharibifu, kusitisha mtiririko mapema na kujaribu tena kwa `9B`, kukataa nafasi mbovu za JSON, na `verifierVersion = 3` (`promptRevision = 11` imehifadhiwa).
 - **3.13.27** — Imeongeza uoanifu wa HDR na Live Photo kwenye picha na majalada yote (beji ndogo juu kushoto, kijivu→machungwa, HDR ya Android 14+) pamoja na viputo vya kioo vya Material You vinavyovutwa na kupasuka kwa mfuatano kutoka juu hadi chini (`promptRevision = 11` imehifadhiwa).
 - **3.13.28** — Imeboresha kiputo cha kioo cha Material You: duara kamili (nukta, tarakimu 1–2, `99+`) safi zaidi, nafasi sahihi juu kulia bila kufunika kengele au kukatwa, ufuatiliaji wa 1:1 bila kuchelewa na mpasuko hai wa mtindo wa QQ (`promptRevision = 11` imehifadhiwa).
+- **3.13.29** — Imeongeza uhamishaji wa akiba rasmi ya Bilibili kwenye Android, Windows na Linux (ombi la Shizuku kiotomatiki wakati wa kuanza, SAF/folda ya umma, utambuzi wa kompyuta bila ruhusa, orodha ya kuchagua, kuunganisha mtandaoni na kuhifadhi nje ya mtandao) na kuweka beji ya duara ndani ya kitufe cha duara juu kulia kwa ikoni (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

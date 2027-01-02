@@ -14,6 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceActivity() {
     private lateinit var methodChannel: MethodChannel
+    private lateinit var officialCacheBridge: OfficialCacheBridge
 
     /**
      * 投屏（DLNA/SSDP）用的组播锁。
@@ -66,6 +67,11 @@ class MainActivity : AudioServiceActivity() {
         )
 
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "PiliNara")
+        window.decorView.post {
+            if (::officialCacheBridge.isInitialized) {
+                officialCacheBridge.autoRequestShizukuOnStartup()
+            }
+        }
         methodChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "acquireMulticastLock" -> result.success(acquireMulticastLock())
@@ -156,7 +162,13 @@ class MainActivity : AudioServiceActivity() {
                     result.success(true)
                 }
 
-                else -> result.notImplemented()
+                else -> {
+                    if (!::officialCacheBridge.isInitialized ||
+                        !officialCacheBridge.handleMethodCall(call, result)
+                    ) {
+                        result.notImplemented()
+                    }
+                }
             }
         }
     }
@@ -170,10 +182,22 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        officialCacheBridge = OfficialCacheBridge(this).also { it.onCreate() }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes.layoutInDisplayCutoutMode =
                 LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (::officialCacheBridge.isInitialized &&
+            officialCacheBridge.onActivityResult(requestCode, resultCode, data)
+        ) {
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onStart() {
@@ -189,6 +213,9 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onDestroy() {
         releaseMulticastLock()
+        if (::officialCacheBridge.isInitialized) {
+            officialCacheBridge.onDestroy()
+        }
         LiveUpdateHelper.cancelAll(applicationContext)
         stopService(Intent(this, com.ryanheise.audioservice.AudioService::class.java))
         super.onDestroy()

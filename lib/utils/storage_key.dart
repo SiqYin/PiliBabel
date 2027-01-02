@@ -425,7 +425,9 @@ abstract final class SettingBoxKey {
       motionFollowSystemReduce = 'motionFollowSystemReduce',
       lowSpecDeviceChecked = 'lowSpecDeviceChecked',
       lowSpecMotionPromptPending = 'lowSpecMotionPromptPending',
-      lowSpecMotionPromptShown = 'lowSpecMotionPromptShown';
+      lowSpecMotionPromptShown = 'lowSpecMotionPromptShown',
+      officialCacheMigrationPromptDismissed =
+          'officialCacheMigrationPromptDismissed';
 }
 
 abstract final class LocalCacheKey {

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.28
+## Talaan ng pagbabago: 2.6.x → 3.13.29
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -204,6 +204,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.26** — Inayos ang code hallucination at infinite repetition loop sa pagsasalin ng subtitle: pinag-isang pagtukoy ng dehenerasyon, maagang pagtigil ng stream na may `9B` retry, pagtanggi sa sirang JSON slot, at `verifierVersion = 3` (`promptRevision = 11` panatili).
 - **3.13.27** — Nagdagdag ng HDR at Live Photo compatibility sa lahat ng larawan at cover (micro-badges sa kaliwang itaas, gray→orange toggle, Android 14+ hardware HDR, preserve metadata sa upload) at Material You frosted-glass unread bubbles na may QQ-style drag-to-pop cascade mula itaas pababa (`promptRevision = 11` panatili).
 - **3.13.28** — Pinagbuti ang draggable Material You frosted-glass unread bubble: ganap na bilog (tuldok, 1–2 digit, `99+`) na mas malinis, tamang puwesto sa kanang itaas na hindi nakatakip sa kampana o napuputol, walang-delay na 1:1 drag tracking na may spring recoil at mas masiglang QQ-style pop (`promptRevision = 11` panatili).
+- **3.13.29** — Nagdagdag ng official Bilibili cache migration sa Android, Windows, at Linux (awtomatikong paghingi ng Shizuku sa pagbukas, SAF/public folder fallback, zero-permission desktop detection, mapipiling preview list, online relinking, at offline archival na may danmaku XML→PB) at inilipat ang bilog na badge sa loob ng bilog na button sa kanang itaas ng icon (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

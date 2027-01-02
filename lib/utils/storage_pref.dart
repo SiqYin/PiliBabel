@@ -488,6 +488,14 @@ abstract final class Pref {
   static bool get useRelativeSlide =>
       _setting.get(SettingBoxKey.useRelativeSlide, defaultValue: false);
 
+  static bool get officialCacheMigrationPromptDismissed => _setting.get(
+    SettingBoxKey.officialCacheMigrationPromptDismissed,
+    defaultValue: false,
+  );
+
+  static Future<void> setOfficialCacheMigrationPromptDismissed(bool value) =>
+      _setting.put(SettingBoxKey.officialCacheMigrationPromptDismissed, value);
+
   static int get sliderDuration =>
       _setting.get(SettingBoxKey.sliderDuration, defaultValue: 90);
 

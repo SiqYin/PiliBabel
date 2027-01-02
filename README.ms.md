@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.28
+## Senarai perubahan: 2.6.x → 3.13.29
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -204,6 +204,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.26** — Membaiki halusinasi kod dan gelung ulangan tanpa henti pada terjemahan sarikata: pengesanan kemerosotan bersepadu, hentian awal strim dengan cubaan semula `9B`, penolakan slot JSON rosak, dan `verifierVersion = 3` (`promptRevision = 11` dikekalkan).
 - **3.13.27** — Menambah keserasian HDR dan Foto Langsung untuk semua imej dan kulit muka (lencana mikro kiri atas, togol kelabu→jingga, HDR perkakasan Android 14+, kekalkan metadata semasa muat naik) serta buih belum dibaca kaca kabur Material You dengan tarik-letup berantai dari atas ke bawah ala QQ (`promptRevision = 11` dikekalkan).
 - **3.13.28** — Memperhalusi buih belum dibaca kaca kabur Material You: bulatan sempurna (titik, 1–2 digit, `99+`) lebih ringkas, kedudukan kanan atas tepat tanpa menutup loceng atau terpotong, penjejakan 1:1 tanpa sela dengan lantunan spring dan letupan lincah ala QQ (`promptRevision = 11` dikekalkan).
+- **3.13.29** — Menambah pemindahan cache rasmi Bilibili pada Android, Windows dan Linux (permintaan izin Shizuku automatik semasa mula, sandaran SAF/folder awam, pengesanan desktop tanpa izin, pratonton boleh pilih, pautan semula dalam talian dan arkib luar talian) serta meletakkan lencana bulat di dalam butang bulat di kanan atas ikon (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

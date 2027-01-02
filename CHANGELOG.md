@@ -1,3 +1,21 @@
+## 3.13.29（2027-01-02）
+
+**兩項更新合集：① 新增 Android／Windows／Linux 三端嗶哩嗶哩官方快取遷移功能（Android 啟動自動申請 Shizuku 權限＋SAF 雙通道＋可勾選掃描預覽清單＋線上重建關聯與已下架離線歸檔）；② 精修圓形未讀氣泡落點至通知與訊息分類白圈內部、內嵌圖示右上角。**
+
+- **三端官方快取偵測與讀取通道**：
+  - **Android 原生橋接（`IShizukuFileService.aidl`、`ShizukuFileService.kt`、`OfficialCacheBridge.kt`、`MainActivity.kt`、`AndroidManifest.xml`、`build.gradle.kts`、`proguard-rules.pro`）**：整合 `dev.rikka.shizuku:api/provider:13.1.5` 與 `androidx.documentfile:documentfile:1.0.1`；`<queries>` 零權限偵測官方客戶端（`tv.danmaku.bili`、`com.bilibili.app.in`、`com.bilibili.app.blue`、`moe.shizuku.privileged.api`）。進入 PiliBabel 時若 Shizuku 運行中且未授權，**自動發起一次 Shizuku 權限申請**（未安裝／未啟動時靜默跳過）。提供 Shizuku `UserService`（`ParcelFileDescriptor` 流式傳輸）、SAF 官方目錄授權與公共目錄匯入三級讀取通道（不申請高危 `MANAGE_EXTERNAL_STORAGE`）。
+  - **Windows／Linux 桌面端（`official_cache_bridge.dart`）**：免權限自動掃描官方 Electron 預設／自訂目錄（`Videos/bilibili`、`config.json`/`Preferences`）、Windows 舊版 UWP 快取與 Linux Wine／Deepin-Wine 前綴，並支援手動選取資料夾匯入。
+- **遷移解析、轉換與重建歸檔引擎（`lib/services/download/official_cache_migration/`）**：
+  - 容錯解析 Android `entry.json`（自動由 `avid` 推導缺失 `bvid`）、桌面端 `.videoInfo`（流式驗證並跳過 Electron `.m4s` 前 9 位元組 `'0'` 檔頭，並支援純音訊辨識）與 UWP `.dvi`；自動偵測並跳過 DRM（`encv`/`enca`/`sinf`/`pssh`）及重複 `cid`。
+  - 支援 `danmaku.xml → danmaku.pb` 轉換（含 XML 實體解碼）、多分段 `.blv`/`.flv` 透過內建 `FFmpegKit` 無損拼接，以及「本地封面 → 遠端 CDN 封面 → FFmpeg 首幀截圖」三重封面兜底。
+  - **線上重建關聯 vs 已下架離線歸檔**：低並發（4 路）探測 `VideoHttp.videoIntro`／`SearchHttp.pgcInfo`，在線條目複用本地媒體免重下並更新標題／UP／封面；失效下架條目完整保留本地標題、封面、彈幕並標記 `migratedFromOfficial: true` / `isOfflineArchived: true`（`BiliDownloadEntryInfo` 與 `AudioCacheEntry` 皆向後相容；離線音訊優先顯示本地 `cover.jpg`）。
+- **可勾選掃描預覽彈窗與快取頁入口（`official_cache_migration_dialog.dart`、`download/view.dart`、`prewarm_strings.dart`）**：
+  - 首次進入快取頁自動彈出遷移提示（「不再提示」／「稍後再說」／「選擇並遷移」），右上角常駐「匯入官方快取」入口。
+  - 預覽彈窗支援全選／全不選／單項勾選、即時在線／已下架標籤、容量與可用磁碟空間預警、重複與 DRM 跳過摘要、更換目錄、遷移進度條與取消，以及完成統計。
+- **圓形未讀氣泡圈內微調（`draggable_pop_badge.dart`、`home/view.dart`、`whisper/view.dart`）**：
+  - 收斂緊湊態純圓氣泡直徑（紅點 `8px`、1 位 `14.5px`、2 位 `16px`、`99+` `17.5px`），將首頁通知按鈕（`_msgBubbleSlot`／`msgBadge`）與訊息頁頂部 4 個圓形按鈕（回覆我的／@我的／收到的讚／系統通知）的未讀氣泡收至**圓形按鈕白圈內部、內嵌圖示右上角**，維持不遮擋圖示與外層防裁剪拖曳爆破。
+- **相容性與驗證**：`promptRevision` 維持 `11`、`flutter: 3.47.2` 鎖定不變。`dart.exe analyze` 全部新改動檔 0 error / 0 warning；新增 `official_cache_parsers_test.dart`（6/6）、`official_cache_migration_dialog_test.dart`（1/1）與 `draggable_pop_badge_test.dart`（7/7）；全量 `flutter test` **766/766 全部通過**（758 → 766）；45 語 `README*.md` **45/45 一致**（13 節 / 45 段）；`com.example.pilibabel.metainfo.xml` `XML_OK`；`.github/release-notes.md` 純英文（`CJK_IN_RELEASE_NOTES: 0`）。
+
 ## 3.13.28（2027-01-02）
 
 **可拖曳 Material You 毛玻璃未讀提醒氣泡精修：改為純圓極簡毛玻璃外觀、修復右上角定位不再遮擋通知圖示且避免被圓形氣泡殼裁剪，並升級仿 QQ 1:1 跟手拖曳、彈簧回彈與靈動破泡爆破動效。**

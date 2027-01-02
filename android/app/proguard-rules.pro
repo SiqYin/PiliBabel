@@ -1,3 +1,6 @@
 -dontwarn javax.annotation.Nullable
 -dontwarn org.conscrypt.Conscrypt
 -dontwarn org.conscrypt.OpenSSLProvider
+-keep class com.example.pilinara.IShizukuFileService { *; }
+-keep class com.example.pilinara.IShizukuFileService$** { *; }
+-keep class com.example.pilinara.ShizukuFileService { *; }

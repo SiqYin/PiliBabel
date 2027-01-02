@@ -89,6 +89,13 @@ class DownloadService extends GetxService {
     waitForInitialization = _readDownloadList();
   }
 
+  Future<void> reloadDownloadList() async {
+    final future = _readDownloadList();
+    waitForInitialization = future;
+    await future;
+    flagNotifier.refresh();
+  }
+
   Future<void> _readDownloadList() async {
     downloadList.clear();
     final downloadDir = Directory(await _getDownloadPath());

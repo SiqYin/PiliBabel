@@ -33,6 +33,7 @@ import 'package:PiliPlus/grpc/bilibili/app/listener/v1.pbenum.dart' show Playlis
 import 'package:PiliPlus/models_new/download/audio_cache_entry.dart';
 import 'package:PiliPlus/pages/audio/view.dart';
 import 'package:PiliPlus/pages/download/widgets/audio_cache_item.dart';
+import 'package:PiliPlus/pages/download/widgets/official_cache_migration_dialog.dart';
 import 'package:PiliPlus/services/download/audio_cache_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
@@ -153,6 +154,12 @@ class _DownloadPageState extends State<DownloadPage>
     // 等用户点开才翻就会出现「先中文后跳日文」。这里一次性全部登记，
     // 走优先队列预热（见 UiTranslateService.precache）。
     PrewarmStrings.warmDownload();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || Pref.officialCacheMigrationPromptDismissed) return;
+      if (_cacheModule == 0 || _cacheModule == 1) {
+        launchOfficialCacheMigrationFlow(context, isAutoPrompt: true);
+      }
+    });
   }
 
   void _handleTabChanged() {
@@ -577,6 +584,12 @@ class _DownloadPageState extends State<DownloadPage>
             child: AppBar(
               title: Text(uiTx('缓存')),
               actions: [
+                if (_cacheModule == 0 || _cacheModule == 1)
+                  IconButton(
+                    tooltip: uiTx('导入官方缓存'),
+                    onPressed: () => launchOfficialCacheMigrationFlow(context),
+                    icon: const Icon(Icons.drive_file_move_outline),
+                  ),
                 if (_cacheModule == 1) ...[
                   if (_audioSelectMode)
                     TextButton(

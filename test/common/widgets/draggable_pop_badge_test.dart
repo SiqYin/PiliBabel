@@ -82,6 +82,37 @@ void main() {
     expect(badgeCenter.dy, lessThanOrEqualTo(childRect.top + 10));
   });
 
+  testWidgets(
+    'DraggablePopBadge places compact badge inside 44x44 circle at inner icon top-right',
+    (tester) async {
+      const childKey = ValueKey('whisper_circle');
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: DraggablePopBadge(
+                visible: true,
+                label: '95',
+                compact: true,
+                alignment: Alignment.topRight,
+                offset: Offset(-12, 12),
+                child: SizedBox(key: childKey, width: 44, height: 44),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final childRect = tester.getRect(find.byKey(childKey));
+      final badgeRect = tester.getRect(find.byType(GlassUnreadBadge));
+      expect(badgeRect.center.dx, greaterThan(childRect.center.dx));
+      expect(badgeRect.center.dy, lessThan(childRect.center.dy));
+      expect(badgeRect.right, lessThanOrEqualTo(childRect.right));
+      expect(badgeRect.top, greaterThanOrEqualTo(childRect.top));
+    },
+  );
+
   testWidgets('short drag springs back without firing onPopped', (tester) async {
     var popped = 0;
     await tester.pumpWidget(

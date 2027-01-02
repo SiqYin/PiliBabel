@@ -449,4 +449,21 @@ class AudioCacheService extends GetxService {
   Future<void> refresh() async {
     await _readIndex();
   }
+
+  Future<void> importEntry(AudioCacheEntry entry) async {
+    await waitForInitialization;
+    final file = File(entry.filePath);
+    if (!file.existsSync()) return;
+    entry.fileSize = file.lengthSync();
+    final parent = file.parent;
+    if (parent.existsSync()) {
+      await File(path.join(parent.path, _entryFile)).writeAsString(
+        jsonEncode(entry.toJson()),
+      );
+    }
+    audioList.removeWhere((e) => e.cid == entry.cid);
+    audioList.add(entry);
+    audioList.sort((a, b) => b.timeCreateStamp.compareTo(a.timeCreateStamp));
+    await _writeIndex();
+  }
 }

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.28
+## Catatan perubahan: 2.6.x → 3.13.29
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -204,6 +204,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.26** — Memperbaiki halusinasi kode dan loop pengulangan tanpa batas pada terjemahan subtitle: deteksi degenerasi terpadu, penghentian dini stream dengan coba ulang `9B`, penolakan slot JSON rusak, dan `verifierVersion = 3` (`promptRevision = 11` dipertahankan).
 - **3.13.27** — Menambahkan kompatibilitas HDR dan Foto Bergerak pada semua gambar dan sampul (lencana mikro kiri atas, tombol abu→oranye, HDR perangkat keras Android 14+, pertahankan metadata saat unggah, pengaturan tampilan lengkap) serta gelembung belum dibaca kaca buram Material You dengan tarik-pecah beruntun dari atas ke bawah ala QQ (`promptRevision = 11` dipertahankan).
 - **3.13.28** — Menyempurnakan gelembung belum dibaca kaca buram Material You: lingkaran sempurna (titik, 1–2 digit, `99+`) lebih minimalis, posisi kanan atas tepat tanpa menutupi lonceng atau terpotong, pelacakan 1:1 tanpa jeda dengan pantulan pegas dan ledakan lincah ala QQ (`promptRevision = 11` dipertahankan).
+- **3.13.29** — Menambahkan migrasi cache resmi Bilibili di Android, Windows, dan Linux (permintaan izin Shizuku otomatis saat mulai, cadangan SAF/folder publik, deteksi desktop tanpa izin dengan pemotongan header 9 byte, pratinjau yang dapat dipilih, taut ulang online, dan arsip offline dengan konversi danmaku XML→PB) serta memindahkan lencana bulat ke dalam tombol bulat di kanan atas ikon (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

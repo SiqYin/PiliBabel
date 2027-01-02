@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.29" date="2027-01-02">
+      <description>
+        <p>Adds cross-platform official Bilibili cache migration across Android, Windows, and Linux with automatic Shizuku permission requests on Android startup, SAF and public-folder fallback channels, zero-permission desktop detection (stripping Electron 9-byte prefixes and supporting legacy UWP caches), a checkable scan preview dialog with live online-vs-removed probing and disk-space checks, online metadata relinking without re-downloading, and offline archival with XML-to-PB danmaku conversion and three-tier local cover preservation. Also refines circular unread badge placement inside the frosted circular notification and message-category buttons right at the inner icon's top-right corner.</p>
+        <p xml:lang="zh-CN">新增 Android、Windows 与 Linux 三端哔哩哔哩官方缓存迁移功能：Android 启动时自动检测并申请 Shizuku 权限（支持 Shizuku 直读、SAF 与公共目录导入三级通道），桌面端免权限自动识别 Electron（无损跳过 9 字节头偏移）与旧版 UWP 缓存；进入缓存页自动弹出可勾选的扫描预览列表（实时探测在线/已下架状态、容量与可用空间校验、跳过重复与 DRM 内容），在线稿件无损重建关联，已下架稿件完整离线归档（弹幕 XML→PB 转换、三重封面兜底、BLV 无损合并）。同步将圆形未读气泡微调收至通知与消息分类按钮白圈内部、内嵌图标右上角。</p>
+        <p xml:lang="zh-TW">新增 Android、Windows 與 Linux 三端嗶哩嗶哩官方快取遷移功能：Android 啟動時自動偵測並申請 Shizuku 權限（支援 Shizuku 直讀、SAF 與公共目錄匯入三級通道），桌面端免權限自動識別 Electron（無損跳過 9 位元組檔頭偏移）與舊版 UWP 快取；進入快取頁自動彈出可勾選的掃描預覽清單（即時探測線上/已下架狀態、容量與可用空間校驗、跳過重複與 DRM 內容），線上稿件無損重建關聯，已下架稿件完整離線歸檔（彈幕 XML→PB 轉換、三重封面兜底、BLV 無損合併）。同步將圓形未讀氣泡微調收至通知與訊息分類按鈕白圈內部、內嵌圖示右上角。</p>
+      </description>
+    </release>
     <release version="3.13.28" date="2027-01-02">
       <description>
         <p>Polishes the draggable Material You frosted-glass unread notification badge: turns the badge into a true perfect circle across dots, 1-digit, 2-digit, and 99+ counts with a cleaner minimalist crimson glass finish, fixes the top-right corner layout so the badge no longer blocks the notification bell center or gets clipped by circular bubble shells, adds zero-lag 1:1 finger tracking with real spring recoil, and upgrades the burst effect to a lively QQ-style pop with a brief flash, whisper-thin ripple, frosted cloud puffs, and micro-droplets biased along the drag/fling vector.</p>

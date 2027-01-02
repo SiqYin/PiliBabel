@@ -1,3 +1,5 @@
+import 'dart:io' show File;
+
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/download/audio_cache_entry.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
@@ -71,11 +73,20 @@ class AudioCacheItem extends StatelessWidget {
               ),
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: NetworkImgLayer(
-                src: entry.cover,
-                width: 96,
-                height: 60,
-              ),
+              child:
+                  entry.localCoverPath != null &&
+                      File(entry.localCoverPath!).existsSync()
+                  ? Image.file(
+                      File(entry.localCoverPath!),
+                      width: 96,
+                      height: 60,
+                      fit: BoxFit.cover,
+                    )
+                  : NetworkImgLayer(
+                      src: entry.cover,
+                      width: 96,
+                      height: 60,
+                    ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -93,6 +104,7 @@ class AudioCacheItem extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     [
+                      if (entry.isOfflineArchived) uiTx('已下架·离线'),
                       entry.qualityDesc,
                       if (entry.ext.isNotEmpty) entry.ext.toUpperCase(),
                       if (duration.isNotEmpty) duration,

@@ -69,6 +69,7 @@ android {
     }
 
     buildFeatures {
+        aidl = true
         if (project.hasProperty("dev")) {
             resValues = true
         }
@@ -113,4 +114,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+    implementation("androidx.documentfile:documentfile:1.0.1")
 }

@@ -61,6 +61,7 @@ import 'package:screen_brightness_platform_interface/screen_brightness_platform_
 import 'package:window_manager/window_manager.dart' hide calcWindowPosition;
 import 'package:PiliPlus/services/download/audio_cache_service.dart';
 import 'package:PiliPlus/services/download/local_download_service.dart';
+import 'package:PiliPlus/services/download/official_cache_migration/official_cache_bridge.dart';
 
 WebViewEnvironment? webViewEnvironment;
 Future<WebViewEnvironment?>? _webViewEnvFuture;
@@ -270,6 +271,7 @@ void main() async {
       ),
     );
     if (Platform.isAndroid) {
+      unawaited(OfficialCacheBridge.autoRequestShizukuOnStartup());
       FlutterDisplayMode.supported.then((mode) {
         final String? storageDisplay = GStorage.setting.get(
           SettingBoxKey.displayMode,

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.28
+## Histórico de alterações: 2.6.x → 3.13.29
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -204,6 +204,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.26** — Corrige alucinações de código e loops infinitos na tradução de legendas: detecção unificada de degeneração, interrupção antecipada do stream com nova tentativa `9B`, rejeição de slots inválidos no micro-lote JSON e `verifierVersion = 3` para reverificar VTTs em cache (`promptRevision = 11` preservado).
 - **3.13.27** — Adiciona compatibilidade HDR e Live Photo em imagens e capas (micro-selos no canto superior esquerdo, alternância cinza→laranja, HDR por hardware no Android 14+, preservação no envio e ajustes de aparência) além de bolhas não lidas em vidro fosco Material You com arrasto elástico e estouro em cascata (`promptRevision = 11` preservado).
 - **3.13.28** — Aprimora a bolha não lida em vidro fosco Material You: círculo perfeito (ponto, 1–2 dígitos, `99+`) mais minimalista, posicionamento corrigido no canto superior direito sem cobrir o sino nem cortes, arrasto 1:1 sem atraso com mola real e estouro vivo estilo QQ (clarão, onda fina, nuvens peroladas e gotículas; `promptRevision = 11` preservado).
+- **3.13.29** — Adiciona migração de cache oficial do Bilibili no Android, Windows e Linux (solicitação automática do Shizuku ao iniciar, fallback SAF/pasta pública, detecção sem permissão no desktop removendo prefixos de 9 bytes, prévia selecionável, revinculação online e arquivamento offline com danmaku XML→PB) e ajusta os selos circulares não lidos para dentro dos botões circulares no canto superior direito do ícone (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

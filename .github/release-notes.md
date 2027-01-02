@@ -1,24 +1,27 @@
-## PiliBabel v3.13.28
+## PiliBabel v3.13.29
 
-A focused visual and interaction polish release for the draggable frosted-glass unread notification badge: perfect circular geometry, accurate top-right corner placement, zero-lag 1:1 drag tracking, and a livelier QQ-style bubble pop animation.
+Adds cross-platform official Bilibili cache migration across Android, Windows, and Linux — including automatic startup Shizuku permission requests, SAF/public-folder fallback channels, a checkable scan preview dialog, online relinking, and offline archival for removed content — plus refines circular unread badge placement inside notification and message-category buttons.
 
 ### What's Changed
 
-- **Perfect Circular Frosted-Glass Badge (`lib/common/widgets/draggable_pop_badge.dart`)**:
-  - Replaced the elongated capsule shape with a true geometric circle (`BoxShape.circle`, equal width and height): `9px` dot, `16/18px` for 1-digit counts, `18/20px` for 2-digit counts, and `20/22px` for `99+`, with centered tabular digits scaled via `FittedBox`.
-  - Refined the minimalist Material You crimson glass look with a radial specular highlight, subtle `0.5px` rim, and softer ambient shadow, still synced live to `AppDesignConfig.glassIntensity`.
-- **Fixed Top-Right Positioning & Clipping (`draggable_pop_badge.dart`, `home/view.dart`, `main/view.dart`, `whisper/view.dart`)**:
-  - Replaced the broken `Align(widthFactor: 1, heightFactor: 1)` overlay (which collapsed onto the icon center) with a custom `_BadgeAnchorLayoutDelegate` (`CustomSingleChildLayout`) anchored cleanly at the top-right corner with tighter `4px` touch padding.
-  - Added `_msgBubbleSlot` and moved `DraggablePopBadge` outside `_circleBubbleShell` / `IconButton` in `home/view.dart` so circular glass shells never clip the badge and the notification bell stays completely unobstructed.
-  - Refined top-right offsets for the bottom dynamics tab and Whisper category circles.
-- **QQ-Style 1:1 Drag Tracking & Lively Burst Physics (`draggable_pop_badge.dart`)**:
-  - Eliminated touch-slop lag by driving `_dragOffset` directly from `details.globalPosition - _anchorGlobalCenter` on pan start and update, with velocity-aware fling popping (`breakDistance = 68px`).
-  - Switched snap-back recoil to a real `SpringSimulation` (`mass: 1.0, stiffness: 520.0, damping: 18.0`) and tightened the liquid Bezier tether.
-  - Redesigned `_BubbleBurstPainter` (`260ms`, `easeOutQuart`) with a brief pop flash, a whisper-thin expanding ripple, 5 asymmetric frosted pearl-blush cloud puffs, and 3 micro-droplets biased along the drag/fling vector.
+- **Android Shizuku Auto-Request & SAF Bridge (`android/app/src/main/aidl/.../IShizukuFileService.aidl`, `ShizukuFileService.kt`, `OfficialCacheBridge.kt`, `MainActivity.kt`, `AndroidManifest.xml`, `build.gradle.kts`)**:
+  - Added Shizuku (`dev.rikka.shizuku:api/provider:13.1.5`) and `androidx.documentfile:documentfile:1.0.1` with `<queries>` package detection (`tv.danmaku.bili`, `com.bilibili.app.in`, `com.bilibili.app.blue`, `moe.shizuku.privileged.api`) and zero `MANAGE_EXTERNAL_STORAGE` usage.
+  - Automatically sends a one-time Shizuku permission request when launching PiliBabel if Shizuku is running and not yet granted (silent no-op otherwise).
+  - Supports streaming reads/copies via Shizuku `UserService` (`ParcelFileDescriptor`), SAF directory authorization pre-aimed at `Android/data/<pkg>/download`, and public copied folder import.
+- **Cross-Platform Official Cache Migration Engine (`lib/services/download/official_cache_migration/`)**:
+  - Zero-permission auto-detection on Windows (`%USERPROFILE%\Videos\bilibili`, custom paths from `%APPDATA%\bilibili`, legacy UWP caches) and Linux (`~/Videos/bilibili`, `~/.config/bilibili`, Wine/Deepin-Wine prefixes), plus manual directory picking.
+  - Parses official Android `entry.json`, desktop Electron `.videoInfo` (losslessly stripping the 9-byte `'0'` prefix when present and identifying pure-audio tracks), and UWP `.dvi`; automatically detects and skips DRM-protected headers (`encv`/`enca`/`sinf`/`pssh`) and duplicate CIDs.
+  - Converts `danmaku.xml` to protobuf `danmaku.pb` (with XML entity decoding), remuxes multi-part `.blv`/`.flv` via built-in `FFmpegKit` (`-c copy`), and guarantees local `cover.jpg` (local file → remote URL → FFmpeg first-frame fallback).
+  - Probes online vs. removed status with bounded concurrency: relinks online entries to fresh metadata while reusing copied local media, and preserves removed entries offline with `migratedFromOfficial` / `isOfflineArchived` markers (supporting local `cover.jpg` on `AudioCacheEntry`).
+- **Checkable Scan Preview Dialog & Cache Page Integration (`official_cache_migration_dialog.dart`, `download/view.dart`)**:
+  - Prompts once when entering `DownloadPage` (with "Don't ask again" / "Later" / "Review & Migrate") and exposes a permanent AppBar import button.
+  - Interactive checkable preview with select-all/none, live online/offline status badges, disk-space warning, duplicate/DRM skip counts, folder switching, cancellable copy progress, and completion summary.
+- **Inner-Circle Unread Badge Refinement (`draggable_pop_badge.dart`, `home/view.dart`, `whisper/view.dart`)**:
+  - Tightened compact circular badge diameters (`8px` dot, `14.5px` 1-digit, `16px` 2-digit, `17.5px` `99+`) and nestled the badge cleanly inside the circular white/frosted button right at the inner icon's top-right corner across the home notification button and Whisper top 4 category buttons while preserving unclipped dragging.
 - **Compatibility**: Preserves `promptRevision = 11` and `flutter: 3.47.2`.
 
 ### Verification
 
-- `dart analyze`: `No issues found!`
-- `flutter test`: **758/758 passed** (including new perfect-circle and top-right quadrant regression tests in `test/common/widgets/draggable_pop_badge_test.dart`).
+- `dart analyze`: 0 errors / 0 warnings on all created and modified files (`No issues found!` on refined badge & dialog files).
+- `flutter test`: **766/766 passed** (including new `official_cache_parsers_test.dart` 6/6, `official_cache_migration_dialog_test.dart` 1/1, and updated `draggable_pop_badge_test.dart` 7/7).
 - `README*.md` sync: **45/45 languages verified**.

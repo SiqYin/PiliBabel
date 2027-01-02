@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.28
+## Journal des modifications : 2.6.x → 3.13.29
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -204,6 +204,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.26** — Corrige les hallucinations de code et boucles infinies dans la traduction des sous-titres : détection unifiée de dégénérescence, arrêt anticipé du flux avec relance `9B`, rejet des créneaux invalides en micro-lot JSON et `verifierVersion = 3` pour revérifier les caches VTT (`promptRevision = 11` préservé).
 - **3.13.27** — Ajoute la compatibilité HDR et Live Photo sur toutes les images et couvertures (micro-badges en haut à gauche, bascule gris→orange, rendu matériel HDR Android 14+, préservation à l'envoi et réglages d'apparence) ainsi que des bulles non lues en verre dépoli Material You avec éclatement par glisser-déposer et cascade de haut en bas (`promptRevision = 11` préservé).
 - **3.13.28** — Perfectionne la bulle non lue en verre dépoli Material You : forme parfaitement ronde (point, 1–2 chiffres, `99+`) au rendu plus épuré, repositionnement en haut à droite sans masquer la cloche ni rognage par les bulles circulaires, suivi 1:1 sans latence avec ressort physique et éclatement vif façon QQ (flash, fine ondulation, nuages nacrés et gouttelettes ; `promptRevision = 11` préservé).
+- **3.13.29** — Ajoute la migration du cache officiel Bilibili sur Android, Windows et Linux (demande automatique Shizuku au démarrage, secours SAF/dossier public, détection bureau sans permission, suppression de l'en-tête 9 octets Electron, aperçu sélectionnable, reliaison en ligne et archivage hors ligne avec danmaku XML→PB) et place les badges ronds non lus à l'intérieur des boutons circulaires, en haut à droite de l'icône (`promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

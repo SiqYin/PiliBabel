@@ -225,6 +225,13 @@ CoverTranslateButton(cover: entry.cover),
                     ),
                   ),
                   ),
+                  if (entry.isOfflineArchived)
+                    PBadge(
+                      text: uiTx('已下架·离线'),
+                      left: 6.0,
+                      top: 6.0,
+                      type: PBadgeType.gray,
+                    ),
                   if (entry.videoQuality case final videoQuality?)
                     PBadge(
                       text: VideoQuality.fromCode(videoQuality).shortDesc,
