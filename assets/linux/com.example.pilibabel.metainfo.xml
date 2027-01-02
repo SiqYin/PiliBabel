@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.25" date="2027-01-02">
+      <description>
+        <p>Fixes an occasional bug where the main frame's bottom background could turn into a solid theme accent color (such as dark green) and remain stuck until the next color change: the background now uses a plain opaque color layer wrapped in a per-color repaint boundary so every theme change creates a fresh layer.</p>
+        <p xml:lang="zh-CN">修复主框架底层背景偶发变成某种具体主题色（例如深绿色）并一直保持到下次换色才恢复的问题：底层背景改由纯色图层直接绘制，并包裹一层随背景色与轮换代次更换键值的独立重绘边界，每次切色／轮换都会建立全新图层。</p>
+        <p xml:lang="zh-TW">修復主框架底層背景偶發變成某種具體主題色（例如深綠色）並一直保持到下次換色才恢復的問題：底層背景改由純色圖層直接繪製，並包裹一層隨背景色與輪換代次更換鍵值的獨立重繪邊界，每次切色／輪換都會建立全新圖層。</p>
+      </description>
+    </release>
     <release version="3.13.24" date="2027-01-02">
       <description>
         <p>Upgrades the built-in English to Shavian transliteration engine to v1.0.0: fixes General American spellings (r-coloured ligatures such as car, LOT vowel, the and word sign) and adds both the ReadLex (default) and General American spelling standards, with an animated standard slider shown under the application language option whenever English (Shavian) is selected.</p>

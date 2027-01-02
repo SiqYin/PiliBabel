@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.24
+## Senarai perubahan: 2.6.x → 3.13.25
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -200,6 +200,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.22** — Membaiki dialog kemas kini: membuang pautan commit tambahan di bawah penerangan, membaiki butang `Github` pada fallback 302 (sentiasa membuka halaman Release) dan mengambil nota tanpa kuota REST (`promptRevision = 11` dikekalkan).
 - **3.13.23** — Membaiki pengepala halaman profil yang sebahagian tertutup selepas terjemahan: apabila teks terjemahan tiba secara tak segerak dan pengepala menjadi lebih tinggi, bar aplikasi yang dipin tidak mengukur semula tinggi terkembang, menyebabkan barisan bawah (senarai caj dan armada) terpotong di sebalik bar tab; kini tinggi diukur semula setiap kali delegate dibina semula dan melanggan semakan terjemahan (`promptRevision = 11` dikekalkan).
 - **3.13.24** — Menaik taraf enjin transilterasi aksara Shavian (`en-Shaw`) terbina dalam kepada shavian-transliteratar v1.0.0: membetulkan ejaan Amerika (ligatur r seperti `car` → 𐑒𐑸, vokal LOT 𐑪, tanda `and` 𐑯) dan menyokong kedua-dua piawaian ReadLex (lalai) dan General American; peluncur ReadLex / General American mengembang dan menutup dengan lancar di bawah pilihan bahasa aplikasi hanya apabila bahasa Inggeris (Shavian) dipilih (`promptRevision = 11` dikekalkan).
+- **3.13.25** — Membaiki pepijat jarang apabila warna asas bingkai utama bertukar menjadi warna tema pepejal (contohnya hijau gelap) dan tersekat sehingga pertukaran warna seterusnya dalam mod cerah. Latar bawah kini dilukis sebagai lapisan warna legap biasa di dalam RepaintBoundary berasingan yang kuncinya berubah mengikut warna latar dan generasi putaran, jadi setiap pertukaran warna membina lapisan baharu; Material lutsinar mengekalkan kesan dakwat.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

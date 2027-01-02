@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.24
+## Muutoshistoria: 2.6.x → 3.13.25
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -200,6 +200,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.22** — Korjaa päivitysikkunan: poistaa ylimääräisen commit-linkin kuvauksen alta, korjaa `Github`-painikkeen 302-varareitillä (avaa aina Release-sivun) ja hakee muistiinpanot ilman REST-kiintiötä (`promptRevision = 11` säilytetty).
 - **3.13.23** — Korjaa profiilisivun yläpalkin jäämisen osittain peittoon käännösten jälkeen: kun käännetyt tekstit saapuvat epäsynkronisesti ja yläpalkki kasvaa, kiinnitetty palkki ei mitannut laajennettua korkeutta uudelleen, joten alarivit (latauslista ja laivasto) leikkautuivat välilehtipalkin taakse; korkeus mitataan nyt uudelleen delegaatin uudelleenrakennuksessa ja kuuntelee käännösversion muutoksia (`promptRevision = 11` säilytetty).
 - **3.13.24** — Sisäänrakennettu shavian-translitterointimoottori (`en-Shaw`) päivitettiin versioon shavian-transliteratar v1.0.0: amerikkalainen oikeinkirjoitus korjattu (r-ligatuurit kuten `car` → 𐑒𐑸, LOT-vokaali 𐑪, `and`-merkki 𐑯) ja tuetaan sekä ReadLex (oletus) että General American -standardeja; ReadLex / General American -liukusäädin avautuu ja sulkeutuu pehmeästi sovelluksen kielivalinnan alla vain, kun englanti (Shavian) on valittuna (`promptRevision = 11` säilytetty).
+- **3.13.25** — Korjaa harvinaisen virheen, jossa pääkehyksen alin tausta valoisassa tilassa muuttui yksiväriseksi teemaväriksi (esim. tummanvihreäksi) ja jäi jumiin seuraavaan värivaihtoon asti värien kiertäessä. Alinta taustaa piirretään nyt yksinkertaisella läpinäkymättömällä värikerroksella erillisessä RepaintBoundary-komponentissa, jonka avain vaihtuu taustavärin ja kiertopolven mukaan, joten jokainen värivaihto rakentaa uuden kerroksen; läpinäkyvä Material säilyttää muste-efektit.
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

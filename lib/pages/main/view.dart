@@ -8,6 +8,7 @@ import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:PiliPlus/common/widgets/main_frame_background.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
@@ -17,6 +18,7 @@ import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/transliterator_download_dialog.dart';
+import 'package:PiliPlus/services/theme_color_rotation_service.dart';
 import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
@@ -728,7 +730,9 @@ class _MainAppState extends PopScopeState<MainApp>
         body: Padding(padding: padding, child: pages),
       );
     });
-    child = Material(
+    child = MainFrameBackground(
+      backgroundColor: Theme.of(context).canvasColor,
+      generation: ThemeColorRotationService.instance.revision.value,
       child: Pref.enableGradientBg
           ? Stack(
               children: [Positioned.fill(child: _gradientBg()), child],

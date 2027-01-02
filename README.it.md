@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.24
+## Cronologia delle modifiche: 2.6.x → 3.13.25
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -200,6 +200,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.22** — Corregge il popup di aggiornamento: rimuove il link commit extra sotto la descrizione, ripara il pulsante `Github` inattivo nel fallback 302 (apre sempre la pagina Release) e recupera le note senza quota REST (`promptRevision = 11` mantenuto).
 - **3.13.23** — Corregge la copertura parziale dell'intestazione della pagina utente dopo la traduzione: quando i testi tradotti arrivano in modo asincrono e l'intestazione cresce, la barra superiore fissata non rimisurava l'altezza espansa, così le ultime righe (lista delle ricariche e flotta) venivano tagliate dietro la barra delle schede; ora l'altezza viene rimisurata a ogni ricostruzione del delegate e viene osservata la revisione della traduzione (`promptRevision = 11` mantenuto).
 - **3.13.24** — Aggiorna il motore di traslitterazione in shaviano (`en-Shaw`) integrato a shavian-transliteratar v1.0.0: corregge la grafia americana (legature r-coloured come `car` → 𐑒𐑸, vocale LOT 𐑪, segno `and` 𐑯) e supporta entrambi gli standard ReadLex (predefinito) e General American; uno slider ReadLex / General American si espande e si richiude morbidamente sotto la scelta della lingua dell'app solo quando è selezionato l'inglese (Shavian) (`promptRevision = 11` mantenuto).
+- **3.13.25** — Risolve un bug raro per cui lo sfondo inferiore del riquadro principale assumeva un colore di tema pieno (ad esempio verde scuro) e restava bloccato fino al cambio colore successivo in modalità chiara. Lo sfondo ora viene disegnato come un semplice strato di colore opaco racchiuso in una RepaintBoundary dedicata la cui chiave cambia con il colore di sfondo e la generazione della rotazione, creando un nuovo strato a ogni cambio colore; un Material trasparente mantiene gli effetti inchiostro.
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

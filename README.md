@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.24
+## Changelog: 2.6.x → 3.13.25
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -204,6 +204,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.22** — Fixes the intermittent broken update dialog: removes the extra commit-history link below release notes, fixes the bottom-right `Github` button silently doing nothing when `assets` is empty (302 web fallback) by guaranteeing fallback to the release page URL (`resolveReleasePageUrl`/`resolveDownloadUrl`), and fetches tag `.github/release-notes.md` on 302 fallback without GitHub REST API quota (`promptRevision = 11` preserved).
 - **3.13.23** — Fixes the member profile header being partially covered after UI translation: when async translated texts arrive and make the expanded header taller, the pinned sliver app bar kept its stale measured height, so the bottom rows (charging list and guard fleet) were clipped behind the tab bar; the header now re-measures its expanded height on every delegate rebuild and subscribes to the translation revision (`promptRevision = 11` preserved).
 - **3.13.24** — Upgrades the built-in Shavian (`en-Shaw`) transliteration engine to shavian-transliteratar v1.0.0: fixes General American spellings (r-coloured ligatures such as `car` → 𐑒𐑸, LOT vowel 𐑪, the `and` word sign 𐑯) and supports both the ReadLex (default) and General American standards; a ReadLex / General American slider expands smoothly below the application-language option only when English (Shavian) is selected (`promptRevision = 11` preserved).
+- **3.13.25** — Fixes a rare, persistent background-tint bug during color rotation: in light mode the main frame's bottom background could occasionally turn into a solid accent color (such as dark green) and stay stuck until the next color change. The bottom layer is now drawn as a plain opaque color layer inside a per-color repaint boundary, so every theme color change builds a fresh layer; a transparent Material host preserves ink effects.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

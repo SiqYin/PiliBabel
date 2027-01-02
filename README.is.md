@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.24
+## Breytingaskrá: 2.6.x → 3.13.25
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -200,6 +200,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.22** — Lagar uppfærslugluggann: fjarlægir auka commit-tengil, lagar `Github`-hnappinn í 302-varaferli (opnar alltaf Release-síðuna) og sækir útgáfuskýringar án REST-kvóta (`promptRevision = 11` varðveitt).
 - **3.13.23** — Lagar að síðuhaus notandasíðunnar fólst að hluta eftir þýðingu: þegar þýddur texti berst ósamstæðum og haussins verður hærra, endurmældi festi app-barinn ekki útfellda hæðina og neðri línurnar (hleðslulisti og flotinn) skáru af fyrir flipastiku; nú er hæðin endurmæld í hverri endurgerð delegate og breytingar á þýðingarútgáfu eru fylgst með (`promptRevision = 11` varðveitt).
 - **3.13.24** — Uppfærir innbyggðu Shavian-umritunarvélina (`en-Shaw`) í shavian-transliteratar v1.0.0: lagar bandaríska stafsetningu (r-tengihljóð eins og `car` → 𐑒𐑸, LOT-sérhljóða 𐑪, `and`-táknið 𐑯) og styður bæði ReadLex (sjálfgefið) og General American; ReadLex / General American sleði opnast og lokast mjúklega undir tungumálavalinu aðeins þegar enska (Shavian) er valin (`promptRevision = 11` varðveitt).
+- **3.13.25** — Lagfært sjaldgæfa villu: í ljósham gat neðsti bakgrunnurinn orðið einn ákveðinn litur (t.d. dökkgrænn) og staðið fast allt til næsta litaskiptis. Nú er bakgrunnurinn teiknaður sem venjulegur solid litalagur og settur í RepaintBoundary sem byrjar á nýju lagi við hvert litaskipti; yfirlagið er með transparent Material svo ink áhrif virka.
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

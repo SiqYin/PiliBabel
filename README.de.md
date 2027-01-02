@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.24
+## Änderungsverlauf: 2.6.x → 3.13.25
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -200,6 +200,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.22** — Behebt den Update-Dialog: entfernt den zusätzlichen Commit-Link unter der Beschreibung, repariert den wirkungslosen `Github`-Button beim 302-Fallback (öffnet immer die Release-Seite) und lädt Release Notes ohne REST-Kontingent (`promptRevision = 11` erhalten).
 - **3.13.23** — Behebt das teilweise Verdecken des Profilkopfs nach UI-Übersetzung: Treffen übersetzte Texte asynchron ein und der Kopf wird höher, maß die fixierte Sliver-App-Bar ihre expandierte Höhe nicht neu, sodass die unteren Zeilen (Ladeliste und Flotte) hinter der Tab-Leiste abgeschnitten wurden; die Höhe wird nun bei jedem Delegate-Rebuild neu gemessen und die Übersetzungsrevision abonniert (`promptRevision = 11` erhalten).
 - **3.13.24** — Aktualisiert die integrierte Shavian-Transliteration (`en-Shaw`) auf shavian-transliteratar v1.0.0: korrigiert die amerikanische Schreibweise (r-gefärbte Ligaturen wie `car` → 𐑒𐑸, LOT-Vokal 𐑪, `and`-Zeichen 𐑯) und unterstützt beide Standards ReadLex (Standard) und General American; ein ReadLex-/General-American-Regler erscheint nur bei Englisch (Shavian) weich aufgeklappt unter der App-Sprachauswahl (`promptRevision = 11` erhalten).
+- **3.13.25** — Behebt einen seltenen Fehler, bei dem der unterste Hintergrund des Hauptfensters im hellen Modus eine Volltonfarbe (z. B. Dunkelgrün) annahm und bis zum nächsten Farbwechsel eingefroren blieb. Der Hintergrund wird nun als einfache, deckende Farbschicht gezeichnet und in eine eigene RepaintBoundary gelegt, deren Schlüssel sich bei jeder Farbe und jedem Rotationsdurchlauf ändert – so entsteht bei jedem Farbwechsel eine neue Ebene. Ein transparentes Material erhält die Ink-Effekte.
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

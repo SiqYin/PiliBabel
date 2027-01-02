@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.24
+## Wijzigingslog: 2.6.x → 3.13.25
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -200,6 +200,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.22** — Herstelt het updatevenster: verwijdert de extra commit-link onder de beschrijving, herstelt de `Github`-knop bij 302-fallback (opent altijd de Release-pagina) en haalt release notes op zonder REST-limiet (`promptRevision = 11` behouden).
 - **3.13.23** — Herstelt dat de koptekst van de profielpagina na vertaling gedeeltelijk bedekt raakte: wanneer vertaalde teksten asynchroon binnenkomen en de koptekst hoger wordt, mat de vastgepinde app-bar de uitgeklapte hoogte niet opnieuw, waardoor de onderste rijen (laadlijst en vloot) achter de tabbalk afgekapt werden; de hoogte wordt nu opnieuw gemeten bij elke herbouw van de delegate en er wordt geluisterd naar de vertaalrevisie (`promptRevision = 11` behouden).
 - **3.13.24** — De ingebouwde Shavian-transliteratiemotor (`en-Shaw`) is bijgewerkt naar shavian-transliteratar v1.0.0: Amerikaanse spelling gecorrigeerd (r-ligaturen zoals `car` → 𐑒𐑸, LOT-klinker 𐑪, `and`-teken 𐑯) en ondersteuning voor zowel ReadLex (standaard) als General American; een ReadLex / General American-schuiver klapt soepel open onder de app-taaloptie, alleen wanneer Engels (Shavian) is gekozen (`promptRevision = 11` behouden).
+- **3.13.25** — Verhelpt een zeldzame bug waarbij de onderste achtergrond van het hoofdkader bij kleurrotatie in lichte modus naar een effen themakleur (bv. donkergroen) veranderde en bleef vastzitten tot de volgende kleurwijziging. De onderste achtergrond wordt nu getekend als een eenvoudige ondoorzichtige kleurlaag in een aparte RepaintBoundary waarvan de sleutel verandert met achtergrondkleur en rotatiegeneratie, zodat elke kleurwissel een nieuwe laag maakt; een transparant Material behoudt de inkt-effecten.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

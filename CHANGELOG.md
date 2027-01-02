@@ -1,3 +1,14 @@
+## 3.13.25（2027-01-02）
+
+**修復色彩輪換期間偶發的「主框架底色變成某種具體主題色（例如深綠色）並一直保持到下次換色才恢復」問題：底層背景不再依賴預設 `Material` 的 `PhysicalModel` 繪製／緩存路徑，改為純色圖層＋按背景色與輪換代次更換鍵值的獨立重繪邊界（`RepaintBoundary`），強制每次切色／輪換都建立並光柵化全新圖層。**
+
+- **排查與根因定位方向**：複現特徵為淺色模式下首頁／動態／我的等主框架底層背景（不含白色視頻卡與毛玻璃氣泡）在切到某一個顏色後整塊變深綠並持續到下一次換色。用項目實際依賴（`flex_seed_scheme 5.0.1` + `material_ui 1.2.0`）對全部調色板風格 `FlexSchemeVariant` × 15 色塊 × 常規／永不重複公式共 109,620 組種子做真實生成測試，`colorScheme.surface` 與 `ThemeData.canvasColor` 最低明度 tone 均為 **97.83**（近白），純白卡片 `surfaceContainerLowest` 恆為 **100**——證明 Dart 配色生成出的底層色不可能是深綠，問題出在背景層的渲染／圖層緩存未刷新。
+- **補丁實現（`lib/common/widgets/main_frame_background.dart`、`lib/pages/main/view.dart`）**：
+  - 新增 `MainFrameBackground`：最底層改用普通不透明 `ColoredBox`（取原本一致的 `Theme.of(context).canvasColor`），不經過 `Material` 的 `PhysicalModel` 背景圖層；內層保留 `MaterialType.transparency` 透明 `Material` 作為 Ink 祖先，子組件的水波紋／Ink 效果照常工作。
+  - 外層 `RepaintBoundary` 的 `ValueKey` 同時包含背景色 ARGB 與 `ThemeColorRotationService.revision`，每次切色或輪換推進都換掉舊圖層、建立並光柵化全新圖層，杜絕錯誤背景緩存一直保留到下次換色。
+  - 視覺與交互不變：底色仍與原本 `canvasColor` 一致；「首頁背景漸變」（`enableGradientBg`）開關開啟時仍按原樣疊加在同一層透明 `Material` 之內。
+- **測試與校驗**：新增 `test/common/widgets/main_frame_background_test.dart`（2 項：底層結構與透明 Ink 宿主驗證、背景色／代次變化必換新 `RepaintBoundary` key）；改動文件 `dart analyze` **`No issues found!`**；全量 `flutter test` **732/732**（730 → 732）；45 語 README **45/45** 同步；`promptRevision = 11` 與 `flutter: 3.47.2` 鎖定保持不變。
+
 ## 3.13.24（2027-01-02）
 
 **蕭伯納字母（`en-Shaw`）轉寫引擎由 v0.2.0 全面升級對齊轉換站 v1.0.0：修正 r 化元音合字與 LOT 元音（通用美式）及 `and` 縮寫，並同時內建「ReadLex（預設）」與「通用美式」兩套拼寫標準；AI 翻譯設定頁選中蕭伯納字母時以流暢展開／收合動效顯示標準滑塊（保留既有翻譯快取，`promptRevision = 11`）。**
