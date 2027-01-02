@@ -306,16 +306,57 @@ class OfficialCacheMigrationService {
   }
 
   /// Scans an official Android package cache via Shizuku privileged direct-read.
+  /// Checks both `Android/data/<pkg>/download` and `Android/data/<pkg>/files/download`.
   static Future<OfficialCacheScanResult> scanViaShizuku(
     String packageName, {
     String? targetDir,
-  }) {
-    final rootPath = '/storage/emulated/0/Android/data/$packageName/download';
-    return scanDirectory(
-      rootRef: rootPath,
-      accessMode: OfficialCacheAccessMode.shizuku,
-      sourcePackage: packageName,
-      targetDir: targetDir,
+  }) async {
+    final roots = [
+      '/storage/emulated/0/Android/data/$packageName/download',
+      '/storage/emulated/0/Android/data/$packageName/files/download',
+    ];
+    final items = <OfficialCacheItem>[];
+    var skippedDrm = 0;
+    var existingCount = 0;
+    var existingVideoCount = 0;
+    var existingAudioCount = 0;
+    var availableBytes = -1;
+    final labels = <String>[];
+    Object? lastError;
+
+    for (final rootPath in roots) {
+      try {
+        final res = await scanDirectory(
+          rootRef: rootPath,
+          accessMode: OfficialCacheAccessMode.shizuku,
+          sourcePackage: packageName,
+          targetDir: targetDir,
+        );
+        items.addAll(res.items);
+        skippedDrm += res.skippedDrmCount;
+        existingCount += res.alreadyExistingCount;
+        existingVideoCount += res.existingVideoCount;
+        existingAudioCount += res.existingAudioCount;
+        if (res.availableBytes >= 0) availableBytes = res.availableBytes;
+        labels.add(rootPath);
+      } catch (e) {
+        lastError = e;
+      }
+    }
+
+    if (labels.isEmpty && lastError != null) {
+      throw lastError;
+    }
+
+    return OfficialCacheScanResult(
+      items: _dedupeByCid(items)
+        ..sort((a, b) => b.timeUpdateStamp.compareTo(a.timeUpdateStamp)),
+      skippedDrmCount: skippedDrm,
+      alreadyExistingCount: existingCount,
+      existingVideoCount: existingVideoCount,
+      existingAudioCount: existingAudioCount,
+      availableBytes: availableBytes,
+      sourceLabel: labels.join(', '),
     );
   }
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.30
+## Değişiklik günlüğü: 2.6.x → 3.13.31
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -206,6 +206,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.28** — Sürüklenebilir Material You buzlu cam okunmamış baloncuğu yenilendi: nokta, 1–2 hane ve `99+` için tam yuvarlak ve daha sade görünüm, bildirim zilini kapatmayan ve kesilmeyen sağ üst konumlandırma, gecikmesiz 1:1 takip ve yaylı geri dönüş ile daha canlı QQ tarzı patlama efekti (`promptRevision = 11` korundu).
 - **3.13.29** — Android, Windows ve Linux için resmî Bilibili önbellek taşıma eklendi (açılışta otomatik Shizuku izni isteme, SAF/genel klasör yedeği, masaüstünde izinsiz algılama ve 9 bayt başlık temizleme, seçilebilir önizleme listesi, çevrimiçi yeniden bağlama ve çevrimdışı arşivleme) ve dairesel okunmamış rozetleri yuvarlak düğmelerin içinde simgenin sağ üstüne alındı (`promptRevision = 11` korundu).
 - **3.13.30** — Önbellek içe aktarma düğmesi otomatik okuma ve karşılaştırma akışına çevrildi (video/ses sekmelerine göre, varsayılan tümü seçili liste, manuel seçim yalnızca okuma hatasında) ve uygulamadaki tüm iletişim kutularına akıcı açılma/kapanma animasyonları ile buzlu cam eklendi (`promptRevision = 11` korundu).
+- **3.13.31** — Android'de Shizuku algılamasını düzeltir (`ShizukuProvider`, hata aktarımı, `onResume`, çift tarama yolu). Önbellek sayfasına girerken otomatik algılamayı ve 'Bir daha gösterme' penceresini kaldırır. Klasördeki önbellek videoları silindiğinde listenin yenilenmemesi hatasını düzeltir ve akıcı kaybolma animasyonu ekler. 3 nokta menülerini düğmeyi kapatmayan okunaklı buzlu cama taşır (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

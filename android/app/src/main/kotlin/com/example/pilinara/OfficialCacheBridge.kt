@@ -85,6 +85,10 @@ class OfficialCacheBridge(private val activity: Activity) {
         }
     }
 
+    fun onResume() {
+        autoRequestShizukuOnStartup()
+    }
+
     fun onDestroy() {
         try {
             Shizuku.removeBinderReceivedListener(binderReceivedListener)
@@ -162,8 +166,7 @@ class OfficialCacheBridge(private val activity: Activity) {
                 val rootPath = call.argument<String>("rootPath") ?: ""
                 val maxDepth = call.argument<Int>("maxDepth") ?: 5
                 runAsync(result) {
-                    val svc = ensureShizukuService()
-                        ?: throw IllegalStateException("Shizuku service unavailable")
+                    val svc = requireShizukuService()
                     svc.listTreeJson(rootPath, maxDepth) ?: "[]"
                 }
                 true
@@ -173,8 +176,7 @@ class OfficialCacheBridge(private val activity: Activity) {
                 val path = call.argument<String>("path") ?: ""
                 val maxBytes = call.argument<Int>("maxBytes") ?: (8 * 1024 * 1024)
                 runAsync(result) {
-                    val svc = ensureShizukuService()
-                        ?: throw IllegalStateException("Shizuku service unavailable")
+                    val svc = requireShizukuService()
                     svc.readTextFile(path, maxBytes)
                 }
                 true
@@ -184,8 +186,7 @@ class OfficialCacheBridge(private val activity: Activity) {
                 val path = call.argument<String>("path") ?: ""
                 val maxBytes = call.argument<Int>("maxBytes") ?: 65536
                 runAsync(result) {
-                    val svc = ensureShizukuService()
-                        ?: throw IllegalStateException("Shizuku service unavailable")
+                    val svc = requireShizukuService()
                     val pfd = svc.openFileReadOnly(path) ?: return@runAsync null
                     pfd.use {
                         ParcelFileDescriptor.AutoCloseInputStream(it).use { input ->
@@ -201,8 +202,7 @@ class OfficialCacheBridge(private val activity: Activity) {
                 val dstPath = call.argument<String>("dstPath") ?: ""
                 val strip = call.argument<Boolean>("stripNineZeroHeader") ?: false
                 runAsync(result) {
-                    val svc = ensureShizukuService()
-                        ?: throw IllegalStateException("Shizuku service unavailable")
+                    val svc = requireShizukuService()
                     val pfd = svc.openFileReadOnly(srcPath)
                         ?: throw IllegalStateException("Cannot open $srcPath via Shizuku")
                     pfd.use {
@@ -327,12 +327,22 @@ class OfficialCacheBridge(private val activity: Activity) {
         } catch (_: Throwable) {
             emptyList()
         }
+        val shizukuUid = if (shizukuRunning) {
+            try {
+                Shizuku.getUid()
+            } catch (_: Throwable) {
+                -1
+            }
+        } else {
+            -1
+        }
         return mapOf(
             "installedPackages" to installed,
             "sdkInt" to Build.VERSION.SDK_INT,
             "shizukuInstalled" to shizukuInstalled,
             "shizukuRunning" to shizukuRunning,
             "shizukuGranted" to shizukuGranted,
+            "shizukuUid" to shizukuUid,
             "availableBytes" to queryAvailableBytes(null),
             "persistedSafUris" to persistedUris,
         )
@@ -357,28 +367,66 @@ class OfficialCacheBridge(private val activity: Activity) {
         }
     }
 
-    private fun ensureShizukuService(timeoutMs: Long = 5000L): IShizukuFileService? {
+    private fun getAppVersionCode(): Int {
+        return try {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                activity.packageManager.getPackageInfo(
+                    activity.packageName,
+                    PackageManager.PackageInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                activity.packageManager.getPackageInfo(activity.packageName, 0)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode
+            }
+        } catch (_: Throwable) {
+            1
+        }
+    }
+
+    private fun requireShizukuService(timeoutMs: Long = 12000L): IShizukuFileService {
         synchronized(serviceLock) {
             val existing = shizukuService
             if (existing != null && existing.asBinder().pingBinder()) {
                 return existing
             }
         }
-        if (!Shizuku.pingBinder() ||
-            Shizuku.isPreV11() ||
-            Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED
-        ) {
-            return null
+        val binderAlive = try {
+            Shizuku.pingBinder()
+        } catch (e: Throwable) {
+            throw IllegalStateException("Shizuku pingBinder error: ${e.message ?: e}")
+        }
+        if (!binderAlive) {
+            throw IllegalStateException("Shizuku binder not alive (service not running or provider missing)")
+        }
+        if (Shizuku.isPreV11()) {
+            throw IllegalStateException("Shizuku version is too old (pre-v11)")
+        }
+        val perm = try {
+            Shizuku.checkSelfPermission()
+        } catch (e: Throwable) {
+            throw IllegalStateException("Shizuku checkSelfPermission error: ${e.message ?: e}")
+        }
+        if (perm != PackageManager.PERMISSION_GRANTED) {
+            throw IllegalStateException("Shizuku permission not granted (status=$perm)")
         }
 
         val latch = CountDownLatch(1)
+        @Volatile
+        var bindError: Throwable? = null
         val args = Shizuku.UserServiceArgs(
             ComponentName(activity.packageName, ShizukuFileService::class.java.name),
         )
+            .tag("pilibabel_cache_svc")
             .daemon(false)
             .processNameSuffix("shizuku_cache")
             .debuggable(false)
-            .version(1)
+            .version(getAppVersionCode())
 
         val conn = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
@@ -402,12 +450,24 @@ class OfficialCacheBridge(private val activity: Activity) {
                 boundArgs = args
                 serviceConnection = conn
                 Shizuku.bindUserService(args, conn)
-            } catch (_: Throwable) {
+            } catch (e: Throwable) {
+                bindError = e
                 latch.countDown()
             }
         }
-        latch.await(timeoutMs, TimeUnit.MILLISECONDS)
-        return synchronized(serviceLock) { shizukuService }
+        val finished = latch.await(timeoutMs, TimeUnit.MILLISECONDS)
+        val svc = synchronized(serviceLock) { shizukuService }
+        if (svc != null) {
+            return svc
+        }
+        val err = bindError
+        if (err != null) {
+            throw IllegalStateException("Shizuku bindUserService failed: ${err.message ?: err}", err)
+        }
+        if (!finished) {
+            throw IllegalStateException("Shizuku UserService bind timed out after ${timeoutMs}ms")
+        }
+        throw IllegalStateException("Shizuku UserService connected with null/dead binder")
     }
 
     private fun pickSafTree(initialPackage: String?, result: MethodChannel.Result) {

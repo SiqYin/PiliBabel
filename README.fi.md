@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.13.30
+## Muutoshistoria: 2.6.x → 3.13.31
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.28** — Viimeistelee Material You -lukemattomien huurrelasikuplan: täydellinen ympyrä (piste, 1–2 numeroa, `99+`) pelkistetymmällä ilmeellä, korjattu oikean yläkulman sijoittelu peittämättä kelloa tai leikkautumatta, viiveetön 1:1-seuranta jousipalautuksella ja elävä QQ-tyylinen poksahdus (`promptRevision = 11` säilytetty).
 - **3.13.29** — Lisää virallisen Bilibili-välimuistin siirron Androidille, Windowsille ja Linuxille (automaattinen Shizuku-lupapyyntö käynnistyksessä, SAF/julkinen kansio, työpöydän luvaton tunnistus, valittava esikatselu, online-uudelleenlinkitys ja offline-arkistointi) ja sijoittaa pyöreät lukemattomien merkit pyöreiden painikkeiden sisälle kuvakkeen oikeaan yläkulmaan (`promptRevision = 11` säilytetty).
 - **3.13.30** — Tuontipainike lukee ja vertaa nyt automaattisesti (video/ääni erikseen, esivalittu lista, manuaalinen valinta vain virhetilanteessa) ja kaikki sovelluksen valintaikkunat saavat sulavat avaus-/sulkemisanimaatiot ja huurrelasin (`promptRevision = 11` säilytetty).
+- **3.13.31** — Korjaa Shizuku-tunnistuksen Androidissa (`ShizukuProvider`, virheiden välitys, `onResume`, kaksoispolku). Poistaa automaattitunnistuksen välimuistin avaamisen yhteydessä ja 'Älä näytä uudelleen' -ikkunan. Korjaa luettelon päivityksen kansioiden välimuistivideoita poistettaessa ja lisää sulavan katoamisanimaation. Uudistaa 3 pisteen valikot peittämättömäksi huurrelasiksi (`promptRevision = 11` säilytetty).
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

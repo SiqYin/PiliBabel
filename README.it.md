@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.30
+## Cronologia delle modifiche: 2.6.x → 3.13.31
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.28** — Perfeziona la bolla non letta in vetro smerigliato Material You: cerchio perfetto (punto, 1–2 cifre, `99+`) più essenziale, posizione in alto a destra corretta senza coprire la campanella né ritagli, trascinamento 1:1 senza ritardo con molla reale e scoppio vivace in stile QQ (lampo, onda sottile, nuvolette perlate e goccioline; `promptRevision = 11` mantenuto).
 - **3.13.29** — Aggiunge la migrazione della cache ufficiale Bilibili su Android, Windows e Linux (richiesta automatica Shizuku all'avvio, fallback SAF/cartella pubblica, rilevamento desktop senza permessi con rimozione prefisso 9 byte, anteprima selezionabile, ricollegamento online e archiviazione offline con danmaku XML→PB) e posiziona i badge circolari non letti all'interno dei pulsanti rotondi in alto a destra dell'icona (`promptRevision = 11` mantenuto).
 - **3.13.30** — Trasforma il pulsante di importazione in un flusso automatico di lettura e confronto (per scheda video/audio, messaggi dedicati, elenco selezionato di default con Seleziona tutto in alto a sinistra, Annulla in basso a sinistra e Conferma in basso a destra, scelta manuale solo in caso di errore) e aggiunge animazioni fluide e vetro smerigliato a tutti i dialoghi (`promptRevision = 11` mantenuto).
+- **3.13.31** — Corregge il rilevamento di Shizuku su Android (`ShizukuProvider` nel manifest, propagazione errori, `onResume`, doppia scansione). Rimuove il rilevamento automatico all'ingresso nella cache e il dialogo a 3 pulsanti «Non mostrare più». Corregge l'aggiornamento eliminando video in cache nelle cartelle e aggiunge un'animazione fluida di scomparsa per video e audio in cache. Rinnova i menu a 3 punti in vetro smerigliato leggibile senza coprire il pulsante e abilita la traduzione IA reattiva (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

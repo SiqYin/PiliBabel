@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.30
+## Änderungsverlauf: 2.6.x → 3.13.31
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.28** — Verfeinert die ziehbare Material-You-Milchglas-Ungelesen-Blase: echte Kreisform (Punkt, 1–2 Ziffern, `99+`) mit schlichterem Glas-Look, korrigierte Position oben rechts ohne Verdecken der Glocke oder Clipping, verzögerungsfreies 1:1-Ziehen mit Feder-Rücksprung und lebendiges QQ-Platzen (Blitz, feine Welle, Nebelwölkchen und Tröpfchen; `promptRevision = 11` erhalten).
 - **3.13.29** — Fügt plattformübergreifende Migration des offiziellen Bilibili-Caches auf Android, Windows und Linux hinzu (automatische Shizuku-Anfrage beim Start, SAF-/Ordner-Fallback, berechtigungsfreie Desktop-Erkennung inkl. 9-Byte-Header-Entfernung, auswählbare Vorschau, Online-Neuverknüpfung und Offline-Archivierung inkl. Danmaku XML→PB) und platziert runde Ungelesen-Badges innen in den runden Buttons oben rechts am Symbol (`promptRevision = 11` erhalten).
 - **3.13.30** — Verwandelt den Import-Button in einen automatischen Erkennungs- und Vergleichsfluss (getrennt nach Video/Audio, klare Hinweise, vorausgewählte Liste mit Alles auswählen oben links, Abbrechen unten links, Bestätigen unten rechts, manuelle Auswahl nur bei Lesefehler) und ergänzt alle Dialoge der App um flüssige Auf-/Zuklapp-Animationen sowie Milchglas-Karten (`promptRevision = 11` erhalten).
+- **3.13.31** — Behebt die Shizuku-Erkennung unter Android (`ShizukuProvider` im Manifest, Fehlerweitergabe, `onResume`, doppelter Scan-Pfad). Entfernt die automatische Erkennung beim Öffnen des Cache-Bereichs und den 3-Button-Hinweis. Behebt die fehlende Listenaktualisierung beim Löschen von Cache-Videos in Ordnern und ergänzt eine flüssige Ausblend-/Schrumpf-Animation für Cache-Videos und -Audio. Baut 3-Punkt-Menüs als nicht überdeckende Milchglas-Menüs mit weicher Animation um und aktiviert reaktive KI-Übersetzung in Dialogen/Menüs (`promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

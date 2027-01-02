@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.30
+## Talaan ng pagbabago: 2.6.x → 3.13.31
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -206,6 +206,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.28** — Pinagbuti ang draggable Material You frosted-glass unread bubble: ganap na bilog (tuldok, 1–2 digit, `99+`) na mas malinis, tamang puwesto sa kanang itaas na hindi nakatakip sa kampana o napuputol, walang-delay na 1:1 drag tracking na may spring recoil at mas masiglang QQ-style pop (`promptRevision = 11` panatili).
 - **3.13.29** — Nagdagdag ng official Bilibili cache migration sa Android, Windows, at Linux (awtomatikong paghingi ng Shizuku sa pagbukas, SAF/public folder fallback, zero-permission desktop detection, mapipiling preview list, online relinking, at offline archival na may danmaku XML→PB) at inilipat ang bilog na badge sa loob ng bilog na button sa kanang itaas ng icon (`promptRevision = 11` panatili).
 - **3.13.30** — Ginawang awtomatikong read-and-compare ang cache import button (hiwalay ang video/audio, naka-check bilang default ang listahan, manu-manong pili lamang kapag nabigo) at nilagyan ng maayos na expand/collapse animation at frosted glass ang lahat ng dialog sa app (`promptRevision = 11` panatili).
+- **3.13.31** — Inayos ang pagtukoy sa Shizuku sa Android (`ShizukuProvider`, pagpapasa ng error, `onResume`, dalawahang scan). Inalis ang auto-detect pagpasok sa cache page at ang 'Huwag nang ipakita' dialog. Inayos ang hindi pag-refresh kapag binura ang cache video sa folder at nagdagdag ng maayos na paglaho animation. Ginawang malinaw na frosted glass ang 3-dot menu nang hindi tinatakpan ang button (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

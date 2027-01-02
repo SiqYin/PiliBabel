@@ -7,9 +7,9 @@ import 'package:PiliPlus/services/download/official_cache_migration/official_cac
 import 'package:PiliPlus/services/download/official_cache_migration/official_cache_migration_service.dart';
 import 'package:PiliPlus/services/download/official_cache_migration/official_cache_models.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
-import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 String formatMigrationBytes(int bytes) {
@@ -67,66 +67,19 @@ Future<void> showOfficialCacheInfoDialog(
   );
 }
 
-/// Orchestrates the exact cache migration flow:
-/// - Manual top-right button: immediately shows "正在读取", auto-detects official
-///   Bilibili caches, compares against PiliBabel (scoped by [targetMediaKind]),
-///   shows exact status messages, opens checkable preview (all checked by default)
-///   when missing items exist, and falls back to the 3-method manual selector ONLY
-///   when automatic reading fails.
-/// - Auto-prompt on entering `DownloadPage`: silently checks availability before
-///   asking the user.
+/// Orchestrates the manual official cache detection & migration flow
+/// (triggered strictly by tapping the top-right import button):
+/// 1) immediately shows "正在读取",
+/// 2) auto-detects official Bilibili caches and compares against PiliBabel
+///    (scoped by [targetMediaKind], ignoring PiliBabel-only items),
+/// 3) shows exact status messages or a checkable preview list (all checked by
+///    default, with Cancel/Confirm),
+/// 4) falls back to the 3-method manual selector ONLY when reading fails.
 Future<void> launchOfficialCacheMigrationFlow(
   BuildContext context, {
   OfficialCacheMediaKind targetMediaKind = OfficialCacheMediaKind.video,
-  bool isAutoPrompt = false,
 }) async {
-  if (isAutoPrompt) {
-    final env = await OfficialCacheBridge.detectEnvironment();
-    if (!context.mounted) return;
-    if (Platform.isAndroid) {
-      if (!env.hasAndroidOfficialApp && env.persistedSafUris.isEmpty) return;
-      final proceed = await showOfficialCacheAutoPromptDialog(
-        context,
-        subtitle: uiTx(
-          '检测到本机已安装哔哩哔哩官方客户端，是否检测并比对可迁移到 PiliBabel 的缓存？（不会删除官方原缓存）',
-        ),
-        confirmLabel: uiTx('确定'),
-      );
-      if (!proceed || !context.mounted) return;
-    } else {
-      if (!env.hasDesktopOfficialClient) return;
-      final compare = await OfficialCacheMigrationService.autoDetectAndCompare(
-        targetMediaKind: targetMediaKind,
-      );
-      if (!context.mounted) return;
-      if (compare.status != OfficialCacheCompareStatus.hasMissingItems) return;
-      final proceed = await showOfficialCacheAutoPromptDialog(
-        context,
-        subtitle: uiTxP(
-          '检测到 {0} 条官方缓存尚未在 PiliBabel 保存（约 {1}），是否打开清单选择迁移？（不会删除官方原缓存）',
-          [
-            compare.scanResult.items.length,
-            formatMigrationBytes(compare.scanResult.totalBytes),
-          ],
-        ),
-        confirmLabel: uiTx('确定'),
-      );
-      if (!proceed || !context.mounted) return;
-      await showOfficialCachePreviewDialog(
-        context,
-        initialScan: compare.scanResult,
-        targetMediaKind: targetMediaKind,
-        onChangeFolder: () => _manualPickAndScan(
-          context,
-          compare.env,
-          targetMediaKind: targetMediaKind,
-        ),
-      );
-      return;
-    }
-  }
-
-  // Manual top-right button flow: always show "正在读取" and auto-compare first.
+  // Always show "正在读取" and auto-compare first.
   unawaited(_showReadingDialog(context));
   OfficialCacheAutoCompareResult compare;
   try {
@@ -238,20 +191,69 @@ Future<OfficialCacheScanResult?> _manualPickAndScan(
   if (channel == null || !context.mounted) return null;
 
   if (channel == AndroidAccessChoice.shizuku) {
-    final granted = env.shizukuGranted
+    final liveEnv = await OfficialCacheBridge.detectEnvironment();
+    if (!context.mounted) return null;
+    if (!liveEnv.shizukuRunning && !liveEnv.shizukuGranted) {
+      SmartDialog.showToast(
+        uiTx('未检测到运行中的 Shizuku 服务，请先在 Shizuku 中启动服务后重试'),
+      );
+      return null;
+    }
+    final granted = liveEnv.shizukuGranted
         ? true
         : await OfficialCacheBridge.requestShizukuPermission();
     if (!granted) {
       SmartDialog.showToast(uiTx('未获得 Shizuku 授权，请改用 SAF 或公共目录导入'));
       return null;
     }
-    final pkg = env.androidInstalledPackages.isNotEmpty
-        ? env.androidInstalledPackages.first
-        : 'tv.danmaku.bili';
+    final pkgs = liveEnv.androidInstalledPackages.isNotEmpty
+        ? liveEnv.androidInstalledPackages
+        : const ['tv.danmaku.bili'];
     if (!context.mounted) return null;
     unawaited(_showReadingDialog(context));
     try {
-      return await OfficialCacheMigrationService.scanViaShizuku(pkg);
+      final mergedItems = <OfficialCacheItem>[];
+      var skippedDrm = 0;
+      var existingCount = 0;
+      var existingVideoCount = 0;
+      var existingAudioCount = 0;
+      var availableBytes = liveEnv.availableBytes;
+      final labels = <String>[];
+      Object? lastError;
+
+      for (final pkg in pkgs) {
+        try {
+          final res = await OfficialCacheMigrationService.scanViaShizuku(pkg);
+          mergedItems.addAll(res.items);
+          skippedDrm += res.skippedDrmCount;
+          existingCount += res.alreadyExistingCount;
+          existingVideoCount += res.existingVideoCount;
+          existingAudioCount += res.existingAudioCount;
+          if (res.availableBytes >= 0) availableBytes = res.availableBytes;
+          labels.add(pkg);
+        } catch (e) {
+          lastError = e;
+        }
+      }
+      if (labels.isEmpty && lastError != null) {
+        SmartDialog.showToast(uiTxP('Shizuku 读取失败：{0}', [lastError]));
+        return null;
+      }
+      final seenCids = <int>{};
+      final deduped = mergedItems.where((e) => seenCids.add(e.cid)).toList()
+        ..sort((a, b) => b.timeUpdateStamp.compareTo(a.timeUpdateStamp));
+      return OfficialCacheScanResult(
+        items: deduped,
+        skippedDrmCount: skippedDrm,
+        alreadyExistingCount: existingCount,
+        existingVideoCount: existingVideoCount,
+        existingAudioCount: existingAudioCount,
+        availableBytes: availableBytes,
+        sourceLabel: labels.join(', '),
+      );
+    } catch (e) {
+      SmartDialog.showToast(uiTxP('Shizuku 读取失败：{0}', [e]));
+      return null;
     } finally {
       if (context.mounted) {
         Navigator.of(context, rootNavigator: true).pop();
@@ -278,45 +280,6 @@ Future<OfficialCacheScanResult?> _manualPickAndScan(
   }
 }
 
-Future<bool> showOfficialCacheAutoPromptDialog(
-  BuildContext context, {
-  required String subtitle,
-  required String confirmLabel,
-}) async {
-  final res = await showExpressiveDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      icon: const Icon(Icons.drive_file_move_outline),
-      title: Text(uiTx('检测到哔哩哔哩官方缓存')),
-      content: Text(subtitle),
-      actionsAlignment: MainAxisAlignment.spaceBetween,
-      actions: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextButton(
-              onPressed: () {
-                unawaited(Pref.setOfficialCacheMigrationPromptDismissed(true));
-                Navigator.of(ctx).pop('dismiss');
-              },
-              child: Text(uiTx('不再提示')),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop('later'),
-              child: Text(uiTx('取消')),
-            ),
-          ],
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(ctx).pop('go'),
-          child: Text(confirmLabel),
-        ),
-      ],
-    ),
-  );
-  return res == 'go';
-}
-
 enum AndroidAccessChoice { shizuku, safOfficial, safPublic }
 
 Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
@@ -329,7 +292,7 @@ Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
       : env.shizukuRunning
       ? uiTx('运行中 · 点击申请授权并直读')
       : env.shizukuInstalled
-      ? uiTx('已安装但未启动，请先在 Shizuku 中启动服务')
+      ? uiTx('未检测到运行中的 Shizuku 服务，点击重新检测')
       : uiTx('未安装 Shizuku（可选进阶通道）');
 
   return showExpressiveDialog<AndroidAccessChoice>(
@@ -344,13 +307,13 @@ Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
               contentPadding: EdgeInsets.zero,
               leading: Icon(
                 Icons.bolt_rounded,
-                color: env.shizukuGranted
+                color: env.shizukuGranted || env.shizukuRunning
                     ? colorScheme.primary
                     : colorScheme.onSurfaceVariant,
               ),
               title: Text(uiTx('使用 Shizuku 直接读取')),
               subtitle: Text(shizukuStatusText),
-              enabled: env.shizukuRunning || env.shizukuGranted,
+              enabled: env.shizukuInstalled || env.shizukuRunning || env.shizukuGranted,
               onTap: () => Navigator.of(ctx).pop(AndroidAccessChoice.shizuku),
             ),
             const Divider(height: 1),
@@ -553,11 +516,18 @@ class _OfficialCachePreviewDialogState
 
   @override
   Widget build(BuildContext context) {
-    return switch (_stage) {
+    Widget content() => switch (_stage) {
       _PreviewStage.preview => _buildPreview(context),
       _PreviewStage.migrating => _buildProgress(context),
       _PreviewStage.done => _buildDone(context),
     };
+    if (!Get.isRegistered<UiTranslateService>()) {
+      return content();
+    }
+    return Obx(() {
+      UiTranslateService.to.revision.value;
+      return content();
+    });
   }
 
   Widget _buildPreview(BuildContext context) {

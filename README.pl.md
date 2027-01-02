@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.30
+## Dziennik zmian: 2.6.x → 3.13.31
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.28** — Dopracowano matowe bąbelki nieprzeczytanych Material You: idealne koło (kropka, 1–2 cyfry, `99+`) w bardziej minimalistycznym stylu, poprawione umiejscowienie w prawym górnym rogu bez zasłaniania dzwonka i przycinania, płynne śledzenie 1:1 z odbiciem sprężynowym i żywy efekt pękania w stylu QQ (`promptRevision = 11` zachowane).
 - **3.13.29** — Dodano migrację oficjalnej pamięci podręcznej Bilibili na Androidzie, Windows i Linuksie (automatyczna prośba o Shizuku przy starcie, SAF/folder publiczny, wykrywanie na komputerze bez uprawnień, podgląd z wyborem, ponowne łączenie online i archiwizacja offline z danmaku XML→PB) oraz przeniesiono okrągłe plakietki do wnętrza okrągłych przycisków w prawym górnym rogu ikony (`promptRevision = 11` zachowane).
 - **3.13.30** — Przycisk importu pamięci podręcznej działa teraz automatycznie (porównanie osobno dla wideo/audio, domyślnie zaznaczona lista, wybór ręczny tylko przy błędzie), a wszystkie okna dialogowe w aplikacji zyskały płynne otwieranie/zamykanie i efekt matowego szkła (`promptRevision = 11` zachowane).
+- **3.13.31** — Naprawia wykrywanie Shizuku na Androidzie (`ShizukuProvider`, propagacja błędów, `onResume`, podwójne skanowanie). Usuwa automatyczne wykrywanie przy wejściu do pamięci podręcznej i okno „Nie pokazuj ponownie”. Naprawia odświeżanie przy usuwaniu wideo z folderów i dodaje płynną animację znikania dla cache wideo/audio. Przebudowuje menu 3 kropek na czytelne matowe szkło bez zasłaniania przycisku (`promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

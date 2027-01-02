@@ -102,17 +102,19 @@ class AudioCacheItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    [
-                      if (entry.isOfflineArchived) uiTx('已下架·离线'),
-                      entry.qualityDesc,
-                      if (entry.ext.isNotEmpty) entry.ext.toUpperCase(),
-                      if (duration.isNotEmpty) duration,
-                      formatSize(entry.fileSize),
-                    ].where((e) => e.isNotEmpty).join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: colorScheme.outline),
+                  Obx(
+                    () => Text(
+                      [
+                        if (entry.isOfflineArchived) uiTx('已下架·离线'),
+                        entry.qualityDesc,
+                        if (entry.ext.isNotEmpty) entry.ext.toUpperCase(),
+                        if (duration.isNotEmpty) duration,
+                        formatSize(entry.fileSize),
+                      ].where((e) => e.isNotEmpty).join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: colorScheme.outline),
+                    ),
                   ),
                   if (entry.ownerName case final name?)
                     Padding(

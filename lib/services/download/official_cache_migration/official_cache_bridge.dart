@@ -265,39 +265,35 @@ class OfficialCacheBridge {
     if (accessMode == OfficialCacheAccessMode.directFs) {
       return _listDirectTree(Directory(rootRef), maxDepth: maxDepth);
     }
-    try {
-      final method = accessMode == OfficialCacheAccessMode.shizuku
-          ? 'officialCacheShizukuListTree'
-          : 'officialCacheSafListTree';
-      final argKey = accessMode == OfficialCacheAccessMode.shizuku
-          ? 'rootPath'
-          : 'treeUri';
-      final raw = await _channel.invokeMethod<String>(method, {
-        argKey: rootRef,
-        'maxDepth': maxDepth,
-      });
-      if (raw == null || raw.isEmpty) return const [];
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return const [];
-      final out = <OfficialCacheTreeEntry>[];
-      for (final item in decoded) {
-        if (item is! Map) continue;
-        final ref = (item['a'] ?? item['u'] ?? '').toString();
-        final rel = (item['p'] ?? '').toString();
-        if (ref.isEmpty || rel.isEmpty) continue;
-        out.add(
-          OfficialCacheTreeEntry(
-            relativePath: rel,
-            ref: ref,
-            isDir: item['d'] as bool? ?? false,
-            sizeBytes: (item['s'] as num?)?.toInt() ?? 0,
-          ),
-        );
-      }
-      return out;
-    } catch (_) {
-      return const [];
+    final method = accessMode == OfficialCacheAccessMode.shizuku
+        ? 'officialCacheShizukuListTree'
+        : 'officialCacheSafListTree';
+    final argKey = accessMode == OfficialCacheAccessMode.shizuku
+        ? 'rootPath'
+        : 'treeUri';
+    final raw = await _channel.invokeMethod<String>(method, {
+      argKey: rootRef,
+      'maxDepth': maxDepth,
+    });
+    if (raw == null || raw.isEmpty) return const [];
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return const [];
+    final out = <OfficialCacheTreeEntry>[];
+    for (final item in decoded) {
+      if (item is! Map) continue;
+      final ref = (item['a'] ?? item['u'] ?? '').toString();
+      final rel = (item['p'] ?? '').toString();
+      if (ref.isEmpty || rel.isEmpty) continue;
+      out.add(
+        OfficialCacheTreeEntry(
+          relativePath: rel,
+          ref: ref,
+          isDir: item['d'] as bool? ?? false,
+          sizeBytes: (item['s'] as num?)?.toInt() ?? 0,
+        ),
+      );
     }
+    return out;
   }
 
   static Future<List<OfficialCacheTreeEntry>> _listDirectTree(

@@ -53,10 +53,7 @@ class DownloadCollectionService extends GetxService {
 
   Future<void> _handleDownloadRefresh() async {
     await waitForInitialization;
-    final changed = await _syncWithDownloads(notify: false);
-    if (!changed) {
-      flagNotifier.refresh();
-    }
+    await _syncWithDownloads(notify: true);
   }
 
   Future<void> _handleDownloadCompleted(BiliDownloadEntryInfo entry) async {

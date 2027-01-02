@@ -4,9 +4,20 @@ import 'package:PiliPlus/common/design/app_design_config.dart';
 import 'package:PiliPlus/common/design/app_motion.dart';
 import 'package:PiliPlus/common/design/app_shapes.dart';
 import 'package:PiliPlus/common/design/glass_surface.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+
+Widget _buildTranslatedDialog(BuildContext context, WidgetBuilder builder) {
+  if (!Get.isRegistered<UiTranslateService>()) {
+    return builder(context);
+  }
+  return Obx(() {
+    UiTranslateService.to.revision.value;
+    return builder(context);
+  });
+}
 
 /// 统一的弹性毛玻璃弹窗入口：
 /// - PiliBabel 风格 + 完整/精简动效：流畅展开（300ms 弹性缩放 + 微上浮 + 模糊渐入）
@@ -30,7 +41,8 @@ Future<T?> showExpressiveDialog<T>({
   if (!AppDesignConfig.isExpressive || level == AppMotionLevel.off) {
     return showDialog<T>(
       context: context,
-      builder: builder,
+      builder: (dialogContext) =>
+          _buildTranslatedDialog(dialogContext, builder),
       barrierDismissible: barrierDismissible,
       barrierLabel: barrierLabel,
       barrierColor: barrierColor,
@@ -64,7 +76,11 @@ Future<T?> showExpressiveDialog<T>({
   return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
     _ExpressiveDialogRoute<T>(
       pageBuilder: (dialogContext) {
-        Widget dialog = themes.wrap(Builder(builder: builder));
+        Widget dialog = themes.wrap(
+          Builder(
+            builder: (c) => _buildTranslatedDialog(c, builder),
+          ),
+        );
         if (useSafeArea) {
           dialog = SafeArea(child: dialog);
         }
@@ -213,10 +229,28 @@ class GlassDialogBackdrop extends StatelessWidget {
       }
 
       final theme = Theme.of(context);
+      final isDark = theme.brightness == Brightness.dark;
       final style = GlassStyle.resolve(context, tier: GlassTier.elevated);
-      final fillAlpha = (style.fillColor.a + 0.14).clamp(0.24, 0.44);
-      final fillColor = style.fillColor.withValues(alpha: fillAlpha);
-      final sigma = style.sigma * blurProgress.clamp(0.0, 1.0);
+      final intensity = AppDesignConfig.glassIntensity.value;
+      final fillAlpha = switch ((isDark, style.isOled, intensity)) {
+        (false, _, AppGlassIntensity.subtle) => 0.74,
+        (false, _, AppGlassIntensity.standard) => 0.66,
+        (false, _, AppGlassIntensity.rich) => 0.58,
+        (true, true, AppGlassIntensity.subtle) => 0.74,
+        (true, true, AppGlassIntensity.standard) => 0.66,
+        (true, true, AppGlassIntensity.rich) => 0.58,
+        (true, false, AppGlassIntensity.subtle) => 0.68,
+        (true, false, AppGlassIntensity.standard) => 0.60,
+        (true, false, AppGlassIntensity.rich) => 0.52,
+      };
+      final baseSurface = style.isOled
+          ? const Color(0xFF1A1A1E)
+          : theme.colorScheme.surfaceContainerHigh;
+      final fillColor = Color.alphaBlend(
+        theme.colorScheme.primary.withValues(alpha: isDark ? 0.03 : 0.025),
+        baseSurface.withValues(alpha: fillAlpha),
+      );
+      final sigma = style.sigma.clamp(18.0, 32.0) * blurProgress.clamp(0.0, 1.0);
 
       return Theme(
         data: theme.copyWith(

@@ -1,4 +1,5 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
 import 'package:PiliPlus/models_new/download/download_collection.dart';
@@ -9,7 +10,6 @@ import 'package:PiliPlus/services/download/download_collection_service.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter/widgets.dart' show Text;
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 class DownloadPageController extends GetxController
@@ -20,6 +20,7 @@ class DownloadPageController extends GetxController
   final allVideos = RxList<BiliDownloadEntryInfo>();
   final folders = RxList<DownloadFolder>();
   final continueTarget = Rxn<DownloadContinueTarget>();
+  final removingCids = <int>{}.obs;
 
   @override
   List<BiliDownloadEntryInfo> get list => allVideos;
@@ -71,26 +72,45 @@ class DownloadPageController extends GetxController
   List<BiliDownloadEntryInfo> resolveFolderEntries(String folderId) =>
       collectionService.resolveFolderEntries(folderId);
 
+  Future<void> deleteVideosWithAnimation(
+    Iterable<BiliDownloadEntryInfo> entries, {
+    Duration duration = const Duration(milliseconds: 260),
+  }) async {
+    final list = entries.toList();
+    if (list.isEmpty) {
+      return;
+    }
+    final cids = list.map((e) => e.cid).toList();
+    removingCids.addAll(cids);
+    if (duration > Duration.zero) {
+      await Future<void>.delayed(duration);
+    }
+    for (final entry in list) {
+      await GStorage.watchProgress.delete(entry.cid.toString());
+      await collectionService.clearLastLocalPlayedIfCid(entry.cid);
+      await downloadService.deleteDownload(
+        entry: entry,
+        removeList: true,
+        refresh: false,
+      );
+    }
+    downloadService.flagNotifier.refresh();
+    removingCids.removeAll(cids);
+  }
+
   @override
   void onRemove() {
     showConfirmDialog(
       context: Get.context!,
       title: Text(uiTx('确定删除选中视频？')),
       onConfirm: () async {
-        SmartDialog.showLoading();
-        final selected = allChecked.toSet();
-        for (final entry in selected) {
-          await GStorage.watchProgress.delete(entry.cid.toString());
-          await collectionService.clearLastLocalPlayedIfCid(entry.cid);
-          await downloadService.deleteDownload(
-            entry: entry,
-            removeList: true,
-            refresh: false,
-          );
-        }
-        downloadService.flagNotifier.refresh();
+        final selected = allChecked.toList();
         handleSelect();
-        SmartDialog.dismiss();
+        final ctx = Get.context;
+        final animDuration = ctx != null
+            ? AppMotion.duration(const Duration(milliseconds: 260), ctx)
+            : const Duration(milliseconds: 260);
+        await deleteVideosWithAnimation(selected, duration: animDuration);
       },
     );
   }

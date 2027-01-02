@@ -1,3 +1,26 @@
+## 3.13.31（2027-01-02）
+
+**五項關鍵修復合集：① 修復 Android 端 Shizuku 無法偵測（根因：缺少 `ShizukuProvider`）；② 移除進入快取頁自動偵測與三按鈕「不再提示」彈窗；③ 修復快取影片刪除後清單不刷新並為快取影片／音訊真刪新增流暢消失動畫；④ 補齊彈窗與選單的 AI 翻譯即時刷新與漏譯文案；⑤ 重構三點選單為不遮擋按鈕的高可讀真毛玻璃動效選單，並提升彈窗毛玻璃清晰度。**
+
+- **Android Shizuku 偵測與讀取通道根因修復（`AndroidManifest.xml`、`ShizukuFileService.kt`、`OfficialCacheBridge.kt`、`MainActivity.kt`、`official_cache_bridge.dart`、`official_cache_migration_service.dart`、`official_cache_migration_dialog.dart`）**：
+  - 於 `AndroidManifest.xml` 註冊官方要求的 `<provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />`（`dev.rikka.shizuku:provider:13.1.5` AAR 本體並未宣告此 provider，導致 Shizuku 永遠無法傳遞 binder，`Shizuku.pingBinder()` 恆為 `false`）。
+  - `ShizukuFileService` 加上 `@Keep`、root 模式 `/data/media/0/` 路徑回退，並在目錄 `listFiles()` 回傳 `null` 時顯式拋出 `SecurityException`；`OfficialCacheBridge` 新增 `onResume()` 重檢、動態讀取 `appVersionCode`、將 UserService 綁定逾時放寬至 `12000ms` 並附帶精確失敗原因與 `shizukuUid`。
+  - 移除 Dart 端 `listTree` 吞掉 Shizuku／SAF `PlatformException` 的 `catch` 區塊；`scanViaShizuku` 同時掃描 `/download` 與 `/files/download`；手動失敗選單中 Shizuku 已安裝即保持可點並即時重檢執行狀態。
+- **取消進入快取頁自動偵測與「不再提示」三按鈕彈窗（`download/view.dart`、`official_cache_migration_dialog.dart`）**：
+  - 移除 `DownloadPage.initState` 的自動觸發邏輯，改為**僅在使用者點擊右上角「匯入官方快取」按鈕後才執行偵測**。
+  - 徹底移除邏輯不通的 `showOfficialCacheAutoPromptDialog`（「不再提示／取消／確定」三按鈕彈窗），保留標準雙按鈕（「取消／確定」）清單確認流程。
+- **快取影片／音訊真刪修復與流暢消失動畫（`download_collection_service.dart`、`download_service.dart`、`audio_cache_service.dart`、`dialog.dart`、`download/controller.dart`、`download/view.dart`）**：
+  - 根因修復：`DownloadCollectionService._handleDownloadRefresh()` 原在 `_syncWithDownloads(notify: false)` 回傳 `true`（即影片屬於任何資料夾或自訂排序）時跳過 `flagNotifier.refresh()`，導致清單凍結不刷新；現一律呼叫 `_syncWithDownloads(notify: true)`。
+  - `DownloadService.deleteDownload` 改以 `cid` 精確移除；`showConfirmDialog` 改用 `Navigator.of(dialogContext).pop(...)` 避免 GetX 路由錯配；`AudioCacheService.delete` 同步清理遷移封面檔。
+  - 為快取影片與快取音訊真刪新增 `_AnimatedCacheDismissTile`（`260ms` `Curves.easeInOutCubic` 淡出＋輕微右移＋縮放＋單欄高度摺疊收合），刪除後直接從快取清單流暢消失，且完全不影響隔壁「下載影片／下載音訊」本地紀錄保留機制。
+- **彈窗與選單 AI 翻譯即時刷新與漏譯補齊（`app_modal.dart`、`official_cache_migration_dialog.dart`、`download/view.dart`、`audio_cache_item.dart`、`prewarm_strings.dart`）**：
+  - `showExpressiveDialog`（含傳統回退分支）、`_OfficialCachePreviewDialogState` 與 `_ExpressiveGlassMenuRoute` 統一訂閱 `UiTranslateService.to.revision.value`（附 `Get.isRegistered` 安全保護）。
+  - 修復 `download/view.dart` 硬編碼 `'更新成功' : '更新失敗'`、將 `audio_cache_item.dart` 副標包入 `Obx`，並於 `PrewarmStrings.download` 補齊快取分頁、三點選單與 Shizuku 相關提示詞。
+- **三點選單真毛玻璃重構與彈窗毛玻璃清晰度升級（`popup_menu.dart`、`app_modal.dart`）**：
+  - 重寫 `showStaticPositionMenu` 在 PiliBabel 風格下改走 `_ExpressiveGlassMenuRoute`：依據按鈕座標動態選擇展開在下方或上方並保留 `6px` 間距，**不再遮擋三點按鈕**；移除原先無模糊的 18% 透明底色，改為真實 `BackdropFilter` 毛玻璃（`sigma 18–32`，高可讀霧面 alpha `0.52–0.74`，關閉模糊時回退純不透明底色），並將動畫由過衝彈簧改為流暢的 `240ms` 展開／`180ms` 收合。
+  - 同步提升 `GlassDialogBackdrop` 霧面 alpha 至 `0.52–0.74`（`sigma 18–32`），外層遮罩維持純透明暗色不模糊。
+- **相容性與驗證**：`promptRevision` 維持 `11`、`flutter: 3.47.2` 鎖定不變。新增 `test/v31331_regressions_test.dart`（5 項關鍵回歸斷言）；`dart.exe analyze` 全部改動與測試檔案 0 errors / 0 warnings；定向測試 `18/18` 通過；全量 `flutter test` **774/774 全部通過**（769 → 774）；45 語 `README*.md` 同步更新並通過一致性驗證。
+
 ## 3.13.30（2027-01-02）
 
 **兩項更新合集：① 快取頁右上角官方快取匯入按鈕改為「正在讀取」自動偵測比對流程（分區比對、精確提示文案、預設全選清單、僅讀取失敗時才顯示三種手動讀取方式）；② 全站所有彈窗統一加入流暢展開動效、點擊取消／確定時的收合動效與彈窗本體毛玻璃效果。**

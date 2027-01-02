@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.30
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.13.31
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.28** — Imeboresha kiputo cha kioo cha Material You: duara kamili (nukta, tarakimu 1–2, `99+`) safi zaidi, nafasi sahihi juu kulia bila kufunika kengele au kukatwa, ufuatiliaji wa 1:1 bila kuchelewa na mpasuko hai wa mtindo wa QQ (`promptRevision = 11` imehifadhiwa).
 - **3.13.29** — Imeongeza uhamishaji wa akiba rasmi ya Bilibili kwenye Android, Windows na Linux (ombi la Shizuku kiotomatiki wakati wa kuanza, SAF/folda ya umma, utambuzi wa kompyuta bila ruhusa, orodha ya kuchagua, kuunganisha mtandaoni na kuhifadhi nje ya mtandao) na kuweka beji ya duara ndani ya kitufe cha duara juu kulia kwa ikoni (`promptRevision = 11` imehifadhiwa).
 - **3.13.30** — Kitufe cha kuagiza akiba sasa kinasoma na kulinganisha kiotomatiki (video/sauti kando, orodha iliyochaguliwa awali, chaguo la mikono tu ikishindwa) na madirisha yote ya programu yamepata uhuishaji laini wa kufungua/kufunga na kioo chenye ukungu (`promptRevision = 11` imehifadhiwa).
+- **3.13.31** — Imerekebisha utambuzi wa Shizuku kwenye Android (`ShizukuProvider`, kueneza makosa, `onResume`, skani mbili). Imeondoa ukaguzi wa kiotomatiki unapofungua ukurasa wa akiba na dirisha la 'Usionyeshe tena'. Imerekebisha orodha kutokujisasisha wakati wa kufuta video ya akiba kwenye folda na kuongeza uhuishaji laini wa kutoweka. Imesasisha menyu ya nukta 3 kuwa kioo chenye ukungu kinachosomeka bila kufunika kitufe (`promptRevision = 11` imehifadhiwa).
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

@@ -206,6 +206,13 @@ class MainActivity : AudioServiceActivity() {
         acquireMulticastLock()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::officialCacheBridge.isInitialized) {
+            officialCacheBridge.onResume()
+        }
+    }
+
     override fun onStop() {
         releaseMulticastLock()
         super.onStop()

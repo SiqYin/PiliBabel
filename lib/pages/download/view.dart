@@ -25,7 +25,6 @@ import 'package:PiliPlus/pages/download/widgets/folder_dialog.dart';
 import 'package:PiliPlus/services/download/download_collection_service.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
 import 'package:PiliPlus/utils/grid.dart';
-import 'package:PiliPlus/utils/storage.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -129,6 +128,7 @@ class _DownloadPageState extends State<DownloadPage>
       widget.initialCacheModule ?? Pref.downloadCacheModule;
   final _audioCacheService = Get.find<AudioCacheService>();
   final _audioSelected = <String>{};
+  final _removingAudioIds = <String>{};
   bool _audioSelectMode = false;
 
   void _setCacheModule(int value) {
@@ -156,18 +156,6 @@ class _DownloadPageState extends State<DownloadPage>
     // 等用户点开才翻就会出现「先中文后跳日文」。这里一次性全部登记，
     // 走优先队列预热（见 UiTranslateService.precache）。
     PrewarmStrings.warmDownload();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || Pref.officialCacheMigrationPromptDismissed) return;
-      if (_cacheModule == 0 || _cacheModule == 1) {
-        launchOfficialCacheMigrationFlow(
-          context,
-          targetMediaKind: _cacheModule == 1
-              ? OfficialCacheMediaKind.audio
-              : OfficialCacheMediaKind.video,
-          isAutoPrompt: true,
-        );
-      }
-    });
   }
 
   void _handleTabChanged() {
@@ -547,7 +535,7 @@ class _DownloadPageState extends State<DownloadPage>
                         _controller.handleSelect();
                         final res = await Future.wait(futures);
                         SmartDialog.showToast(
-                          res.every((item) => item) ? '更新成功' : '更新失败',
+                          res.every((item) => item) ? uiTx('更新成功') : uiTx('更新失败'),
                         );
                       },
                       child: Text(uiTx('更新'),
@@ -826,25 +814,34 @@ class _DownloadPageState extends State<DownloadPage>
             return _buildAudioTask(tasks[index]);
           }
           final entry = list[index - tasks.length];
-          return AudioCacheItem(
-            entry: entry,
-            selectMode: _audioSelectMode,
-            selected: _audioSelected.contains(entry.id),
-            onTap: () {
-              if (_audioSelectMode) {
-                setState(() {
-                  if (!_audioSelected.remove(entry.id)) {
-                    _audioSelected.add(entry.id);
-                  }
-                });
-                return;
-              }
-              _playAudio(entry);
-            },
-            onMore: () => showAudioCacheItemMenu(
-              context: context,
-              onDelete: () => _confirmDeleteAudio([entry]),
-              onCopyPath: () => Utils.copyText(entry.filePath),
+          return _AnimatedCacheDismissTile(
+            key: ValueKey('cache_audio_${entry.id}'),
+            removing: _removingAudioIds.contains(entry.id),
+            collapseHeight: true,
+            duration: AppMotion.duration(
+              const Duration(milliseconds: 260),
+              context,
+            ),
+            child: AudioCacheItem(
+              entry: entry,
+              selectMode: _audioSelectMode,
+              selected: _audioSelected.contains(entry.id),
+              onTap: () {
+                if (_audioSelectMode) {
+                  setState(() {
+                    if (!_audioSelected.remove(entry.id)) {
+                      _audioSelected.add(entry.id);
+                    }
+                  });
+                  return;
+                }
+                _playAudio(entry);
+              },
+              onMore: () => showAudioCacheItemMenu(
+                context: context,
+                onDelete: () => _confirmDeleteAudio([entry]),
+                onCopyPath: () => Utils.copyText(entry.filePath),
+              ),
             ),
           );
         },
@@ -934,10 +931,27 @@ class _DownloadPageState extends State<DownloadPage>
         ],
       ),
     );
-    if (confirmed == true) {
-      await _audioCacheService.delete(entries, deleteFile: true);
-      if (mounted) {
-        setState(_audioSelected.clear);
+    if (confirmed == true && mounted) {
+      final ids = entries.map((e) => e.id).toSet();
+      final animDuration = AppMotion.duration(
+        const Duration(milliseconds: 260),
+        context,
+      );
+      setState(() {
+        _removingAudioIds.addAll(ids);
+      });
+      if (animDuration > Duration.zero) {
+        await Future<void>.delayed(animDuration);
+      }
+      try {
+        await _audioCacheService.delete(entries, deleteFile: true);
+      } finally {
+        if (mounted) {
+          setState(() {
+            _removingAudioIds.removeAll(ids);
+            _audioSelected.removeAll(ids);
+          });
+        }
       }
     }
   }
@@ -998,38 +1012,69 @@ class _DownloadPageState extends State<DownloadPage>
               padding: EdgeInsets.only(
                 top: _downloadService.waitDownloadQueue.isNotEmpty ? 0 : 7,
               ),
-              sliver: SliverGrid.builder(
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                  mainAxisSpacing: 2,
-                  mainAxisExtent: 100,
-                  maxCrossAxisExtent: Grid.smallCardWidth * 2,
-                ),
-                itemCount: _controller.allVideos.length,
-                itemBuilder: (context, index) {
-                  final entry = _controller.allVideos[index];
-                  return DetailItem(
-                    entry: entry,
-                    progress: _progress,
-                    downloadService: _downloadService,
-                    showTitle: true,
-                    onDelete: () async {
-                      await GStorage.watchProgress.delete(entry.cid.toString());
-                      await _collectionService.clearLastLocalPlayedIfCid(
-                        entry.cid,
-                      );
-                      await _downloadService.deleteDownload(
-                        entry: entry,
-                        removeList: true,
-                      );
-                    },
-                    controller: _controller,
-                    playContext: const DownloadVideoPlayContext.all(),
-                    onPlayReturned: _controller.refreshContinueTarget,
-                    customOnLongPress: () => _controller
-                      ..enableMultiSelect.value = true
-                      ..onSelect(entry),
-                    extraMoreItemsBuilder: (menuContext) =>
-                        _buildFolderQuickMenuItems(menuContext, entry),
+              sliver: SliverLayoutBuilder(
+                builder: (context, constraints) {
+                  final singleColumn =
+                      constraints.crossAxisExtent < Grid.smallCardWidth * 2;
+                  final animDuration = AppMotion.duration(
+                    const Duration(milliseconds: 260),
+                    context,
+                  );
+
+                  Widget buildEntryItem(BiliDownloadEntryInfo entry) {
+                    return Obx(
+                      () => _AnimatedCacheDismissTile(
+                        key: ValueKey('cache_video_${entry.cid}'),
+                        removing: _controller.removingCids.contains(entry.cid),
+                        collapseHeight: singleColumn,
+                        duration: animDuration,
+                        child: SizedBox(
+                          height: 100,
+                          child: DetailItem(
+                            entry: entry,
+                            progress: _progress,
+                            downloadService: _downloadService,
+                            showTitle: true,
+                            onDelete: () => _controller.deleteVideosWithAnimation(
+                              [entry],
+                              duration: animDuration,
+                            ),
+                            controller: _controller,
+                            playContext: const DownloadVideoPlayContext.all(),
+                            onPlayReturned: _controller.refreshContinueTarget,
+                            customOnLongPress: () => _controller
+                              ..enableMultiSelect.value = true
+                              ..onSelect(entry),
+                            extraMoreItemsBuilder: (menuContext) =>
+                                _buildFolderQuickMenuItems(menuContext, entry),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (singleColumn) {
+                    return SliverList.builder(
+                      itemCount: _controller.allVideos.length,
+                      itemBuilder: (context, index) {
+                        final entry = _controller.allVideos[index];
+                        return Padding(
+                          key: ValueKey('cache_video_slot_${entry.cid}'),
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: buildEntryItem(entry),
+                        );
+                      },
+                    );
+                  }
+                  return SliverGrid.builder(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      mainAxisSpacing: 2,
+                      mainAxisExtent: 100,
+                      maxCrossAxisExtent: Grid.smallCardWidth * 2,
+                    ),
+                    itemCount: _controller.allVideos.length,
+                    itemBuilder: (context, index) =>
+                        buildEntryItem(_controller.allVideos[index]),
                   );
                 },
               ),
@@ -1107,6 +1152,58 @@ class _DownloadPageState extends State<DownloadPage>
           }),
         ],
       ),
+    );
+  }
+}
+
+class _AnimatedCacheDismissTile extends StatelessWidget {
+  const _AnimatedCacheDismissTile({
+    super.key,
+    required this.removing,
+    required this.collapseHeight,
+    required this.duration,
+    required this.child,
+  });
+
+  final bool removing;
+  final bool collapseHeight;
+  final Duration duration;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 1.0, end: removing ? 0.0 : 1.0),
+      duration: duration,
+      curve: Curves.easeInOutCubic,
+      child: child,
+      builder: (context, value, widgetChild) {
+        final t = value.clamp(0.0, 1.0);
+        Widget content = IgnorePointer(
+          ignoring: removing,
+          child: Opacity(
+            opacity: t,
+            child: Transform.translate(
+              offset: Offset(18.0 * (1.0 - t), 0),
+              child: Transform.scale(
+                scale: 0.90 + 0.10 * t,
+                alignment: Alignment.center,
+                child: widgetChild,
+              ),
+            ),
+          ),
+        );
+        if (collapseHeight) {
+          content = ClipRect(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: t,
+              child: content,
+            ),
+          );
+        }
+        return content;
+      },
     );
   }
 }

@@ -4,7 +4,12 @@
 
 // ignore_for_file: prefer_initializing_formals
 
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:PiliPlus/common/design/design.dart';
+import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide PopupMenuItem;
 import 'package:material_ui/material_ui.dart' as material show PopupMenuItem;
 
@@ -42,66 +47,434 @@ Future<T?> showStaticPositionMenu<T>({
       !overlay.hasSize) {
     return Future<T?>.value();
   }
-  final position = RelativeRect.fromRect(
-    Rect.fromPoints(
-      button.localToGlobal(Offset.zero, ancestor: overlay),
-      button.localToGlobal(
-        button.size.bottomRight(Offset.zero),
-        ancestor: overlay,
+  final buttonTopLeft = button.localToGlobal(Offset.zero, ancestor: overlay);
+  final buttonBottomRight = button.localToGlobal(
+    button.size.bottomRight(Offset.zero),
+    ancestor: overlay,
+  );
+  final buttonRect = Rect.fromPoints(buttonTopLeft, buttonBottomRight);
+  final wrappedItems = _wrapPopupMenuItems(
+    items,
+    initialValue,
+    menuItemOuterPadding,
+    menuItemStateLayerColor,
+  );
+  final effectiveMenuPadding =
+      menuPadding ?? _PopupMenuDefaultsM3(context).menuPadding!;
+
+  if (AppDesignConfig.isExpressive) {
+    final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
+    final capturedThemes = InheritedTheme.capture(
+      from: context,
+      to: navigator.context,
+    );
+    final expandDuration = AppMotion.duration(
+      popUpAnimationStyle?.duration ?? const Duration(milliseconds: 240),
+      context,
+    );
+    final collapseDuration = AppMotion.duration(
+      popUpAnimationStyle?.reverseDuration ?? const Duration(milliseconds: 180),
+      context,
+    );
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final estimatedHeight = _estimatePopupMenuHeight(
+      wrappedItems,
+      effectiveMenuPadding,
+    );
+
+    return navigator.push<T>(
+      _ExpressiveGlassMenuRoute<T>(
+        buttonRect: buttonRect,
+        overlaySize: overlay.size,
+        safePadding: mediaPadding,
+        estimatedHeight: estimatedHeight,
+        items: wrappedItems,
+        capturedThemes: capturedThemes,
+        menuPadding: effectiveMenuPadding,
+        elevation: elevation,
+        shadowColor: shadowColor,
+        shape: shape,
+        color: color,
+        constraints: constraints,
+        clipBehavior: clipBehavior,
+        expandDuration: expandDuration,
+        collapseDuration: collapseDuration,
+        barrierLabel: MaterialLocalizations.of(context).menuDismissLabel,
+        settings: routeSettings,
+        requestFocus: requestFocus,
       ),
-    ),
+    );
+  }
+
+  final position = RelativeRect.fromRect(
+    buttonRect,
     Offset.zero & overlay.size,
   );
-  final glassStyle = AppDesignConfig.isExpressive && color == null
-      ? GlassStyle.resolve(context, tier: GlassTier.elevated)
-      : null;
-  final effectiveColor = color ??
-      (glassStyle != null
-          ? glassStyle.fillColor
-          : _PopupMenuDefaultsM3(context).color);
-  final effectiveShape = shape ??
-      (glassStyle != null
-          ? RoundedRectangleBorder(
-              borderRadius: AppShapes.menuRadius,
-              side: BorderSide(color: glassStyle.borderColor),
-            )
-          : _PopupMenuDefaultsM3(context).shape);
   return showMenu<T>(
     context: context,
     position: position,
-    items: _wrapPopupMenuItems(
-      items,
-      initialValue,
-      menuItemOuterPadding,
-      menuItemStateLayerColor,
-    ),
+    items: wrappedItems,
     initialValue: initialValue,
-    elevation: glassStyle != null && glassStyle.blurEnabled
-        ? 0
-        : (elevation ?? _PopupMenuDefaultsM3(context).elevation),
+    elevation: elevation ?? _PopupMenuDefaultsM3(context).elevation,
     shadowColor: shadowColor ?? _PopupMenuDefaultsM3(context).shadowColor,
-    surfaceTintColor: glassStyle != null && glassStyle.blurEnabled
-        ? Colors.transparent
-        : (surfaceTintColor ?? _PopupMenuDefaultsM3(context).surfaceTintColor),
-    shape: effectiveShape,
-    menuPadding: menuPadding ?? _PopupMenuDefaultsM3(context).menuPadding,
-    color: effectiveColor,
+    surfaceTintColor:
+        surfaceTintColor ?? _PopupMenuDefaultsM3(context).surfaceTintColor,
+    shape: shape ?? _PopupMenuDefaultsM3(context).shape,
+    menuPadding: effectiveMenuPadding,
+    color: color ?? _PopupMenuDefaultsM3(context).color,
     useRootNavigator: useRootNavigator,
     constraints: constraints,
     clipBehavior: clipBehavior,
     routeSettings: routeSettings,
-    popUpAnimationStyle:
-        popUpAnimationStyle ??
-        (AppDesignConfig.isExpressive
-            ? AnimationStyle(
-                duration: AppMotion.duration(AppMotion.short, context),
-                reverseDuration: AppMotion.duration(AppMotion.micro, context),
-                curve: AppMotion.curve(AppMotion.spring, context),
-                reverseCurve: AppMotion.emphasized,
-              )
-            : null),
+    popUpAnimationStyle: popUpAnimationStyle,
     requestFocus: requestFocus,
   );
+}
+
+double _estimatePopupMenuHeight<T>(
+  List<PopupMenuEntry<T>> items,
+  EdgeInsetsGeometry menuPadding,
+) {
+  var total = menuPadding.resolve(TextDirection.ltr).vertical;
+  for (final item in items) {
+    total += item.height;
+  }
+  return total;
+}
+
+class _AnchoredMenuLayoutDelegate extends SingleChildLayoutDelegate {
+  _AnchoredMenuLayoutDelegate({
+    required this.buttonRect,
+    required this.safePadding,
+    required this.openBelow,
+    required this.alignRight,
+    required this.gap,
+    required this.edgeInset,
+  });
+
+  final Rect buttonRect;
+  final EdgeInsets safePadding;
+  final bool openBelow;
+  final bool alignRight;
+  final double gap;
+  final double edgeInset;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final safeTop = safePadding.top + edgeInset;
+    final safeBottom = constraints.maxHeight - safePadding.bottom - edgeInset;
+    final safeLeft = safePadding.left + edgeInset;
+    final safeRight = constraints.maxWidth - safePadding.right - edgeInset;
+    final availHeight = openBelow
+        ? safeBottom - (buttonRect.bottom + gap)
+        : (buttonRect.top - gap) - safeTop;
+    final maxWidth = math.max(136.0, math.min(280.0, safeRight - safeLeft));
+    final maxHeight = math.max(80.0, availHeight);
+    return BoxConstraints(
+      minWidth: 136.0,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final safeTop = safePadding.top + edgeInset;
+    final safeBottom = size.height - safePadding.bottom - edgeInset;
+    final safeLeft = safePadding.left + edgeInset;
+    final safeRight = size.width - safePadding.right - edgeInset;
+
+    final rawX = alignRight
+        ? buttonRect.right - childSize.width
+        : buttonRect.left;
+    final dx = rawX.clamp(
+      safeLeft,
+      math.max(safeLeft, safeRight - childSize.width),
+    ).toDouble();
+
+    final rawY = openBelow
+        ? buttonRect.bottom + gap
+        : buttonRect.top - gap - childSize.height;
+    final dy = rawY.clamp(
+      safeTop,
+      math.max(safeTop, safeBottom - childSize.height),
+    ).toDouble();
+    return Offset(dx, dy);
+  }
+
+  @override
+  bool shouldRelayout(covariant _AnchoredMenuLayoutDelegate oldDelegate) {
+    return oldDelegate.buttonRect != buttonRect ||
+        oldDelegate.safePadding != safePadding ||
+        oldDelegate.openBelow != openBelow ||
+        oldDelegate.alignRight != alignRight ||
+        oldDelegate.gap != gap ||
+        oldDelegate.edgeInset != edgeInset;
+  }
+}
+
+class _ExpressiveGlassMenuRoute<T> extends PopupRoute<T> {
+  _ExpressiveGlassMenuRoute({
+    required this.buttonRect,
+    required this.overlaySize,
+    required this.safePadding,
+    required this.estimatedHeight,
+    required this.items,
+    required this.capturedThemes,
+    required this.menuPadding,
+    required this.expandDuration,
+    required this.collapseDuration,
+    this.elevation,
+    this.shadowColor,
+    this.shape,
+    this.color,
+    this.constraints,
+    this.clipBehavior = Clip.antiAlias,
+    this.barrierLabel,
+    super.settings,
+    super.requestFocus,
+  }) {
+    final safeTop = safePadding.top + _edgeInset;
+    final safeBottom = overlaySize.height - safePadding.bottom - _edgeInset;
+    final spaceBelow = safeBottom - (buttonRect.bottom + _gap);
+    final spaceAbove = (buttonRect.top - _gap) - safeTop;
+    _openBelow =
+        estimatedHeight <= spaceBelow ||
+        (spaceBelow >= spaceAbove && spaceBelow >= 140.0);
+    _alignRight = buttonRect.center.dx >= overlaySize.width * 0.5;
+  }
+
+  static const double _gap = 6.0;
+  static const double _edgeInset = 8.0;
+
+  final Rect buttonRect;
+  final Size overlaySize;
+  final EdgeInsets safePadding;
+  final double estimatedHeight;
+  final List<PopupMenuEntry<T>> items;
+  final CapturedThemes capturedThemes;
+  final EdgeInsetsGeometry menuPadding;
+  final Duration expandDuration;
+  final Duration collapseDuration;
+  final double? elevation;
+  final Color? shadowColor;
+  final ShapeBorder? shape;
+  final Color? color;
+  final BoxConstraints? constraints;
+  final Clip clipBehavior;
+
+  late final bool _openBelow;
+  late final bool _alignRight;
+
+  @override
+  final String? barrierLabel;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  Duration get transitionDuration => expandDuration;
+
+  @override
+  Duration get reverseTransitionDuration => collapseDuration;
+
+  Widget _buildItemsList() {
+    Widget list = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: items,
+    );
+    if (Get.isRegistered<UiTranslateService>()) {
+      list = Obx(() {
+        UiTranslateService.to.revision.value;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: items,
+        );
+      });
+    }
+    return Padding(
+      padding: menuPadding,
+      child: list,
+    );
+  }
+
+  Widget _buildFrostedSurface(BuildContext context, double fadeProgress) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final glassStyle = GlassStyle.resolve(context, tier: GlassTier.elevated);
+    final intensity = AppDesignConfig.glassIntensity.value;
+    final effectiveRadius = switch (shape) {
+      RoundedRectangleBorder(:final borderRadius) =>
+        borderRadius.resolve(TextDirection.ltr),
+      _ => AppShapes.menuRadius,
+    };
+
+    Widget body = SingleChildScrollView(
+      primary: false,
+      child: IntrinsicWidth(
+        stepWidth: 16.0,
+        child: _buildItemsList(),
+      ),
+    );
+    if (constraints != null) {
+      body = ConstrainedBox(constraints: constraints!, child: body);
+    }
+
+    final useBlur = glassStyle.blurEnabled && color == null;
+    if (useBlur) {
+      final fillAlpha = switch ((isDark, glassStyle.isOled, intensity)) {
+        (false, _, AppGlassIntensity.subtle) => 0.72,
+        (false, _, AppGlassIntensity.standard) => 0.64,
+        (false, _, AppGlassIntensity.rich) => 0.56,
+        (true, true, AppGlassIntensity.subtle) => 0.74,
+        (true, true, AppGlassIntensity.standard) => 0.66,
+        (true, true, AppGlassIntensity.rich) => 0.58,
+        (true, false, AppGlassIntensity.subtle) => 0.68,
+        (true, false, AppGlassIntensity.standard) => 0.60,
+        (true, false, AppGlassIntensity.rich) => 0.52,
+      };
+      final baseSurface = glassStyle.isOled
+          ? const Color(0xFF1A1A1E)
+          : colorScheme.surfaceContainerHigh;
+      final fillColor = Color.alphaBlend(
+        colorScheme.primary.withValues(alpha: isDark ? 0.03 : 0.025),
+        baseSurface.withValues(alpha: fillAlpha),
+      );
+      final sigma = glassStyle.sigma.clamp(18.0, 32.0) * fadeProgress;
+
+      final content = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: effectiveRadius,
+          border: Border.all(color: glassStyle.borderColor, width: 1.0),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(glassStyle.topHighlightColor, fillColor),
+              fillColor,
+            ],
+            stops: const [0.0, 0.34],
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: body,
+        ),
+      );
+
+      final clipped = ClipRRect(
+        borderRadius: effectiveRadius,
+        clipBehavior: clipBehavior,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: content,
+        ),
+      );
+
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: effectiveRadius,
+          boxShadow: [
+            BoxShadow(
+              color: glassStyle.shadowColor.withValues(
+                alpha: (glassStyle.shadowColor.a * 1.15).clamp(0.14, 0.55),
+              ),
+              blurRadius: 22,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: clipped,
+      );
+    }
+
+    // Blur disabled / reduced motion / custom opaque color: strictly opaque surface.
+    final opaqueColor = color ?? colorScheme.surfaceContainerHigh;
+    final opaqueBorder =
+        shape ??
+        RoundedRectangleBorder(
+          borderRadius: effectiveRadius,
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(
+              alpha: isDark ? 0.28 : 0.42,
+            ),
+          ),
+        );
+    return Material(
+      color: opaqueColor,
+      surfaceTintColor: Colors.transparent,
+      elevation: elevation ?? 6,
+      shadowColor: shadowColor ?? colorScheme.shadow,
+      shape: opaqueBorder,
+      clipBehavior: clipBehavior,
+      child: body,
+    );
+  }
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final anchorAlignment = Alignment(
+      _alignRight ? 1.0 : -1.0,
+      _openBelow ? -1.0 : 1.0,
+    );
+    return capturedThemes.wrap(
+      CustomSingleChildLayout(
+        delegate: _AnchoredMenuLayoutDelegate(
+          buttonRect: buttonRect,
+          safePadding: safePadding,
+          openBelow: _openBelow,
+          alignRight: _alignRight,
+          gap: _gap,
+          edgeInset: _edgeInset,
+        ),
+        child: AnimatedBuilder(
+          animation: animation,
+          builder: (menuContext, _) {
+            final t = animation.value.clamp(0.0, 1.0);
+            final isReversing = animation.status == AnimationStatus.reverse;
+            final double scale;
+            final double dy;
+            final double opacity;
+            if (isReversing) {
+              final curve = Curves.easeInCubic.transform(t);
+              scale = 0.88 + 0.12 * curve;
+              dy = (_openBelow ? -4.0 : 4.0) * (1.0 - curve);
+              opacity = curve;
+            } else {
+              final curve = Curves.easeOutCubic.transform(t);
+              scale = 0.86 + 0.14 * curve;
+              dy = (_openBelow ? -6.0 : 6.0) * (1.0 - curve);
+              opacity = Curves.easeOut.transform((t / 0.70).clamp(0.0, 1.0));
+            }
+            return Opacity(
+              opacity: opacity.clamp(0.0, 1.0),
+              child: Transform.translate(
+                offset: Offset(0, dy),
+                child: Transform.scale(
+                  scale: scale,
+                  alignment: anchorAlignment,
+                  child: _buildFrostedSurface(
+                    menuContext,
+                    opacity.clamp(0.0, 1.0),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
 
 List<PopupMenuEntry<T>> _wrapPopupMenuItems<T>(
@@ -204,16 +577,7 @@ class StaticPopupMenuButton<T> extends StatelessWidget {
       menuItemStateLayerColor: menuItemStateLayerColor,
       clipBehavior: clipBehavior,
       routeSettings: routeSettings,
-      popUpAnimationStyle:
-        popUpAnimationStyle ??
-        (AppDesignConfig.isExpressive
-            ? AnimationStyle(
-                duration: AppMotion.duration(AppMotion.short, context),
-                reverseDuration: AppMotion.duration(AppMotion.micro, context),
-                curve: AppMotion.curve(AppMotion.spring, context),
-                reverseCurve: AppMotion.emphasized,
-              )
-            : null),
+      popUpAnimationStyle: popUpAnimationStyle,
       requestFocus: requestFocus,
     );
     if (value == null) {

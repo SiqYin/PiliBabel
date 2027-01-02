@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.31" date="2027-01-02">
+      <description>
+        <p>Fixes Android Shizuku detection by declaring rikka.shizuku.ShizukuProvider in AndroidManifest.xml, hardening ShizukuFileService (@Keep, root /data/media/0 fallback, explicit SecurityException on denied listing), adding onResume binder checks, increasing the UserService bind timeout to 12 seconds, scanning both /download and /files/download, and propagating listTree IPC errors. Removes automatic official-cache detection on entering the cache page and removes the 3-button prompt with "don't show again". Fixes cached video deletion failing to refresh when an entry belongs to a folder or custom order, deletes audio cover files cleanly, and adds smooth fade-shrink-collapse disappearance animations for cached video and audio deletions without altering local download record retention. Overhauls 3-dot popup menus into non-covering frosted-glass routes with smooth 240ms/180ms animations, improves dialog frosted-glass legibility, and adds reactive AI translation observers in dialogs and menus.</p>
+        <p xml:lang="zh-CN">修复 Android 端 Shizuku 无法检测问题（补充 rikka.shizuku.ShizukuProvider 注册、加固 ShizukuFileService 与权限错误上报、新增 onResume 监听与 12 秒绑定超时、兼容双缓存路径并停止吞掉 IPC 异常）；移除进入缓存页时的自动检测及带“不再提示”的三按钮弹窗；修复删除所属文件夹或排序内缓存视频时列表不刷新的 BUG，并为缓存视频/音频真删加入流畅的淡出缩合消失动画（保留本地下载记录机制）；重构三点菜单为不遮挡按钮的高可读毛玻璃流畅动画菜单，提升弹窗毛玻璃可读性，并补齐弹窗与菜单的 AI 翻译实时刷新与漏译文案。</p>
+        <p xml:lang="zh-TW">修復 Android 端 Shizuku 無法偵測問題（補充 rikka.shizuku.ShizukuProvider 註冊、加固 ShizukuFileService 與權限錯誤上報、新增 onResume 監聽與 12 秒綁定逾時、相容雙快取路徑並停止吞掉 IPC 例外）；移除進入快取頁時的自動偵測及帶「不再提示」的三按鈕彈窗；修復刪除所屬資料夾或排序內快取影片時清單不刷新的 BUG，並為快取影片／音訊真刪加入流暢的淡出縮合消失動畫（保留本地下載紀錄機制）；重構三點選單為不遮擋按鈕的高可讀毛玻璃流暢動畫選單，提升彈窗毛玻璃可讀性，並補齊彈窗與選單的 AI 翻譯即時刷新與漏譯文案。</p>
+      </description>
+    </release>
     <release version="3.13.30" date="2027-01-02">
       <description>
         <p>Upgrades the official Bilibili cache import button into an automatic read-and-compare flow (scoped by video or audio tab, ignoring PiliBabel-only items, showing exact status dialogs when not installed or fully synced, presenting a default-checked list with top-left Select All, bottom-left Cancel, bottom-right Confirm, and falling back to the three-method manual selector only when automatic reading fails). Also applies smooth expand/collapse animations and frosted-glass card backdrops to dialogs app-wide across 162 migrated dialog sites and SmartDialog popups while keeping outer barriers transparent.</p>

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.30
+## Historial de cambios: 2.6.x → 3.13.31
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.28** — Perfecciona la burbuja no leída de cristal esmerilado Material You: círculo perfecto (punto, 1–2 dígitos, `99+`) más minimalista, posición superior derecha corregida sin tapar la campana ni recortes, arrastre 1:1 sin retraso con resorte real y estallido ágil estilo QQ (destello, onda fina, nubes nacaradas y gotitas; `promptRevision = 11` preservado).
 - **3.13.29** — Añade migración de caché oficial de Bilibili en Android, Windows y Linux (solicitud automática de Shizuku al iniciar, respaldo SAF/carpeta pública, detección de escritorio sin permisos eliminando prefijos de 9 bytes, vista previa seleccionable, revinculación en línea y archivo sin conexión con danmaku XML→PB) y ubica las insignias circulares no leídas dentro de los botones circulares en la esquina superior derecha del icono (`promptRevision = 11` preservado).
 - **3.13.30** — Convierte el botón de importación en un flujo automático de lectura y comparación (por pestaña vídeo/audio, avisos exactos, lista marcada por defecto con Seleccionar todo arriba a la izquierda, Cancelar abajo a la izquierda y Confirmar abajo a la derecha, selector manual solo si falla) y añade animaciones fluidas de expansión/cierre y cristal esmerilado a todos los diálogos (`promptRevision = 11` preservado).
+- **3.13.31** — Corrige la detección de Shizuku en Android (`ShizukuProvider` en el manifiesto, propagación de errores, `onResume`, doble ruta de escaneo). Elimina la detección automática al entrar en caché y el aviso de 3 botones «No volver a mostrar». Corrige la actualización al eliminar vídeos en caché dentro de carpetas y añade una animación fluida de desaparición para vídeos y audios en caché. Renueva los menús de 3 puntos con cristal esmerilado legible sin tapar el botón y activa traducción IA reactiva en diálogos y menús (`promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

@@ -436,6 +436,13 @@ class AudioCacheService extends GetxService {
         if (entryFile.existsSync()) {
           await entryFile.delete();
         }
+        final coverPath = entry.localCoverPath;
+        if (coverPath != null && coverPath.isNotEmpty) {
+          final coverFile = File(coverPath);
+          if (coverFile.existsSync()) {
+            await coverFile.delete();
+          }
+        }
         if (parent.existsSync() && parent.listSync().isEmpty) {
           await parent.delete();
         }

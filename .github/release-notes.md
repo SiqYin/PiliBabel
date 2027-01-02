@@ -1,25 +1,32 @@
-## PiliBabel v3.13.30
+## PiliBabel v3.13.31
 
-Upgrades the official Bilibili cache import button into an automatic read-and-compare flow with exact status feedback and brings smooth expand/collapse animations plus frosted-glass card backdrops to dialogs across the entire app.
+Fixes Android Shizuku detection, removes unwanted auto-prompts on entering the cache page, fixes cached video deletion refresh with smooth disappearance animations, completes reactive AI translation for dialogs and menus, and overhauls 3-dot popup menus into non-covering frosted-glass menus.
 
 ### What's Changed
 
-- **Automatic Official Cache Read & Compare Flow (`official_cache_models.dart`, `official_cache_bridge.dart`, `official_cache_migration_service.dart`, `official_cache_migration_dialog.dart`, `download/view.dart`)**:
-  - Tapping the top-right import button on the cache page now immediately opens a "Reading" frosted-glass progress dialog, automatically detects official Bilibili caches, and compares them item-by-item against PiliBabel (ignoring PiliBabel-only items).
-  - **Tab-scoped detection**: Checks only video caches in the Cached Videos tab and only audio caches in the Cached Audio tab, with a clear banner reminding users to switch tabs to migrate the other media type.
-  - **Exact outcome handling**:
-    - Official client not found → displays the exact not-installed notice dialog.
-    - All official video/audio caches already exist in PiliBabel → displays the all-saved confirmation dialog.
-    - Missing official items found → opens the checkable preview list with **all items checked by default**, a **top-left Select All checkbox** (tristate), **bottom-left Cancel**, and **bottom-right Confirm**.
-  - **Manual selector only on read failure**: The 3-method manual access picker (Shizuku / SAF / public folder) is now shown exclusively when automatic reading fails, then re-runs the same comparison logic.
-- **Global Dialog Expand/Collapse Animations & Frosted-Glass Cards (`lib/common/design/app_modal.dart`, 75 migrated files / 162 call sites, `update.dart`, `cache_export.dart`, `item.dart`)**:
-  - Replaced `showExpressiveDialog` with a custom `_ExpressiveDialogRoute` featuring independent smooth **expand** (`300ms`, scale `0.84 → 1.0` with gentle spring lift and blur ramp-in) and **collapse** (`220ms`, scale `1.0 → 0.84` with smooth fade and blur dissolve when dismissing via Cancel/Confirm/barrier).
-  - Added `GlassDialogBackdrop` (`RenderProxyBox` + `ClipRRectLayer` + `BackdropFilterLayer`) to give dialog card bodies true translucent frosted glass synced live to `AppDesignConfig.glassIntensity` while keeping the outer barrier scrim pure transparent.
-  - Migrated **162 `showDialog` calls across 75 files** to `showExpressiveDialog`, and updated `SmartDialog` popups (`update.dart`, `cache_export.dart`, `item.dart`) with center-scale transitions and frosted-glass styling.
+- **Android Shizuku Detection & Scan Fixes (`AndroidManifest.xml`, `ShizukuFileService.kt`, `OfficialCacheBridge.kt`, `MainActivity.kt`, `official_cache_bridge.dart`, `official_cache_migration_service.dart`, `official_cache_migration_dialog.dart`)**:
+  - Declared the required `rikka.shizuku.ShizukuProvider` in `AndroidManifest.xml` (`${applicationId}.shizuku`, `exported="true"`, `multiprocess="false"`, `permission="android.permission.INTERACT_ACROSS_USERS_FULL"`). Previously `dev.rikka.shizuku:provider:13.1.5` did not register this provider, so Shizuku could never deliver its binder and `Shizuku.pingBinder()` stayed permanently `false`.
+  - Hardened `ShizukuFileService` with `@Keep`, root `/data/media/0/` fallback, and explicit `SecurityException` when directory listing is denied.
+  - Added `onResume()` binder checks, dynamic `appVersionCode` UserService versioning, a 12-second bind timeout, diagnostic bind errors, and `shizukuUid` reporting.
+  - Stopped `OfficialCacheBridge.listTree` from swallowing Shizuku/SAF `PlatformException` errors and updated `scanViaShizuku` to scan both `/download` and `/files/download`.
+- **Manual-Only Cache Detection & Removal of 3-Button Prompt (`download/view.dart`, `official_cache_migration_dialog.dart`)**:
+  - Removed automatic official-cache detection on entering `DownloadPage`; detection now runs strictly when tapping the top-right import button.
+  - Removed the obsolete 3-button prompt with "don't show again", keeping clean Cancel/Confirm actions on the checkable migration list.
+- **Cached Video/Audio Deletion Fix & Smooth Disappearance Animation (`download_collection_service.dart`, `download_service.dart`, `audio_cache_service.dart`, `dialog.dart`, `download/controller.dart`, `download/view.dart`)**:
+  - Fixed `DownloadCollectionService._handleDownloadRefresh()` skipping `flagNotifier.refresh()` whenever a deleted video belonged to a folder or custom order.
+  - Updated `DownloadService.deleteDownload()` to remove entries by `cid`, switched `showConfirmDialog()` to `Navigator.of(dialogContext).pop(...)`, and cleaned up migrated audio cover files in `AudioCacheService.delete()`.
+  - Added smooth `260ms` fade, slide, scale, and height-collapse disappearance animations (`_AnimatedCacheDismissTile`) for cached video and audio deletions while preserving record-retention behavior for local downloads.
+- **Reactive AI Translation in Dialogs & Menus (`app_modal.dart`, `official_cache_migration_dialog.dart`, `download/view.dart`, `audio_cache_item.dart`, `prewarm_strings.dart`)**:
+  - Wrapped `showExpressiveDialog` (both expressive and fallback paths), `_OfficialCachePreviewDialogState`, and `_ExpressiveGlassMenuRoute` in `Obx` revision observers (guarded with `Get.isRegistered<UiTranslateService>()`).
+  - Fixed untranslated update-success/failure toasts, wrapped the `AudioCacheItem` subtitle in `Obx`, and added missing cache/menu/Shizuku strings to `PrewarmStrings.download`.
+- **Non-Covering Frosted-Glass 3-Dot Popup Menu & Dialog Glass Legibility (`popup_menu.dart`, `app_modal.dart`)**:
+  - Replaced `showStaticPositionMenu` in expressive style with `_ExpressiveGlassMenuRoute`, opening cleanly below or above the anchor button with a `6px` gap so it never covers the 3-dot button.
+  - Replaced the previous unblurred translucent fill with real `BackdropFilter` frosted glass (`sigma 18-32`, legible tint alpha `0.52-0.74`, opaque fallback when blur is off) and smooth `240ms` expand / `180ms` collapse transitions.
+  - Tuned `GlassDialogBackdrop` frosted tint alpha to `0.52-0.74` (`sigma 18-32`) while keeping outer barriers pure transparent.
 - **Compatibility**: Preserves `promptRevision = 11` and `flutter: 3.47.2`.
 
 ### Verification
 
-- `dart analyze`: 0 errors / 0 warnings on updated dialog glass and cache migration files.
-- `flutter test`: **769/769 passed** (including new `expressive_dialog_test.dart`, updated `official_cache_migration_dialog_test.dart`, `official_cache_parsers_test.dart`, and `update_check_test.dart`).
+- `dart analyze`: 0 errors / 0 warnings on modified and test files.
+- `flutter test`: **774/774 passed** (including new `test/v31331_regressions_test.dart`).
 - `README*.md` sync: **45/45 languages verified**.

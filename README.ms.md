@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.30
+## Senarai perubahan: 2.6.x → 3.13.31
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.28** — Memperhalusi buih belum dibaca kaca kabur Material You: bulatan sempurna (titik, 1–2 digit, `99+`) lebih ringkas, kedudukan kanan atas tepat tanpa menutup loceng atau terpotong, penjejakan 1:1 tanpa sela dengan lantunan spring dan letupan lincah ala QQ (`promptRevision = 11` dikekalkan).
 - **3.13.29** — Menambah pemindahan cache rasmi Bilibili pada Android, Windows dan Linux (permintaan izin Shizuku automatik semasa mula, sandaran SAF/folder awam, pengesanan desktop tanpa izin, pratonton boleh pilih, pautan semula dalam talian dan arkib luar talian) serta meletakkan lencana bulat di dalam butang bulat di kanan atas ikon (`promptRevision = 11` dikekalkan).
 - **3.13.30** — Menukar butang import cache kepada aliran baca-dan-banding automatik (mengikut tab video/audio, senarai ditanda lalai, pemilih manual hanya apabila gagal) serta menambah animasi buka/tutup lancar dan kaca kabur pada semua dialog aplikasi (`promptRevision = 11` dikekalkan).
+- **3.13.31** — Membaiki pengesanan Shizuku di Android (`ShizukuProvider`, penyebaran ralat, `onResume`, imbasan berganda). Membuang pengesanan automatik ketika membuka halaman cache dan dialog 'Jangan papar lagi'. Membaiki pepijat senarai tidak dikemas kini apabila memadam video cache dalam folder dan menambah animasi hilang yang lancar. Menambah baik menu 3 titik ke kaca kabur jelas tanpa menutup butang (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

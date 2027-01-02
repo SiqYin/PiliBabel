@@ -1,6 +1,8 @@
 package com.example.pilinara
 
 import android.os.ParcelFileDescriptor
+import android.os.Process
+import androidx.annotation.Keep
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -11,7 +13,24 @@ import kotlin.system.exitProcess
  * Runs inside Shizuku's privileged user-service process (ADB uid 2000 or Root uid 0)
  * to list, inspect, and stream files from /Android/data/<official_pkg>/download/.
  */
-class ShizukuFileService : IShizukuFileService.Stub() {
+@Keep
+class ShizukuFileService @Keep constructor() : IShizukuFileService.Stub() {
+    private fun resolveReadableFile(rawPath: String): File {
+        val primary = File(rawPath)
+        if (primary.exists() && primary.canRead()) {
+            return primary
+        }
+        if (Process.myUid() == 0 && rawPath.startsWith("/storage/emulated/0/")) {
+            val dataMedia = File(
+                "/data/media/0/" + rawPath.removePrefix("/storage/emulated/0/"),
+            )
+            if (dataMedia.exists()) {
+                return dataMedia
+            }
+        }
+        return primary
+    }
+
     override fun destroy() {
         exitProcess(0)
     }
@@ -19,7 +38,7 @@ class ShizukuFileService : IShizukuFileService.Stub() {
     override fun exists(path: String?): Boolean {
         if (path.isNullOrBlank()) return false
         return try {
-            File(path).exists()
+            resolveReadableFile(path).exists()
         } catch (_: Throwable) {
             false
         }
@@ -28,18 +47,17 @@ class ShizukuFileService : IShizukuFileService.Stub() {
     override fun listTreeJson(rootPath: String?, maxDepth: Int): String {
         val result = JSONArray()
         if (rootPath.isNullOrBlank()) return result.toString()
-        val root = File(rootPath)
+        val root = resolveReadableFile(rootPath)
         if (!root.exists() || !root.isDirectory) return result.toString()
+        val topChildren = root.listFiles()
+            ?: throw SecurityException(
+                "Permission denied listing ${root.absolutePath} (uid=${Process.myUid()})",
+            )
         val depthLimit = maxDepth.coerceIn(1, 8)
         val rootPrefix = root.absolutePath.trimEnd('/') + "/"
 
-        fun walk(dir: File, depth: Int) {
+        fun walkChildren(children: Array<File>, depth: Int) {
             if (depth > depthLimit) return
-            val children = try {
-                dir.listFiles()
-            } catch (_: Throwable) {
-                null
-            } ?: return
             for (child in children) {
                 val name = child.name
                 if (name.endsWith(".tmp") || name.endsWith(".part")) continue
@@ -58,18 +76,25 @@ class ShizukuFileService : IShizukuFileService.Stub() {
                         .put("s", if (isDir) 0L else child.length()),
                 )
                 if (isDir && depth < depthLimit) {
-                    walk(child, depth + 1)
+                    val nested = try {
+                        child.listFiles()
+                    } catch (_: Throwable) {
+                        null
+                    }
+                    if (nested != null) {
+                        walkChildren(nested, depth + 1)
+                    }
                 }
             }
         }
 
-        walk(root, 1)
+        walkChildren(topChildren, 1)
         return result.toString()
     }
 
     override fun readTextFile(path: String?, maxBytes: Int): String? {
         if (path.isNullOrBlank()) return null
-        val file = File(path)
+        val file = resolveReadableFile(path)
         if (!file.exists() || !file.isFile) return null
         val limit = maxBytes.coerceIn(1024, 32 * 1024 * 1024)
         return try {
@@ -92,7 +117,7 @@ class ShizukuFileService : IShizukuFileService.Stub() {
 
     override fun openFileReadOnly(path: String?): ParcelFileDescriptor? {
         if (path.isNullOrBlank()) return null
-        val file = File(path)
+        val file = resolveReadableFile(path)
         if (!file.exists() || !file.isFile) return null
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }

@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.30
+## Changelog: 2.6.x → 3.13.31
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -210,6 +210,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.28** — Polishes the draggable Material You frosted-glass unread badge: switches to a true perfect circle across dots, 1-digit, 2-digit, and `99+` counts with a cleaner minimalist crimson glass finish, fixes top-right corner placement so it never blocks the notification bell center or gets clipped by circular bubble shells, adds zero-lag 1:1 finger tracking with real spring recoil, and upgrades the burst animation to a lively QQ-style pop with a brief flash, whisper-thin ripple, frosted cloud puffs, and micro-droplets (`promptRevision = 11` preserved).
 - **3.13.29** — Adds cross-platform official Bilibili cache migration across Android, Windows, and Linux with automatic startup Shizuku permission requests, SAF/public-folder fallbacks, zero-permission desktop detection (stripping Electron 9-byte prefixes and supporting UWP caches), a checkable scan preview dialog with online/removed status probing, online relinking, and offline archival (`danmaku.xml`→`danmaku.pb`, three-tier local covers, BLV remux). Also nests circular unread badges cleanly inside notification and message-category circles at the inner icon's top-right corner (`promptRevision = 11` preserved).
 - **3.13.30** — Turns the cache page's import button into an automatic read-and-compare flow (scoped by video/audio tab, ignoring PiliBabel-only items, showing exact not-installed/all-saved dialogs, opening a default-checked list with top-left Select All, bottom-left Cancel, and bottom-right Confirm, and falling back to the 3-method manual picker only when auto-reading fails). Also brings smooth expand/collapse animations and translucent frosted-glass card backdrops to dialogs app-wide (`162` migrated calls + `SmartDialog` popups; `promptRevision = 11` preserved).
+- **3.13.31** — Fixes Shizuku detection on Android by registering `rikka.shizuku.ShizukuProvider` in `AndroidManifest.xml`, adding `@Keep`/root fallback/permission error reporting to `ShizukuFileService`, adding `onResume` binder checks, raising UserService bind timeout, scanning both `/download` and `/files/download`, and stopping `listTree` from swallowing IPC errors. Removes automatic official-cache detection on entering the cache page and removes the 3-button "don't show again" prompt. Fixes cached video deletion failing to refresh when the item belonged to a folder or custom order, and adds smooth fade-shrink-collapse disappearance animations for cached video and audio deletions (without touching local download record retention). Overhauls 3-dot popup menus into non-covering frosted-glass routes with smooth expand/collapse animations, improves dialog frosted-glass legibility, and wraps dialogs/menus in reactive AI translation observers (`promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

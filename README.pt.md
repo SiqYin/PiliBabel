@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.13.30
+## Histórico de alterações: 2.6.x → 3.13.31
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.28** — Aprimora a bolha não lida em vidro fosco Material You: círculo perfeito (ponto, 1–2 dígitos, `99+`) mais minimalista, posicionamento corrigido no canto superior direito sem cobrir o sino nem cortes, arrasto 1:1 sem atraso com mola real e estouro vivo estilo QQ (clarão, onda fina, nuvens peroladas e gotículas; `promptRevision = 11` preservado).
 - **3.13.29** — Adiciona migração de cache oficial do Bilibili no Android, Windows e Linux (solicitação automática do Shizuku ao iniciar, fallback SAF/pasta pública, detecção sem permissão no desktop removendo prefixos de 9 bytes, prévia selecionável, revinculação online e arquivamento offline com danmaku XML→PB) e ajusta os selos circulares não lidos para dentro dos botões circulares no canto superior direito do ícone (`promptRevision = 11` preservado).
 - **3.13.30** — Transforma o botão de importação em um fluxo automático de leitura e comparação (por aba vídeo/áudio, avisos exatos, lista marcada por padrão com Selecionar tudo acima à esquerda, Cancelar abaixo à esquerda e Confirmar abaixo à direita, seletor manual apenas em falha) e adiciona animações fluidas de abrir/fechar e vidro fosco em todos os diálogos (`promptRevision = 11` preservado).
+- **3.13.31** — Corrige a detecção do Shizuku no Android (`ShizukuProvider` no manifesto, propagação de erros, `onResume`, varredura dupla). Remove a detecção automática ao abrir o cache e o diálogo de 3 botões «Não mostrar novamente». Corrige a atualização ao excluir vídeos em cache em pastas e adiciona animação suave de desaparecimento para vídeos e áudios em cache. Refaz os menus de 3 pontos em vidro fosco legível sem cobrir o botão e ativa tradução IA reativa em diálogos e menus (`promptRevision = 11` preservado).
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.30
+## Endringslogg: 2.6.x → 3.13.31
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.13.28** — Forfiner Material You-glassboblen for uleste: perfekt sirkel (prikk, 1–2 sifre, `99+`) med renere finish, rettet plassering oppe til høyre uten å dekke klokken eller klippes, 1:1-sporing uten forsinkelse med fjærretur og livlig QQ-lignende sprengning (`promptRevision = 11` bevart).
 - **3.13.29** — Legger til migrering av offisiell Bilibili-buffer på Android, Windows og Linux (automatisk Shizuku-forespørsel ved oppstart, SAF/offentlig mappe, skrivebordsskanning uten tillatelser, valgbar forhåndsvisning, nett-gjenkobling og frakoblet arkivering) og plasserer runde ulest-merker inne i de runde knappene øverst til høyre for ikonet (`promptRevision = 11` bevart).
 - **3.13.30** — Importknappen leser og sammenligner nå automatisk (delt på video/lyd, forhåndsvalgt liste, manuelt valg kun ved feil), og alle dialoger i appen får myke åpne-/lukkeanimasjoner og frostet glass (`promptRevision = 11` bevart).
+- **3.13.31** — Retter Shizuku-oppdagelse på Android (`ShizukuProvider`, feilvideresending, `onResume`, dobbel sti). Fjerner autodeteksjon ved åpning av cache og 'Ikke vis igjen'-dialogen. Retter listeoppdatering ved sletting av cachevideo i mapper og legger til myk forsvinningsanimasjon. Oppgraderer 3-punktsmenyer til lesbart frostet glass uten å dekke knappen (`promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.30
+## Ändringslogg: 2.6.x → 3.13.31
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.28** — Förfinar Material You-glasbubblan för olästa: perfekt cirkel (prick, 1–2 siffror, `99+`) med renare finish, fixad placering uppe till höger utan att täcka klockan eller klippas, fördröjningsfri 1:1-dragning med fjäderåtergång och livligare QQ-liknande spräckning (`promptRevision = 11` bevarad).
 - **3.13.29** — Lägger till migrering av officiell Bilibili-cache på Android, Windows och Linux (automatisk Shizuku-förfrågan vid start, SAF/publik mapp, behörighetsfri skrivbordsskanning, valbar förhandsgranskning, online-omlänkning och offline-arkivering) och placerar runda oläst-märken inuti de runda knapparna uppe till höger om ikonen (`promptRevision = 11` bevarad).
 - **3.13.30** — Importknappen läser och jämför nu automatiskt (uppdelat på video/ljud, förvald lista, manuellt val endast vid fel) och alla dialogrutor i appen får mjuka öppnings-/stängningsanimationer samt frostat glas (`promptRevision = 11` bevarad).
+- **3.13.31** — Fixar Shizuku-detektering på Android (`ShizukuProvider`, felvidarebefordran, `onResume`, dubbel sökväg). Tar bort autodetektering vid cache-öppning och 'Visa inte igen'-dialogen. Fixar listuppdatering vid borttagning av cachevideo i mappar och lägger till mjuk försvinnandeanimation. Gör om 3-punktsmenyer till läsbart frostat glas utan att täcka knappen (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

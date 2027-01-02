@@ -175,7 +175,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.30
+## 更新記錄：2.6.x → 3.13.31
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
@@ -225,6 +225,7 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 - **3.13.28** — 精修 thang 拖 ê 毛玻璃未讀氣泡：改做全態純圓形 kah 精簡邊框質感，修復正頂角定位 bē 閣閘 tio̍h 通知鐘仔、mā bē hōo 圓殼裁掉，升級 1:1 跟手拖曳、彈簧回彈 kah 仿 QQ 靈動破泡效果（保留 `promptRevision = 11`）。
 - **3.13.29** — 新增 Android／Windows／Linux 三端官方快取遷移（Android 啟動自動申請 Shizuku、SAF kah 公共目錄匯入、桌面端免權限偵測並跳過 9 byte 檔頭、thang 勾選 ê 預覽清單、線上重建關聯 kah 已下架離線歸檔），並將圓形未讀氣泡收 tī 通知 kah 訊息分類圓圈內底、圖示正頂角（保留 `promptRevision = 11`）。
 - **3.13.30** — 快取頁正頂角官方快取匯入改做自動偵測比對流程（照影片／音訊分頁比對、缺失清單預設全選加左上全選／左下取消／右下確定、kan-na 讀取失敗 chiah 彈三種手動方式），並 hōo 全站彈窗加上流暢展開／收合動效 kah 毛玻璃質感（保留 `promptRevision = 11`）。
+- **3.13.31** — 修復 Android 端 Shizuku bē-tàng 偵測 ê 問題（補齊 `ShizukuProvider`、加強權限錯誤回報 kah 雙路徑掃描）；移除入快取頁自動偵測 kah 三鈕「不再提示」彈窗；修復刪資料夾內快取影片無即時刷新 ê 問題，並為快取影片／音訊真刪加上流暢縮合消失動畫（本地下載照舊保留紀錄）；重構三點選單做 bē 遮按鈕 ê 真毛玻璃動效選單，並補齊彈窗／選單 AI 翻譯即時刷新（保留 `promptRevision = 11`）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

@@ -160,7 +160,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.30
+## 更新記錄：2.6.x → 3.13.31
 
 各階段更新摘要，逐項完整歷史見 `CHANGELOG.md`。
 
@@ -210,6 +210,7 @@ paru -S pilinara-bin         # 或經 AUR：pilinara-bin（預編譯）/ pilinar
 - **3.13.28** — 精修可拖曳 Material You 毛玻璃未讀提醒氣泡：改為紅點／1 位／2 位／`99+` 全態純圓形並精簡極簡高光質感，修復右上角定位不再遮擋通知鈴鐺中心且避免被圓形氣泡殼裁剪，升級 1:1 跟手拖曳、彈簧回彈與仿 QQ 靈動破泡動效（短閃、細紋漣漪、珍珠粉霜雲霧與飛沫微粒，`promptRevision = 11` 不變）。
 - **3.13.29** — 新增 Android／Windows／Linux 三端嗶哩嗶哩官方快取遷移（Android 啟動自動申請 Shizuku 權限、SAF 與公共目錄回退、桌面端免權限偵測並無損跳過 Electron 9 位元組檔頭、支援 UWP 快取、可勾選掃描預覽清單、線上重建關聯與已下架離線歸檔含彈幕 XML→PB 與三重封面兜底）；並將圓形未讀氣泡微調收至通知與訊息分類白圈內部、內嵌圖示右上角（`promptRevision = 11` 不變）。
 - **3.13.30** — 快取頁右上角官方快取匯入改為「正在讀取」自動偵測比對流程（依影片／音訊分頁各自比對、忽略 PiliBabel 獨有項、精確顯示未安裝或已全部保存提示、缺失清單預設全選並設左上角全選框／左下角取消／右下角確定、僅在讀取失敗時才顯示三種手動方式）；並為全站彈窗（162 處遷移與更新／匯出彈窗）統一加入流暢展開／收合動效與本體毛玻璃質感（`promptRevision = 11` 不變）。
+- **3.13.31** — 修復 Android 端 Shizuku 無法偵測問題：於 `AndroidManifest.xml` 補齊 `rikka.shizuku.ShizukuProvider`，補強 `ShizukuFileService`（`@Keep`、root `/data/media/0` 回退、權限錯誤顯式拋出）、`onResume` 權限偵測、12 秒 UserService 綁定逾時、同時掃描 `/download` 與 `/files/download`，並停止 `listTree` 吞掉 IPC 錯誤。移除進入快取頁時的自動偵測與三按鈕「不再提示」彈窗，改為僅點擊右上角按鈕後偵測。修復刪除所屬資料夾或排序內的快取影片時清單不刷新的問題，並為快取影片與音訊真刪新增流暢的淡出縮合消失動畫（不影響本地下載紀錄保留）。重構三點選單為不遮擋按鈕、高可讀真毛玻璃並具流暢展開／收合動效的新路由，提升彈窗毛玻璃清晰度，並補齊彈窗與選單的 AI 翻譯即時刷新與漏譯文案（`promptRevision = 11` 不變）。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

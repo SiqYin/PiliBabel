@@ -12,20 +12,20 @@ Future<bool> showConfirmDialog({
 }) async {
   return await showExpressiveDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           title: title,
           content: content,
           actions: [
             TextButton(
-              onPressed: Get.back,
+              onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(uiTx('取消'),
-                style: TextStyle(color: ColorScheme.of(context).outline),
+                style: TextStyle(color: ColorScheme.of(dialogContext).outline),
               ),
             ),
             if (AppDesignConfig.isExpressive)
               FilledButton(
                 onPressed: () {
-                  Get.back(result: true);
+                  Navigator.of(dialogContext).pop(true);
                   onConfirm?.call();
                 },
                 child: Text(uiTx('确认')),
@@ -33,7 +33,7 @@ Future<bool> showConfirmDialog({
             else
               TextButton(
                 onPressed: () {
-                  Get.back(result: true);
+                  Navigator.of(dialogContext).pop(true);
                   onConfirm?.call();
                 },
                 child: Text(uiTx('确认')),

@@ -1439,10 +1439,10 @@ class DownloadService extends GetxService {
     bool downloadNext = true,
   }) async {
     if (removeList) {
-      downloadList.remove(entry);
+      downloadList.removeWhere((e) => e.cid == entry.cid);
     }
     if (removeQueue) {
-      waitDownloadQueue.remove(entry);
+      waitDownloadQueue.removeWhere((e) => e.cid == entry.cid);
     }
     if (curDownload.value?.cid == entry.cid) {
       await cancelDownload(
