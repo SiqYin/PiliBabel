@@ -60,11 +60,11 @@ Future<T?> showExpressiveDialog<T>({
     to: Navigator.of(context, rootNavigator: useRootNavigator).context,
   );
   final expandDuration = AppMotion.duration(
-    const Duration(milliseconds: 300),
+    const Duration(milliseconds: 160),
     context,
   );
   final collapseDuration = AppMotion.duration(
-    const Duration(milliseconds: 220),
+    const Duration(milliseconds: 120),
     context,
   );
   final effectiveBarrierColor =
@@ -373,6 +373,9 @@ class _RenderGlassDialogBox extends RenderProxyBox {
   bool get alwaysNeedsCompositing => _sigma > 0.05;
 
   @override
+  bool get isRepaintBoundary => true;
+
+  @override
   void dispose() {
     _clipHandle.layer = null;
     _blurHandle.layer = null;
@@ -451,9 +454,8 @@ class _RenderGlassDialogBox extends RenderProxyBox {
         rect,
         rrect,
         (clipCtx, _) {
-          final blurLayer = BackdropFilterLayer(
-            filter: ImageFilter.blur(sigmaX: _sigma, sigmaY: _sigma),
-          );
+          final blurLayer = (_blurHandle.layer ?? BackdropFilterLayer())
+            ..filter = ImageFilter.blur(sigmaX: _sigma, sigmaY: _sigma);
           _blurHandle.layer = blurLayer;
           clipCtx.pushLayer(
             blurLayer,

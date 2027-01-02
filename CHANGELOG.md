@@ -1,3 +1,23 @@
+## 3.14.0（2027-01-02）
+
+**七項體驗與穩定性精修合集（官方離線快取影片／音訊與 Shizuku 相容性收官里程碑）：① 修復三點選單「訪問 UP 主」多餘冒號；② 加速彈窗與三點選單展開／收合動效；③ 將「已下架·離線」長標籤改為封面左上角精巧圖示；④ 重構遷移彈窗為順序三階段獨立彈窗，徹底消除嵌套與鎖屏後堆疊；⑤ 於 Shizuku 選項旁新增 3 步快速啟用指引圖示；⑥ 離線快取影片播放頁右上角新增「聽影片」按鈕直讀本地音軌；⑦ 解除「離線影片」等標籤寬度鎖定。同時精簡合併 45 語 README 舊版歷程，並將 Release Notes 聚焦於近期官方離線快取更新。**
+
+- **修復三點選單「訪問」前多餘冒號（`download/detail/widgets/item.dart`、`video_popup_menu.dart`、`history/widgets/item.dart`、`prewarm_strings.dart`）**：
+  - 將快取影片、通用影片彈窗與歷史記錄三點選單中的 `访问：{owner}`／`： {owner}` 統一修正為 `uiTxP('访问 {0}', [name])`（無名稱時退回 `uiTx('访问用户主页')`）。
+- **加快毛玻璃彈窗與三點選單動效（`app_modal.dart`、`popup_menu.dart`、`update.dart`、`cache_export.dart`、`download/detail/widgets/item.dart`）**：
+  - `showExpressiveDialog`：`300/220ms → 160/120ms`；`showStaticPositionMenu`：`240/180ms → 140/100ms`；更新與匯出 `SmartDialog.show` 統一設為 `140ms`。
+- **精巧化「已下架·離線」封面角標（`download/detail/widgets/item.dart`、`audio_cache_item.dart`）**：
+  - 移除與右上角 `1080P+` 重疊的長文字標籤，改為封面左上角精巧 `Icons.cloud_off_rounded` 圖示（影片 `20×20`／音訊 `18×18`，附 `Tooltip`），並移除音訊副標文字前綴；順帶修復 `AudioCacheItem` 內無響應式讀取的 `Obx` 例外。
+- **重構遷移流程為順序三階段獨立彈窗（`official_cache_migration_dialog.dart`、`app_modal.dart`）**：
+  - 將 `showOfficialCachePreviewDialog` 拆分為預覽 → 固定尺寸 `ValueNotifier` 進度彈窗（於 `initState` post-frame 內啟動遷移，確保路由掛載後再自我 `pop`）→ 完成總結三個獨立 `showExpressiveDialog`，並為 `_RenderGlassDialogBox` 加上 `isRepaintBoundary => true` 與圖層複用，徹底杜絕嵌套與鎖屏解鎖後彈窗堆疊。
+- **新增 Shizuku 快速啟用指引（`official_cache_migration_dialog.dart`、`prewarm_strings.dart`）**：
+  - 於手動通道選單 Shizuku 列右側加入恆可點擊的 `?` 指引按鈕（`ValueKey('shizuku_guide_button')`），開啟三步驟階梯動效說明彈窗（下載並安裝 Shizuku／啟動服務／勾選授權 PiliBabel，全數接入 AI 翻譯與預熱詞條）。
+- **離線快取影片播放頁新增「聽影片」按鈕（`video/widgets/header_control.dart`、`video/controller.dart`、`audio/controller.dart`、`audio/view.dart`）**：
+  - 當 `isFileSource && !plPlayerController.isDesktopPip` 時於右上角彈幕／翻譯按鈕左側顯示耳機按鈕，優先載入本地 `audio.m4s`（回退合併版 `video.mp4` 並帶 `vid=no`）、本地 `cover.jpg` 與離線中繼資料，靜音離線狀態下的播放清單網路錯誤提示。
+- **解除翻譯後標籤寬度鎖定（`video/view.dart`、`mine/view.dart`）**：
+  - 移除 `lib/pages/video/view.dart` 對分頁標籤列的 `maxWidth: 96.0 * tabs.length` 限制，並放寬 `mine/view.dart` 標籤寬度與行數上限（`minWidth: 72, maxWidth: 104, maxLines: 2`）。
+- **文件與發版**：45 語 `README*.md` 將 `3.14.0` 以前的歷史更新簡化合併為 5 個里程碑段落，並簡述 `3.14.0` 接入官方離線快取與 Shizuku 相容性；`.github/release-notes.md` 清空舊內容，以純英文聚焦描述近期官方離線快取遷移相關更新；`promptRevision` 維持 `11`、`flutter: 3.47.2` 鎖定不變。
+
 ## 3.13.31（2027-01-02）
 
 **五項關鍵修復合集：① 修復 Android 端 Shizuku 無法偵測（根因：缺少 `ShizukuProvider`）；② 移除進入快取頁自動偵測與三按鈕「不再提示」彈窗；③ 修復快取影片刪除後清單不刷新並為快取影片／音訊真刪新增流暢消失動畫；④ 補齊彈窗與選單的 AI 翻譯即時刷新與漏譯文案；⑤ 重構三點選單為不遮擋按鈕的高可讀真毛玻璃動效選單，並提升彈窗毛玻璃清晰度。**

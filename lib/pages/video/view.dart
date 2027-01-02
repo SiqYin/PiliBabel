@@ -2418,16 +2418,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               Expanded(
                 child: Align(
                   alignment: .centerLeft,
-                  child: Obx(
-                    () => (AppDesignConfig.isExpressive && !flag)
-                        ? tabBar()
-                        : ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: 96.0 * tabs.length,
-                            ),
-                            child: tabBar(),
-                          ),
-                  ),
+                  child: tabBar(),
                 ),
               ),
             PressableScale(

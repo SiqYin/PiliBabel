@@ -161,7 +161,7 @@ abstract final class Update {
         }
         SmartDialog.show(
           animationType: SmartAnimationType.centerScale_otherSlide,
-          animationTime: AppMotion.duration(AppMotion.medium),
+          animationTime: const Duration(milliseconds: 140),
           builder: (context) => GlassDialogBackdrop(
             child: buildUpdateDialog(
               context,

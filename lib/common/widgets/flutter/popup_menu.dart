@@ -69,11 +69,11 @@ Future<T?> showStaticPositionMenu<T>({
       to: navigator.context,
     );
     final expandDuration = AppMotion.duration(
-      popUpAnimationStyle?.duration ?? const Duration(milliseconds: 240),
+      popUpAnimationStyle?.duration ?? const Duration(milliseconds: 140),
       context,
     );
     final collapseDuration = AppMotion.duration(
-      popUpAnimationStyle?.reverseDuration ?? const Duration(milliseconds: 180),
+      popUpAnimationStyle?.reverseDuration ?? const Duration(milliseconds: 100),
       context,
     );
     final mediaPadding = MediaQuery.paddingOf(context);

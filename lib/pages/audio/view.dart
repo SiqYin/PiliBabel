@@ -1,6 +1,7 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
+import 'dart:io' show File;
 import 'dart:math' show min;
 
 import 'package:PiliPlus/common/assets.dart';
@@ -81,6 +82,10 @@ class AudioPage extends StatefulWidget {
     /// 只有本地缓存音频用得上：本地文件没有取流过程，音质只能从参数带过来。
     /// 网络源一律以听视频页自己取到的轨道为准，这个值不会被采用。
     AudioQuality? audioQa,
+    String? offlineTitle,
+    String? offlineCover,
+    String? offlineOwnerName,
+    int? offlineDurationSec,
   }) {
     heroTag ??= Utils.makeHeroTag(oid);
     return Get.toNamed(
@@ -96,6 +101,10 @@ class AudioPage extends StatefulWidget {
         'audioUrl': ?audioUrl,
         'extraId': ?extraId,
         'audioQa': ?audioQa?.code,
+        'offlineTitle': ?offlineTitle,
+        'offlineCover': ?offlineCover,
+        'offlineOwnerName': ?offlineOwnerName,
+        'offlineDurationSec': ?offlineDurationSec,
       },
     );
   }
@@ -1183,27 +1192,43 @@ class _AudioPageState extends State<AudioPage> {
                   key: const PageStorageKey(_AudioPageState),
                   children: [
                     Obx(() {
+                      final isLocalCover = cover.startsWith('file:');
                       final coverWidget = Center(
                         key: ValueKey(cover),
-                        child: GestureDetector(
-                          onTap: () => PageUtils.imageView(
-                            imgList: [SourceModel(url: cover)],
-                          ),
-                          child: fromHero(
-                            tag: cover,
-                            child: Stack(
-                              children: [
-                                NetworkImgLayer(
-                                  src: cover,
+                        child: isLocalCover
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.file(
+                                  File(Uri.parse(cover).toFilePath()),
                                   width: 170,
                                   height: 170,
-                                  cacheWidth: false,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => const SizedBox(
+                                    width: 170,
+                                    height: 170,
+                                    child: Icon(Icons.audiotrack_rounded, size: 48),
+                                  ),
                                 ),
-                                CoverTranslateButton(cover: cover),
-                              ],
-                            ),
-                          ),
-                        ),
+                              )
+                            : GestureDetector(
+                                onTap: () => PageUtils.imageView(
+                                  imgList: [SourceModel(url: cover)],
+                                ),
+                                child: fromHero(
+                                  tag: cover,
+                                  child: Stack(
+                                    children: [
+                                      NetworkImgLayer(
+                                        src: cover,
+                                        width: 170,
+                                        height: 170,
+                                        cacheWidth: false,
+                                      ),
+                                      CoverTranslateButton(cover: cover),
+                                    ],
+                                  ),
+                                ),
+                              ),
                       );
                       if (!AppDesignConfig.isExpressive) return coverWidget;
                       return AnimatedSwitcher(

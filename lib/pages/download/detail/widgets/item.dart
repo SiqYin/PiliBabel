@@ -227,11 +227,25 @@ CoverTranslateButton(cover: entry.cover),
                   ),
                   ),
                   if (entry.isOfflineArchived)
-                    PBadge(
-                      text: uiTx('已下架·离线'),
-                      left: 6.0,
-                      top: 6.0,
-                      type: PBadgeType.gray,
+                    Positioned(
+                      left: 5.0,
+                      top: 5.0,
+                      child: Tooltip(
+                        message: uiTx('已下架·离线'),
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.62),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Icon(
+                            Icons.cloud_off_rounded,
+                            size: 13,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
                     ),
                   if (entry.videoQuality case final videoQuality?)
                     PBadge(
@@ -611,7 +625,9 @@ CoverTranslateButton(cover: entry.cover),
                   CustomPopupMenuItem<void>(
                     height: 38,
                     child: Text(
-                      uiTxP('访问{0}', [entry.ownerName != null ? '：${entry.ownerName}' : uiTx('用户主页')]),
+                      entry.ownerName != null
+                          ? uiTxP('访问 {0}', [entry.ownerName!])
+                          : uiTx('访问用户主页'),
                       style: const TextStyle(fontSize: 13),
                     ),
                     onTap: () => Get.toNamed('/member?mid=$mid'),
@@ -629,6 +645,7 @@ CoverTranslateButton(cover: entry.cover),
                         tag: 'export',
                         clickMaskDismiss: false,
                         animationType: SmartAnimationType.centerScale_otherSlide,
+                        animationTime: const Duration(milliseconds: 140),
                         builder: (_) => _ExportDialog(title: title),
                         maskColor: Colors.black.withValues(alpha: 0.35),
                       );

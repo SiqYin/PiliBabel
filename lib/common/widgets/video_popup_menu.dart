@@ -297,7 +297,7 @@ class VideoPopupMenu extends StatelessWidget {
       ],
       if (videoItem is! SpaceArchiveItem) ...[
         _VideoCustomAction(
-          uiTxP('访问：{0}', [videoItem.owner.name]),
+          uiTxP('访问 {0}', [videoItem.owner.name]),
           const Icon(MdiIcons.accountCircleOutline, size: 16),
           () => Get.toNamed('/member?mid=${videoItem.owner.mid}'),
         ),

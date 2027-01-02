@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.14.0" date="2027-01-02">
+      <description>
+        <p>Refines official Bilibili offline video and audio cache migration with Shizuku compatibility: removes the stray leading colon in "Visit UP" menus, speeds up frosted-glass dialog (160/120ms) and 3-dot popup menu (140/100ms) animations, replaces long offline-archived badges with compact top-left cloud-off icons, splits migration into sequential preview, fixed-size progress, and completion dialogs with repaint-boundary isolation, adds a Shizuku 3-step setup guide icon button, adds a top-right listen-only headphones button to offline cached video playback, and relaxes width-constrained translated tab labels such as "Offline Video".</p>
+        <p xml:lang="zh-CN">完善哔哩哔哩官方离线缓存视频与音频迁移及 Shizuku 兼容性：修复三点菜单“访问 UP 主”前多余冒号；加快毛玻璃弹窗（160/120ms）与三点菜单（140/100ms）展开收合动效；将“已下架·离线”长文本改为封面左上角紧凑图标角标避免遮挡 1080P+；迁移弹窗拆分为顺序切换的预览/固定尺寸进度/完成三个独立弹窗并隔离重绘边界，防止嵌套与锁屏后堆叠；Shizuku 选项右侧新增可点击的 3 步快速启用指引图标；离线缓存视频播放页右上角新增听视频按钮播放本地音轨；解除“离线视频”等翻译后标签的横向宽度锁定。</p>
+        <p xml:lang="zh-TW">完善嗶哩嗶哩官方離線快取影片與音訊遷移及 Shizuku 相容性：修復三點選單「造訪 UP 主」前多餘冒號；加快毛玻璃彈窗（160/120ms）與三點選單（140/100ms）展開收合動效；將「已下架·離線」長文字改為封面左上角精巧圖示角標避免遮擋 1080P+；遷移彈窗拆分為順序切換的預覽／固定尺寸進度／完成三個獨立彈窗並隔離重繪邊界，防止嵌套與鎖屏後堆疊；Shizuku 選項右側新增可點擊的 3 步快速啟用指引圖示；離線快取影片播放頁右上角新增聽影片按鈕播放本地音軌；解除「離線影片」等翻譯後標籤的橫向寬度鎖定。</p>
+      </description>
+    </release>
     <release version="3.13.31" date="2027-01-02">
       <description>
         <p>Fixes Android Shizuku detection by declaring rikka.shizuku.ShizukuProvider in AndroidManifest.xml, hardening ShizukuFileService (@Keep, root /data/media/0 fallback, explicit SecurityException on denied listing), adding onResume binder checks, increasing the UserService bind timeout to 12 seconds, scanning both /download and /files/download, and propagating listTree IPC errors. Removes automatic official-cache detection on entering the cache page and removes the 3-button prompt with "don't show again". Fixes cached video deletion failing to refresh when an entry belongs to a folder or custom order, deletes audio cover files cleanly, and adds smooth fade-shrink-collapse disappearance animations for cached video and audio deletions without altering local download record retention. Overhauls 3-dot popup menus into non-covering frosted-glass routes with smooth 240ms/180ms animations, improves dialog frosted-glass legibility, and adds reactive AI translation observers in dialogs and menus.</p>

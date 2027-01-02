@@ -249,7 +249,9 @@ class HistoryItem extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '${uiTx('访问：')}${uiTx(item.authorName ?? '')}',
+                            item.authorName != null && item.authorName!.isNotEmpty
+                                ? uiTxP('访问 {0}', [item.authorName!])
+                                : uiTx('访问用户主页'),
                             style: const TextStyle(fontSize: 13),
                           ),
                         ],

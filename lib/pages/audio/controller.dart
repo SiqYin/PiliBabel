@@ -8,6 +8,8 @@ import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/grpc/audio.dart';
 import 'package:PiliPlus/grpc/bilibili/app/listener/v1.pb.dart'
     show
+        Author,
+        BKArchive,
         DetailItem,
         PlayURLResp,
         PlaylistSource,
@@ -269,6 +271,28 @@ class AudioController extends GetxController
       _ => null,
     };
     if (localSource != null) {
+      isFileSource.value = true;
+      final offlineTitle = args['offlineTitle'] as String?;
+      if (offlineTitle != null && offlineTitle.isNotEmpty) {
+        final offlineCover = args['offlineCover'] as String? ?? '';
+        final offlineOwnerName = args['offlineOwnerName'] as String?;
+        final offlineDurationSec = (args['offlineDurationSec'] as int?) ?? 0;
+        if (offlineDurationSec > 0) {
+          _apiDurationSeconds = offlineDurationSec;
+          duration.value = offlineDurationSec * 1000;
+        }
+        audioItem.value = DetailItem(
+          arc: BKArchive(
+            oid: oid,
+            title: offlineTitle,
+            cover: offlineCover,
+            duration: Int64(offlineDurationSec),
+          ),
+          owner: (offlineOwnerName != null && offlineOwnerName.isNotEmpty)
+              ? Author(name: offlineOwnerName)
+              : null,
+        );
+      }
       // 缓存音频：本地文件没有取流过程，音质只能沿用缓存时记下的那一档
       if (args['audioQa'] case final int qaCode) {
         currentAudioQa.value = AudioQuality.values.firstWhere(
@@ -439,7 +463,7 @@ class AudioController extends GetxController
           playlist?.addAll(response.list);
         }
       }
-    } else {
+    } else if (!isFileSource.value) {
       res.toast();
     }
   }
@@ -789,7 +813,9 @@ class AudioController extends GetxController
       } catch (_) {}
     } else {
       try {
-        p.setProperty('stream-lavf-o', '');
+        p
+          ..setProperty('stream-lavf-o', '')
+          ..setProperty('vid', 'no');
       } catch (_) {}
     }
     p.setMediaHeader(

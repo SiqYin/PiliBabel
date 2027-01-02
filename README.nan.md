@@ -175,57 +175,16 @@ paru -S pilinara-bin         # 抑是對 AUR：pilinara-bin（現成的建置）
 
 <br/>
 
-## 更新記錄：2.6.x → 3.13.31
+## 更新記錄：2.6.x → 3.14.0
 
 各階段更新摘要，逐項完整歷史看 `CHANGELOG.md`。
 
-- **2.6.x–3.8.x** —— 離線音訊快取 kap 本機下載、海外 CDN kap gRPC 基礎、自適應緩衝播放、多語遊戲／VTuber 術語庫、即時 AI 字幕 kap 彈幕批量預譯，koh ū RTL 介面鏡像。
-- **3.9.x–3.10.21** —— 同步上游 PiliNara、簡繁即時搜尋、跟隨系統語言、「聽視頻」kap 影片載入解耦、全螢幕佈局編輯器、線程化評論、無登入本地觀看記錄、離線傳統蒙文（`mn-Mong`）kap 子集字型，koh ū 無邊框視窗拖曳。
-- **3.10.22–3.10.35** —— 同步 PiliNara 2.2.1 kap PiliPlus（可攜版 `PiliBabelData`、雙指雙擊開關彈幕、SponsorBlock `bsb.prts.cc`、清單篩選、`skip` 鈕）、字幕袂閣卡播放、單一 BV 編號、複製照介面譯文，kap `GlossaryMatcher` 重構（多候選語境消歧、2 字專名句中觸發、清 Ruby／Wiki 標記、搜尋反查 kap 彈幕標題語境）。
-- **3.11.0** —— 補強術語表比對（來源側繁轉簡正規化、+64 個日常詞防誤觸、單支影片字幕／彈幕共享語境、字幕帶入影片標題），並完成三輪權威多語術語庫擴充（淨增 +8,818 欄位、五語齊全 +5,685 到 31,014 / 34,663，20 款遊戲、內嵌 34,684 詞條，包含 `ananta`、`genshin`、`wuwa`、`hi3`、`ak`、`ba` 100%、`bd` 100%、`zzz` kap `imas`／`holo`／`niji`）。
-- **3.11.1** —— 重構 `GlossaryMatcher` 效能：雙碼元前綴長度位掩碼索引、語境 kap 術語單遍掃描、O(1) BMP 繁轉簡查表 kap 零分配熱路徑（建索引緊 7.6× 到 ~260 ms、精確查表緊 35×、標題／字幕／彈幕掃描緊 102×～660×、500 字長評論緊 763× 到 5.8 ms；結果 100% 一致 koh 保留快取）。
-- **3.11.2** —— 修復內置翻譯誠慢 kap 譯 bē 出：新增內置模型檔位（`自動 / 2B / 9B / 35B`）kap 自動熔斷降級（預設即用 `Index-Translate-2B`，後台探測 `35B/9B`，504／超時自動退回）、低優先預熱佇列分離 kap 小窗口分片、`CancelToken` 真取消看門狗（`25s/75s`）、冷卻退避重試（`2s→300s`）、Keep-Alive 連線池 kap 字幕 4 路併發回退（20 條熱波 `1.07s`／平均 `0.49s`、20 行字幕 `3.50s`，保留快取）。
-- **3.11.3** —— 修復定時關閉彈窗連出三個 `0分`（佔位符校驗、舊快取自癒 kap 時長模板固定）kap 底部按鈕 hō͘ 截斷（`Wrap` 換行）；強化播放器右下角「音軌」切換按鈕（語音圖示＋標籤、高亮、勾選 kap 保留進度），並 tī「設定 → AI 翻譯」改做預設音軌二選一（跟隨應用語言／原聲音軌，保留快取）。
-- **3.11.4** —— 同步上游 PiliNara／PiliPlus：彈幕合併效能重構（倒排索引、列式 IPC、共享 Worker、離線解碼）、應用內畫中畫生命週期 kap 引用計數清理、AI 助手多分 P 上下文 kap 跨 P 時間戳跳轉、自動更新權杖 kap Geetest4 驗證、SponsorBlock AIGC 分類／節點清單／毫秒跳過、可搜尋選擇器、熱門頁節流、直播間 TCP 防護／長按按讚／複製、CDN kap 音量增益修復 kap 桌面端修復（保留快取）。
-- **3.11.5** —— 緊急熱修冷啟動白畫面問題：修正 `LoginAccountAdapter` ê Hive 欄位數無合（`writeByte(6)` → `writeByte(5)`），加入無損 `account.hive` 自癒機制 kap 嚴格預發佈更新過濾（保留快取）。
-- **3.12.0** —— 重大 Material You（M3 Expressive）氣泡介面 kap 全域動效重構（完整保留既有 Material You 色彩主題 kap 全部功能）：預設開啟懸浮氣泡底欄並加入拋物線「無形牆」回彈收合／鏡像展開、單層統一 1:1 連續變形 kap 鎖定高亮指示器；新增「設定 → 佈局風格 kap 動效」（PiliBabel／PiliPlus 原風格、完整／精簡／關閉、觸覺預覽）kap 首裝低配自動精簡氣泡彈窗；全站譯文版面擴展聯動 `Pref.videoTitleFull` kap 修復截斷溢出、補齊手機／平板／桌面全平台氣泡側欄 kap 響應式適配，並納入 `LoginAccountAdapter` 自癒 kap 首頁搜尋列修復（保留快取）。
-- **3.12.1** —— 根因修復更新檢查器問題：API 加 `?per_page=10`（約 26 KB gzip）kap 放寬逾時至 `10s`；移除背景覆查誤關彈窗 kap 加在途去重；`HTTP 403/429` 限流即時止損並改走免配額 `/releases/latest` 重定向回退；回前台節流縮至 `15 分鐘`；補齊預發佈版本比較（保留快取）。
-- **3.12.2** — Choân-bīn iu-hòa kài-bīn hoan-e̍k pâi-têng kah thun-thò͘ (P0–P3): kā 700ms bóe-liu hông-tō kái chò `250ms` chin chiat-liû, koh iōng liân-sòa̍h liû-súi-sòaⁿ Worker tî kah sì-kip ū-kài LIFO tūi-lia̍t (piau-tê/UI > sió-miâ > ī-jia̍t siōng-hān 3 lō͘) chhú-tāi chéng-thang só; `auto` si̍t-sî kài-bīn ti̍t-chiap iōng ko-sok `Index-Translate-2B` (`10s` kòe-sî, `4s` oân-chéng kù thàm-oa̍h, tē-it chhò liân-mi `2B` kiù-oān), ka-ji̍p lāi-chhòng bî-phoe JSON (6/8 tiâu) kah chū-tōng hôe-thòe; thui-chiàn/jia̍t-mn̂g liû ka-ji̍p bóe-tōaⁿ kah ē-chi̍t-ia̍h piau-tê ī-e̍k; chôan-chām 201 chhù tōng-thài chhah-ti̍t `uiTx` kái iōng `uiTxP`, koh kái chò `4s` hông-tō kah chhiat pōe-kéng pó-chûn; ka-ji̍p phêng-lūn/tōng-thài hù-bûn-pún ha̍p-tōaⁿ chiàm-ūi-hû hoan-e̍k, to̍k-li̍p `interactive` (12) kah `background` (6) liân-sòaⁿ-tî, `AsyncSemaphore` hān-liû, `txCachedOnly` tân-bō͘ cha-pió, `3s` pō͘-tiông ī-e̍k kah cheng-liōng hun-tōaⁿ ji̍p-e̍k (khoài-chhú pó-liû).
-- **3.12.3** — 收尾最佳化並且擴展去二級頁面：共上尾 3 處多行寫法動態插值 `uiTx` 遷去 `uiTxP`（`lib/` 清零）；修正 `_pumpWorkers()` 純預熱分支改用 `_effectivePrecacheBatchSize`；共尾部標題預譯擴展去揣（綜合／影片／專欄）、UP 主投稿、相關推薦佮動態流；共 `RichTextTranslationMerger` 擴展去轉發列表佮專欄／圖文（保留程式碼區塊佮 LaTeX）；同步更新 45 語 README 舊版架構描述（`promptRevision = 11` 保留快取）。
-- **3.12.4** — 介面細節翻新、切換動效最佳化佮零白名單雙層 Android 靈動島／即時活動適配：移除「主題與色彩」下跤遺留舊版 `NavigationBar`；修復 `PiliBabel ⇄ PiliPlus` 雙向切換卡頓；共「佈局風格與動效」圖示換做 `Icons.dashboard_customize_outlined`；新增首頁搝落去刷新緊速氣泡彈出佮舊卡下滑動畫（無加等待時間）；重構網路無夠力降畫質彈窗做統一 Material You 懸浮氣泡（毛玻璃／彈性進出／10 秒倒數條）；實作零白名單雙層 Android 即時活動（強化 `MediaSession` 封面／倍速／譯文標題 + Android 16+ 原生 `Notification.ProgressStyle` 顯示下載佮字幕進度並附設定開關；`promptRevision = 11` 保留快取）。
-- **3.12.5** — 統一 AI 影片總結入口（方案 A）：共 B 站官方免費 AI 總結佮自訂 OpenAI 相容 AI 對話整合做預設開啟的 `AI` 入口，加入 `BubbleSegmentedControl` 雙模式切換（`官方總結`／`AI 對話`）；無設定自訂 API 時自動顯示免費官方總結，補齊 `summary`／`title`／`content` 多語翻譯、時間戳跳轉、複製／重新整理、登入佮設定引導卡，並合併設定頁入口（`promptRevision = 11` 保留快取）。
-- **3.13.0** — 全平台品牌圖示全面換新（`C5-5D`）：用全新純白五層銳鋒新月螺旋巴別塔，保留 `#000000 → #3A6DA2` 黑藍漸層，全面取代舊版塔仔 kap 綠色 `P` 舊圖——涵蓋各平台封面圖示、Android 自適應向量 kap 狀態列／靈動島通知圖示、Android／iOS 啟動頁、Windows `.ico`、macOS／Linux 托盤 kap 安裝包、動態頁倒手頂「全部」頭像、關於頁、分享角標 kap 全部 45 語 README（`promptRevision = 11` 保留快取）。
-- **3.13.1** — 首頁推薦流「上次看到這裡，點擊刷新」改成橫向幼細膠囊氣泡分隔條（`RcmdLastSeenDivider`／`SliverMainAxisGroup`），kap 接入即時響應 `uiTx` 翻譯 kap 預熱；同時換新全部 9 張英文／中文／日文示範截圖（`promptRevision = 11` 保留快取）。
-- **3.13.2** — 新增光譜「色彩自動輪換」（預設開啟、冷啟動 kap 後台轉來自動換色、1–100 步循環、「永不重複」開關 kap 色塊重按重設起點），並統一 Android 平板、Windows kap Linux 寬螢幕 PiliBabel 新版氣泡介面（頂列倒手爿圓形按鈕組、底部置中動態闊度懸浮氣泡、6 列影片流，kap 桌面滑鼠滾輪拋物線收起／停滾展開；`promptRevision = 11` 保留快取）。
-- **3.13.3** — 修正 Android 平板、Windows kap Linux 寬螢幕頂列倒手爿圓形按鈕組位置 kap 消息鐘仔置中；加速平板 kap 桌面冷啟動首頁載入（預取接續、寬螢幕首頁並行、Windows WebView2 延遲初始化）；最佳化「動態取色／色彩自動輪換」切換 kap 全 App 多動畫聯動流暢度（`AppTransitionScheduler`、`RepaintBoundary`）；kap 為字幕 kap 彈幕加入 5 項翻譯提速（`2B` 快車道、8 句微塊、局部 JSON 救援 kap 互動連接池，`promptRevision = 11` 保留快取）。
-- **3.13.4** — 修復 UP 主個人頁切換按鈕撞譯（釘住 10 語 `'主页'`／`'动态'`／`'投稿'` 短譯 kap 予 Tab 列 kap `UserInfoCard` 即時刷新）；全面清查並補接過去多版本 17 檔以上未譯文字入 AI 翻譯；新增 Android 手機橫置全量適配（預設開啟 kap 一次性遷移、緊湊 `52px` 懸浮底欄 kap `36px` 頂列、動態頁倒手爿 UP 主欄、我的頁橫置雙欄抬頭）；kap 予全平台（手機直／橫屏、平板、Windows、Linux）頂部操作列 kap 底部氣泡同步拋物線收起／展開（`promptRevision = 11` 保留快取）。
-- **3.13.5** — 新增按需下載 ê 拉丁維文（`ug-Latn`，ULY 2008、LTR 非鏡像 kap 標準大小寫），並將傳統蒙文（`mn-Mong` 詞典 kap `Noto Sans Mongolian` 字體，省約 689 KB）改做按需下載包，點選隨跳出流暢進度條直下視窗（多源＋SHA-256 校驗），設定頁尾新增刪除管理區（使用中 bē-tàng 刪）；同步落地毛玻璃 Batch 1–2（`GlassSurface`、三檔強度、OLED 適配 kap `BackdropGroup` 覆蓋首頁、底欄、側欄、動態、我的、搜尋 kap UP 主頁；`promptRevision = 11` 保留快取）。
-- **3.13.6** — 完成毛玻璃 Batch 3–5：覆蓋彈層、底表、彈窗、選單、Toast、分段控制項（新增 `GlassAppBar`）、二級 kap 設定頁（`extendBodyBehindAppBar` kap 頂部留白）kap 影音圖集沉浸 HUD（`AppBarAni` 隱藏時零模糊、`QualityDowngradeBubble`、`AudioPage` 封面背景毛玻璃 kap `GalleryViewer` 膠囊指示器；`promptRevision = 11` 保留快取）。
-- **3.13.7** — 重構首頁頂欄三段式「搜尋欄縮圓 → 三鈕合併置中 → 做陣縮小收合」動效（展開反向）；大改全站毛玻璃到真正透光（降低不透明度、提高模糊度、透光底欄／Toast／選單／播放器 HUD）；並新增按需下載英文（肖伯納字母 `en-Shaw`）純 Dart 轉寫器 kap `Noto Sans Shavian` 字體（`en_shaw_pack.zip`，SHA-256 校驗，設定頁尾可刪；`promptRevision = 11` 保留快取）。
-- **3.13.8** — 緊急修復搜尋頁 `SearchPage` 搜尋框消失、輸入看無 ê 嚴重問題（改用 `GlassAppBar` 約束懸度並明確設定文字樣式）；並徹底重構首頁頂欄收展動畫做滑溜連續編舞（540/580ms、對稱向內縮無折返、頭像無二次頓挫、`RepaintBoundary` kap `Visibility` 常駐防卡頓，寬螢幕即時收合；`promptRevision = 11` 保留快取）。
-- **3.13.9** — 將首頁頂欄收合／展開統一做一個連貫同步動作（沿用 `540/580ms` 時間窗口，用圓滑 `easeInOutSine` 一邊縮搜尋欄、一邊 kap 緊貼右側 ê 通知／頭像做陣向左上斜滑縮小上提，展開同步反向）；並修復由首頁入 `SearchPage` 空輸入框游標看無 ê Hero 衝突問題（靜態 `flightShuttleBuilder`＋轉場後延遲聚焦＋顯式游標樣式；`promptRevision = 11` 保留快取）。
-- **3.13.10** — 移除首頁已登入頭像外圍白框，並放大到 kap 隔壁通知按鈕完全仝款大（豎屏 `42×42`／平板桌面 `38×38`／手機橫置 `36×36`）；同時加快首頁頂欄收展動效（`280/300ms`、減弱 `150/165ms`），收合 kap 展開攏比下面三個氣泡較早完成（`360/390ms`；`promptRevision = 11` 保留快取）。
-- **3.13.11** — 全平台全形態（Windows／Linux／Android 平板／手機直橫屏）首頁頂欄加入 kap 底部氣泡仝款 ê 拋物線引力非對稱收展曲線（`280/300ms`），升級第三代水晶清透毛玻璃（透明度 `0.10–0.22`、閣較透光底欄／Toast／HUD），並確認已登入頭像 kap 通知按鈕面積完全仝款大（`42/38/36`；`promptRevision = 11` 保留快取）。
-- **3.13.12** — 完成全站毛玻璃檢查，kā 原本透明 ê 覆層（播放器頂下條 `AppBarAni`、相簿頁碼、音訊控制區 kap 背景、動態頁頂板、我 ê 頁頂板、彈窗遮罩）攏總恢復純透明，kan-ta tī 原本實色 ê 元件保留水晶毛玻璃；同時恢復 Android 手機播放頁 kap 直播間原版橫置自動全螢幕，無閣用平板分欄，kan-ta tī 原本干焦直屏 ê 瀏覽頁保留橫置適配（`promptRevision = 11` 保留快取）。
-- **3.13.13** — 修復 Android 手機首頁／動態／我的無法橫置 ê 5 處鎖方向問題，保留影片 kap 直播間原版橫置自動全螢幕；補轉動態頁 kap 我 ê 頁實色頂欄水晶毛玻璃（透明覆層維持純透明），並 kā Release Note 恢復用英文寫（`promptRevision = 11` 保留快取）。
-- **3.13.14** — 全平台橫屏／寬螢幕首頁頂欄分頁條隨倒手爿三粒圓鈕收合同步向左移到正中、展開時向右倒轉原位（`layoutWideTopBar`）；同時修復聽視頻換線後進度條bē振動／暫停失效，kap 右下角總時長永久消失 ê Bug（`promptRevision = 11` 保留快取）。
-- **3.13.15** — 將圖片縮略圖（`ImageGridView`）ê「長圖」角標對右下角移去右上角，koh 加闊度限制 kap 單行省略，避免翻譯了後 ê 長字（親像日文 `長い画像`）kap 倒手下角 ê 翻譯鈕重疊（`promptRevision = 11` 保留快取）。
-- **3.13.16** — 完整合併上游 PiliNara kap PiliPlus 全部 A 類穩定性修復（24 項）：Akamai 分段拉流、UPOS 顯式連接埠、WBI 快取、`csrf` 更新、`onCloseAll`/`exitDesktopPip` 清理、Linux `xdg-open` 分離啟動 kap Wayland 白屏修復、播放器空安全、下載重下、動態分頁防死循環、推薦重試、`replyCast` `memberV2` 等（`promptRevision = 11` 保留快取）。
-- **3.13.17** — 合併上游 PiliPlus B1、B2、C1、C2 四批改進（24 項）：`playOwner` 恢復、`isPipMode` 必填、直播表情權限、大圖進度開關、搜尋日期解鎖、番劇分享連結、動態封面防呆、粉絲團鈕、iOS `PingFang SC` 回退、gRPC `UpdateAck`／`GetTotalUnread`、`dimension` 必填、19 檔重載回頂、`dlna_dart 0.1.4`、Linux AppStream、`PlayerBar` 重構 kap 42 檔 `ThemeExt.bold` 字重對齊（`promptRevision = 11` 保留快取）。
-- **3.13.18** — 根因修復「聽視頻」雙音頻、播放／暫停無效 kap 強制轉備線：`/audio` 期間完全掛起 `PlPlayerController`、`MediaProxy` 以 `video`/`audio` 隔離連線、`BiliDroid`／`noReferer` 無再誤加 `Referer`、`stream-lavf-o` 改用 `setProperty`、過濾選項噪音、`playOrPause()` 改用明確 `play()`/`pause()`（`promptRevision = 11` 保留快取）。
-- **3.13.19** — 修復 GitHub Issue #19（Windows 桌面搜尋頁）：`SimpleScaffold` 約束 `appBar` 高度避免遮住點擊、無邊框視窗補 `24px` 頂距避開 `DragToMoveArea`、搜尋膠囊規粒可點擊聚焦，並加入 `Ctrl+K`（macOS `Cmd+K`）快捷搜尋（`promptRevision = 11` 保留快取）。
-- **3.13.20** — 修復影片烏屏氣泡 kap 發送彈幕載入動畫對比度（深色毛玻璃配白字 kap 亮色轉圈），新增「特定術語統一翻譯」設定（預設開啟，統一「IP屬地」），並將 IP 屬地簡化為簡稱（香港、澳門、台灣等，`promptRevision = 11` 保留快取）。
-- **3.13.21** — 全 159 語標點全面大修：修復拉丁維文（`ug-Latn`）隔音符 kap 逗號全角顯示問題（改用半角 `'` kap 半角標點，重建 `uey_to_uly_pack.json.gz`），新增覆蓋 159 語 ê `punctuation_normalizer.dart`，原地修復舊快取（`promptRevision = 11` 保留）kap 清除 UI 硬編碼中文標點。
-- **3.13.22** — 修復偶發更新彈窗問題：移除說明下底多出來 ê commit 連結文字，修復右下角 `Github` 按鈕點擊無效（統一跳去 Release 頁面），並免配額抓更新說明（`promptRevision = 11` 保留）。
-- **3.13.23** — 修復 UP 主個人主頁翻了後頭部予擋著的問題：界面譯文異步到、頭部變較懸了後，pinned 頂欄無重頭量展開的高度，予上尾「充電／大航海」兩行予分頁條遮去一箍；這馬 delegate 重建的時會重頭量展開高度，嘛有訂閱翻譯版本（`promptRevision = 11` 保留）。
-- **3.13.24** — 內建蕭伯納字母（`en-Shaw`）轉寫引擎升級對齊 shavian-transliteratar v1.0.0：修正通用美式拼寫（r 化元音合字像 `car` → 𐑒𐑸、LOT 元音 𐑪、`and` 詞符 𐑯），同時支援 ReadLex（預設）佮通用美式兩套標準；佇 AI 翻譯設定頁選著蕭伯納字母的時，應用語言選項下面會用流暢展開／收合的動效顯示 ReadLex／通用美式滑塊（`promptRevision = 11` 保留）。
-- **3.13.25** — 修復色彩輪換期間偶發的底色卡住問題：淺色模式下主框架最底層背景偶爾變成某種實色主題色（例如深綠色）佮一直卡到下次換色才會好勢。底層背景改由純色圖層直接畫出，外包隨背景色佮輪換代次換 key 的獨立重繪邊界，每次換色都建全新的圖層；內層用透明 Material 保留 Ink 水波紋效果。
-- **3.13.26** — 修復字幕翻譯偶發變成程式碼幻覺抑是無限重複：新增統一退化檢測、串流提早中止 kah `9B` 升級重試，微批 JSON 拒收壞格仔，`verifierVersion` 升到 `3` 自動重驗舊快取（保留 `promptRevision = 11`）。
-- **3.13.27** — 新增全站圖片 kah 封面 HDR kah 動態相片相容（統一左上角角標、灰變橙點一下播、Android 14+ 硬體 HDR、上傳保留原圖、外觀設定預設 kan-na 大圖探測省流量），koh 新增毛玻璃未讀氣泡 kah 仿 QQ 拖曳爆破級聯已讀（保留 `promptRevision = 11`）。
-- **3.13.28** — 精修 thang 拖 ê 毛玻璃未讀氣泡：改做全態純圓形 kah 精簡邊框質感，修復正頂角定位 bē 閣閘 tio̍h 通知鐘仔、mā bē hōo 圓殼裁掉，升級 1:1 跟手拖曳、彈簧回彈 kah 仿 QQ 靈動破泡效果（保留 `promptRevision = 11`）。
-- **3.13.29** — 新增 Android／Windows／Linux 三端官方快取遷移（Android 啟動自動申請 Shizuku、SAF kah 公共目錄匯入、桌面端免權限偵測並跳過 9 byte 檔頭、thang 勾選 ê 預覽清單、線上重建關聯 kah 已下架離線歸檔），並將圓形未讀氣泡收 tī 通知 kah 訊息分類圓圈內底、圖示正頂角（保留 `promptRevision = 11`）。
-- **3.13.30** — 快取頁正頂角官方快取匯入改做自動偵測比對流程（照影片／音訊分頁比對、缺失清單預設全選加左上全選／左下取消／右下確定、kan-na 讀取失敗 chiah 彈三種手動方式），並 hōo 全站彈窗加上流暢展開／收合動效 kah 毛玻璃質感（保留 `promptRevision = 11`）。
-- **3.13.31** — 修復 Android 端 Shizuku bē-tàng 偵測 ê 問題（補齊 `ShizukuProvider`、加強權限錯誤回報 kah 雙路徑掃描）；移除入快取頁自動偵測 kah 三鈕「不再提示」彈窗；修復刪資料夾內快取影片無即時刷新 ê 問題，並為快取影片／音訊真刪加上流暢縮合消失動畫（本地下載照舊保留紀錄）；重構三點選單做 bē 遮按鈕 ê 真毛玻璃動效選單，並補齊彈窗／選單 AI 翻譯即時刷新（保留 `promptRevision = 11`）。
+- **2.6.x–3.10.x** — 離線快取、海外 CDN、多語 AI 翻譯 kah 術語表、RTL 排版、傳統蒙文 kah 上游同步。
+- **3.11.x** — 術語索引提速、內建翻譯微批分檔、音軌切換、彈幕合併最佳化 kah 登入修復。
+- **3.12.x** — Material You 氣泡介面、懸浮底欄、全域動效、250ms 翻譯調度、統一 AI 影片總結 kah 即時通知。
+- **3.13.0–3.13.15** — 新品牌圖示、自動輪色、寬螢幕介面、手機橫置、毛玻璃、按需轉寫包 kah 聽影片修復。
+- **3.13.16–3.13.31** — 上游同步、159 語標點大修、術語統一、HDR／動態照片、純圓拖曳未讀氣泡 kah 毛玻璃選單。
+- **3.14.0** — 新增接入嗶哩嗶哩官方離線快取影片 kah 音訊，並相容 Shizuku。
 
 ## 繼承功能清單（來自 PiliNara / PiliPlus）
 

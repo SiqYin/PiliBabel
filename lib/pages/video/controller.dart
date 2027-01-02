@@ -4652,6 +4652,63 @@ class VideoDetailController extends GetxController
   }
 
   void toAudioPage() {
+    if (isFileSource) {
+      final ds = plPlayerController.dataSource;
+      String? localAudioPath;
+      if (ds is FileSource) {
+        final audioSrc = ds.audioSource;
+        if (audioSrc != null && File(audioSrc).existsSync()) {
+          localAudioPath = audioSrc;
+        } else if (File(ds.videoSource).existsSync()) {
+          localAudioPath = ds.videoSource;
+        }
+      }
+      if (localAudioPath == null) {
+        final typeTag = entry.typeTag;
+        if (typeTag != null && typeTag.isNotEmpty) {
+          final mediaDir = path.join(entry.entryDirPath, typeTag);
+          final dashAudio = path.join(mediaDir, PathUtils.audioNameType2);
+          final muxedVideo = path.join(mediaDir, PathUtils.videoNameType1);
+          if (File(dashAudio).existsSync()) {
+            localAudioPath = dashAudio;
+          } else if (File(muxedVideo).existsSync()) {
+            localAudioPath = muxedVideo;
+          }
+        }
+      }
+      if (localAudioPath == null) {
+        SmartDialog.showToast(uiTx('未找到本地离线音轨'));
+        return;
+      }
+      final coverFile = File(path.join(entry.entryDirPath, PathUtils.coverName));
+      final offlineCover = coverFile.existsSync()
+          ? Uri.file(coverFile.path).toString()
+          : entry.cover;
+      final qaCode = entry.preferedAudioQuality;
+      final audioQa = AudioQuality.values.firstWhere(
+        (e) => e.code == qaCode,
+        orElse: () => Pref.defaultAudioQuality,
+      );
+      _pendingAudioSyncPosition = null;
+      _acceptingAudioSync = _autoPlay.value;
+      AudioPage.toAudioPage(
+        itemType: 1,
+        oid: aid,
+        subId: [cid.value],
+        from: PlaylistSource.UP_ARCHIVE,
+        heroTag: _autoPlay.value ? heroTag : null,
+        start: playedTime,
+        audioUrl: Uri.file(localAudioPath).toString(),
+        audioQa: audioQa,
+        offlineTitle: entry.showTitle,
+        offlineCover: offlineCover,
+        offlineOwnerName: entry.ownerName,
+        offlineDurationSec: entry.totalTimeMilli ~/ 1000,
+      );
+      abandonForAudioPage();
+      return;
+    }
+
     int? id;
     int? extraId;
     PlaylistSource from = PlaylistSource.UP_ARCHIVE;

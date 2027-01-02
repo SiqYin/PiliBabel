@@ -282,6 +282,123 @@ Future<OfficialCacheScanResult?> _manualPickAndScan(
 
 enum AndroidAccessChoice { shizuku, safOfficial, safPublic }
 
+Future<void> showShizukuSetupGuideDialog(BuildContext context) {
+  final theme = Theme.of(context);
+  final cs = theme.colorScheme;
+  final steps = [
+    (
+      title: uiTx('下载并安装 Shizuku'),
+      desc: uiTx('安装 Shizuku 应用，用于授权读取官方缓存目录。'),
+      icon: Icons.download_rounded,
+    ),
+    (
+      title: uiTx('启动 Shizuku 服务'),
+      desc: uiTx('打开 Shizuku 并按应用内提示完成启动。'),
+      icon: Icons.play_circle_outline_rounded,
+    ),
+    (
+      title: uiTx('勾选授权 PiliBabel'),
+      desc: uiTx('在 Shizuku 的「已授权应用」中勾选 PiliBabel，返回重试即可。'),
+      icon: Icons.check_circle_outline_rounded,
+    ),
+  ];
+
+  return showExpressiveDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: Icon(Icons.bolt_rounded, color: cs.primary),
+      title: Text(uiTx('Shizuku 快速启用指引')),
+      content: SizedBox(
+        width: 340,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < steps.length; i++)
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0.0, end: 1.0),
+                duration: Duration(milliseconds: 220 + i * 90),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, child) => Opacity(
+                  opacity: value,
+                  child: Transform.translate(
+                    offset: Offset(0, 10 * (1 - value)),
+                    child: child,
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : 10),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: cs.secondaryContainer.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: cs.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '${i + 1}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(steps[i].icon, size: 15, color: cs.primary),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(
+                                      steps[i].title,
+                                      style: theme.textTheme.labelLarge,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                steps[i].desc,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: Text(uiTx('知道了')),
+        ),
+      ],
+    ),
+  );
+}
+
 Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
   BuildContext context, {
   required OfficialCacheEnv env,
@@ -303,18 +420,39 @@ Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                Icons.bolt_rounded,
-                color: env.shizukuGranted || env.shizukuRunning
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
-              ),
-              title: Text(uiTx('使用 Shizuku 直接读取')),
-              subtitle: Text(shizukuStatusText),
-              enabled: env.shizukuInstalled || env.shizukuRunning || env.shizukuGranted,
-              onTap: () => Navigator.of(ctx).pop(AndroidAccessChoice.shizuku),
+            Row(
+              children: [
+                Expanded(
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.bolt_rounded,
+                      color: env.shizukuGranted || env.shizukuRunning
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
+                    ),
+                    title: Text(uiTx('使用 Shizuku 直接读取')),
+                    subtitle: Text(shizukuStatusText),
+                    enabled:
+                        env.shizukuInstalled ||
+                        env.shizukuRunning ||
+                        env.shizukuGranted,
+                    onTap: () =>
+                        Navigator.of(ctx).pop(AndroidAccessChoice.shizuku),
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('shizuku_guide_button'),
+                  tooltip: uiTx('Shizuku 使用指引'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => showShizukuSetupGuideDialog(ctx),
+                  icon: Icon(
+                    Icons.help_outline_rounded,
+                    size: 20,
+                    color: colorScheme.primary,
+                  ),
+                ),
+              ],
             ),
             const Divider(height: 1),
             ListTile(
@@ -354,11 +492,10 @@ Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
   );
 }
 
-enum _PreviewStage { preview, migrating, done }
-
 /// Checkable scan preview dialog with tab-scoped reminder, top-left Select All
 /// checkbox (checked by default), bottom-left Cancel, bottom-right Confirm,
-/// live online/offline probing, disk-space warnings, and frosted-glass motion.
+/// live online/offline probing, disk-space warnings, and sequential frosted-glass
+/// dialogs (preview -> fixed-size progress -> done) so dialogs never nest or stack.
 Future<OfficialCacheMigrationSummary?> showOfficialCachePreviewDialog(
   BuildContext context, {
   required OfficialCacheScanResult initialScan,
@@ -371,18 +508,64 @@ Future<OfficialCacheMigrationSummary?> showOfficialCachePreviewDialog(
   )?
   onMigrateOverride,
   bool autoProbeOnline = true,
-}) {
-  return showExpressiveDialog<OfficialCacheMigrationSummary>(
+}) async {
+  // Stage 1: Preview dialog. Tapping Confirm closes it completely and returns selected items.
+  final selected = await showExpressiveDialog<List<OfficialCacheItem>>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _OfficialCachePreviewDialog(
       initialScan: initialScan,
       targetMediaKind: targetMediaKind,
       onChangeFolder: onChangeFolder,
-      onMigrateOverride: onMigrateOverride,
       autoProbeOnline: autoProbeOnline,
     ),
   );
+  if (selected == null || selected.isEmpty || !context.mounted) {
+    return null;
+  }
+
+  // Stage 2: Single fixed-size progress dialog driven by ValueNotifier (never spawns per-item dialogs).
+  // Migration starts from inside the dialog's post-frame callback so the route is guaranteed
+  // mounted before it can pop itself, preventing scope==null assertions or stacked dialogs.
+  final summary = await showExpressiveDialog<OfficialCacheMigrationSummary>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => _OfficialCacheProgressDialog(
+      selected: selected,
+      onMigrateOverride: onMigrateOverride,
+    ),
+  );
+
+  if (summary == null || !context.mounted) return summary;
+
+  // Stage 3: Clean completion summary dialog.
+  await showExpressiveDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: Icon(
+        summary.failed > 0 ? Icons.info_outline : Icons.check_circle_outline,
+      ),
+      title: Text(summary.cancelled ? uiTx('迁移已停止') : uiTx('迁移完成')),
+      content: Text(
+        [
+          uiTxP('已迁移视频：{0} 项', [summary.migratedVideos]),
+          uiTxP('已迁移音频：{0} 项', [summary.migratedAudios]),
+          if (summary.onlineRelinked > 0)
+            uiTxP('在线重建关联：{0} 项', [summary.onlineRelinked]),
+          if (summary.offlineArchived > 0)
+            uiTxP('已下架离线归档：{0} 项', [summary.offlineArchived]),
+          if (summary.failed > 0) uiTxP('失败：{0} 项', [summary.failed]),
+        ].join('\n'),
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: Text(uiTx('确定')),
+        ),
+      ],
+    ),
+  );
+  return summary;
 }
 
 class _OfficialCachePreviewDialog extends StatefulWidget {
@@ -390,19 +573,12 @@ class _OfficialCachePreviewDialog extends StatefulWidget {
     required this.initialScan,
     required this.targetMediaKind,
     this.onChangeFolder,
-    this.onMigrateOverride,
     this.autoProbeOnline = true,
   });
 
   final OfficialCacheScanResult initialScan;
   final OfficialCacheMediaKind targetMediaKind;
   final Future<OfficialCacheScanResult?> Function()? onChangeFolder;
-  final Future<OfficialCacheMigrationSummary> Function(
-    List<OfficialCacheItem> selected,
-    ValueChanged<OfficialCacheMigrationProgress> onProgress,
-    bool Function() isCancelled,
-  )?
-  onMigrateOverride;
   final bool autoProbeOnline;
 
   @override
@@ -413,29 +589,31 @@ class _OfficialCachePreviewDialog extends StatefulWidget {
 class _OfficialCachePreviewDialogState
     extends State<_OfficialCachePreviewDialog> {
   late OfficialCacheScanResult _scan;
-  _PreviewStage _stage = _PreviewStage.preview;
-  bool _cancelled = false;
-  OfficialCacheMigrationProgress? _progress;
-  OfficialCacheMigrationSummary? _summary;
+  bool _probingActive = true;
 
   @override
   void initState() {
     super.initState();
-    // Ensure every missing official entry starts checked by default.
     _scan = widget.initialScan;
     if (widget.autoProbeOnline && _scan.items.isNotEmpty) {
       unawaited(
         OfficialCacheMigrationService.probeOnlineStatuses(
           _scan.items,
           onUpdate: () {
-            if (mounted && _stage == _PreviewStage.preview) {
+            if (mounted && _probingActive) {
               setState(() {});
             }
           },
-          isCancelled: () => !mounted || _stage != _PreviewStage.preview,
+          isCancelled: () => !mounted || !_probingActive,
         ),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _probingActive = false;
+    super.dispose();
   }
 
   List<OfficialCacheItem> get _selectedItems =>
@@ -457,41 +635,11 @@ class _OfficialCachePreviewDialogState
     return null;
   }
 
-  Future<void> _startMigration() async {
+  void _confirmSelection() {
     final selected = _selectedItems;
     if (selected.isEmpty) return;
-    setState(() {
-      _stage = _PreviewStage.migrating;
-      _cancelled = false;
-      _progress = OfficialCacheMigrationProgress(
-        currentIndex: 1,
-        totalCount: selected.length,
-        currentTitle: selected.first.displayTitle,
-        fraction: 0,
-      );
-    });
-
-    void handleProgress(OfficialCacheMigrationProgress p) {
-      if (mounted) setState(() => _progress = p);
-    }
-
-    final summary = widget.onMigrateOverride != null
-        ? await widget.onMigrateOverride!(
-            selected,
-            handleProgress,
-            () => _cancelled,
-          )
-        : await OfficialCacheMigrationService.migrateSelected(
-            selected,
-            onProgress: handleProgress,
-            isCancelled: () => _cancelled,
-          );
-
-    if (!mounted) return;
-    setState(() {
-      _summary = summary;
-      _stage = _PreviewStage.done;
-    });
+    _probingActive = false;
+    Navigator.of(context).pop(selected);
   }
 
   Future<void> _changeFolder() async {
@@ -504,11 +652,11 @@ class _OfficialCachePreviewDialogState
         OfficialCacheMigrationService.probeOnlineStatuses(
           _scan.items,
           onUpdate: () {
-            if (mounted && _stage == _PreviewStage.preview) {
+            if (mounted && _probingActive) {
               setState(() {});
             }
           },
-          isCancelled: () => !mounted || _stage != _PreviewStage.preview,
+          isCancelled: () => !mounted || !_probingActive,
         ),
       );
     }
@@ -516,17 +664,12 @@ class _OfficialCachePreviewDialogState
 
   @override
   Widget build(BuildContext context) {
-    Widget content() => switch (_stage) {
-      _PreviewStage.preview => _buildPreview(context),
-      _PreviewStage.migrating => _buildProgress(context),
-      _PreviewStage.done => _buildDone(context),
-    };
     if (!Get.isRegistered<UiTranslateService>()) {
-      return content();
+      return _buildPreview(context);
     }
     return Obx(() {
       UiTranslateService.to.revision.value;
-      return content();
+      return _buildPreview(context);
     });
   }
 
@@ -716,11 +859,14 @@ class _OfficialCachePreviewDialogState
       actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            _probingActive = false;
+            Navigator.of(context).pop();
+          },
           child: Text(uiTx('取消')),
         ),
         FilledButton(
-          onPressed: selectedCount == 0 ? null : _startMigration,
+          onPressed: selectedCount == 0 ? null : _confirmSelection,
           child: Text(uiTx('确定')),
         ),
       ],
@@ -846,29 +992,115 @@ class _OfficialCachePreviewDialogState
     );
   }
 
-  Widget _buildProgress(BuildContext context) {
-    final p = _progress;
+}
+
+class _OfficialCacheProgressDialog extends StatefulWidget {
+  const _OfficialCacheProgressDialog({
+    required this.selected,
+    this.onMigrateOverride,
+  });
+
+  final List<OfficialCacheItem> selected;
+  final Future<OfficialCacheMigrationSummary> Function(
+    List<OfficialCacheItem> selected,
+    ValueChanged<OfficialCacheMigrationProgress> onProgress,
+    bool Function() isCancelled,
+  )?
+  onMigrateOverride;
+
+  @override
+  State<_OfficialCacheProgressDialog> createState() =>
+      _OfficialCacheProgressDialogState();
+}
+
+class _OfficialCacheProgressDialogState
+    extends State<_OfficialCacheProgressDialog> {
+  late final ValueNotifier<OfficialCacheMigrationProgress> _progressNotifier =
+      ValueNotifier<OfficialCacheMigrationProgress>(
+        OfficialCacheMigrationProgress(
+          currentIndex: 1,
+          totalCount: widget.selected.length,
+          currentTitle: widget.selected.first.displayTitle,
+          fraction: 0,
+        ),
+      );
+  bool _started = false;
+  bool _cancelled = false;
+  bool _cancelling = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_started) {
+        _started = true;
+        unawaited(_runMigration());
+      }
+    });
+  }
+
+  Future<void> _runMigration() async {
+    OfficialCacheMigrationSummary summary;
+    try {
+      summary = widget.onMigrateOverride != null
+          ? await widget.onMigrateOverride!(
+              widget.selected,
+              (p) {
+                if (mounted) _progressNotifier.value = p;
+              },
+              () => _cancelled,
+            )
+          : await OfficialCacheMigrationService.migrateSelected(
+              widget.selected,
+              onProgress: (p) {
+                if (mounted) _progressNotifier.value = p;
+              },
+              isCancelled: () => _cancelled,
+            );
+    } catch (_) {
+      summary = OfficialCacheMigrationSummary(
+        failed: widget.selected.length,
+        cancelled: _cancelled,
+      );
+    }
+    if (mounted) {
+      Navigator.of(context).pop(summary);
+    }
+  }
+
+  @override
+  void dispose() {
+    _progressNotifier.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return AlertDialog(
       title: Text(uiTx('正在迁移官方缓存')),
       content: SizedBox(
-        width: 400,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (p != null) ...[
+        width: 340,
+        child: ValueListenableBuilder<OfficialCacheMigrationProgress>(
+          valueListenable: _progressNotifier,
+          builder: (_, p, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
                 uiTxP('正在迁移 ({0}/{1})', [p.currentIndex, p.totalCount]),
                 style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
               ),
               const SizedBox(height: 6),
-              Text(
-                p.currentTitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              SizedBox(
+                height: 40,
+                child: Text(
+                  p.currentTitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               LinearProgressIndicator(value: p.fraction, minHeight: 5),
               const SizedBox(height: 6),
               Text(
@@ -876,41 +1108,21 @@ class _OfficialCachePreviewDialogState
                 style: TextStyle(fontSize: 12, color: cs.outline),
               ),
             ],
-          ],
+          ),
         ),
       ),
       actionsAlignment: MainAxisAlignment.start,
       actions: [
         TextButton(
-          onPressed: () => setState(() => _cancelled = true),
+          onPressed: _cancelling
+              ? null
+              : () {
+                  setState(() {
+                    _cancelling = true;
+                    _cancelled = true;
+                  });
+                },
           child: Text(uiTx('取消')),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDone(BuildContext context) {
-    final s = _summary ?? const OfficialCacheMigrationSummary();
-    return AlertDialog(
-      icon: Icon(
-        s.failed > 0 ? Icons.info_outline : Icons.check_circle_outline,
-      ),
-      title: Text(s.cancelled ? uiTx('迁移已停止') : uiTx('迁移完成')),
-      content: Text(
-        [
-          uiTxP('已迁移视频：{0} 项', [s.migratedVideos]),
-          uiTxP('已迁移音频：{0} 项', [s.migratedAudios]),
-          if (s.onlineRelinked > 0)
-            uiTxP('在线重建关联：{0} 项', [s.onlineRelinked]),
-          if (s.offlineArchived > 0)
-            uiTxP('已下架离线归档：{0} 项', [s.offlineArchived]),
-          if (s.failed > 0) uiTxP('失败：{0} 项', [s.failed]),
-        ].join('\n'),
-      ),
-      actions: [
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(s),
-          child: Text(uiTx('确定')),
         ),
       ],
     );

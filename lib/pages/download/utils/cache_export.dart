@@ -25,6 +25,7 @@ Future<void> exportDownloadEntries(
       tag: _batchExportDialogTag,
       clickMaskDismiss: false,
       animationType: SmartAnimationType.centerScale_otherSlide,
+      animationTime: const Duration(milliseconds: 140),
       builder: (_) => _BatchExportDialog(
         title: entry.showTitle,
         current: i + 1,

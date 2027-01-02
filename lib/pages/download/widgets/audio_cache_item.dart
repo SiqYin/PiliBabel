@@ -71,67 +71,99 @@ class AudioCacheItem extends StatelessWidget {
                   color: selected ? colorScheme.primary : colorScheme.outline,
                 ),
               ),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child:
-                  entry.localCoverPath != null &&
-                      File(entry.localCoverPath!).existsSync()
-                  ? Image.file(
-                      File(entry.localCoverPath!),
-                      width: 96,
-                      height: 60,
-                      fit: BoxFit.cover,
-                    )
-                  : NetworkImgLayer(
-                      src: entry.cover,
-                      width: 96,
-                      height: 60,
-                    ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Obx(
-                    () => Text(
-                      uiTx(entry.title),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, height: 1.25),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Obx(
-                    () => Text(
-                      [
-                        if (entry.isOfflineArchived) uiTx('已下架·离线'),
-                        entry.qualityDesc,
-                        if (entry.ext.isNotEmpty) entry.ext.toUpperCase(),
-                        if (duration.isNotEmpty) duration,
-                        formatSize(entry.fileSize),
-                      ].where((e) => e.isNotEmpty).join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: colorScheme.outline),
-                    ),
-                  ),
-                  if (entry.ownerName case final name?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Obx(
-                        () => Text(
-                          uiTx(name),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colorScheme.outline,
-                          ),
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child:
+                      entry.localCoverPath != null &&
+                          File(entry.localCoverPath!).existsSync()
+                      ? Image.file(
+                          File(entry.localCoverPath!),
+                          width: 96,
+                          height: 60,
+                          fit: BoxFit.cover,
+                        )
+                      : NetworkImgLayer(
+                          src: entry.cover,
+                          width: 96,
+                          height: 60,
+                        ),
+                ),
+                if (entry.isOfflineArchived)
+                  Positioned(
+                    left: 4.0,
+                    top: 4.0,
+                    child: Tooltip(
+                      message: uiTx('已下架·离线'),
+                      child: Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.62),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: const Icon(
+                          Icons.cloud_off_rounded,
+                          size: 12,
+                          color: Colors.white,
                         ),
                       ),
                     ),
-                ],
+                  ),
+              ],
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Builder(
+                builder: (_) {
+                  Widget buildMeta() => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        uiTx(entry.title),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, height: 1.25),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          entry.qualityDesc,
+                          if (entry.ext.isNotEmpty) entry.ext.toUpperCase(),
+                          if (duration.isNotEmpty) duration,
+                          formatSize(entry.fileSize),
+                        ].where((e) => e.isNotEmpty).join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colorScheme.outline,
+                        ),
+                      ),
+                      if (entry.ownerName case final name?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            uiTx(name),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colorScheme.outline,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                  if (!Get.isRegistered<UiTranslateService>()) {
+                    return buildMeta();
+                  }
+                  return Obx(() {
+                    UiTranslateService.to.revision.value;
+                    return buildMeta();
+                  });
+                },
               ),
             ),
             if (!selectMode)

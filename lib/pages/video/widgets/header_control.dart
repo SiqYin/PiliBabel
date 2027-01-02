@@ -2235,6 +2235,21 @@ class HeaderControlState extends State<HeaderControl>
                   ),
                 );
               }),
+            if (isFileSource && !plPlayerController.isDesktopPip)
+              SizedBox(
+                width: btnWidth,
+                height: btnHeight,
+                child: IconButton(
+                  tooltip: uiTx('听视频'),
+                  style: btnStyle,
+                  onPressed: videoDetailCtr.toAudioPage,
+                  icon: const Icon(
+                    Icons.headphones_outlined,
+                    size: 19,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             if (!isFileSource) ...[
               if (!isFSOrPip) ...[
                 if (videoDetailCtr.isUgc)

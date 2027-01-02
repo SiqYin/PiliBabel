@@ -253,9 +253,9 @@ class _MediaPageState extends CommonPageState<MinePage>
                             ),
                           )
                         : ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 80),
-                            child: AspectRatio(
-                              aspectRatio: 1,
+                            constraints: const BoxConstraints(minWidth: 72, maxWidth: 104),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                               child: Column(
                                 spacing: 6,
                                 mainAxisSize: .min,
@@ -265,7 +265,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                                   Obx(
                                     () => Text(
                                       uiTx(e.title),
-                                      maxLines: 1,
+                                      maxLines: 2,
                                       textAlign: TextAlign.center,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
