@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/media_feature_badges.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
+import 'package:PiliPlus/services/media/hdr_live_photo_service.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:media_kit_video/media_kit_video.dart';
 
 class NetworkImgLayer extends StatelessWidget {
   const NetworkImgLayer({
@@ -24,6 +30,8 @@ class NetworkImgLayer extends StatelessWidget {
     this.cacheWidth,
     this.color,
     this.colorBlendMode,
+    this.liveUrl,
+    this.enableMediaBadges = true,
   });
 
   final String? src;
@@ -40,6 +48,8 @@ class NetworkImgLayer extends StatelessWidget {
   final bool? cacheWidth;
   final Color? color;
   final BlendMode? colorBlendMode;
+  final String? liveUrl;
+  final bool enableMediaBadges;
 
   static Color? reduceLuxColor = Pref.reduceLuxColor;
   static bool reduce = false;
@@ -50,6 +60,20 @@ class NetworkImgLayer extends StatelessWidget {
     final isAvatar = type == ImageType.avatar;
     if (src?.isNotEmpty == true) {
       Widget child = _buildImage(context, isEmote: isEmote, isAvatar: isAvatar);
+      if (enableMediaBadges &&
+          !isEmote &&
+          !isAvatar &&
+          width >= 72 &&
+          height >= 48) {
+        child = _MediaBadgeOverlayHost(
+          src: src!,
+          liveUrl: liveUrl,
+          width: width,
+          height: height,
+          fit: fit,
+          child: child,
+        );
+      }
       if (isEmote) {
         return child;
       } else if (isAvatar) {
@@ -120,5 +144,117 @@ class NetworkImgLayer extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _MediaBadgeOverlayHost extends StatefulWidget {
+  const _MediaBadgeOverlayHost({
+    required this.src,
+    required this.width,
+    required this.height,
+    required this.fit,
+    required this.child,
+    this.liveUrl,
+  });
+
+  final String src;
+  final String? liveUrl;
+  final double width;
+  final double height;
+  final BoxFit fit;
+  final Widget child;
+
+  @override
+  State<_MediaBadgeOverlayHost> createState() => _MediaBadgeOverlayHostState();
+}
+
+class _MediaBadgeOverlayHostState extends State<_MediaBadgeOverlayHost> {
+  String? _scheduledUrl;
+
+  String get _inlineKey => '${widget.src}|${widget.liveUrl ?? ''}';
+
+  void _maybeScheduleProbe() {
+    if (widget.src.isEmpty || _scheduledUrl == widget.src) return;
+    if (!HdrLivePhotoService.shouldAutoProbeInFeed()) return;
+    if (HdrLivePhotoService.peek(widget.src) != null) return;
+    _scheduledUrl = widget.src;
+    final target = widget.src;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(HdrLivePhotoService.probeUrl(target));
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeScheduleProbe();
+  }
+
+  @override
+  void didUpdateWidget(covariant _MediaBadgeOverlayHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.src != widget.src) {
+      _scheduledUrl = null;
+      _maybeScheduleProbe();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      // Touch reactive probe mode so switching settings updates feed immediately.
+      HdrLivePhotoService.probeMode.value;
+      _maybeScheduleProbe();
+      final info = HdrLivePhotoService.peek(widget.src);
+      final hasLive =
+          (widget.liveUrl?.isNotEmpty == true) || (info?.isMotionPhoto == true);
+      final hasHdr = info?.isHdr == true;
+      if (!hasLive && !hasHdr) {
+        return widget.child;
+      }
+      final isLiveActive =
+          InlineLivePhotoController.activeKey.value == _inlineKey;
+      final isLiveLoading =
+          isLiveActive && InlineLivePhotoController.isLoading.value;
+      final vc = InlineLivePhotoController.videoController;
+
+      return Stack(
+        fit: StackFit.passthrough,
+        children: [
+          widget.child,
+          if (isLiveActive && !isLiveLoading && vc != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: SizedBox(
+                  width: widget.width,
+                  height: widget.height,
+                  child: SimpleVideo(
+                    controller: vc,
+                    fill: Colors.transparent,
+                  ),
+                ),
+              ),
+            ),
+          MediaFeatureBadges(
+            showLive: hasLive,
+            showHdr: hasHdr,
+            isLiveActive: isLiveActive,
+            isLiveLoading: isLiveLoading,
+            isHdrActive: false,
+            onToggleLive: hasLive
+                ? () => unawaited(
+                      InlineLivePhotoController.toggle(
+                        _inlineKey,
+                        liveUrl: widget.liveUrl,
+                        imageUrl: widget.src,
+                        info: info,
+                      ),
+                    )
+                : null,
+          ),
+        ],
+      );
+    });
   }
 }

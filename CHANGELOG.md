@@ -1,3 +1,20 @@
+## 3.13.27（2027-01-02）
+
+**兩大新功能合集：① 全站圖片／影片封面 HDR 與動態照片相容適配（統一左上角微膠囊角標、灰→橙點擊播放、Android 14+ 真硬體 HDR 渲染、上傳保留原圖元數據、外觀設定完整探測選項預設僅大圖省流量）；② Material You 毛玻璃未讀氣泡＋仿 QQ 360° 彈性拖曳爆破與訊息頁自上而下級聯破泡已讀。**
+
+- **HDR 與動態照片相容適配（第一階段全量落地）**：
+  - **二進位探測／提取／封裝服務（`lib/services/media/hdr_live_photo_service.dart`）**：純 Dart 解析 JPEG `APP1 XMP` / `APP11`（Ultra HDR / ISO 21496-1、Apple GainMap、Android Motion Photo / MicroVideo）、PNG `cICP`（PQ/HLG）與 HEIF/AVIF `tmap`，支援以 `Range: bytes=0-65535` 低流量探測（並發上限 2、記憶體快取 500 條）、內嵌 MP4 提取與標準 Motion Photo JPEG 封裝；新增單實例 `InlineLivePhotoController` 保證同屏最多只播 1 張。
+  - **Android 14+ 真 HDR 硬體渲染橋接（`HdrImagePlatformView.kt`、`MainActivity.kt`、`hdr_display_bridge.dart`）**：API 34+ 開啟 `ActivityInfo.COLOR_MODE_HDR` 並透過原生 `ImageView`（`ALLOCATOR_HARDWARE` 保留 GainMap；切換關閉時顯式 `copy.gainmap = null` 還原 SDR 基圖）實現真高光增強渲染；其餘裝置安全降級 SDR 並保留角標與無損原圖儲存。
+  - **統一左上角微膠囊角標（`lib/common/widgets/media_feature_badges.dart`）**：與左下角 `CardTranslateButtons`／`CoverTranslateButton` 完全對齊（`top: 6, left: 7`、RTL 鏡像、平常 `19px`／啟動 `23px`、`Colors.black54`、圓角 `4px`、`200ms easeInOut`）。動態照片預設靜態灰色圖示，點擊點亮橙色（`#FF9500`）原地切換動態播放；HDR 角標啟動時點亮琥珀金（`#FFB300`）。
+  - **全站接入、上傳原圖保留與相簿儲存**：接入 `NetworkImgLayer`（含影片封面等全站圖片）、`ImageGridView`（移除舊版右下角靜態 `Live` 角標，動態照片亦保留左下角圖片翻譯按鈕）、`opus_content.dart` 透傳 `liveUrl`、`GalleryViewer`（重構根層 `Stack` 防止點擊角標誤觸關閉看圖頁，預設靜態＋灰角標、支援硬體 HDR 切換）；`common_rich_text_pub_page.dart`、`whisper_detail/view.dart`、`dynamics_create_vote/view.dart` 在保留原圖開關下改傳 `imageQuality: null, requestFullMetadata: true`（編輯頁附本地 `HDR`/`Live` 預覽角標與裁剪警告）；Android 儲存實況圖優先封裝標準 `MVIMG_*.jpg`（非 JPEG 回退 MP4）。
+  - **外觀設定入口與選項（`lib/pages/setting/view.dart`、`style_settings.dart`、`media_probe_mode.dart`、`storage_key.dart`、`storage_pref.dart`）**：於設定主頁「外觀設定」副標題補入「HDR與動態照片識別」關鍵字；子頁新增「HDR與動態照片自動探測」（預設「僅大圖查看時探測（省流量）」，另有全部自動／僅 Wi-Fi／關閉）、「啟用動態照片」、「大圖自動播放動態照片」（預設關閉）、「啟用HDR硬體增強顯示」（預設開啟）、「上傳保留HDR與動態照片原圖」（預設開啟），所有新增文案同步納入 `prewarm_strings.dart`。
+- **Material You 毛玻璃未讀氣泡與仿 QQ 拖曳爆破（`lib/common/widgets/draggable_pop_badge.dart`）**：
+  - `GlassUnreadBadge` 動態訂閱 `AppDesignConfig.glassIntensity` 與當前 `ColorScheme`（高光漸層、亮邊、柔光陰影與等寬數字），完整連動內建毛玻璃強度設定與降級模式。
+  - `DraggablePopBadge` 支援 360° 彈性貝茲曲線黏連拖曳（擴大 `6px` 抓握熱區）、`72px` 斷線震動回彈／鬆手觸發衝擊波與 8 顆徑向微粒爆破消散動畫；遵循動效等級（完整／精簡／關閉）。
+  - 全面接入首頁通知鈴鐺（`home/view.dart`）、底欄動態分頁（`main/view.dart`）、訊息頁 AppBar 匯總氣泡與頂部 4 分類氣泡（`whisper/view.dart`）、聯絡人列未讀氣泡／紅點（`whisper/widgets/item.dart`）與二級訊息頁（`whisper_secondary/view.dart`）；拖爆訊息頁標題氣泡時透過 `WhisperCascadePopCoordinator` 按螢幕座標**由上而下依次級聯爆破**並呼叫 `ImGrpc.clearUnread`／`_updateAck`。
+- **相容性與快取**：`promptRevision` 維持 `11`、`flutter: 3.47.2` 鎖定不變。
+- **測試與驗證**：新增 `test/services/media/hdr_live_photo_service_test.dart`、`test/common/widgets/media_feature_badges_test.dart`、`test/common/widgets/draggable_pop_badge_test.dart`（14 項測試覆蓋 Ultra HDR／Apple GainMap／PNG `cICP`／AVIF-HEIF `tmap`／Motion Photo build-inspect-extract 閉環、左上角 `19/23px` 角標與 RTL 鏡像、灰→橙點亮、毛玻璃強度聯動、彈性回彈、爆破消散與自上而下級聯順序）；`dart.exe analyze` 復核 **`No issues found!`**；全量 `flutter test` **756/756 全部通過**（742 → 756）；45 語 `README*.md` **45/45 一致**（13 節 / 43 段）；`com.example.pilibabel.metainfo.xml` `XML_OK`；`.github/release-notes.md` 純英文（`CJK_IN_RELEASE_NOTES: 0`）。
+
 ## 3.13.26（2027-01-02）
 
 **修復字幕翻譯偶發塌縮為程式碼幻覺或無限重複循環（如單條短字幕被譯成 `UserManager.getUserById(...)` 並以 `NavControllerNavController...` 無限復讀鋪滿整個畫面）：建立「串流攔截＋退化檢測＋升級重試＋快取自動複驗」五層防護，同時保留既有有效翻譯快取（`promptRevision = 11` 不變）。**

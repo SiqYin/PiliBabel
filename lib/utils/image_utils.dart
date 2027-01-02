@@ -1,3 +1,4 @@
+import 'package:PiliPlus/services/media/hdr_live_photo_service.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:async' show FutureOr;
 import 'dart:io' show File, Platform;
@@ -227,13 +228,43 @@ abstract final class ImageUtils {
           return false;
         }
       } else {
+        // Android: 优先尝试封装标准 Motion Photo JPEG 写入相册，非 JPEG 封面时回退保存 MP4。
+        String targetPath = videoPath;
+        String targetName = videoName;
+        FileType targetType = FileType.video;
+        try {
+          final imageFile = await CacheManager.manager.getSingleFile(
+            url.http2https,
+          );
+          final coverBytes = await imageFile.readAsBytes();
+          final videoBytes = await File(videoPath).readAsBytes();
+          final motionJpeg = HdrLivePhotoService.buildMotionPhotoJpeg(
+            coverBytes,
+            videoBytes,
+          );
+          if (motionJpeg != null) {
+            final baseName = Utils.getFileName(
+              url,
+            ).replaceFirst(RegExp(r'\.[^.]+$'), '');
+            targetName = 'MVIMG_$baseName.jpg';
+            targetPath = '$tmpDirPath/$targetName';
+            await File(targetPath).writeAsBytes(motionJpeg, flush: true);
+            targetType = FileType.image;
+          }
+        } catch (_) {
+          // Fallback silently to saving plain MP4 video.
+        }
         if (!silentDownImg) SmartDialog.showLoading(msg: uiTx('正在保存'));
         await saveFileImg(
-          filePath: videoPath,
-          fileName: videoName,
-          type: FileType.video,
+          filePath: targetPath,
+          fileName: targetName,
+          type: targetType,
           needToast: true,
         );
+        if (targetPath != videoPath) {
+          File(targetPath).tryDel();
+        }
+        File(videoPath).tryDel();
       }
       return true;
     } catch (err) {

@@ -4,6 +4,7 @@ import 'dart:io' show File, HttpException;
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/button/toolbar_icon_button.dart';
+import 'package:PiliPlus/common/widgets/media_feature_badges.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/controller.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/text_field.dart';
 import 'package:PiliPlus/http/msg.dart';
@@ -16,7 +17,9 @@ import 'package:PiliPlus/models_new/emote/emote.dart' as e;
 import 'package:PiliPlus/models_new/live/live_emote/emoticon.dart';
 import 'package:PiliPlus/pages/common/publish/common_publish_page.dart';
 import 'package:PiliPlus/pages/dynamics_mention/view.dart';
+import 'package:PiliPlus/services/media/hdr_live_photo_service.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/extension/file_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
@@ -160,6 +163,8 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
             ),
           ),
         ),
+        if (image is FilePicModel)
+          _LocalMediaPreviewBadges(filePath: image.path),
         if (kDebugMode || PlatformUtils.isMobile)
           Positioned(
             top: 34,
@@ -200,6 +205,15 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
         await SmartDialog.dismiss();
     }
     if (!mounted || path.isEmpty) return;
+    if (image is FilePicModel) {
+      final info = await HdrLivePhotoService.probeFile(path);
+      if (info.hasAny) {
+        SmartDialog.showToast(
+          uiTx('裁剪图片会重新编码并移除 HDR / 动态照片信息'),
+        );
+      }
+    }
+    if (!mounted) return;
     late final colorScheme = ColorScheme.of(context);
     final croppedFile = await ImageCropper.platform.cropImage(
       sourcePath: path,
@@ -227,10 +241,11 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
       const Duration(milliseconds: 500),
       () async {
         try {
+          final preserve = Pref.preserveMediaMetadataOnUpload;
           final pickedFiles = await imagePicker.pickMultiImage(
             limit: limit,
-            imageQuality: 100,
-            requestFullMetadata: false,
+            imageQuality: preserve ? null : 100,
+            requestFullMetadata: preserve,
           );
           if (pickedFiles.isNotEmpty) {
             for (int i = 0; i < pickedFiles.length; i++) {
@@ -536,5 +551,51 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
       }
     }
     return onCustomPublish(pictures: pictures);
+  }
+}
+
+class _LocalMediaPreviewBadges extends StatefulWidget {
+  const _LocalMediaPreviewBadges({required this.filePath});
+
+  final String filePath;
+
+  @override
+  State<_LocalMediaPreviewBadges> createState() =>
+      _LocalMediaPreviewBadgesState();
+}
+
+class _LocalMediaPreviewBadgesState extends State<_LocalMediaPreviewBadges> {
+  MediaFeatureInfo _info = MediaFeatureInfo.none;
+
+  @override
+  void initState() {
+    super.initState();
+    _probe();
+  }
+
+  @override
+  void didUpdateWidget(covariant _LocalMediaPreviewBadges oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.filePath != widget.filePath) {
+      _info = MediaFeatureInfo.none;
+      _probe();
+    }
+  }
+
+  Future<void> _probe() async {
+    final res = await HdrLivePhotoService.probeFile(widget.filePath);
+    if (!mounted) return;
+    if (res != _info) setState(() => _info = res);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_info.hasAny) return const SizedBox.shrink();
+    return MediaFeatureBadges(
+      top: 4,
+      start: 4,
+      showLive: _info.isMotionPhoto,
+      showHdr: _info.isHdr,
+    );
   }
 }

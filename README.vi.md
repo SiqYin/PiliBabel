@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.26
+## Nhật ký thay đổi: 2.6.x → 3.13.27
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -202,6 +202,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.24** — Nâng cấp công cụ chuyển tự chữ Shavian (`en-Shaw`) tích hợp lên shavian-transliteratar v1.0.0: sửa cách viết tiếng Anh Mỹ (các chữ ghép vần r như `car` → 𐑒𐑸, nguyên âm LOT 𐑪, dấu `and` 𐑯) và hỗ trợ cả hai chuẩn ReadLex (mặc định) và General American; thanh trượt ReadLex / General American mở ra/thu lại mượt mà dưới mục ngôn ngữ ứng dụng chỉ khi chọn tiếng Anh (Shavian) (`promptRevision = 11` giữ nguyên).
 - **3.13.25** — Sửa lỗi hiếm gặp khi màu nền chính bị kẹt lại trong quá trình luân chuyển màu: ở chế độ sáng, lớp nền dưới cùng của khung chính đôi khi chuyển sang một màu chủ đề đặc (ví dụ xanh lá đậm) và cứ nằm yên đến lần đổi màu tiếp theo. Lớp nền giờ được vẽ bằng một lớp màu đục đơn giản nằm trong RepaintBoundary riêng có key đổi theo màu nền và thế hệ luân chuyển, nên mỗi lần đổi màu đều tạo lớp mới; Material trong suốt vẫn giữ hiệu ứng mực.
 - **3.13.26** — Sửa lỗi dịch phụ đề bị ảo giác mã hoặc lặp vô hạn: bổ sung phát hiện suy thoái thống nhất, ngắt luồng sớm và thử lại bằng `9B`, loại bỏ ô JSON lỗi và nâng `verifierVersion` lên `3` để kiểm tra lại bộ nhớ đệm VTT (`promptRevision = 11` giữ nguyên).
+- **3.13.27** — Bổ sung tương thích HDR và ảnh động cho mọi hình ảnh và ảnh bìa (huy hiệu góc trên bên trái đồng bộ nút dịch, nhấn xám→cam để phát, HDR phần cứng Android 14+, giữ nguyên dữ liệu gốc khi tải lên, cài đặt giao diện đầy đủ), cùng bong bóng chưa đọc kính mờ Material You kéo bung và vỡ dây chuyền từ trên xuống kiểu QQ (`promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

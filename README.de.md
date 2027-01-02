@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.13.26
+## Änderungsverlauf: 2.6.x → 3.13.27
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -202,6 +202,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.24** — Aktualisiert die integrierte Shavian-Transliteration (`en-Shaw`) auf shavian-transliteratar v1.0.0: korrigiert die amerikanische Schreibweise (r-gefärbte Ligaturen wie `car` → 𐑒𐑸, LOT-Vokal 𐑪, `and`-Zeichen 𐑯) und unterstützt beide Standards ReadLex (Standard) und General American; ein ReadLex-/General-American-Regler erscheint nur bei Englisch (Shavian) weich aufgeklappt unter der App-Sprachauswahl (`promptRevision = 11` erhalten).
 - **3.13.25** — Behebt einen seltenen Fehler, bei dem der unterste Hintergrund des Hauptfensters im hellen Modus eine Volltonfarbe (z. B. Dunkelgrün) annahm und bis zum nächsten Farbwechsel eingefroren blieb. Der Hintergrund wird nun als einfache, deckende Farbschicht gezeichnet und in eine eigene RepaintBoundary gelegt, deren Schlüssel sich bei jeder Farbe und jedem Rotationsdurchlauf ändert – so entsteht bei jedem Farbwechsel eine neue Ebene. Ein transparentes Material erhält die Ink-Effekte.
 - **3.13.26** — Behebt Code-Halluzinationen und Endlosschleifen bei der Untertitelübersetzung: einheitliche Degenerationserkennung, früher Stream-Abbruch mit `9B`-Wiederholung, Verwerfen fehlerhafter Micro-Batch-JSON-Slots und `verifierVersion = 3` zur Neuprüfung gespeicherter VTTs (`promptRevision = 11` erhalten).
+- **3.13.27** — Fügt HDR- und Live-Photo-Kompatibilität für alle Bilder und Cover hinzu (Micro-Badges oben links, Grau→Orange-Umschaltung, Android 14+ Hardware-HDR, Metadatenerhalt beim Upload, Erscheinungsbild-Einstellungen) sowie Material-You-Milchglas-Ungelesen-Blasen mit elastischem Wegziehen-Platzen und Kaskade von oben nach unten (`promptRevision = 11` erhalten).
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

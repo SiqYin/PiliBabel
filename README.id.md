@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau lewat AUR: pilinara-bin (siap pakai) / pilin
 
 <br/>
 
-## Catatan perubahan: 2.6.x → 3.13.26
+## Catatan perubahan: 2.6.x → 3.13.27
 
 Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 
@@ -202,6 +202,7 @@ Ringkasan tiap tonggak versi; riwayat lengkap per butir ada di `CHANGELOG.md`.
 - **3.13.24** — Memperbarui mesin transliterasi aksara Shavian (`en-Shaw`) bawaan ke shavian-transliteratar v1.0.0: memperbaiki ejaan Amerika (ligatur r seperti `car` → 𐑒𐑸, vokal LOT 𐑪, tanda `and` 𐑯) dan mendukung kedua standar ReadLex (bawaan) serta General American; penggeser ReadLex / General American mengembang dan menutup mulus di bawah pilihan bahasa aplikasi hanya saat bahasa Inggris (Shavian) dipilih (`promptRevision = 11` dipertahankan).
 - **3.13.25** — Memperbaiki bug langka di mana warna dasar bingkai utama berubah menjadi warna tema solid (misalnya hijau tua) dan tersangkut hingga pergantian warna berikutnya saat rotasi warna di mode terang. Latar terbawah kini digambar sebagai lapisan warna buram biasa di dalam RepaintBoundary tersendiri yang kuncinya berubah mengikuti warna latar dan generasi rotasi, sehingga setiap pergantian warna membuat lapisan baru; Material transparan mempertahankan efek tinta.
 - **3.13.26** — Memperbaiki halusinasi kode dan loop pengulangan tanpa batas pada terjemahan subtitle: deteksi degenerasi terpadu, penghentian dini stream dengan coba ulang `9B`, penolakan slot JSON rusak, dan `verifierVersion = 3` (`promptRevision = 11` dipertahankan).
+- **3.13.27** — Menambahkan kompatibilitas HDR dan Foto Bergerak pada semua gambar dan sampul (lencana mikro kiri atas, tombol abu→oranye, HDR perangkat keras Android 14+, pertahankan metadata saat unggah, pengaturan tampilan lengkap) serta gelembung belum dibaca kaca buram Material You dengan tarik-pecah beruntun dari atas ke bawah ala QQ (`promptRevision = 11` dipertahankan).
 
 ## Daftar fitur warisan (dari PiliNara / PiliPlus)
 

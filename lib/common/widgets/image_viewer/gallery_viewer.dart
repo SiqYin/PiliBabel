@@ -16,6 +16,7 @@
  */
 
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
+import 'dart:async' show unawaited;
 import 'dart:io' show File, Platform;
 
 import 'package:PiliPlus/common/widgets/colored_box_transition.dart';
@@ -25,11 +26,16 @@ import 'package:PiliPlus/common/widgets/gesture/image_horizontal_drag_gesture_re
 import 'package:PiliPlus/common/widgets/image_viewer/image.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/loading_indicator.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/viewer.dart';
+import 'package:PiliPlus/common/widgets/media_feature_badges.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
 import 'package:PiliPlus/main.dart' show tmpPadding;
 import 'package:PiliPlus/models/common/image_preview_type.dart';
+import 'package:PiliPlus/models/common/media_probe_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
+import 'package:PiliPlus/services/media/hdr_display_bridge.dart';
+import 'package:PiliPlus/services/media/hdr_live_photo_service.dart';
+import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
@@ -39,10 +45,12 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
-import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:cached_network_image_ce/cached_network_image.dart'
+    hide CacheManager;
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide Image;
 import 'package:media_kit/media_kit.dart';
@@ -87,6 +95,12 @@ class _GalleryViewerState extends State<GalleryViewer>
   late bool _hasInit = false;
   Player? _player;
   VideoController? _videoController;
+  final RxMap<int, MediaFeatureInfo> _mediaInfos = <int, MediaFeatureInfo>{}.obs;
+  final RxSet<int> _activeLivePages = <int>{}.obs;
+  final RxSet<int> _loadingLivePages = <int>{}.obs;
+  final RxMap<int, String> _resolvedHdrPaths = <int, String>{}.obs;
+  final RxBool _hdrBoostEnabled = true.obs;
+  bool _hdrDisplaySupported = false;
 
   late final PageController _pageController;
 
@@ -113,30 +127,152 @@ class _GalleryViewerState extends State<GalleryViewer>
         : url.http2https;
   }
 
-  Future<void> _initPlayer() async {
-    assert(_player == null);
-    final player = await Player.create();
-    _videoController = await VideoController.create(player);
-    if (!mounted) {
-      player.dispose();
-      _videoController = null;
+  Future<void> _ensurePlayerAndPlay(int index, String mediaSource) async {
+    _loadingLivePages.add(index);
+    if (_player == null && !_hasInit) {
+      _hasInit = true;
+      final player = await Player.create();
+      _videoController = await VideoController.create(player);
+      if (!mounted) {
+        player.dispose();
+        _videoController = null;
+        return;
+      }
+      _player = player;
+    }
+    while (_player == null && mounted) {
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+    }
+    if (!mounted || !_activeLivePages.contains(index)) {
+      _loadingLivePages.remove(index);
       return;
     }
-    _player = player;
-    final currItem = widget.sources[_currIndex.value];
-    if (currItem.sourceType == .livePhoto) {
-      player.open(Media(currItem.liveUrl!));
-      _currIndex.refresh();
+    await _player!.setPlaylistMode(PlaylistMode.loop);
+    await _player!.open(Media(mediaSource));
+    _loadingLivePages.remove(index);
+    _currIndex.refresh();
+  }
+
+  Future<void> _probeAndSyncPage(int index) async {
+    if (index < 0 || index >= widget.sources.length) return;
+    final item = widget.sources[index];
+    MediaFeatureInfo info = MediaFeatureInfo.none;
+    if (HdrLivePhotoService.probeMode.value != MediaProbeMode.off) {
+      info = item.sourceType == .fileImage
+          ? await HdrLivePhotoService.probeFile(item.url)
+          : await HdrLivePhotoService.probeUrl(item.url, force: true);
+    }
+    if (!mounted) return;
+    _mediaInfos[index] = info;
+    if (info.isHdr &&
+        _hdrBoostEnabled.value &&
+        HdrLivePhotoService.enableHdrRender.value &&
+        Platform.isAndroid &&
+        _hdrDisplaySupported) {
+      if (item.sourceType == .fileImage) {
+        _resolvedHdrPaths[index] = item.url;
+      } else {
+        try {
+          final file = await CacheManager.manager.getSingleFile(
+            ImageUtils.originImgUrl(item.url),
+          );
+          if (mounted) _resolvedHdrPaths[index] = file.path;
+        } catch (_) {}
+      }
+    }
+    if (!mounted) return;
+    _syncWindowHdrMode(_currIndex.value);
+    final hasLive =
+        item.sourceType == .livePhoto ||
+        item.liveUrl?.isNotEmpty == true ||
+        info.isMotionPhoto;
+    if (hasLive &&
+        index == _currIndex.value &&
+        HdrLivePhotoService.livePhotoAutoPlay.value &&
+        !_activeLivePages.contains(index)) {
+      unawaited(_toggleLiveForPage(index));
+    }
+  }
+
+  void _syncWindowHdrMode(int index) {
+    final info = _mediaInfos[index];
+    final wantHdr =
+        _hdrDisplaySupported &&
+        _hdrBoostEnabled.value &&
+        HdrLivePhotoService.enableHdrRender.value &&
+        info?.isHdr == true;
+    unawaited(HdrDisplayBridge.setWindowHdrMode(wantHdr));
+  }
+
+  Future<void> _toggleLiveForPage(int index) async {
+    if (_activeLivePages.contains(index)) {
+      _activeLivePages.remove(index);
+      _loadingLivePages.remove(index);
+      await _player?.pause();
+      return;
+    }
+    final item = widget.sources[index];
+    final info = _mediaInfos[index];
+    _activeLivePages
+      ..clear()
+      ..add(index);
+    _loadingLivePages.add(index);
+    String? mediaSource = item.liveUrl;
+    if ((mediaSource == null || mediaSource.isEmpty) &&
+        info?.isMotionPhoto == true) {
+      mediaSource = await HdrLivePhotoService.resolveMotionVideoFile(
+        item.url,
+        info!,
+        isLocalFile: item.sourceType == .fileImage,
+      );
+    }
+    if (!mounted || !_activeLivePages.contains(index)) {
+      _loadingLivePages.remove(index);
+      return;
+    }
+    if (mediaSource == null || mediaSource.isEmpty) {
+      _activeLivePages.remove(index);
+      _loadingLivePages.remove(index);
+      SmartDialog.showToast(uiTx('未检测到可用的动态照片视频流'));
+      return;
+    }
+    await _ensurePlayerAndPlay(index, mediaSource);
+  }
+
+  void _toggleHdrForPage(int index) {
+    if (!Platform.isAndroid || !_hdrDisplaySupported) {
+      SmartDialog.showToast(
+        uiTx('当前设备不支持硬件 HDR 提亮，保存原图仍保留 HDR 数据'),
+      );
+      return;
+    }
+    _hdrBoostEnabled.value = !_hdrBoostEnabled.value;
+    _syncWindowHdrMode(index);
+    if (_hdrBoostEnabled.value && !_resolvedHdrPaths.containsKey(index)) {
+      unawaited(_probeAndSyncPage(index));
     }
   }
 
   @override
   void initState() {
     super.initState();
+    unawaited(InlineLivePhotoController.stopAll());
     _quality = Pref.previewQ;
     _currIndex = widget.initIndex.obs;
+    _hdrBoostEnabled.value = HdrLivePhotoService.enableHdrRender.value;
+    unawaited(
+      HdrDisplayBridge.isHdrDisplaySupported().then((ok) {
+        if (!mounted) return;
+        _hdrDisplaySupported = ok;
+        _syncWindowHdrMode(_currIndex.value);
+      }),
+    );
     final item = widget.sources[widget.initIndex];
-    _playIfNeeded(item);
+    unawaited(_probeAndSyncPage(widget.initIndex));
+    if (item.sourceType == .livePhoto &&
+        HdrLivePhotoService.livePhotoAutoPlay.value) {
+      unawaited(_toggleLiveForPage(widget.initIndex));
+    }
 
     if (!item.isLongPic) {
       _key = GlobalKey();
@@ -288,6 +424,7 @@ class _GalleryViewerState extends State<GalleryViewer>
 
   @override
   void dispose() {
+    unawaited(HdrDisplayBridge.setWindowHdrMode(false));
     _player?.dispose();
     _player = null;
     _videoController = null;
@@ -321,41 +458,90 @@ class _GalleryViewerState extends State<GalleryViewer>
 
   @override
   Widget build(BuildContext context) {
-    return Listener(
-      behavior: .opaque,
-      onPointerDown: _onPointerDown,
-      child: Stack(
-        fit: .expand,
-        alignment: .center,
-        clipBehavior: .none,
-        children: [
-          ColoredBoxTransition(color: _opacityAnimation),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              _containerSize = constraints.biggest;
-              return MatrixTransition(
-                alignment: .topLeft,
-                animation: _animateController,
-                onTransform: _onTransform,
-                child: PageView.builder(
-                  controller: _pageController,
-                  onPageChanged: _onPageChanged,
-                  physics: const AlwaysScrollableScrollPhysics(
-                    parent: tabBarScrollPhysics,
-                  ),
-                  itemCount: widget.sources.length,
-                  itemBuilder: _itemBuilder,
-                  horizontalDragGestureRecognizer:
-                      horizontalDragGestureRecognizer,
-                ),
-              );
-            },
+    return Stack(
+      fit: .expand,
+      clipBehavior: .none,
+      children: [
+        Listener(
+          behavior: .opaque,
+          onPointerDown: _onPointerDown,
+          child: Stack(
+            fit: .expand,
+            alignment: .center,
+            clipBehavior: .none,
+            children: [
+              ColoredBoxTransition(color: _opacityAnimation),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  _containerSize = constraints.biggest;
+                  return MatrixTransition(
+                    alignment: .topLeft,
+                    animation: _animateController,
+                    onTransform: _onTransform,
+                    child: PageView.builder(
+                      controller: _pageController,
+                      onPageChanged: _onPageChanged,
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: tabBarScrollPhysics,
+                      ),
+                      itemCount: widget.sources.length,
+                      itemBuilder: _itemBuilder,
+                      horizontalDragGestureRecognizer:
+                          horizontalDragGestureRecognizer,
+                    ),
+                  );
+                },
+              ),
+              _buildIndicator,
+            ],
           ),
-          _buildIndicator,
-        ],
-      ),
+        ),
+        _buildTopMediaBadges,
+      ],
     );
   }
+
+  Widget get _buildTopMediaBadges => Builder(
+    builder: (context) {
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      return Positioned(
+        top: (_padding?.top ?? 0) + 8,
+        left: rtl ? null : 12,
+        right: rtl ? 12 : null,
+        child: Obx(() {
+          final index = _currIndex.value;
+          final item = widget.sources[index];
+          final info = _mediaInfos[index];
+          final hasLive =
+              item.sourceType == .livePhoto ||
+              item.liveUrl?.isNotEmpty == true ||
+              info?.isMotionPhoto == true;
+          final hasHdr = info?.isHdr == true;
+          if (!hasLive && !hasHdr) return const SizedBox.shrink();
+          final isLiveActive = _activeLivePages.contains(index);
+          final isLiveLoading = _loadingLivePages.contains(index);
+          final isHdrActive =
+              hasHdr &&
+              _hdrDisplaySupported &&
+              _hdrBoostEnabled.value &&
+              HdrLivePhotoService.enableHdrRender.value;
+          return MediaFeatureBadges(
+            embedded: true,
+            showText: true,
+            showLive: hasLive,
+            showHdr: hasHdr,
+            isLiveActive: isLiveActive,
+            isLiveLoading: isLiveLoading,
+            isHdrActive: isHdrActive,
+            onToggleLive: hasLive
+                ? () => unawaited(_toggleLiveForPage(index))
+                : null,
+            onToggleHdr: hasHdr ? () => _toggleHdrForPage(index) : null,
+          );
+        }),
+      );
+    },
+  );
 
   Widget get _buildIndicator => Positioned(
     bottom: 0,
@@ -385,21 +571,13 @@ class _GalleryViewerState extends State<GalleryViewer>
     ),
   );
 
-  void _playIfNeeded(SourceModel item) {
-    if (item.sourceType == .livePhoto) {
-      if (_player != null) {
-        _player!.open(Media(item.liveUrl!));
-      } else if (!_hasInit) {
-        _hasInit = true;
-        _initPlayer();
-      }
-    }
-  }
-
   void _onPageChanged(int index) {
+    _activeLivePages.clear();
+    _loadingLivePages.removeWhere((_) => true);
     _player?.pause();
-    _playIfNeeded(widget.sources[index]);
     _currIndex.value = index;
+    _syncWindowHdrMode(index);
+    unawaited(_probeAndSyncPage(index));
     widget.onPageChanged?.call(index);
   }
 
@@ -425,23 +603,60 @@ class _GalleryViewerState extends State<GalleryViewer>
     final Widget child;
     switch (item.sourceType) {
       case SourceType.fileImage:
-        child = Image.file(
-          key: _key,
-          File(item.url),
-          filterQuality: .low,
-          minScale: widget.minScale,
-          maxScale: widget.maxScale,
-          containerSize: _containerSize,
-          onDragStart: _onDragStart,
-          onDragUpdate: _onDragUpdate,
-          onDragEnd: _onDragEnd,
-          doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
-          horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
-          onChangePage: _onChangePage,
-        );
+        child = Obx(() {
+          final info = _mediaInfos[index];
+          final isLiveActive =
+              _currIndex.value == index &&
+              _activeLivePages.contains(index) &&
+              _videoController != null;
+          if (isLiveActive) {
+            return Viewer(
+              minScale: widget.minScale,
+              maxScale: widget.maxScale,
+              containerSize: _containerSize,
+              childSize: _containerSize,
+              onDragStart: _onDragStart,
+              onDragUpdate: _onDragUpdate,
+              onDragEnd: _onDragEnd,
+              doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
+              horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
+              onChangePage: _onChangePage,
+              child: FittedBox(
+                child: SimpleVideo(
+                  controller: _videoController!,
+                  fill: Colors.transparent,
+                ),
+              ),
+            );
+          }
+          if (info?.isHdr == true &&
+              Platform.isAndroid &&
+              _hdrDisplaySupported &&
+              _hdrBoostEnabled.value &&
+              HdrLivePhotoService.enableHdrRender.value) {
+            return HdrNativeImageView(
+              filePath: item.url,
+              hdrEnabled: true,
+            );
+          }
+          return Image.file(
+            key: _key,
+            File(item.url),
+            filterQuality: .low,
+            minScale: widget.minScale,
+            maxScale: widget.maxScale,
+            containerSize: _containerSize,
+            onDragStart: _onDragStart,
+            onDragUpdate: _onDragUpdate,
+            onDragEnd: _onDragEnd,
+            doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
+            horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
+            onChangePage: _onChangePage,
+          );
+        });
       case SourceType.networkImage:
         final isLongPic = item.isLongPic;
-        child = Image(
+        final staticNetworkImage = Image(
           key: _key,
           image: CachedNetworkImageProvider(_getActualUrl(item.url)),
           minScale: widget.minScale,
@@ -477,15 +692,6 @@ class _GalleryViewerState extends State<GalleryViewer>
                       _horizontalDragGestureRecognizer,
                   onChangePage: _onChangePage,
                 );
-                // final isLongPic = item.isLongPic;
-                // return CachedNetworkImage(
-                //   fadeInDuration: Duration.zero,
-                //   fadeOutDuration: Duration.zero,
-                //   // fit: isLongPic ? .fitWidth : null,
-                //   // alignment: isLongPic ? .topCenter : .center,
-                //   imageUrl: ImageUtils.thumbnailUrl(item.url, widget.quality),
-                //   placeholder: (_, _) => const SizedBox.expand(),
-                // );
               }
             }
             return child;
@@ -496,12 +702,67 @@ class _GalleryViewerState extends State<GalleryViewer>
           onDragEnd: _onDragEnd,
         );
         if (isLongPic) {
-          return child;
+          return staticNetworkImage;
         }
+        child = Obx(() {
+          final info = _mediaInfos[index];
+          final isLiveActive =
+              _currIndex.value == index &&
+              _activeLivePages.contains(index) &&
+              _videoController != null;
+          if (isLiveActive) {
+            return Viewer(
+              minScale: widget.minScale,
+              maxScale: widget.maxScale,
+              containerSize: _containerSize,
+              childSize: _containerSize,
+              onDragStart: _onDragStart,
+              onDragUpdate: _onDragUpdate,
+              onDragEnd: _onDragEnd,
+              doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
+              horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
+              onChangePage: _onChangePage,
+              child: FittedBox(
+                child: SimpleVideo(
+                  controller: _videoController!,
+                  fill: Colors.transparent,
+                ),
+              ),
+            );
+          }
+          final hdrPath = _resolvedHdrPaths[index];
+          if (info?.isHdr == true &&
+              hdrPath != null &&
+              Platform.isAndroid &&
+              _hdrDisplaySupported &&
+              _hdrBoostEnabled.value &&
+              HdrLivePhotoService.enableHdrRender.value) {
+            return HdrNativeImageView(
+              filePath: hdrPath,
+              hdrEnabled: true,
+            );
+          }
+          return staticNetworkImage;
+        });
       case SourceType.livePhoto:
+        final staticFallback = Image(
+          image: CachedNetworkImageProvider(_getActualUrl(item.url)),
+          minScale: widget.minScale,
+          maxScale: widget.maxScale,
+          containerSize: _containerSize,
+          onDragStart: _onDragStart,
+          onDragUpdate: _onDragUpdate,
+          onDragEnd: _onDragEnd,
+          doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
+          horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
+          onChangePage: _onChangePage,
+        );
         child = Obx(
           key: _key,
-          () => _currIndex.value == index && _videoController != null
+          () =>
+              _currIndex.value == index &&
+                  _activeLivePages.contains(index) &&
+                  _videoController != null
               ? Viewer(
                   minScale: widget.minScale,
                   maxScale: widget.maxScale,
@@ -521,7 +782,7 @@ class _GalleryViewerState extends State<GalleryViewer>
                     ),
                   ),
                 )
-              : const SizedBox.shrink(),
+              : staticFallback,
         );
     }
     return Hero(tag: '${item.url}${widget.tag}', child: child);

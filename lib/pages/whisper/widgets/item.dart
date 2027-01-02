@@ -1,9 +1,11 @@
+import 'dart:async' show unawaited;
 import 'dart:convert';
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:PiliPlus/common/widgets/draggable_pop_badge.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/pendant_avatar.dart';
@@ -11,6 +13,7 @@ import 'package:PiliPlus/grpc/bilibili/app/im/v1.pb.dart'
     show Session, SessionId, SessionPageType;
 import 'package:PiliPlus/grpc/im.dart';
 import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/whisper_secondary/view.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
@@ -31,12 +34,14 @@ class WhisperSessionItem extends StatelessWidget {
     required this.onSetTop,
     required this.onSetMute,
     required this.onRemove,
+    this.cascadeCoordinator,
   });
 
   final Session item;
   final Function(bool isTop, SessionId id) onSetTop;
   final Function(bool isMuted, Int64 talkerUid) onSetMute;
   final ValueChanged<int> onRemove;
+  final WhisperCascadePopCoordinator? cascadeCoordinator;
 
   Future<void> _updateAck(BuildContext context) async {
     final talkerUid = item.id.privateId.talkerUid;
@@ -357,10 +362,25 @@ class WhisperSessionItem extends StatelessWidget {
               color: theme.colorScheme.outline,
             )
           else if (item.hasUnread() && item.unread.style != .UNREAD_STYLE_NONE)
-            Badge(
+            DraggablePopBadge(
+              visible: true,
               label: item.unread.style == .UNREAD_STYLE_NUMBER
-                  ? Text(item.unread.number.toString())
+                  ? item.unread.number.toString()
                   : null,
+              cascadeCoordinator: cascadeCoordinator,
+              onPopped: () {
+                if (item.id.privateId.hasTalkerUid()) {
+                  unawaited(_updateAck(context));
+                } else {
+                  item.clearUnread();
+                  if (context.mounted) {
+                    (context as Element).markNeedsBuild();
+                  }
+                }
+                if (Get.isRegistered<MainController>()) {
+                  Get.find<MainController>().queryUnreadMsg();
+                }
+              },
             ),
         ],
       ),

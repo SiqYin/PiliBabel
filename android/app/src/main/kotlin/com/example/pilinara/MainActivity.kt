@@ -2,6 +2,7 @@ package com.example.pilinara
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -58,6 +59,11 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            "pilibabel/hdr_image_view",
+            HdrImageViewFactory(flutterEngine.dartExecutor.binaryMessenger),
+        )
 
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "PiliNara")
         methodChannel.setMethodCallHandler { call, result ->
@@ -118,6 +124,35 @@ class MainActivity : AudioServiceActivity() {
 
                 "liveUpdateCancelAll" -> {
                     LiveUpdateHelper.cancelAll(applicationContext)
+                    result.success(true)
+                }
+
+                "isHdrDisplaySupported" -> {
+                    val supported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        val currentDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            display
+                        } else {
+                            @Suppress("DEPRECATION")
+                            windowManager.defaultDisplay
+                        }
+                        currentDisplay?.isHdr == true
+                    } else {
+                        false
+                    }
+                    result.success(supported)
+                }
+
+                "setWindowHdrMode" -> {
+                    val enabled = call.argument<Boolean>("enabled") ?: false
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        runOnUiThread {
+                            window.colorMode = if (enabled) {
+                                ActivityInfo.COLOR_MODE_HDR
+                            } else {
+                                ActivityInfo.COLOR_MODE_DEFAULT
+                            }
+                        }
+                    }
                     result.success(true)
                 }
 

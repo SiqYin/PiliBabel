@@ -11,6 +11,10 @@ import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show kSpringDescription;
 import 'package:PiliPlus/common/widgets/stateful_builder.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
+import 'package:PiliPlus/models/common/media_probe_mode.dart';
+import 'package:PiliPlus/common/widgets/image_grid/image_grid_view.dart'
+    show ImageModel;
+import 'package:PiliPlus/services/media/hdr_live_photo_service.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
@@ -293,6 +297,51 @@ List<SettingsModel> get styleSettings => [
       '${Pref.previewQ}%',
       style: theme.textTheme.titleSmall,
     ),
+  ),
+  PopupModel<MediaProbeMode>(
+    title: uiTx('HDR与动态照片自动探测'),
+    leading: const Icon(Icons.hdr_auto_outlined),
+    value: () => Pref.mediaProbeMode,
+    items: MediaProbeMode.values,
+    onSelected: (value, setState) {
+      HdrLivePhotoService.probeMode.value = value;
+      GStorage.setting
+          .put(SettingBoxKey.mediaProbeMode, value.index)
+          .whenComplete(setState);
+    },
+  ),
+  SwitchModel(
+    title: uiTx('启用动态照片'),
+    subtitle: uiTx('识别实况与动态照片，点击左上角角标点亮橙色后切换为动态播放'),
+    leading: const Icon(Icons.motion_photos_on_outlined),
+    setKey: SettingBoxKey.enableLivePhoto,
+    defaultVal: true,
+    onChanged: (value) => ImageModel.enableLivePhoto = value,
+  ),
+  SwitchModel(
+    title: uiTx('大图自动播放动态照片'),
+    subtitle: uiTx('关闭时默认静态显示（灰色角标），点击角标变橙后播放；开启后点开大图自动播放'),
+    leading: const Icon(Icons.play_circle_outline),
+    setKey: SettingBoxKey.livePhotoAutoPlay,
+    defaultVal: false,
+    onChanged: (value) => HdrLivePhotoService.livePhotoAutoPlay.value = value,
+  ),
+  SwitchModel(
+    title: uiTx('启用HDR硬件增强显示'),
+    subtitle: uiTx('在Android 14+设备查看大图时启用硬件HDR高光增益渲染；其余设备保留角标与原图保存'),
+    leading: const Icon(Icons.hdr_on_outlined),
+    setKey: SettingBoxKey.enableHdrImageRender,
+    defaultVal: true,
+    onChanged: (value) => HdrLivePhotoService.enableHdrRender.value = value,
+  ),
+  SwitchModel(
+    title: uiTx('上传保留HDR与动态照片原图'),
+    subtitle: uiTx('发布图片时跳过二次压缩，保留Ultra HDR增益图与动态照片原始数据'),
+    leading: const Icon(Icons.high_quality_outlined),
+    setKey: SettingBoxKey.preserveMediaMetadataOnUpload,
+    defaultVal: true,
+    onChanged: (value) =>
+        HdrLivePhotoService.preserveOriginalUpload.value = value,
   ),
   NormalModel(
     onTap: _showReduceColorDialog,

@@ -12,6 +12,7 @@ import 'package:PiliPlus/pages/dynamics_create_vote/controller.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/extension/file_ext.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/services.dart';
@@ -433,10 +434,11 @@ CoverTranslateButton(cover: imgUrl),
       const Duration(milliseconds: 500),
       () async {
         try {
+          final preserve = Pref.preserveMediaMetadataOnUpload;
           final pickedFile = await imagePicker.pickImage(
-            imageQuality: 100,
+            imageQuality: preserve ? null : 100,
             source: ImageSource.gallery,
-            requestFullMetadata: false,
+            requestFullMetadata: preserve,
           );
           if (pickedFile != null) {
             final path = pickedFile.path;

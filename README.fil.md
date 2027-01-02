@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.13.26
+## Talaan ng pagbabago: 2.6.x → 3.13.27
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -202,6 +202,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.24** — In-upgrade ang built-in na Shavian (`en-Shaw`) transliteration engine sa shavian-transliteratar v1.0.0: inayos ang Amerikanong ispeling (mga ligatura ng r tulad ng `car` → 𐑒𐑸, patinig na LOT 𐑪, tandang `and` 𐑯) at sinusuportahan ang parehong ReadLex (default) at General American; ang slider na ReadLex / General American ay lumalabas at tumutupi nang maayos sa ilalim ng opsyon ng wika ng app kapag English (Shavian) lamang ang napili (`promptRevision = 11` panatili).
 - **3.13.25** — Inayos ang bihirang bug kung saan ang pinakailalim na background ng pangunahing frame ay nagiging solidong kulay ng tema (hal. madilim na berde) at nanatiling nakadagan hanggang sa susunod na palitan ng kulay sa light mode. Ang background sa ilalim ay iginuguhit ngayon bilang simpleng opaque color layer sa loob ng hiwalay na RepaintBoundary na nagpapalit ng key ayon sa background color at rotation generation, kaya tuwing papalit ng kulay ay bumubuo ng bagong layer; ang transparent Material ay nagpapanatili ng ink effects.
 - **3.13.26** — Inayos ang code hallucination at infinite repetition loop sa pagsasalin ng subtitle: pinag-isang pagtukoy ng dehenerasyon, maagang pagtigil ng stream na may `9B` retry, pagtanggi sa sirang JSON slot, at `verifierVersion = 3` (`promptRevision = 11` panatili).
+- **3.13.27** — Nagdagdag ng HDR at Live Photo compatibility sa lahat ng larawan at cover (micro-badges sa kaliwang itaas, gray→orange toggle, Android 14+ hardware HDR, preserve metadata sa upload) at Material You frosted-glass unread bubbles na may QQ-style drag-to-pop cascade mula itaas pababa (`promptRevision = 11` panatili).
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

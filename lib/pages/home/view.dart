@@ -1,10 +1,14 @@
+import 'dart:async' show unawaited;
 import 'dart:ui' show lerpDouble;
 
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
+import 'package:PiliPlus/common/widgets/draggable_pop_badge.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
+import 'package:PiliPlus/grpc/bilibili/app/im/v1.pb.dart' show SessionPageType;
+import 'package:PiliPlus/grpc/im.dart';
 import 'package:PiliPlus/pages/common/common_page.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/home/home_preview_scope.dart';
@@ -982,17 +986,27 @@ Widget msgBadge(MainController mainController, {bool compact = false}) {
               ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
             Get.toNamed('/whisper');
           },
-          icon: Badge(
-            isLabelVisible:
-                mainController.msgBadgeMode != .hidden && count != null,
+          icon: DraggablePopBadge(
+            visible: mainController.msgBadgeMode != .hidden && count != null,
+            label: isNumBadge && count != null ? count : null,
+            compact: compact,
             alignment: compact
                 ? (isNumBadge
-                      ? const Alignment(0.55, -0.85)
-                      : const Alignment(0.85, -0.85))
+                      ? const Alignment(0.85, -0.95)
+                      : const Alignment(0.95, -0.95))
                 : (isNumBadge
-                      ? const Alignment(0.0, -0.85)
-                      : const Alignment(1.0, -0.85)),
-            label: isNumBadge && count != null ? Text(count) : null,
+                      ? const Alignment(0.75, -0.95)
+                      : const Alignment(1.0, -0.95)),
+            onPopped: () {
+              mainController
+                ..clearUnreadMsg()
+                ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+              unawaited(
+                ImGrpc.clearUnread(
+                  pageType: SessionPageType.SESSION_PAGE_TYPE_HOME,
+                ),
+              );
+            },
             child: Icon(
               Icons.notifications_none,
               size: compact ? 20 : null,

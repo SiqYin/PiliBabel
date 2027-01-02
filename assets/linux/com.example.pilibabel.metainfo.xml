@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.27" date="2027-01-02">
+      <description>
+        <p>Adds HDR and Live Photo compatibility across images and video covers with unified top-left micro-badges matching cover translate controls (gray-to-orange interactive Live Photo toggle, Android 14+ hardware Ultra HDR GainMap rendering via native ImageView and COLOR_MODE_HDR, original-metadata upload preservation, and full appearance-settings probe controls defaulting to viewer-only to save data), plus Material You frosted-glass unread bubbles with QQ-style 360-degree elastic drag-to-pop and top-to-bottom cascade clearing in Whisper messages.</p>
+        <p xml:lang="zh-CN">新增全站图片与视频封面 HDR 及动态照片兼容适配，左上角微胶囊角标与左下角翻译按钮尺寸风格完全统一（动态照片支持灰→橙点击切换播放，Android 14+ 原生 ImageView 与 COLOR_MODE_HDR 真 HDR 硬件增强渲染，上传跳过二次压缩保留原始元数据，外观设置新增探测模式等完整开关且默认仅大图探测省流量）；同时将通知与未读红点升级为接入系统毛玻璃强度的 Material You 气泡，支持仿 QQ 360° 弹性拖拽爆破与消息页自上而下级联破泡已读。</p>
+        <p xml:lang="zh-TW">新增全站圖片與影片封面 HDR 及動態照片相容適配，左上角微膠囊角標與左下角翻譯按鈕尺寸風格完全統一（動態照片支援灰→橙點擊切換播放，Android 14+ 原生 ImageView 與 COLOR_MODE_HDR 真 HDR 硬體增強渲染，上傳跳過二次壓縮保留原始中繼資料，外觀設定新增探測模式等完整開關且預設僅大圖探測省流量）；同時將通知與未讀紅點升級為接入系統毛玻璃強度的 Material You 氣泡，支援仿 QQ 360° 彈性拖曳爆破與訊息頁自上而下級聯破泡已讀。</p>
+      </description>
+    </release>
     <release version="3.13.26" date="2027-01-02">
       <description>
         <p>Fixes subtitle translation collapsing into hallucinated code or infinite repetition loops: adds unified degeneration detection (glued/periodic repetition, dominant repeated tokens, code-hallucination scoring, and runaway length bounds) in SubtitleTextQuality, streaming early-abort with context-free Index-Translate-9B escalation, micro-batch JSON slot rejection, player/artifact screening, and bumps verifierVersion to 3 to re-verify cached subtitle VTT artifacts while purging degenerate cache entries.</p>

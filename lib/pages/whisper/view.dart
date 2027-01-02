@@ -1,11 +1,15 @@
+import 'dart:async' show unawaited;
+
 import 'package:PiliPlus/common/skeleton/whisper_item.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+import 'package:PiliPlus/common/widgets/draggable_pop_badge.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:PiliPlus/grpc/bilibili/app/im/v1.pb.dart';
+import 'package:PiliPlus/grpc/bilibili/app/im/v1.pb.dart' hide Offset;
 import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/whisper/controller.dart';
 import 'package:PiliPlus/pages/whisper/widgets/item.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
@@ -25,6 +29,41 @@ class WhisperPage extends StatefulWidget {
 
 class _WhisperPageState extends State<WhisperPage> {
   final _controller = Get.put(WhisperController());
+  final _cascadeCoordinator = WhisperCascadePopCoordinator();
+
+  int _totalUnreadCount() {
+    var total = 0;
+    for (final c in _controller.unreadCounts) {
+      total += c;
+    }
+    final state = _controller.loadingState.value;
+    if (state case Success(:final response) when response != null) {
+      for (final s in response) {
+        if (!s.isMuted &&
+            s.hasUnread() &&
+            s.unread.style != UnreadStyle.UNREAD_STYLE_NONE) {
+          total += s.unread.style == UnreadStyle.UNREAD_STYLE_NUMBER
+              ? s.unread.number.toInt()
+              : 1;
+        }
+      }
+    }
+    return total;
+  }
+
+  Future<void> _cascadeClearAllUnread() async {
+    await _cascadeCoordinator.triggerCascadePop(
+      stagger: const Duration(milliseconds: 55),
+      invokeCallbacks: false,
+    );
+    _controller.unreadCounts.assignAll(
+      List.filled(_controller.msgFeedTopItems.length, 0),
+    );
+    if (Get.isRegistered<MainController>()) {
+      Get.find<MainController>().clearUnreadMsg();
+    }
+    await _controller.onClearUnread();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +71,22 @@ class _WhisperPageState extends State<WhisperPage> {
     final padding = MediaQuery.viewPaddingOf(context);
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text(uiTx('消息')),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(uiTx('消息')),
+            const SizedBox(width: 8),
+            Obx(() {
+              final total = _totalUnreadCount();
+              return DraggablePopBadge(
+                visible: total > 0,
+                label: total > 99 ? '99+' : total.toString(),
+                participateInCascade: false,
+                onPopped: () => unawaited(_cascadeClearAllUnread()),
+              );
+            }),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: uiTx('新增粉丝'),
@@ -138,6 +192,7 @@ class _WhisperPageState extends State<WhisperPage> {
               final item = response[index];
               return WhisperSessionItem(
                 item: item,
+                cascadeCoordinator: _cascadeCoordinator,
                 onSetTop: (isTop, id) =>
                     _controller.onSetTop(item, index, isTop, id),
                 onSetMute: (isMuted, talkerUid) =>
@@ -183,10 +238,18 @@ class _WhisperPageState extends State<WhisperPage> {
                       Obx(
                         () {
                           final count = _controller.unreadCounts[index];
-                          return Badge(
-                            isLabelVisible: count > 0,
-                            label: Text(" $count "),
+                          return DraggablePopBadge(
+                            visible: count > 0,
+                            label: count > 99 ? '99+' : count.toString(),
+                            cascadeCoordinator: _cascadeCoordinator,
                             alignment: Alignment.topRight,
+                            offset: const Offset(4, -3),
+                            onPopped: () {
+                              _controller.unreadCounts[index] = 0;
+                              if (Get.isRegistered<MainController>()) {
+                                Get.find<MainController>().queryUnreadMsg();
+                              }
+                            },
                             child: Container(
                               width: 44,
                               height: 44,

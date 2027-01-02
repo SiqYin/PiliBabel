@@ -13,6 +13,7 @@ import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
 import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
 import 'package:PiliPlus/models/common/follow_order_type.dart';
+import 'package:PiliPlus/models/common/media_probe_mode.dart';
 import 'package:PiliPlus/models/common/font/app_font.dart';
 import 'package:PiliPlus/models/common/member/tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
@@ -971,6 +972,26 @@ abstract final class Pref {
 
   static bool get enableLivePhoto =>
       _setting.get(SettingBoxKey.enableLivePhoto, defaultValue: true);
+
+  static MediaProbeMode get mediaProbeMode {
+    final index = _setting.get(SettingBoxKey.mediaProbeMode);
+    if (index is int) {
+      return MediaProbeMode.values.elementAtOrNull(index) ??
+          MediaProbeMode.viewerOnly;
+    }
+    return MediaProbeMode.viewerOnly;
+  }
+
+  static bool get livePhotoAutoPlay =>
+      _setting.get(SettingBoxKey.livePhotoAutoPlay, defaultValue: false);
+
+  static bool get enableHdrImageRender =>
+      _setting.get(SettingBoxKey.enableHdrImageRender, defaultValue: true);
+
+  static bool get preserveMediaMetadataOnUpload => _setting.get(
+    SettingBoxKey.preserveMediaMetadataOnUpload,
+    defaultValue: true,
+  );
 
   static bool get showSeekPreview =>
       _setting.get(SettingBoxKey.showSeekPreview, defaultValue: true);

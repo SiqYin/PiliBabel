@@ -26,6 +26,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -325,10 +326,11 @@ class _WhisperDetailPageState
                     );
                   } else {
                     try {
+                      final preserve = Pref.preserveMediaMetadataOnUpload;
                       final pickedFile = await imagePicker.pickImage(
                         source: ImageSource.gallery,
-                        imageQuality: 100,
-                        requestFullMetadata: false,
+                        imageQuality: preserve ? null : 100,
+                        requestFullMetadata: preserve,
                       );
                       if (pickedFile != null) {
                         final path = pickedFile.path;

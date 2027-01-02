@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.13.26
+## Senarai perubahan: 2.6.x → 3.13.27
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -202,6 +202,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.24** — Menaik taraf enjin transilterasi aksara Shavian (`en-Shaw`) terbina dalam kepada shavian-transliteratar v1.0.0: membetulkan ejaan Amerika (ligatur r seperti `car` → 𐑒𐑸, vokal LOT 𐑪, tanda `and` 𐑯) dan menyokong kedua-dua piawaian ReadLex (lalai) dan General American; peluncur ReadLex / General American mengembang dan menutup dengan lancar di bawah pilihan bahasa aplikasi hanya apabila bahasa Inggeris (Shavian) dipilih (`promptRevision = 11` dikekalkan).
 - **3.13.25** — Membaiki pepijat jarang apabila warna asas bingkai utama bertukar menjadi warna tema pepejal (contohnya hijau gelap) dan tersekat sehingga pertukaran warna seterusnya dalam mod cerah. Latar bawah kini dilukis sebagai lapisan warna legap biasa di dalam RepaintBoundary berasingan yang kuncinya berubah mengikut warna latar dan generasi putaran, jadi setiap pertukaran warna membina lapisan baharu; Material lutsinar mengekalkan kesan dakwat.
 - **3.13.26** — Membaiki halusinasi kod dan gelung ulangan tanpa henti pada terjemahan sarikata: pengesanan kemerosotan bersepadu, hentian awal strim dengan cubaan semula `9B`, penolakan slot JSON rosak, dan `verifierVersion = 3` (`promptRevision = 11` dikekalkan).
+- **3.13.27** — Menambah keserasian HDR dan Foto Langsung untuk semua imej dan kulit muka (lencana mikro kiri atas, togol kelabu→jingga, HDR perkakasan Android 14+, kekalkan metadata semasa muat naik) serta buih belum dibaca kaca kabur Material You dengan tarik-letup berantai dari atas ke bawah ala QQ (`promptRevision = 11` dikekalkan).
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

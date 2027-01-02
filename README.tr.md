@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.13.26
+## Değişiklik günlüğü: 2.6.x → 3.13.27
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -202,6 +202,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.24** — Yerleşik Shavian (`en-Shaw`) harf çevirisi motoru shavian-transliteratar v1.0.0 sürümüne yükseltildi: Amerikan yazımı düzeltildi (`car` → 𐑒𐑸 gibi r'li birleşik harfler, LOT ünlüsü 𐑪, `and` işareti 𐑯) ve hem ReadLex (varsayılan) hem General American standartları destekleniyor; ReadLex / General American kaydırıcısı yalnızca İngilizce (Shavian) seçildiğinde uygulama dili seçeneğinin altında yumuşakça açılıp kapanır (`promptRevision = 11` korundu).
 - **3.13.25** — Renk döndürme sırasında ara sıra ana çerçevenin en alt arka planının katı bir tema rengine (ör. koyu yeşil) dönüşüp bir sonraki renk değişimine kadar takılı kalması hatası düzeltildi. Açık modda en alt arka plan artık düz opak bir renk katmanı olarak çiziliyor ve anahtarı arka plan rengine ve döndürme kuşağına göre değişen ayrı bir RepaintBoundary içine alınıyor; her renk değişiminde yeni bir katman oluşturuluyor. Şeffaf Material ise mürekkep efektlerini koruyor.
 - **3.13.26** — Altyazı çevirisinde kod halüsinasyonu ve sonsuz tekrar döngüleri düzeltildi: birleşik bozulma algılama, erken akış kesme ve `9B` yeniden deneme, hatalı JSON yuvalarını reddetme ve önbellek doğrulaması için `verifierVersion = 3` (`promptRevision = 11` korundu).
+- **3.13.27** — Tüm görseller ve kapaklar için HDR ve Canlı Fotoğraf uyumluluğu eklendi (sol üst mikro rozetler, gri→turuncu oynatma geçişi, Android 14+ donanım HDR, yüklemede özgün veri koruma ve görünüm ayarları) ile Material You buzlu cam okunmamış baloncukları ve QQ tarzı sürükleyip patlatma/yukarıdan aşağı kademeli temizleme (`promptRevision = 11` korundu).
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

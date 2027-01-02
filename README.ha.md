@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.26
+## Tarihin canje-canje: 2.6.x → 3.13.27
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -202,6 +202,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.24** — An inganta injin rubutu zuwa Shavian (`en-Shaw`) da aka gina a ciki zuwa shavian-transliteratar v1.0.0: an gyara rubutun Amurka (haɗaɗɗun r kamar `car` → 𐑒𐑸, wasalin LOT 𐑪, alamar `and` 𐑯) kuma ana goyon bayan ka'idojin ReadLex (tsoho) da General American; slider na ReadLex / General American yana buɗewa da rufewa a hankali ƙasa da zaɓin harshen app kawai idan an zaɓi Turanci (Shavian) (`promptRevision = 11` an kiyaye).
 - **3.13.25** — An gyara matsala da ke faruwa lokacin juyawan launi: a yanayin haske, background na ƙasa na babban shafin na iya canza zuwa launi guda (kamar kore mai duhu) ya kuma tsaya a turke har sai launin gaba. A yanzu background na ƙasa yana da shafi ɗaya na solid color a cikin RepaintBoundary da a ke canza key dinsa tare da launin background da generation na juyawa, don haka kowace canje canza launi na gina shafi na sabo.
 - **3.13.26** — An gyara kuskuren lamba da maimaitawa marar iyaka a fassarar subtitle: gano lalacewa na bai daya, dakatar da stream da wuri da sake gwadawa da `9B`, kin karbar gurbatattun JSON slot, da `verifierVersion = 3` (`promptRevision = 11` an kiyaye).
+- **3.13.27** — An ƙara dacewar HDR da Live Photo a dukkan hotuna (alamomi a saman hagu, toka→lemu, HDR na Android 14+) tare da kumfan saƙonnin da ba a karanta ba na gilashin Material You da za a iya jawo su su fashe daga sama zuwa ƙasa (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

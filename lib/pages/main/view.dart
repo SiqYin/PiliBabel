@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/draggable_pop_badge.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -783,12 +784,14 @@ class _MainAppState extends PopScopeState<MainApp>
         ? Obx(
             () {
               final dynCount = _mainController.dynCount.value;
-              return Badge(
-                isLabelVisible: dynCount > 0,
+              return DraggablePopBadge(
+                visible: dynCount > 0,
                 label: _mainController.dynamicBadgeMode == .number
-                    ? Text(dynCount.toString())
+                    ? dynCount.toString()
                     : null,
-                padding: const .symmetric(horizontal: 6),
+                compact: true,
+                alignment: const Alignment(1.15, -0.95),
+                onPopped: () => _mainController.setDynCount(0),
                 child: icon,
               );
             },

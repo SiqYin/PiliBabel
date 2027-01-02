@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.13.26
+## Journal des modifications : 2.6.x → 3.13.27
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -202,6 +202,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.24** — Mise à niveau du moteur de translittération shavien (`en-Shaw`) intégré vers shavian-transliteratar v1.0.0 : corrige l'orthographe américaine (ligatures rhotiques comme `car` → 𐑒𐑸, voyelle LOT 𐑪, signe `and` 𐑯) et prend en charge les deux normes ReadLex (par défaut) et General American ; un sélecteur ReadLex / General American se déploie en douceur sous le choix de langue de l'application uniquement quand l'anglais (Shavian) est sélectionné (`promptRevision = 11` préservé).
 - **3.13.25** — Corrige un bug rare où le fond du cadre principal restait figé sur une couleur accentuée pleine (par exemple vert foncé) jusqu'au changement de couleur suivant en mode clair. Le fond est désormais dessiné par une couche de couleur opaque simple placée dans une RepaintBoundary dédiée dont la clé change à chaque couleur ou cycle de rotation, créant ainsi une nouvelle couche à chaque changement ; un Material transparent conserve les effets d'encre.
 - **3.13.26** — Corrige les hallucinations de code et boucles infinies dans la traduction des sous-titres : détection unifiée de dégénérescence, arrêt anticipé du flux avec relance `9B`, rejet des créneaux invalides en micro-lot JSON et `verifierVersion = 3` pour revérifier les caches VTT (`promptRevision = 11` préservé).
+- **3.13.27** — Ajoute la compatibilité HDR et Live Photo sur toutes les images et couvertures (micro-badges en haut à gauche, bascule gris→orange, rendu matériel HDR Android 14+, préservation à l'envoi et réglages d'apparence) ainsi que des bulles non lues en verre dépoli Material You avec éclatement par glisser-déposer et cascade de haut en bas (`promptRevision = 11` préservé).
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

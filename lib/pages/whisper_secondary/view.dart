@@ -1,5 +1,8 @@
+import 'dart:async' show unawaited;
+
 import 'package:PiliPlus/common/skeleton/whisper_item.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+import 'package:PiliPlus/common/widgets/draggable_pop_badge.dart';
 import 'package:PiliPlus/common/widgets/flutter/popup_menu.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -29,6 +32,32 @@ class WhisperSecPage extends StatefulWidget {
 
 class _WhisperSecPageState extends State<WhisperSecPage> {
   late final WhisperSecController _controller;
+  final _cascadeCoordinator = WhisperCascadePopCoordinator();
+
+  int _totalUnread() {
+    var total = 0;
+    final state = _controller.loadingState.value;
+    if (state case Success(:final response) when response != null) {
+      for (final s in response) {
+        if (!s.isMuted &&
+            s.hasUnread() &&
+            s.unread.style != UnreadStyle.UNREAD_STYLE_NONE) {
+          total += s.unread.style == UnreadStyle.UNREAD_STYLE_NUMBER
+              ? s.unread.number.toInt()
+              : 1;
+        }
+      }
+    }
+    return total;
+  }
+
+  Future<void> _cascadeClear() async {
+    await _cascadeCoordinator.triggerCascadePop(
+      stagger: const Duration(milliseconds: 55),
+      invokeCallbacks: false,
+    );
+    await _controller.onClearUnread();
+  }
 
   @override
   void initState() {
@@ -43,7 +72,22 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
   Widget build(BuildContext context) {
     return SimpleScaffold(
       appBar: AppBar(
-        title: Text(uiTx(widget.name)),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(uiTx(widget.name)),
+            const SizedBox(width: 8),
+            Obx(() {
+              final total = _totalUnread();
+              return DraggablePopBadge(
+                visible: total > 0,
+                label: total > 99 ? '99+' : total.toString(),
+                participateInCascade: false,
+                onPopped: () => unawaited(_cascadeClear()),
+              );
+            }),
+          ],
+        ),
         actions: [
           Obx(() {
             final threeDotItems = _controller.threeDotItems.value;
@@ -118,6 +162,7 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
               final item = response[index];
               return WhisperSessionItem(
                 item: item,
+                cascadeCoordinator: _cascadeCoordinator,
                 onSetTop: (isTop, talkerId) =>
                     _controller.onSetTop(item, index, isTop, talkerId),
                 onSetMute: (isMuted, talkerUid) =>

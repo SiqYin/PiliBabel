@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (forhåndsbygd) / pil
 
 <br/>
 
-## Endringslogg: 2.6.x → 3.13.26
+## Endringslogg: 2.6.x → 3.13.27
 
 Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 
@@ -202,6 +202,7 @@ Oppsummering av milepæler; detaljert historikk ligger i `CHANGELOG.md`.
 - **3.13.24** — Oppgraderer den innebygde Shavian-translitereringsmotoren (`en-Shaw`) til shavian-transliteratar v1.0.0: retter amerikansk stavning (r-ligaturer som `car` → 𐑒𐑸, LOT-vokal 𐑪, `and`-tegnet 𐑯) og støtter både ReadLex (standard) og General American; en ReadLex / General American-glideknapp åpnes og lukkes mykt under app-språkvalget, kun når engelsk (Shavian) er valgt (`promptRevision = 11` bevart).
 - **3.13.25** — Retter en sjelden feil der den nederste bakgrunnen til hovedrammen i lyst modus kunne bli en ensfarget temafarge (f.eks. mørkegrønn) og bli sittende fast helt til neste fargebytte ved fargerotasjon. Den nederste bakgrunnen tegnes nå som et vanlig ugjennomsiktig fargelag inne i en egen RepaintBoundary der nøkkelen endres med bakgrunnsfargen og rotasjonsgenerasjonen, slik at hvert fargebytte bygger et nytt lag; en transparent Material bevarer blekkeffektene.
 - **3.13.26** — Retter kodehallusinasjoner og evige gjentakelsesløkker i undertekstoversettelse: samlet degenereringsdeteksjon, tidlig strømavbrudd med `9B`-forsøk på nytt, avvisning av ugyldige JSON-plasser og `verifierVersion = 3` (`promptRevision = 11` bevart).
+- **3.13.27** — Legger til HDR- og Live Photo-støtte for bilder og omslag (mikromerker oppe til venstre, grå→oransje bytte, Android 14+ maskinvare-HDR, metadata bevart ved opplasting) samt frostet glass-ulest-bobler med elastisk dra-og-spreng og kaskade ovenfra og ned (`promptRevision = 11` bevart).
 
 ## Arvet funksjonslogg (fra PiliNara / PiliPlus)
 

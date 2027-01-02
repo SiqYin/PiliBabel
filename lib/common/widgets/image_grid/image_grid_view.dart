@@ -247,6 +247,7 @@ class ImageGridView extends StatelessWidget {
               children: [
                 NetworkImgLayer(
                   src: item.url,
+                  liveUrl: item.isLivePhoto ? item.liveUrl : null,
                   width: width,
                   height: height,
                   borderRadius: borderRadius,
@@ -254,9 +255,7 @@ class ImageGridView extends StatelessWidget {
                   cacheWidth: item.width <= item.height,
                   getPlaceHolder: () => placeHolder,
                 ),
-                if (item.isLivePhoto)
-                  const PBadge(text: 'Live', right: 8, bottom: 8, type: .gray)
-                else if (item.isLongPic)
+                if (item.isLongPic)
                   Positioned(
                     top: 6,
                     right: 6,
@@ -273,8 +272,7 @@ class ImageGridView extends StatelessWidget {
                     ),
                   ),
                 // 图片翻译：放在 Stack 最后一位，命中测试才优先于整块图片的点击
-                if (!item.isLivePhoto)
-                  CoverTranslateButton(cover: item.url, isLongPic: item.isLongPic),
+                CoverTranslateButton(cover: item.url, isLongPic: item.isLongPic),
               ],
             );
             if (!item.isLongPic) {

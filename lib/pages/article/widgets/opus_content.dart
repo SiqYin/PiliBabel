@@ -401,6 +401,7 @@ class OpusContent extends StatelessWidget {
                           width: e.width,
                           height: e.height,
                           url: e.url!,
+                          liveUrl: e.liveUrl,
                         ),
                       )
                       .toList(),

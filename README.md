@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.26
+## Changelog: 2.6.x → 3.13.27
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -206,6 +206,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.24** — Upgrades the built-in Shavian (`en-Shaw`) transliteration engine to shavian-transliteratar v1.0.0: fixes General American spellings (r-coloured ligatures such as `car` → 𐑒𐑸, LOT vowel 𐑪, the `and` word sign 𐑯) and supports both the ReadLex (default) and General American standards; a ReadLex / General American slider expands smoothly below the application-language option only when English (Shavian) is selected (`promptRevision = 11` preserved).
 - **3.13.25** — Fixes a rare, persistent background-tint bug during color rotation: in light mode the main frame's bottom background could occasionally turn into a solid accent color (such as dark green) and stay stuck until the next color change. The bottom layer is now drawn as a plain opaque color layer inside a per-color repaint boundary, so every theme color change builds a fresh layer; a transparent Material host preserves ink effects.
 - **3.13.26** — Fixes subtitle translation collapsing into hallucinated code or infinite repetition loops: adds unified degeneration detection (glued/periodic repetition, dominant repeated tokens, code-hallucination scoring, and length-explosion bounds) with streaming early-abort and context-free `9B` escalation, rejects degenerate slots in micro-batch JSON, upgrades `verifierVersion` to `3` to re-verify cached VTT artifacts and purge stale entries, and keeps `promptRevision = 11` intact.
+- **3.13.27** — Adds unified HDR and Live Photo compatibility across images and video covers (top-left micro-badges matching cover translate controls, gray-to-orange interactive Live Photo toggle, Android 14+ hardware Ultra HDR GainMap rendering, original-metadata upload preservation, and full appearance-settings probe controls defaulting to viewer-only), plus Material You frosted-glass unread bubbles with QQ-style elastic drag-to-pop and top-to-bottom cascade clearing (`promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 
