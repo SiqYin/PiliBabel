@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.14.0
+## Wijzigingslog: 2.6.x → 3.14.1
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.0–3.13.15** — Nieuw pictogram, kleurrotatie, breedbeeld/liggend, matglas, on-demand pakketten en audioherstel.
 - **3.13.16–3.13.31** — Upstream-sync, interpunctie voor 159 talen, IP-termen, HDR/Live Photo, sleepbare badges en matglasmenu's.
 - **3.14.0** — Voegt ondersteuning toe voor officiële offline Bilibili-video's en -audio met Shizuku-compatibiliteit.
+- **3.14.1** — Snellere parallelle dubbele zoekopdracht, vertaalde sorteerbubbels zonder overlap, fix voor bevriezen bij thema wisselen op Ik en pictogram verwijderd door auteur.
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

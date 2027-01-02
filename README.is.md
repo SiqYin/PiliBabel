@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.14.0
+## Breytingaskrá: 2.6.x → 3.14.1
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.0–3.13.15** — Nýtt tákn, litasnúningur, breið/lárétt hönnun, matt gler, pakkar eftir þörf og hljóðlagfæringar.
 - **3.13.16–3.13.31** — Samstilling, greinarmerki fyrir 159 tungumál, samræmd IP-heiti, HDR/Live Photo, hringmerki og glervalmyndir.
 - **3.14.0** — Bætir við stuðningi við opinbert ótengt mynd- og hljóðskyndiminni Bilibili með Shizuku-samhæfni.
+- **3.14.1** — Hraðari samhliða tvöföld leit, þýddar röðunarbólur án skörunar, lagfæring á frystingu við þemaskipti og tákn fyrir eytt af höfundi.
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

@@ -103,7 +103,7 @@ abstract final class PrewarmStrings {
     '已跳过 {0} 项重复缓存', '已跳过 {0} 项受 DRM 保护内容',
     '全选', '全不选', '更换目录', '没有可迁移的新增缓存条目',
     '开始迁移 ({0})', '检测中...', '在线 · 重建关联', '已下架 · 离线归档',
-    '已下架·离线', '该稿件原链接已失效，当前仅支持本地离线播放',
+    '已下架·离线', '原作者已删除 · 离线保存', '该稿件原链接已失效，当前仅支持本地离线播放',
     '正在迁移官方缓存', '正在迁移 ({0}/{1})', '停止',
     '迁移已停止', '迁移完成',
     '已迁移视频：{0} 项', '已迁移音频：{0} 项',
@@ -469,11 +469,29 @@ abstract final class PrewarmStrings {
     '重返未来 1999', '异环', 'hololive', 'NIJISANJI', '偶像大师',
   ];
 
+  /// 搜索与结果页分类/排序/筛选文案
+  static const List<String> search = [
+    '视频', '番剧', '影视', '直播间', '用户', '专栏',
+    '默认排序', '播放多', '新发布', '弹幕多', '收藏多', '评论多', '最新发布',
+    '筛选', '发布时间', '至', '内容时长', '内容分区',
+    '不限', '最近一天', '最近一周', '最近半年',
+    '全部时长', '0-10分钟', '10-30分钟', '30-60分钟', '60分钟+',
+    '全部', '动画', '国创', '音乐', '舞蹈', '游戏', '知识', '科技',
+    '运动', '汽车', '生活', '美食', '动物', '鬼畜', '时尚', '资讯',
+    '娱乐', '记录', '电影', '电视',
+    '用户粉丝数及等级排序顺序', '用户分类', '排序', '分区',
+    '正在把搜索词翻译成简体中文，请稍候…',
+    '关键词过滤', '包含关键词', '排除关键词',
+    '添加包含词', '编辑包含词', '添加排除词', '编辑排除词',
+    '清除所有关键词', '输入关键词或正则表达式',
+  ];
+
   /// 全部合并（去重），供「不确定属于哪一组」的场合使用
   static List<String> get all => [
     ..._commonActions,
     ...glossary,
     ...download,
+    ...search,
     ...setting,
     ...video,
     ...subtitleFeedback,
@@ -513,6 +531,9 @@ abstract final class PrewarmStrings {
 
   static void warmSocial() =>
       UiTranslateService.precacheLater([..._commonActions, ...social]);
+
+  static void warmSearch() =>
+      UiTranslateService.precacheLater([..._commonActions, ...search]);
 
   /// 枢纽页（我的 / 设置）用这个：覆盖面最广
   static void warmCommon() => UiTranslateService.precacheLater(all);

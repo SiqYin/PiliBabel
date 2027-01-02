@@ -156,7 +156,7 @@ paru -S pilinara-bin         # tai AUR:sta: pilinara-bin (esirakennettu) / pilin
 
 <br/>
 
-## Muutoshistoria: 2.6.x → 3.14.0
+## Muutoshistoria: 2.6.x → 3.14.1
 
 Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedostossa `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Yhteenveto julkaisujen virstanpylväistä; yksityiskohtainen historia on tiedost
 - **3.13.0–3.13.15** — Uusi kuvake, värikierto, leveä/vaakanäkymä, huurrelasi, ladattavat paketit ja äänikorjaukset.
 - **3.13.16–3.13.31** — Synkronointi, 159 kielen välimerkit, yhtenäiset IP-termit, HDR/Live Photo, pyöreät merkit ja lasivalikot.
 - **3.14.0** — Lisää tuen Bilibilin viralliselle offline-video- ja äänivälimuistille sekä Shizuku-yhteensopivuuden.
+- **3.14.1** — Nopeampi rinnakkainen kaksoishaku, käännetyt lajittelukuplat ilman päällekkäisyyttä, teemanvaihdon jumiutumisen korjaus ja tekijän poistama -kuvake.
 
 ## Peritty ominaisuuslista (PiliNaralta / PiliPluselta)
 

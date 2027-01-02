@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR: pilinara-bin (pré-compilado) / pilin
 
 <br/>
 
-## Histórico de alterações: 2.6.x → 3.14.0
+## Histórico de alterações: 2.6.x → 3.14.1
 
 Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Resumo dos marcos por versão; o histórico detalhado fica em `CHANGELOG.md`.
 - **3.13.0–3.13.15** — Novo ícone, rotação de cores, tela ampla/paisagem, vidro fosco, pacotes sob demanda e correções de áudio.
 - **3.13.16–3.13.31** — Sincronização, pontuação de 159 idiomas, termos IP unificados, HDR/Live Photo, emblemas arrastáveis e menus foscos.
 - **3.14.0** — Adiciona suporte a vídeos e áudios offline oficiais do Bilibili com compatibilidade Shizuku.
+- **3.14.1** — Busca dupla paralela mais rápida, bolhas de ordenação traduzidas sem sobreposição, correção de travamento ao trocar tema em Meu e ícone de excluído pelo autor.
 
 ## Registro de recursos herdados (do PiliNara / PiliPlus)
 

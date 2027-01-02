@@ -1,4 +1,5 @@
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:convert';
 
@@ -44,6 +45,7 @@ class _SearchPageState extends State<SearchPage> {
   void initState() {
     super.initState();
     _searchController = Get.put(SSearchController(_tag), tag: _tag);
+    PrewarmStrings.warmSearch();
     _useSearchHero =
         Get.arguments is Map && (Get.arguments as Map)['heroSearchBar'] == true;
   }

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # oder über AUR: pilinara-bin (vorgebaut) / pilina
 
 <br/>
 
-## Änderungsverlauf: 2.6.x → 3.14.0
+## Änderungsverlauf: 2.6.x → 3.14.1
 
 Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Zusammenfassung der Meilensteine; die vollständige Historie steht in `CHANGELOG
 - **3.13.0–3.13.15** — Neues App-Symbol, automatische Farbrotation, Breitbild/Querformat, Milchglas, On-Demand-Pakete und Audio-Fixes.
 - **3.13.16–3.13.31** — Upstream-Sync, Zeichensetzung für 159 Sprachen, einheitliche IP-Begriffe, HDR/Live Photo, ziehbare Badges und Milchglas-Menüs.
 - **3.14.0** — Ergänzt den Import offizieller Bilibili-Offline-Videos und -Audios mit Shizuku-Kompatibilität.
+- **3.14.1** — Schnellere parallele Doppelsuche, übersetzte Sortier-Bubbles ohne Überlappung, Fix für Einfrieren beim Themenwechsel auf Ich und Autor-gelöscht-Symbol.
 
 ## Verzeichnis der übernommenen Funktionen (aus PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.14.0
+## Cronologia delle modifiche: 2.6.x → 3.14.1
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.0–3.13.15** — Nuova icona, rotazione colori, layout ampio/orizzontale, vetro smerigliato, pacchetti su richiesta e fix audio.
 - **3.13.16–3.13.31** — Sync upstream, punteggiatura per 159 lingue, termini IP unificati, HDR/Live Photo, badge circolari e menu smerigliati.
 - **3.14.0** — Aggiunge l'integrazione con video e audio offline ufficiali di Bilibili con compatibilità Shizuku.
+- **3.14.1** — Ricerca doppia parallela più veloce, bolle di ordinamento tradotte senza sovrapposizioni, fix blocco cambio tema su Io e icona eliminato dall'autore.
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

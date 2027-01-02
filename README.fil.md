@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o sa pamamagitan ng AUR: pilinara-bin (prebuilt) 
 
 <br/>
 
-## Talaan ng pagbabago: 2.6.x → 3.14.0
+## Talaan ng pagbabago: 2.6.x → 3.14.1
 
 Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat pagbabago.
 
@@ -166,6 +166,7 @@ Buod ng mga yugto ng bersyon; nasa `CHANGELOG.md` ang detalyadong talaan bawat p
 - **3.13.0–3.13.15** — Bagong icon, color rotation, wide/landscape layout, frosted glass, on-demand packs, at audio fixes.
 - **3.13.16–3.13.31** — Upstream sync, bantas para sa 159 wika, IP terms, HDR/Live Photo, bilog na badge, at glass menus.
 - **3.14.0** — Idinagdag ang suporta para sa opisyal na Bilibili offline cached video at audio na tugma sa Shizuku.
+- **3.14.1** — Mas mabilis na parallel dual search, translated sort bubbles na walang overlap, ayos sa freeze ng theme toggle sa Akin, at icon ng binura ng may-akda.
 
 ## Talaan ng namana na tampok (mula sa PiliNara / PiliPlus)
 

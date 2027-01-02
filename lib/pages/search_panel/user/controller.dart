@@ -71,6 +71,7 @@ class SearchUserController
                     final isCurr = e == userOrderType!.value;
                     return SearchText(
                       text: e.label,
+                      translate: true,
                       onTap: (_) {
                         userOrderType!.value = e;
                         order = e.order;
@@ -97,6 +98,7 @@ class SearchUserController
                     final isCurr = e == userType!.value;
                     return SearchText(
                       text: e.label,
+                      translate: true,
                       onTap: (_) {
                         userType!.value = e;
                         onSortSearch(label: e.label);

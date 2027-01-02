@@ -373,6 +373,13 @@ class MainController extends GetxController
         setDynCount();
       }
     } else {
+      if (!mainTabBarView &&
+          controller is PageController &&
+          (controller as PageController).hasClients &&
+          ((controller as PageController).page?.round() ?? value) != value) {
+        (controller as PageController).jumpToPage(value);
+        return;
+      }
       if (Pref.enableCurrentPageRefresh) {
         _refreshCurrentNav(currentNav);
       } else {

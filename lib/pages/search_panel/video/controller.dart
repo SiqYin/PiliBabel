@@ -215,6 +215,7 @@ class SearchVideoController
                       final isCurr = e == pubTimeType;
                       return SearchText(
                         text: e.label,
+                        translate: true,
                         onTap: (text) {
                           pubTimeType = e;
                           DateTime now = DateTime.now();
@@ -280,6 +281,7 @@ class SearchVideoController
                       final isCurr = e == videoDurationType;
                       return SearchText(
                         text: e.label,
+                        translate: true,
                         onTap: (_) {
                           videoDurationType = e;
                           onSortSearch(label: e.label);
@@ -305,6 +307,7 @@ class SearchVideoController
                       final isCurr = e == videoZoneType;
                       return SearchText(
                         text: e.label,
+                        translate: true,
                         onTap: (_) {
                           videoZoneType = e;
                           onSortSearch(label: e.label);

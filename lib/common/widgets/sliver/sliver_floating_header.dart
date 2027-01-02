@@ -184,7 +184,7 @@ class RenderSliverFloatingHeader extends RenderSliverSingleBoxAdapter {
         constraints.remainingPaintExtent,
       ),
       maxPaintExtent: childExtent,
-      hasVisualOverflow: false,
+      hasVisualOverflow: paintExtent < childExtent || effectiveScrollOffset > 0,
     );
 
     _childPosition = math.min(0.0, paintExtent - childExtent);
@@ -210,9 +210,9 @@ class RenderSliverFloatingHeader extends RenderSliverSingleBoxAdapter {
       context.canvas.drawRect(
         Rect.fromLTWH(
           offset.dx,
-          offset.dy - 2,
+          offset.dy,
           size.width,
-          size.height + 2,
+          size.height,
         ),
         Paint()..color = _backgroundColor,
       );

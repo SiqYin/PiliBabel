@@ -180,6 +180,11 @@ class SSearchController extends GetxController
     }
 
     searchFocusNode.unfocus();
+    // 路由转场期间同步预热搜索词翻译，进入结果页后自动复用在途请求。
+    if (Get.isRegistered<UiTranslateService>() &&
+        UiTranslateService.to.translateContent) {
+      unawaited(UiTranslateService.to.translateQuery(controller.text));
+    }
     Get.toNamed(
       '/searchResult',
       parameters: {

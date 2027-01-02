@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ya da AUR aracılığıyla: pilinara-bin (öncede
 
 <br/>
 
-## Değişiklik günlüğü: 2.6.x → 3.14.0
+## Değişiklik günlüğü: 2.6.x → 3.14.1
 
 Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosyasında yer alır.
 
@@ -166,6 +166,7 @@ Sürüm dönüm noktalarının özeti; ayrıntılı geçmiş `CHANGELOG.md` dosy
 - **3.13.0–3.13.15** — Yeni simge, renk döndürme, geniş/yatay düzen, buzlu cam, isteğe bağlı paketler ve ses düzeltmeleri.
 - **3.13.16–3.13.31** — Senkronizasyon, 159 dil noktalama, birleşik IP terimleri, HDR/Live Photo, yuvarlak rozetler ve cam menüler.
 - **3.14.0** — Resmi Bilibili çevrimdışı video ve ses önbelleği entegrasyonunu ve Shizuku uyumluluğunu ekler.
+- **3.14.1** — Daha hızlı paralel ikili arama, çakışmasız çevrilmiş sıralama balonları, Ben sayfasında tema değiştirme donma düzeltmesi ve yazar sildi simgesi.
 
 ## Devralınan özellik günlüğü (PiliNara / PiliPlus)
 

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.14.0
+## Dziennik zmian: 2.6.x → 3.14.1
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.0–3.13.15** — Nowa ikona, rotacja kolorów, układ szeroki/poziomy, matowe szkło, pakiety na żądanie i poprawki audio.
 - **3.13.16–3.13.31** — Synchronizacja, interpunkcja dla 159 języków, jednolite nazwy IP, HDR/Live Photo, okrągłe plakietki i szklane menu.
 - **3.14.0** — Dodaje obsługę oficjalnej pamięci podręcznej wideo i audio offline Bilibili ze zgodnością z Shizuku.
+- **3.14.1** — Szybsze równoległe podwójne wyszukiwanie, tłumaczone bąbelki sortowania bez nakładania, poprawka zawieszenia zmiany motywu w Moje i ikona usunięte przez autora.
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

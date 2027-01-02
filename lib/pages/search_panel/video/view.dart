@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_h.dart';
@@ -54,34 +55,65 @@ class _SearchVideoPanelState
     return SliverFloatingHeaderWidget(
       backgroundColor: theme.colorScheme.surface,
       child: Padding(
-        padding: const .fromLTRB(12, 0, 12, 4),
+        padding: const .fromLTRB(12, 4, 12, 6),
         child: Row(
           children: [
             Expanded(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: Wrap(
-                  children: [
-                    for (final e in ArchiveFilterType.values)
-                      Obx(
-                        () => SearchText(
+                child: Obx(() {
+                  final isExpressive = AppDesignConfig.isExpressive;
+                  if (Get.isRegistered<UiTranslateService>()) {
+                    UiTranslateService.to.revision.value;
+                  }
+                  final selected = controller.selectedType.value;
+                  return Wrap(
+                    spacing: isExpressive ? 6 : 2,
+                    runSpacing: 4,
+                    children: [
+                      for (final e in ArchiveFilterType.values)
+                        SearchText(
                           fontSize: 13,
                           text: e.desc,
-                          bgColor: Colors.transparent,
-                          textColor: controller.selectedType.value == e
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.outline,
+                          translate: true,
+                          padding: isExpressive
+                              ? const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 5,
+                                )
+                              : const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 5,
+                                ),
+                          borderRadius: isExpressive
+                              ? AppShapes.pillBorderRadius
+                              : const BorderRadius.all(Radius.circular(6)),
+                          bgColor: selected == e
+                              ? (isExpressive
+                                    ? theme.colorScheme.secondaryContainer
+                                    : Colors.transparent)
+                              : (isExpressive
+                                    ? theme.colorScheme.surfaceContainerHighest
+                                          .withValues(alpha: 0.45)
+                                    : Colors.transparent),
+                          textColor: selected == e
+                              ? (isExpressive
+                                    ? theme.colorScheme.onSecondaryContainer
+                                    : theme.colorScheme.primary)
+                              : (isExpressive
+                                    ? theme.colorScheme.onSurfaceVariant
+                                    : theme.colorScheme.outline),
                           onTap: (_) => controller
                             ..order = e.name
                             ..selectedType.value = e
                             ..onSortSearch(getBack: false),
                         ),
-                      ),
-                  ],
-                ),
+                    ],
+                  );
+                }),
               ),
             ),
-            const VerticalDivider(indent: 7, endIndent: 8),
+            const SizedBox(height: 18, child: VerticalDivider(width: 12)),
             const SizedBox(width: 3),
             SizedBox(
               width: 32,

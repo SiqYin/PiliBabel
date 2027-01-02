@@ -27,17 +27,26 @@ class MainFrameBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      key: ValueKey<(int, int)>(
-        (backgroundColor.toARGB32(), generation),
-      ),
-      child: ColoredBox(
-        color: backgroundColor,
-        child: Material(
+    // Keyed RepaintBoundary only wraps the background ColoredBox (NOT child),
+    // so Light/Dark/System toggles and color rotations still force a brand-new
+    // rasterized background layer without unmounting MainLayout/PageView or
+    // resetting the active tab (e.g. Mine -> Home).
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(
+          child: RepaintBoundary(
+            key: ValueKey<(int, int)>(
+              (backgroundColor.toARGB32(), generation),
+            ),
+            child: ColoredBox(color: backgroundColor),
+          ),
+        ),
+        Material(
           type: MaterialType.transparency,
           child: child,
         ),
-      ),
+      ],
     );
   }
 }

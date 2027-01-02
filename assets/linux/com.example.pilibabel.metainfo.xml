@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.14.1" date="2027-01-03">
+      <description>
+        <p>Accelerates search loading with fast-lane query back-translation, route-transition pre-warming, and parallel dual original + Simplified Chinese + variant searches (with progressive early rendering). Upgrades the search result video sort bar to expressive rounded pills with AI translation, fixes header overlap and BubbleTabBar clipping during loading, fixes Mine page Light/Dark/System theme toggle jumping to Home and freezing, and replaces the offline cloud icon on archived caches with a clearer author-deleted icon.</p>
+        <p xml:lang="zh-CN">加速搜索加载（快车道搜索词回译、路由转场预热、原文/简体译文/简繁变体并行检索与渐进先显），完整保留双路搜索效果；重构搜索结果页视频排序条为圆角气泡并接入 AI 翻译，修复加载态气泡裁剪与遮挡问题；修复“我的”页面明/暗/跟随系统切换跳回首页并卡住的 BUG；将离线归档封面上的云朵斜杠图标替换为更直观的“原作者已删除”图标。</p>
+        <p xml:lang="zh-TW">加速搜尋載入（快車道搜尋詞回譯、路由轉場預熱、原文／簡體譯文／簡繁變體並行檢索與漸進先顯），完整保留雙路搜尋效果；重構搜尋結果頁影片排序條為圓角氣泡並接入 AI 翻譯，修復載入態氣泡裁剪與遮擋問題；修復「我的」頁面明／暗／跟隨系統切換跳回首頁並卡住的 BUG；將離線歸檔封面上的雲朵斜線圖示替換為更直觀的「原作者已刪除」圖示。</p>
+      </description>
+    </release>
     <release version="3.14.0" date="2027-01-02">
       <description>
         <p>Refines official Bilibili offline video and audio cache migration with Shizuku compatibility: removes the stray leading colon in "Visit UP" menus, speeds up frosted-glass dialog (160/120ms) and 3-dot popup menu (140/100ms) animations, replaces long offline-archived badges with compact top-left cloud-off icons, splits migration into sequential preview, fixed-size progress, and completion dialogs with repaint-boundary isolation, adds a Shizuku 3-step setup guide icon button, adds a top-right listen-only headphones button to offline cached video playback, and relaxes width-constrained translated tab labels such as "Offline Video".</p>

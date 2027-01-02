@@ -3707,14 +3707,12 @@ class UiTranslateService extends GetxService {
 
   /// 反向翻译：把界面语言的检索词还原成中国大陆简体中文的搜索用词。
   ///
-  /// 走与正向翻译完全相同的接口/模型/流式通道，只是提示词方向相反。
+  /// 走快车道（`auto` 模式下直连 `2B`、关闭思考、`interactive` 池、收紧超时）；
+  /// 单条查询使用精简纯文本提示词直接解析单行结果，避免 JSON 包装与多余 token 开销。
   Future<List<String>> _translateChunkToSource(List<String> sources) async {
     if (!enabled) return const [];
     final lang = currentLanguage.toModel;
-    final numbered = StringBuffer();
-    for (var i = 0; i < sources.length; i++) {
-      numbered.writeln('${i + 1}. ${sources[i]}');
-    }
+    final isSingle = sources.length == 1;
 
     ensureGlossaryReady();
     final glossaryRule = _glossaryPromptHints(
@@ -3722,45 +3720,108 @@ class UiTranslateService extends GetxService {
       'zh-CN',
       width: UiTextWidth.wide,
     );
-    final system =
-        '你是搜索词归一化引擎。用户会给出一个带编号的关键词列表，'
-        '每个关键词的书写语言是『$lang』。'
-        '请把每一条翻译成**中国大陆简体中文**的检索用词，'
-        '用于在中文视频网站（哔哩哔哩）上检索。'
-        '严格要求：'
-        '1) 只输出一个 JSON 数组，元素个数与输入条数相同、顺序一一对应，'
-        '每个元素是该条对应的简体中文检索词；'
-        '2) 不要输出任何解释、说明或 Markdown 代码块围栏；'
-        '3) 保留人名、作品名、数字与专有名词；专有名词在中文圈有通行译名时'
-        '用通行译名，不要音译成生僻写法；'
-        '4) 如果原文已经是简体中文，原样返回；'
-        '5) 只输出检索词本身，不要加引号、书名号之外的解释，'
-        '也不要加「搜索」「关键词」之类前缀。'
-        '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}';
-    final user = '待归一化列表：\n$numbered';
 
-    final thinking = Pref.uiTranslateThinking;
-    final extraBody = <String, dynamic>{'enable_thinking': thinking};
-
-    final buf = StringBuffer();
-    await for (final chunk in AiChatService.streamChat(
-      messages: [
-        {'role': 'system', 'content': system},
-        {'role': 'user', 'content': user},
-      ],
-      model: translateModel,
-      apiUrl: translateApiUrl,
-      apiKey: translateApiKey,
-      extraBody: extraBody,
-    )) {
-      buf.write(chunk);
+    final String system;
+    final String user;
+    if (isSingle) {
+      system =
+          '你是搜索词归一化引擎。把用户输入的『$lang』搜索词翻译为中国大陆简体中文检索词（用于在哔哩哔哩搜索）。'
+          '只输出简体中文检索词本身，不要解释、引号或前缀；保留人名、作品名与专有名词，中文圈有通行译名时用通行译名；若已是简体中文原样返回。'
+          '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}';
+      user = sources.first;
+    } else {
+      final numbered = StringBuffer();
+      for (var i = 0; i < sources.length; i++) {
+        numbered.writeln('${i + 1}. ${sources[i]}');
+      }
+      system =
+          '你是搜索词归一化引擎。用户会给出一个带编号的关键词列表，'
+          '每个关键词的书写语言是『$lang』。'
+          '请把每一条翻译成**中国大陆简体中文**的检索用词，'
+          '用于在中文视频网站（哔哩哔哩）上检索。'
+          '严格要求：'
+          '1) 只输出一个 JSON 数组，元素个数与输入条数相同、顺序一一对应，'
+          '每个元素是该条对应的简体中文检索词；'
+          '2) 不要输出任何解释、说明或 Markdown 代码块围栏；'
+          '3) 保留人名、作品名、数字与专有名词；专有名词在中文圈有通行译名时'
+          '用通行译名，不要音译成生僻写法；'
+          '4) 如果原文已经是简体中文，原样返回；'
+          '5) 只输出检索词本身，不要加引号、书名号之外的解释，'
+          '也不要加「搜索」「关键词」之类前缀。'
+          '${glossaryRule.isEmpty ? '' : '\n\n$glossaryRule'}';
+      user = '待归一化列表：\n$numbered';
     }
+
+    const extraBody = <String, dynamic>{'enable_thinking': false};
+    final timeout = usingBuiltinTranslate
+        ? const Duration(seconds: 6)
+        : const Duration(seconds: 10);
+
+    Future<String> runQueryStream(String modelId) async {
+      final buf = StringBuffer();
+      await for (final chunk in AiChatService.streamChat(
+        messages: [
+          {'role': 'system', 'content': system},
+          {'role': 'user', 'content': user},
+        ],
+        model: modelId,
+        apiUrl: translateApiUrl,
+        apiKey: translateApiKey,
+        extraBody: extraBody,
+        receiveTimeout: timeout,
+        pool: AiStreamPool.interactive,
+      )) {
+        buf.write(chunk);
+      }
+      return buf.toString();
+    }
+
+    final primaryModel = usingBuiltinTranslate
+        ? _resolveBuiltinModelForTask(isUiLive: true)
+        : translateModel;
+    String raw;
+    try {
+      raw = await runQueryStream(primaryModel);
+      if (usingBuiltinTranslate) _recordBuiltinSuccess(primaryModel);
+    } catch (e) {
+      if (usingBuiltinTranslate &&
+          primaryModel != BuiltinTranslate.defaultFallbackModel &&
+          BuiltinModelCircuitBreaker.isTransientServerError(e)) {
+        _recordBuiltinFailure(primaryModel);
+        raw = await runQueryStream(BuiltinTranslate.defaultFallbackModel);
+        _recordBuiltinSuccess(BuiltinTranslate.defaultFallbackModel);
+      } else {
+        rethrow;
+      }
+    }
+
+    final List<String> parsed;
+    if (isSingle) {
+      var line = raw.trim();
+      final fence = RegExp(r'```(?:\w+)?\s*([\s\S]*?)\s*```');
+      final m = fence.firstMatch(line);
+      if (m != null) line = m.group(1)!.trim();
+      // If model wrapped a single item in a JSON array anyway, unwrap it safely.
+      if (line.startsWith('[') && line.endsWith(']')) {
+        parsed = _parseArray(line, 1);
+      } else {
+        line = line
+            .split('\n')
+            .map((e) => e.trim())
+            .firstWhere((e) => e.isNotEmpty, orElse: () => '');
+        if ((line.startsWith('"') && line.endsWith('"') && line.length >= 2) ||
+            (line.startsWith("'") && line.endsWith("'") && line.length >= 2)) {
+          line = line.substring(1, line.length - 1).trim();
+        }
+        parsed = [line];
+      }
+    } else {
+      parsed = _parseArray(raw, sources.length);
+    }
+
     // 反向翻译的目标固定是简体中文（B 站搜索只认简体），
     // 同样做一次字形归一化，免得把繁体词拿去搜。
-    return _normalizeScripts(
-      _parseArray(buf.toString(), sources.length),
-      'Hans',
-    );
+    return _normalizeScripts(parsed, 'Hans');
   }
 
   /// 从模型输出里稳健地解析出 JSON 数组；解析失败退化为按行切分。

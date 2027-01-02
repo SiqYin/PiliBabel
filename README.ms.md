@@ -156,7 +156,7 @@ paru -S pilinara-bin         # atau melalui AUR: pilinara-bin (siap bina) / pili
 
 <br/>
 
-## Senarai perubahan: 2.6.x → 3.14.0
+## Senarai perubahan: 2.6.x → 3.14.1
 
 Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat dalam `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Ringkasan pencapaian setiap fasa; sejarah terperinci mengikut butiran terdapat d
 - **3.13.0–3.13.15** — Ikon baharu, putaran warna, susun atur lebar/landskap, kaca kabur, pek atas permintaan dan pembaikan audio.
 - **3.13.16–3.13.31** — Segerak hulu, tanda baca 159 bahasa, istilah IP, HDR/Live Photo, lencana bulat seret dan menu kaca kabur.
 - **3.14.0** — Menambah sokongan video dan audio cache luar talian rasmi Bilibili dengan keserasian Shizuku.
+- **3.14.1** — Carian dwi selari lebih pantas, buih susun terjemahan tanpa tindanan, pembaikan beku tukar tema di Saya, dan ikon dipadam pengarang.
 
 ## Log ciri yang diwarisi (daripada PiliNara / PiliPlus)
 

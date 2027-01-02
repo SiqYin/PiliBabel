@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.14.0
+## Changelog: 2.6.x → 3.14.1
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -170,6 +170,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.0–3.13.15** — Brand icon overhaul, spectrum auto color rotation, wide-screen tablet/desktop UI, phone landscape support, frosted glass, on-demand Latin Uyghur/Shavian/Mongolian packs, and audio failover fixes.
 - **3.13.16–3.13.31** — Upstream PiliNara/PiliPlus sync, 159-language punctuation overhaul, unified IP location terms, HDR/Live Photo support, circular draggable unread bubbles, and frosted-glass dialogs/3-dot menus.
 - **3.14.0** — Adds official Bilibili offline cached video and audio migration with Shizuku compatibility.
+- **3.14.1** — Faster parallel dual-query search, expressive search sort bubbles with AI translation & overlap fix, Mine theme-toggle freeze fix, and author-deleted cache icon.
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

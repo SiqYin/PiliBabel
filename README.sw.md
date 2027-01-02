@@ -156,7 +156,7 @@ paru -S pilinara-bin         # au kupitia AUR: pilinara-bin (iliyojengwa tayari)
 
 <br/>
 
-## Kumbukumbu ya mabadiliko: 2.6.x → 3.14.0
+## Kumbukumbu ya mabadiliko: 2.6.x → 3.14.1
 
 Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Muhtasari wa hatua kuu za matoleo; historia kamili iko kwenye `CHANGELOG.md`.
 - **3.13.0–3.13.15** — Ikoni mpya, mzunguko wa rangi, mpangilio mpana/mlalo, kioo chenye ukungu, vifurushi vya mahitaji na sauti.
 - **3.13.16–3.13.31** — Usawazishaji, alama za uakifishaji lugha 159, istilahi za IP, HDR/Live Photo, beji za duara na menyu ya kioo.
 - **3.14.0** — Inaongeza ushirikiano wa video na sauti za akiba rasmi ya nje ya mtandao ya Bilibili na upatanifu wa Shizuku.
+- **3.14.1** — Utafutaji pacha wa haraka, viputo vya kupanga vilivyotafsiriwa bila kuingiliana, marekebisho ya kuganda kubadili mandhari na aikoni ya kufutwa na mwandishi.
 
 ## Kumbukumbu za vipengele vilivyorithiwa (kutoka PiliNara / PiliPlus)
 

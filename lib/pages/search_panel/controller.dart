@@ -1,5 +1,5 @@
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
-import 'dart:async' show StreamSubscription;
+import 'dart:async' show StreamSubscription, unawaited;
 
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/search.dart';
@@ -377,9 +377,39 @@ class SearchPanelController<R extends SearchNumData<T>, T>
     return '$e';
   }
 
+  int _searchGen = 0;
+
   @override
   Future<LoadingState<R>> customGetData() async {
-    final resolvedKeyword = await _resolveKeyword();
+    if (page != 1) {
+      final resolvedKeyword = await _resolveKeyword();
+      return _searchByType(resolvedKeyword);
+    }
+
+    final gen = ++_searchGen;
+    // 并行启动「原文直搜」与「搜索词译成简体中文」，不让网络等待串行叠加。
+    final originalFuture = _searchByType(keyword);
+    final resolvedFuture = _resolveKeyword();
+
+    // 若原文直搜先返回非空结果且列表仍处于骨架加载态，先渐进渲染一批结果，
+    // 随后译文搜索与简繁变体完成后再按原优先级合并刷新（绝不丢掉双路结果）。
+    unawaited(
+      originalFuture.then((origRes) {
+        if (isClosed || gen != _searchGen) return;
+        if (loadingState.value is! Loading) return;
+        if (origRes is Success<R>) {
+          final dataList = getDataList(origRes.response);
+          if (dataList != null && dataList.isNotEmpty) {
+            if (!customHandleResponse(true, origRes)) {
+              handleListResponse(dataList);
+              loadingState.value = Success(List<T>.from(dataList));
+            }
+          }
+        }
+      }),
+    );
+
+    final resolvedKeyword = await resolvedFuture;
     // 补搜词，两路：
     // 1. 译名和原文不一样说明确实翻译过：用原文再搜一次，有些内容正文里
     //    直接引用了这段外文，只搜译名会漏掉；
@@ -389,16 +419,53 @@ class SearchPanelController<R extends SearchNumData<T>, T>
       if (resolvedKeyword != keyword) keyword,
       ...zhSearchVariants(resolvedKeyword),
     }.toList();
-    final response = await _searchByType(resolvedKeyword);
-    if (page != 1 || _extraKeywords.isEmpty) return response;
-    var merged = response;
+
+    final queryFutures = <String, Future<LoadingState<R>>>{
+      keyword: originalFuture,
+    };
+    if (resolvedKeyword != keyword) {
+      queryFutures[resolvedKeyword] = _searchByType(resolvedKeyword);
+    }
     for (final extraKeyword in _extraKeywords) {
-      final extra = await _searchByType(extraKeyword);
-      if (merged is Success<R> && extra is Success<R>) {
-        merged.response.list = _mergeSearchList(
-          merged.response.list,
-          extra.response.list,
-        );
+      queryFutures.putIfAbsent(extraKeyword, () => _searchByType(extraKeyword));
+    }
+
+    final orderedKeys = <String>[resolvedKeyword, ..._extraKeywords];
+    final orderedResults = await Future.wait(
+      orderedKeys.map((k) => queryFutures[k]!),
+    );
+
+    final primary = orderedResults.first;
+    var merged = primary;
+    if (primary is Success<R>) {
+      for (var i = 1; i < orderedResults.length; i++) {
+        final extra = orderedResults[i];
+        if (extra is Success<R>) {
+          primary.response.list = _mergeSearchList(
+            primary.response.list,
+            extra.response.list,
+          );
+        }
+      }
+      if (primary.response.list == null || primary.response.list!.isEmpty) {
+        for (var i = 1; i < orderedResults.length; i++) {
+          final extra = orderedResults[i];
+          if (extra is Success<R> &&
+              (extra.response.list?.isNotEmpty ?? false)) {
+            merged = extra;
+            break;
+          }
+        }
+      }
+    } else {
+      // 主词请求失败时兜底采用首个有结果的补搜路，避免丢掉原文/变体命中。
+      for (var i = 1; i < orderedResults.length; i++) {
+        final extra = orderedResults[i];
+        if (extra is Success<R> &&
+            (extra.response.list?.isNotEmpty ?? false)) {
+          merged = extra;
+          break;
+        }
       }
     }
     return merged;

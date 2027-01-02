@@ -1,3 +1,22 @@
+## 3.14.1（2027-01-03）
+
+**四項體驗與穩定性修復合集：① 搜尋載入提速並完整保留「原文＋簡體中文譯文＋簡繁變體」雙路搜尋效果；② 修復搜尋結果頁載入等待時分類／排序列崩潰與遮擋問題，排序氣泡與篩選標籤全數接入 AI 翻譯；③ 修復「我的」頁右上角明／暗／跟隨系統切換時跳回首頁並卡住的 BUG；④ 將離線歸檔封面左上角「雲朵斜線」圖示替換為更直觀的「原作者已刪除」圖示。**
+
+- **搜尋加速且保留雙路檢索效果（`ui_translate_service.dart`、`search/controller.dart`、`search_panel/controller.dart`、`keyword_variant_fetch.dart`）**：
+  - `_translateChunkToSource` 改走快車道（內建模式直連 `2B`、強制關閉思考、單條搜尋詞改用精簡純文本提示詞、`interactive` 池與 `6s/10s` 超時，並附手動選用高檔模型瞬時故障時的 `2B` 救援）。
+  - `SSearchController.submit` 於路由轉場期間預熱 `translateQuery`，進入結果頁自動複用在途請求。
+  - `SearchPanelController.customGetData` 並行啟動「原文直搜」與「譯文回譯」（原文有非空結果先漸進渲染，絕不浪費等待時間），隨後複用 `originalFuture` 並以 `Future.wait` 並行發送簡體譯文與簡繁變體請求，按原優先級交替合併（主路失敗時回退有結果的補搜路）；次級搜尋框 `fetchWithKeywordVariants` 同步改為 `Future.wait` 並行變體檢索。
+- **搜尋結果頁分類／排序列防遮擋、氣泡化與 AI 翻譯（`search_result/view.dart`、`sliver_floating_header.dart`、`search_panel/video/view.dart`、`search_panel/*/controller.dart`、`prewarm_strings.dart`）**：
+  - `SearchResultPage` 外包 `BackdropGroup`，`BubbleTabBar` 改 `height: 40` 並明確指定 `Tab(height: 34)`，翻譯提示條包入 `ClipRect`＋`AnimatedSize`，`tabBarView` 外包 `ClipRect`＋`RepaintBoundary`，防止骨架屏 `ShaderMask` 與浮動頂欄向上繪製遮擋氣泡。
+  - `RenderSliverFloatingHeader` 修正 `hasVisualOverflow` 並移除向上偏移 `-2px` 的底色繪製。
+  - `SearchVideoPanel` 將「默認排序／播放多／新發布／彈幕多／收藏多／評論多」改為 Material You 圓角膠囊氣泡並啟用 `translate: true`（同步修復 `VerticalDivider` 高度約束）；補齊影片／用戶／專欄篩選彈窗各枚舉標籤 `translate: true` 與 `PrewarmStrings.search` 預熱詞條。
+- **修復「我的」頁明暗切換跳回首頁並卡住（`main_frame_background.dart`、`main/controller.dart`）**：
+  - 根因：原 `MainFrameBackground` 將整個 `child`（含 `PageView`）包在帶 `(backgroundColor, generation)` key 的 `RepaintBoundary` 內，切換明／暗色會銷毀重建子樹並把 `PageView` 重置回 index `0`（首頁），但 `selectedIndex` 仍停留在「我的」。
+  - 修復：改為 `Stack(fit: StackFit.expand)`，僅將背景 `ColoredBox` 置於帶 key 的 `RepaintBoundary` 中，`child` 保持穩定掛載；並於 `MainController.setIndex` 加入 `PageController` 不同步自癒回跳。
+- **更換「原作者已刪除」封面圖示（`download/detail/widgets/item.dart`、`audio_cache_item.dart`、`prewarm_strings.dart`）**：
+  - 將容易誤解為「離線」的 `Icons.cloud_off_rounded` 替換為簡潔明瞭的 `Icons.delete_forever_rounded`（柔暖粉紅 `#FFDAD6` 配半透深底），Tooltip 更新為 `uiTx('原作者已删除 · 离线保存')`。
+- **相容性與驗證**：`promptRevision` 維持 `11`、`flutter: 3.47.2` 鎖定不變。新增 `test/v3141_regressions_test.dart` 並擴充 `main_frame_background_test.dart`，更新 `v3140_regressions_test.dart`。
+
 ## 3.14.0（2027-01-02）
 
 **七項體驗與穩定性精修合集（官方離線快取影片／音訊與 Shizuku 相容性收官里程碑）：① 修復三點選單「訪問 UP 主」多餘冒號；② 加速彈窗與三點選單展開／收合動效；③ 將「已下架·離線」長標籤改為封面左上角精巧圖示；④ 重構遷移彈窗為順序三階段獨立彈窗，徹底消除嵌套與鎖屏後堆疊；⑤ 於 Shizuku 選項旁新增 3 步快速啟用指引圖示；⑥ 離線快取影片播放頁右上角新增「聽影片」按鈕直讀本地音軌；⑦ 解除「離線影片」等標籤寬度鎖定。同時精簡合併 45 語 README 舊版歷程，並將 Release Notes 聚焦於近期官方離線快取更新。**

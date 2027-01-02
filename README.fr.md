@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ou via AUR : pilinara-bin (précompilé) / pilina
 
 <br/>
 
-## Journal des modifications : 2.6.x → 3.14.0
+## Journal des modifications : 2.6.x → 3.14.1
 
 Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Résumé des étapes clés. L'historique détaillé figure dans `CHANGELOG.md`.
 - **3.13.0–3.13.15** — Nouvelle icône, rotation de couleurs, mode large/paysage, verre dépoli, packs de translittération et correctifs audio.
 - **3.13.16–3.13.31** — Synchro amont, ponctuation pour 159 langues, termes IP unifiés, HDR/Live Photo, badges circulaires et menus verre dépoli.
 - **3.14.0** — Ajoute l'importation des vidéos et audios hors ligne officiels Bilibili avec compatibilité Shizuku.
+- **3.14.1** — Recherche double parallèle accélérée, bulles de tri traduites sans chevauchement, correctif de gel lors du changement de thème sur Moi et icône supprimée par l'auteur.
 
 ## Journal des fonctionnalités héritées (de PiliNara / PiliPlus)
 

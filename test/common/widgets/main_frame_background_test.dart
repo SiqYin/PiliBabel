@@ -70,4 +70,41 @@ void main() {
     final rb3 = tester.widget<RepaintBoundary>(_firstRepaintBoundary());
     expect(rb3.key, isNot(rb2.key));
   });
+
+  testWidgets('preserves PageView active page across theme color and generation changes',
+      (tester) async {
+    final pageController = PageController(initialPage: 2);
+    addTearDown(pageController.dispose);
+
+    Widget buildHost(Color bg, int gen) => _wrap(
+      MainFrameBackground(
+        backgroundColor: bg,
+        generation: gen,
+        child: PageView(
+          controller: pageController,
+          children: const [
+            Center(child: Text('Home')),
+            Center(child: Text('Dynamics')),
+            Center(child: Text('Mine')),
+          ],
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(buildHost(const Color(0xFF141218), 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Mine'), findsOneWidget);
+    expect(pageController.page?.round(), 2);
+    final rbDark = tester.widget<RepaintBoundary>(_firstRepaintBoundary());
+
+    // Simulate switching dark -> light theme and incrementing color generation.
+    await tester.pumpWidget(buildHost(const Color(0xFFFEF7FF), 2));
+    await tester.pumpAndSettle();
+    final rbLight = tester.widget<RepaintBoundary>(_firstRepaintBoundary());
+
+    expect(rbLight.key, isNot(rbDark.key));
+    expect(pageController.page?.round(), 2);
+    expect(find.text('Mine'), findsOneWidget);
+    expect(find.text('Home'), findsNothing);
+  });
 }

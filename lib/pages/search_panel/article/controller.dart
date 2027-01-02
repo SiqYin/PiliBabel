@@ -110,6 +110,7 @@ class SearchArticleController
                       final isCurr = e == articleOrderType.value;
                       return SearchText(
                         text: e.label,
+                        translate: true,
                         onTap: (_) {
                           articleOrderType.value = e;
                           order = e.order;
@@ -136,6 +137,7 @@ class SearchArticleController
                       final isCurr = e == articleZoneType!.value;
                       return SearchText(
                         text: e.label,
+                        translate: true,
                         onTap: (_) {
                           articleZoneType!.value = e;
                           onSortSearch(label: e.label);

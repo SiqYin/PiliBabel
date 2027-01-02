@@ -86,7 +86,8 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.delete_forever_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.cloud_off_rounded), findsNothing);
     expect(find.textContaining('已下架·离线'), findsNothing);
   });
 

@@ -77,15 +77,24 @@ mixin KeywordVariantSearchMixin<R, T> on CommonListController<R, T> {
     final variants = zhSearchVariants(primary);
     if (page != 1 || variants.isEmpty) return fetch(primary, page);
 
-    var response = await fetch(primary, page);
-    // 主词有结果：逐个变体补搜，按去重键并入；某个变体失败/为空就跳过，
-    // 不影响主词已有的结果。
+    final primaryFuture = fetch(primary, page);
+    final variantFutures = variants.map((variant) async {
+      try {
+        return await fetch(variant, page);
+      } catch (_) {
+        // 变体只是补搜：失败就少一路结果，绝不能让整页报错。
+        return const Error(null);
+      }
+    }).toList();
+
+    var response = await primaryFuture;
+    final extraResults = await Future.wait(variantFutures);
+    // 主词有结果：合并所有变体结果；某个变体失败/为空就跳过，不影响主词已有结果。
     if (response is Success<R>) {
       final base = variantList(response.response);
       if (base == null || base.isEmpty) {
         // 主词零结果：直接用第一个有结果的变体当主响应。
-        for (final variant in variants) {
-          final LoadingState<R> extra = await fetch(variant, page);
+        for (final extra in extraResults) {
           if (extra is Success<R>) {
             final list = variantList(extra.response);
             if (list != null && list.isNotEmpty) {
@@ -101,14 +110,7 @@ mixin KeywordVariantSearchMixin<R, T> on CommonListController<R, T> {
         final key = variantItemKey(item);
         if (key != null && key.isNotEmpty) seen.add(key);
       }
-      for (final variant in variants) {
-        final LoadingState<R> extra;
-        try {
-          extra = await fetch(variant, page);
-        } catch (_) {
-          // 变体只是补搜：失败就少一路结果，绝不能让整页报错。
-          continue;
-        }
+      for (final extra in extraResults) {
         if (extra is! Success<R>) continue;
         final extraList = variantList(extra.response);
         if (extraList == null || extraList.isEmpty) continue;
@@ -122,13 +124,7 @@ mixin KeywordVariantSearchMixin<R, T> on CommonListController<R, T> {
       return response;
     }
     // 主词这一路本身就失败（网络/风控）：变体兜底试一次，全失败保持原错误。
-    for (final variant in variants) {
-      final LoadingState<R> extra;
-      try {
-        extra = await fetch(variant, page);
-      } catch (_) {
-        continue;
-      }
+    for (final extra in extraResults) {
       if (extra is Success<R> &&
           (variantList(extra.response)?.isNotEmpty ?? false)) {
         return extra;

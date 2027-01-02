@@ -231,18 +231,18 @@ CoverTranslateButton(cover: entry.cover),
                       left: 5.0,
                       top: 5.0,
                       child: Tooltip(
-                        message: uiTx('已下架·离线'),
+                        message: uiTx('原作者已删除 · 离线保存'),
                         child: Container(
                           width: 20,
                           height: 20,
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.62),
+                            color: Colors.black.withValues(alpha: 0.68),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: const Icon(
-                            Icons.cloud_off_rounded,
+                            Icons.delete_forever_rounded,
                             size: 13,
-                            color: Colors.white,
+                            color: Color(0xFFFFDAD6),
                           ),
                         ),
                       ),

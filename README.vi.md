@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.14.0
+## Nhật ký thay đổi: 2.6.x → 3.14.1
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.0–3.13.15** — Biểu tượng mới, xoay màu tự động, màn hình rộng/ngang, kính mờ, gói chuyển tự theo yêu cầu và sửa lỗi âm thanh.
 - **3.13.16–3.13.31** — Đồng bộ nguồn, dấu câu cho 159 ngôn ngữ, thuật ngữ IP, HDR/Live Photo, huy hiệu tròn kéo thả và menu kính mờ.
 - **3.14.0** — Thêm tích hợp video và âm thanh bộ nhớ đệm ngoại tuyến chính thức của Bilibili, tương thích Shizuku.
+- **3.14.1** — Tìm kiếm kép song song nhanh hơn, bong bóng sắp xếp đã dịch không chồng lấn, sửa đơ khi đổi giao diện ở Tôi và biểu tượng đã xóa bởi tác giả.
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

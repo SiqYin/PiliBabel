@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.14.0
+## Ändringslogg: 2.6.x → 3.14.1
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.0–3.13.15** — Ny ikon, färgrotation, bred/liggande layout, frostat glas, paket på begäran och ljudfixar.
 - **3.13.16–3.13.31** — Uppströmssynk, interpunktion för 159 språk, enhetliga IP-termer, HDR/Live Photo, runda märken och glasmenyer.
 - **3.14.0** — Lägger till stöd för Bilibilis officiella offlinecache för video och ljud med Shizuku-kompatibilitet.
+- **3.14.1** — Snabbare parallell dubbelsökning, översatta sorteringsbubblor utan överlapp, fix för frysning vid temabyte på Jag och ikon för borttaget av upphovsman.
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

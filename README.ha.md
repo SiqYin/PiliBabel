@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.14.0
+## Tarihin canje-canje: 2.6.x → 3.14.1
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -166,6 +166,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.0–3.13.15** — Sabon gunki, juyawa launi, faɗin allo/kwance, gilashin hazo, fakiti bisa buƙata da gyaran sauti.
 - **3.13.16–3.13.31** — Daidaitawa, alamomin rubutu na harsuna 159, kalmomin IP, HDR/Live Photo, alamu zagaye da menu na gilashi.
 - **3.14.0** — An ƙara haɗa bidiyo da sautin cache na layi na hukuma na Bilibili tare da dacewar Shizuku.
+- **3.14.1** — Binciken biyu mai sauri, kumfar tsari da fassara ba tare da haɗuwa ba, gyaran daskarewa lokacin canza jigo da alamar marubuci ya goge.
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 
