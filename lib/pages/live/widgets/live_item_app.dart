@@ -114,7 +114,7 @@ CoverTranslateButton(cover: showFirstFrame ? item.systemCover : item.cover),
                 );
 
                 final feedback = item.feedback!;
-                showDialog(
+                showExpressiveDialog(
                   context: context,
                   builder: (context) {
                     return SimpleDialog(

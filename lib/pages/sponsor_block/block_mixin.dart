@@ -19,6 +19,7 @@ import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 mixin BlockConfigMixin {
   late final pgcSkipType = Pref.pgcSkipType;
@@ -471,7 +472,7 @@ mixin BlockMixin on GetxController {
   }
 
   void _showVoteDialog(SegmentModel segment) {
-    showDialog(
+    showExpressiveDialog(
       context: Get.context!,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,
@@ -517,7 +518,7 @@ mixin BlockMixin on GetxController {
         else
           (type, type.name, type.title),
     ];
-    showDialog(
+    showExpressiveDialog(
       context: Get.context!,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,
@@ -569,7 +570,7 @@ mixin BlockMixin on GetxController {
   }
 
   void showSBDetail() {
-    showDialog(
+    showExpressiveDialog(
       context: Get.context!,
       builder: (context) => SimpleDialog(
         clipBehavior: Clip.hardEdge,

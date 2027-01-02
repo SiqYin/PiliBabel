@@ -14,6 +14,7 @@ import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 const _kMedalAlign = Alignment(-0.7, 0);
 const _kBtnBorderRadius = BorderRadius.all(.circular(4));
@@ -273,7 +274,7 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
 
   void _onDel(FansMedalItem item, MedalWidget medalWidget) {
     bool checked = false;
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) {
         final colorScheme = ColorScheme.of(context);

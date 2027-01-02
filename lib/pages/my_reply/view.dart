@@ -22,6 +22,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:waterfall_flow/waterfall_flow.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class MyReply extends StatefulWidget {
   const MyReply({super.key});
@@ -159,7 +160,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
 
   void _showExportDialog() {
     const style = TextStyle(fontSize: 14);
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,
@@ -199,7 +200,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
 
   void _showImportDialog() {
     const style = TextStyle(fontSize: 14);
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,

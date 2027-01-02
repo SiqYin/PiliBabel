@@ -156,7 +156,7 @@ paru -S pilinara-bin         # ko ta hanyar AUR: pilinara-bin (wanda aka riga ak
 
 <br/>
 
-## Tarihin canje-canje: 2.6.x → 3.13.29
+## Tarihin canje-canje: 2.6.x → 3.13.30
 
 Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`.
 
@@ -205,6 +205,7 @@ Takaitaccen bayani kan matakan cigaba; cikakken tarihi yana cikin `CHANGELOG.md`
 - **3.13.27** — An ƙara dacewar HDR da Live Photo a dukkan hotuna (alamomi a saman hagu, toka→lemu, HDR na Android 14+) tare da kumfan saƙonnin da ba a karanta ba na gilashin Material You da za a iya jawo su su fashe daga sama zuwa ƙasa (`promptRevision = 11` an kiyaye).
 - **3.13.28** — An inganta kumfan saƙonnin Material You: siffar da'ira cikakke (digo, lamba 1–2, `99+`), gyara wurin sama-dama ba tare da rufe kararrawa ba, bin yatsa 1:1 ba tare da jinkiri ba da fashewa mai rai irin ta QQ (`promptRevision = 11` an kiyaye).
 - **3.13.29** — An ƙara ƙaura da cache na Bilibili na hukuma a Android, Windows da Linux (nemar izinin Shizuku ta atomatik, SAF/babban fayil, gano kwamfuta ba tare da izini ba, jerin duba da za a zaɓa, sake haɗawa kan layi da adanawa ba tare da intanet ba) da sanya lambar zagaye a cikin maɓallin zagaye (`promptRevision = 11` an kiyaye).
+- **3.13.30** — An mayar da maɓallin shigar da cache zuwa dubawa da kwatantawa ta atomatik (bidiyo/sauti daban, jerin zaɓe na asali, zaɓin hannu sai idan ya gaza) kuma an ƙara santsin motsi da gilashin hazo ga dukkan tagogin app (`promptRevision = 11` an kiyaye).
 
 ## Rahoton fasalolin da aka gada (daga PiliNara / PiliPlus)
 

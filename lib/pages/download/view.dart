@@ -34,12 +34,14 @@ import 'package:PiliPlus/models_new/download/audio_cache_entry.dart';
 import 'package:PiliPlus/pages/audio/view.dart';
 import 'package:PiliPlus/pages/download/widgets/audio_cache_item.dart';
 import 'package:PiliPlus/pages/download/widgets/official_cache_migration_dialog.dart';
+import 'package:PiliPlus/services/download/official_cache_migration/official_cache_models.dart';
 import 'package:PiliPlus/services/download/audio_cache_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
 import 'package:PiliPlus/pages/download/local_download/view.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 enum _DownloadTab {
   videos('全部视频'),
@@ -157,7 +159,13 @@ class _DownloadPageState extends State<DownloadPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || Pref.officialCacheMigrationPromptDismissed) return;
       if (_cacheModule == 0 || _cacheModule == 1) {
-        launchOfficialCacheMigrationFlow(context, isAutoPrompt: true);
+        launchOfficialCacheMigrationFlow(
+          context,
+          targetMediaKind: _cacheModule == 1
+              ? OfficialCacheMediaKind.audio
+              : OfficialCacheMediaKind.video,
+          isAutoPrompt: true,
+        );
       }
     });
   }
@@ -587,7 +595,12 @@ class _DownloadPageState extends State<DownloadPage>
                 if (_cacheModule == 0 || _cacheModule == 1)
                   IconButton(
                     tooltip: uiTx('导入官方缓存'),
-                    onPressed: () => launchOfficialCacheMigrationFlow(context),
+                    onPressed: () => launchOfficialCacheMigrationFlow(
+                      context,
+                      targetMediaKind: _cacheModule == 1
+                          ? OfficialCacheMediaKind.audio
+                          : OfficialCacheMediaKind.video,
+                    ),
                     icon: const Icon(Icons.drive_file_move_outline),
                   ),
                 if (_cacheModule == 1) ...[
@@ -904,7 +917,7 @@ class _DownloadPageState extends State<DownloadPage>
   }
 
   Future<void> _confirmDeleteAudio(List<AudioCacheEntry> entries) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showExpressiveDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(uiTx('删除缓存音频？')),

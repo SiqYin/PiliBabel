@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/transliterator_pack_manager.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:dio/dio.dart';
@@ -34,7 +34,7 @@ Future<bool> ensureTransliteratorPackReady(
   }
 
   if (!context.mounted) return false;
-  final result = await showDialog<bool>(
+  final result = await showExpressiveDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => _TransliteratorDownloadDialog(packId: packId),

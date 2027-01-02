@@ -18,6 +18,7 @@ import 'package:re_highlight/languages/json.dart';
 import 'package:re_highlight/re_highlight.dart';
 import 'package:re_highlight/styles/base16/github.dart';
 import 'package:re_highlight/styles/github-dark.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 void exportToClipBoard({
   required ValueGetter<String> onExport,
@@ -67,7 +68,7 @@ Future<void> importFromClipBoard<T>(
       );
       late TextSpanRenderer renderer;
       bool? isDarkMode;
-      executeImport = await showDialog<bool>(
+      executeImport = await showExpressiveDialog<bool>(
         context: context,
         builder: (context) {
           final colorScheme = ColorScheme.of(context);
@@ -149,7 +150,7 @@ void importFromInput<T>(
   late T json;
   String? forceErrorText;
 
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTxP('输入{0}', [uiTx(title)])),
@@ -210,7 +211,7 @@ Future<void> showImportExportDialog<T>(
   required ValueGetter<String> onExport,
   required FutureOr<void> Function(T json) onImport,
   required ValueGetter<String> localFileName,
-}) => showDialog(
+}) => showExpressiveDialog(
   context: context,
   builder: (context) {
     const style = TextStyle(fontSize: 15);

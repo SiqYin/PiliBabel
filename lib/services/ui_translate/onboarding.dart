@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/pages/setting/ai_setting/controller.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/pages/setting/ui_translate/view.dart';
 import 'package:PiliPlus/services/ui_translate/app_language.dart';
 import 'package:PiliPlus/services/ui_translate/translate_provider.dart';
@@ -109,7 +109,7 @@ Future<void> _syncLanguageWithSystem() async {
 /// 这条文案走 `uiTx`（不写死英文）：受众是已经在用这个应用的人，
 /// 界面语言多半是中文，需要时也会跟着他们选的目标语言翻译。
 Future<void> _showUpgradeNotice(BuildContext context) async {
-  final go = await showDialog<bool>(
+  final go = await showExpressiveDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (_) => Obx(
@@ -212,7 +212,7 @@ Future<void> showCoverButtonsHintIfNeeded() async {
 
     final context = Get.context;
     if (context == null || !context.mounted) return;
-    await showDialog<void>(
+    await showExpressiveDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => Obx(

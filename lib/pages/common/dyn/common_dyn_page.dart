@@ -27,6 +27,7 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 enum DynType implements EnumWithLabel {
   repost('转发'),
@@ -294,7 +295,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
 
   Widget ratioWidget(double maxWidth) => IconButton(
     tooltip: uiTx('页面比例调节'),
-    onPressed: () => showDialog(
+    onPressed: () => showExpressiveDialog(
       context: context,
       builder: (context) => Align(
         alignment: Alignment.topRight,

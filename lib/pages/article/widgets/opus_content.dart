@@ -34,6 +34,7 @@ import 'package:re_highlight/languages/all.dart';
 import 'package:re_highlight/re_highlight.dart';
 import 'package:re_highlight/styles/github-dark.dart';
 import 'package:re_highlight/styles/github.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class OpusContent extends StatelessWidget {
   final List<ArticleContentModel> opus;
@@ -747,7 +748,7 @@ CoverTranslateButton(cover: e.cover),
                               return;
                             }
                             if (type == 'LINK_CARD_TYPE_ITEM_NULL') {
-                              showDialog(
+                              showExpressiveDialog(
                                 context: context,
                                 builder: (context) => SimpleDialog(
                                   clipBehavior: .hardEdge,

@@ -4,6 +4,7 @@ import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 bool _checking = false;
 
@@ -63,7 +64,7 @@ Future<void> checkBuiltinTranslateOutage() async {
 /// 这时候翻译正是不可用的，走 uiTx 只会让用户看到中文原文；英文对非中文用户
 /// 至少可读。与首次引导弹窗的做法一致。
 Future<void> _showOutageDialog(BuildContext context) async {
-  final useOwn = await showDialog<bool>(
+  final useOwn = await showExpressiveDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (_) => AlertDialog(
@@ -112,7 +113,7 @@ Future<void> _showOutageDialog(BuildContext context) async {
 
 /// 官方接口恢复：文案走 `uiTx`（此时用户自己的 AI 翻译是能用的）。
 Future<void> _showRecoveredDialog(BuildContext context) async {
-  final back = await showDialog<bool>(
+  final back = await showExpressiveDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (_) => Obx(

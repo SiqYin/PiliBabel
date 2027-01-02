@@ -80,6 +80,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:PiliPlus/plugin/pl_player/models/auto_audio_only_state.dart';
 import 'package:PiliPlus/plugin/pl_player/models/playback_resume.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 typedef PlayCallback = Future<void>? Function();
 typedef PlayerInitCallback = Future<void> Function();
@@ -4453,7 +4454,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final image = await videoPlayerController?.screenshot();
     if (image != null) {
       SmartDialog.showToast(uiTx('点击弹窗保存截图'));
-      showDialog(
+      showExpressiveDialog(
         context: Get.context!,
         builder: (context) => GestureDetector(
           onTap: () async {

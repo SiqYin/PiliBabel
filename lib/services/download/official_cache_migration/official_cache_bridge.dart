@@ -126,6 +126,7 @@ class OfficialCacheBridge {
 
     final desktopDirs = <String>{};
     final uwpDirs = <String>{};
+    var hasDesktopClient = false;
 
     if (Platform.isWindows) {
       final userProfile = Platform.environment['USERPROFILE'];
@@ -134,14 +135,20 @@ class OfficialCacheBridge {
 
       if (userProfile != null && userProfile.isNotEmpty) {
         final def = path.join(userProfile, 'Videos', 'bilibili');
-        if (Directory(def).existsSync()) desktopDirs.add(def);
+        if (Directory(def).existsSync()) {
+          desktopDirs.add(def);
+          hasDesktopClient = true;
+        }
       }
       if (appData != null && appData.isNotEmpty) {
+        final bilibiliAppData = Directory(path.join(appData, 'bilibili'));
+        if (bilibiliAppData.existsSync()) hasDesktopClient = true;
         for (final cfgName in ['config.json', 'Preferences']) {
           final cfgPath = path.join(appData, 'bilibili', cfgName);
           final custom = await _extractCustomDownloadDir(File(cfgPath));
           if (custom != null && Directory(custom).existsSync()) {
             desktopDirs.add(custom);
+            hasDesktopClient = true;
           }
         }
       }
@@ -152,6 +159,7 @@ class OfficialCacheBridge {
             await for (final entity in pkgsDir.list()) {
               if (entity is Directory &&
                   path.basename(entity.path).startsWith('36699BiliBili.')) {
+                hasDesktopClient = true;
                 final dl = path.join(
                   entity.path,
                   'LocalCache',
@@ -167,7 +175,13 @@ class OfficialCacheBridge {
       final home = Platform.environment['HOME'];
       if (home != null && home.isNotEmpty) {
         final def = path.join(home, 'Videos', 'bilibili');
-        if (Directory(def).existsSync()) desktopDirs.add(def);
+        if (Directory(def).existsSync()) {
+          desktopDirs.add(def);
+          hasDesktopClient = true;
+        }
+        if (Directory(path.join(home, '.config', 'bilibili')).existsSync()) {
+          hasDesktopClient = true;
+        }
 
         for (final cfg in [
           path.join(home, '.config', 'bilibili', 'config.json'),
@@ -212,6 +226,8 @@ class OfficialCacheBridge {
     return OfficialCacheEnv(
       desktopCandidateDirs: desktopDirs.toList(),
       uwpCandidateDirs: uwpDirs.toList(),
+      hasDesktopOfficialClient:
+          hasDesktopClient || desktopDirs.isNotEmpty || uwpDirs.isNotEmpty,
       availableBytes: avail,
     );
   }

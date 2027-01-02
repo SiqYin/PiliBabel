@@ -24,6 +24,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class PostPanel extends CommonSlidePage {
   const PostPanel({
@@ -128,7 +129,7 @@ class PostPanel extends CommonSlidePage {
                   ],
                 );
                 if (PlatformUtils.isDesktop || context.isTablet) {
-                  res = await showDialog<String>(
+                  res = await showExpressiveDialog<String>(
                     context: context,
                     builder: (context) => AlertDialog(
                       content: textField,
@@ -302,7 +303,7 @@ class _PostPanelState extends State<PostPanel>
               ),
               child: FloatingActionButton(
                 tooltip: uiTx('提交'),
-                onPressed: () => showDialog(
+                onPressed: () => showExpressiveDialog(
                   context: context,
                   builder: (context) => AlertDialog(
                     title: Text(uiTx('确定无误再提交')),

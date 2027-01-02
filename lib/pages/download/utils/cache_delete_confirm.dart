@@ -10,6 +10,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 enum _CacheChoice {
   relationOnly,
@@ -163,7 +164,7 @@ Future<_CacheChoice?> _showPrimaryDialog({
   required int cacheCount,
 }) {
   var deleteCache = false;
-  return showDialog<_CacheChoice>(
+  return showExpressiveDialog<_CacheChoice>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
@@ -230,7 +231,7 @@ Future<bool> _showCacheConfirmDialog({
       uiTxP('其中 {0} 个也存在于其他文件夹。', [otherFolderCount]),
     uiTx('删除后会从离线缓存列表和所有文件夹中消失，无法恢复。'),
   ];
-  return showDialog<bool>(
+  return showExpressiveDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),

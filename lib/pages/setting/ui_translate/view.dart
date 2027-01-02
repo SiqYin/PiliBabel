@@ -231,7 +231,7 @@ class _UiTranslateSettingPageState extends State<UiTranslateSettingPage> {
     );
     var type = Pref.subtitleTranslationProxyType;
     String? error;
-    await showDialog<void>(
+    await showExpressiveDialog<void>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
@@ -1231,7 +1231,7 @@ Future<void> _showTranslateProviderPicker(
       Navigator.of(context, rootNavigator: true).maybePop(autoPick);
     });
   }
-  final res = await showDialog<TranslateProvider>(
+  final res = await showExpressiveDialog<TranslateProvider>(
     context: context,
     // 包一层 Obx：下面那些 uiTx 是在弹窗「打开那一刻」求值的，而译文是异步到的。
     // 不包的话首开时若还没命中缓存，整个弹窗就会一直停在原文上。
@@ -1255,7 +1255,7 @@ Future<void> _showBuiltinModelPicker(
   BuildContext context,
   AiSettingController controller,
 ) async {
-  final res = await showDialog<BuiltinTranslateModel>(
+  final res = await showExpressiveDialog<BuiltinTranslateModel>(
     context: context,
     builder: (context) => Obx(
       () => SelectDialog<BuiltinTranslateModel>(
@@ -1299,7 +1299,7 @@ Future<String?> promptAppLanguagePicker(
       Navigator.of(context, rootNavigator: true).maybePop(autoPick);
     });
   }
-  return showDialog<String>(
+  return showExpressiveDialog<String>(
     context: context,
     // 引导代选期间不允许点弹窗外关闭：点外头等于「没决定」，代选定时器会落空。
     // 手动使用（autoPick 为空）保持默认行为 —— 点外面等于取消。

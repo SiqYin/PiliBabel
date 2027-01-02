@@ -156,7 +156,7 @@ paru -S pilinara-bin         # hoặc qua AUR: pilinara-bin (dựng sẵn) / pil
 
 <br/>
 
-## Nhật ký thay đổi: 2.6.x → 3.13.29
+## Nhật ký thay đổi: 2.6.x → 3.13.30
 
 Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục nằm trong `CHANGELOG.md`.
 
@@ -205,6 +205,7 @@ Tóm tắt các cột mốc phát triển; lịch sử chi tiết từng mục n
 - **3.13.27** — Bổ sung tương thích HDR và ảnh động cho mọi hình ảnh và ảnh bìa (huy hiệu góc trên bên trái đồng bộ nút dịch, nhấn xám→cam để phát, HDR phần cứng Android 14+, giữ nguyên dữ liệu gốc khi tải lên, cài đặt giao diện đầy đủ), cùng bong bóng chưa đọc kính mờ Material You kéo bung và vỡ dây chuyền từ trên xuống kiểu QQ (`promptRevision = 11` giữ nguyên).
 - **3.13.28** — Tinh chỉnh bong bóng chưa đọc kính mờ Material You: chuyển sang hình tròn hoàn hảo (chấm, 1–2 chữ số, `99+`) tối giản hơn, sửa vị trí góc trên bên phải không che chuông hay bị cắt, theo dõi ngón tay 1:1 không trễ với đàn hồi lò xo và hiệu ứng nổ sinh động kiểu QQ (`promptRevision = 11` giữ nguyên).
 - **3.13.29** — Bổ sung di chuyển bộ nhớ đệm Bilibili chính thức trên Android, Windows và Linux (tự động xin quyền Shizuku khi mở app, dự phòng SAF/thư mục công khai, tự động quét máy tính bỏ tiền tố 9 byte Electron, danh sách xem trước chọn lọc, liên kết lại trực tuyến và lưu trữ ngoại tuyến kèm chuyển danmaku XML→PB) và đưa huy hiệu tròn vào bên trong nút tròn góc trên phải biểu tượng (`promptRevision = 11` giữ nguyên).
+- **3.13.30** — Chuyển nút nhập bộ nhớ đệm sang quy trình tự động đọc và so sánh (tách riêng video/âm thanh, danh sách chọn sẵn mặc định, chỉ hiện chọn thủ công khi lỗi đọc) và thêm hiệu ứng mở/đóng mượt cùng kính mờ cho mọi hộp thoại trong ứng dụng (`promptRevision = 11` giữ nguyên).
 
 ## Danh sách tính năng kế thừa (từ PiliNara / PiliPlus)
 

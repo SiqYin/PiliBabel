@@ -58,6 +58,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
+import 'package:PiliPlus/common/design/design.dart';
 
 void _onDisableLikeMsgChanged(bool value) {
   if (Get.isRegistered<MainController>()) {
@@ -760,7 +761,7 @@ Future<void> audioNormalization(
   final key = fallback
       ? SettingBoxKey.fallbackNormalization
       : SettingBoxKey.audioNormalization;
-  final res = await showDialog<String>(
+  final res = await showExpressiveDialog<String>(
     context: context,
     builder: (context) {
       String audioNormalization = fallback
@@ -797,7 +798,7 @@ Future<void> audioNormalization(
   if (res != null && context.mounted) {
     if (res == '3') {
       String param = '';
-      await showDialog(
+      await showExpressiveDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(uiTx('自定义参数')),
@@ -845,7 +846,7 @@ Future<void> audioNormalization(
 }
 
 void _showLocalPathDialog(BuildContext context, VoidCallback setState) {
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: Clip.hardEdge,
@@ -879,7 +880,7 @@ void _showLocalPathDialog(BuildContext context, VoidCallback setState) {
 }
 
 void _showDownPathDialog(BuildContext context, VoidCallback setState) {
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: Clip.hardEdge,
@@ -922,7 +923,7 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
 }
 
 void _showImageCachePathDialog(BuildContext context, VoidCallback setState) {
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: Clip.hardEdge,
@@ -963,7 +964,7 @@ void _showImageCachePathDialog(BuildContext context, VoidCallback setState) {
 
 void _showDynDialog(BuildContext context) {
   String dynamicPeriod = Pref.dynamicPeriod.toString();
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTx('检查周期')),
@@ -1002,7 +1003,7 @@ void _showDynDialog(BuildContext context) {
 
 void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
   String replyLengthLimit = ReplyItemGrpc.replyLengthLimit.toString();
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTx('评论折叠行数')),
@@ -1042,7 +1043,7 @@ void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
 
 void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
   String danmakuLineHeight = Pref.danmakuLineHeight.toString();
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTx('弹幕行高')),
@@ -1083,7 +1084,7 @@ void _showDmHeightDialog(BuildContext context, VoidCallback setState) {
 
 void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
   String initialValue = Pref.touchSlopH.toString();
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTx('横向滑动阈值')),
@@ -1124,7 +1125,7 @@ Future<void> _showRefreshDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showExpressiveDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(uiTx('刷新指示器高度')),
@@ -1157,7 +1158,7 @@ Future<void> _showSuperResolutionDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<SuperResolutionType>(
+  final res = await showExpressiveDialog<SuperResolutionType>(
     context: context,
     builder: (context) => SelectDialog<SuperResolutionType>(
       title: uiTx('超分辨率'),
@@ -1178,7 +1179,7 @@ Future<void> _showDmChartSourceDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<DmChartSource>(
+  final res = await showExpressiveDialog<DmChartSource>(
     context: context,
     builder: (context) => SelectDialog<DmChartSource>(
       title: uiTx('高能进度条'),
@@ -1206,7 +1207,7 @@ Future<void> _showFavDialog(BuildContext context) async {
       }
       final quickFavId = Pref.quickFavId;
       if (!context.mounted) return;
-      showDialog(
+      showExpressiveDialog(
         context: context,
         builder: (context) => AlertDialog(
           clipBehavior: Clip.hardEdge,
@@ -1246,7 +1247,7 @@ Future<void> _showReplyCountDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showExpressiveDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(uiTx('连接重试次数')),
@@ -1268,7 +1269,7 @@ Future<void> _showReplyDelayDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showExpressiveDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(uiTx('连接重试间隔')),
@@ -1291,7 +1292,7 @@ Future<void> _showMemberTabDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<MemberTabType>(
+  final res = await showExpressiveDialog<MemberTabType>(
     context: context,
     builder: (context) => SelectDialog<MemberTabType>(
       title: uiTx('用户页默认展示TAB'),
@@ -1309,7 +1310,7 @@ void _showProxyDialog(BuildContext context) {
   String systemProxyHost = Pref.systemProxyHost;
   String systemProxyPort = Pref.systemProxyPort;
 
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTx('设置代理')),
@@ -1370,7 +1371,7 @@ void _showProxyDialog(BuildContext context) {
 
 void _showCacheDialog(BuildContext context, VoidCallback setState) {
   String valueStr = '';
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTx('最大缓存大小')),
@@ -1414,7 +1415,7 @@ void _showLocalHistoryMaxCountDialog(
   VoidCallback setState,
 ) {
   String valueStr = Pref.localHistoryMaxCount.toString();
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTx('本地观看记录上限')),

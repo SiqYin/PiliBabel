@@ -16,6 +16,7 @@ import 'package:collection/collection.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart'
     hide ListTile, SliverGridDelegateWithMaxCrossAxisExtent;
+import 'package:PiliPlus/common/design/design.dart';
 
 class BubblePage extends StatefulWidget {
   const BubblePage({super.key, this.categoryId});
@@ -92,7 +93,7 @@ class _BubblePageState extends State<BubblePage>
               if (item != null) {
                 return FloatingActionButton.extended(
                   tooltip: uiTx('排序'),
-                  onPressed: () => showDialog(
+                  onPressed: () => showExpressiveDialog(
                     context: context,
                     builder: (context) => SimpleDialog(
                       clipBehavior: .hardEdge,

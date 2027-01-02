@@ -9,6 +9,7 @@ import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class PgcReviewPage extends StatefulWidget {
   const PgcReviewPage({
@@ -114,7 +115,7 @@ class _PgcReviewPageState extends State<PgcReviewPage>
               kFloatingActionButtonMargin,
         ),
         child: FloatingActionButton(
-          onPressed: () => showDialog(
+          onPressed: () => showExpressiveDialog(
             context: context,
             builder: (context) => SimpleDialog(
               clipBehavior: Clip.hardEdge,

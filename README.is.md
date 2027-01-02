@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eða í gegnum AUR: pilinara-bin (forbyggð) / pi
 
 <br/>
 
-## Breytingaskrá: 2.6.x → 3.13.29
+## Breytingaskrá: 2.6.x → 3.13.30
 
 Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 
@@ -205,6 +205,7 @@ Yfirlit yfir helstu áfanga; ítarleg breytingasaga er í `CHANGELOG.md`.
 - **3.13.27** — Bætir við HDR- og Live Photo-stuðningi fyrir myndir og forsíður (örmerki efst til vinstri, grár→appelsínugulur skipting, Android 14+ vélbúnaðar-HDR) ásamt mattri glerbólu fyrir ólesin skilaboð með teygjanlegu draga-og-sprengja og keðjuverkun að ofan niður (`promptRevision = 11` varðveitt).
 - **3.13.28** — Fægir Material You-glerbóluna fyrir ólesin: fullkominn hringur (punktur, 1–2 stafir, `99+`) með hreinna útliti, lagfærð staðsetning efst til hægri án þess að hylja bjölluna, tafarlaus 1:1 elting með fjöður og líflegri QQ-sprengingu (`promptRevision = 11` varðveitt).
 - **3.13.29** — Bætir við flutningi á opinberu Bilibili-skyndiminni á Android, Windows og Linux (sjálfvirk Shizuku-beiðni við ræsingu, SAF/almenn mappa, skjáborðsleitin án heimilda, valkvæmt forskoð, nettenging og ótengd geymsla) og færir hringlaga ólesin merki inn í hringhnappana efst til hægri á tákninu (`promptRevision = 11` varðveitt).
+- **3.13.30** — Innflutningshnappurinn les og ber nú saman sjálfkrafa (myndbönd/hljóð aðskilið, sjálfvalinn listi, handvirkt val aðeins við villu) og allir gluggar appsins fá mjúkar opna-/lokunaraðgerðir og matt gler (`promptRevision = 11` varðveitt).
 
 ## Erfða eiginleikayfirlit (frá PiliNara / PiliPlus)
 

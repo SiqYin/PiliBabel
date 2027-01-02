@@ -17,6 +17,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 sealed class CdnSelectResult {
   const CdnSelectResult();
@@ -352,7 +353,7 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
   }
 
   Future<void> _pickNode() async {
-    final host = await showDialog<String>(
+    final host = await showExpressiveDialog<String>(
       context: context,
       builder: (context) =>
           CdnNodeDialog(sample: _tester?.sample ?? widget.sample),
@@ -363,7 +364,7 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
   }
 
   Future<void> _inputCustom() async {
-    final host = await showDialog<String>(
+    final host = await showExpressiveDialog<String>(
       context: context,
       builder: (context) =>
           _CdnInputDialog(initialValue: VideoUtils.customCDNUrl),

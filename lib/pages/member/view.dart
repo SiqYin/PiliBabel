@@ -3,8 +3,8 @@ import 'package:PiliPlus/services/ui_translate/prewarm_strings.dart';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
-import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/report_member.dart';
 import 'package:PiliPlus/common/widgets/dynamic_sliver_app_bar/dynamic_sliver_app_bar.dart';
@@ -672,7 +672,7 @@ class _MemberPageState extends State<MemberPage> {
   Future<void> _showFollowTime() async {
     void onShow() {
       if (!mounted) return;
-      showDialog(
+      showExpressiveDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(_userController.username ?? ''),
@@ -712,7 +712,7 @@ class _MemberPageState extends State<MemberPage> {
   Future<void> _showLiveMedalWall() async {
     void onShow() {
       if (!mounted) return;
-      showDialog(
+      showExpressiveDialog(
         context: context,
         builder: (context) => MedalWall(response: _cacheMedalData!),
       );

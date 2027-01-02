@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/common/widgets/cover_translate_button.dart';
@@ -627,6 +628,7 @@ CoverTranslateButton(cover: entry.cover),
                       SmartDialog.show(
                         tag: 'export',
                         clickMaskDismiss: false,
+                        animationType: SmartAnimationType.centerScale_otherSlide,
                         builder: (_) => _ExportDialog(title: title),
                         maskColor: Colors.black.withValues(alpha: 0.35),
                       );
@@ -701,11 +703,13 @@ class _ExportDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Material(
-        color: theme.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(28),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+      child: GlassSurface(
+        tier: GlassTier.elevated,
+        borderRadius: AppShapes.dialogRadius,
+        showShadow: true,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        child: Material(
+          type: MaterialType.transparency,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

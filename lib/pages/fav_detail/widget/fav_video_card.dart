@@ -22,6 +22,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 // 收藏视频卡片 - 水平布局
 class FavVideoCardH extends StatelessWidget {
@@ -245,7 +246,7 @@ class FavVideoCardH extends StatelessWidget {
                 icon: const Icon(Icons.clear),
                 tooltip: uiTx('取消收藏'),
                 iconColor: colorScheme.outline,
-                onPressed: () => showDialog(
+                onPressed: () => showExpressiveDialog(
                   context: context,
                   builder: (context) => AlertDialog(
                     title: Text(uiTx('提示')),

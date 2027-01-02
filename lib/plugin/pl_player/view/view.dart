@@ -2909,7 +2909,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     WebpPreset preset = WebpPreset.def;
 
     final success =
-        await showDialog<bool>(
+        await showExpressiveDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: Text(uiTx('动态截图')),

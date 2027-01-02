@@ -2,8 +2,8 @@ import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/scale_app.dart';
@@ -473,7 +473,7 @@ void _showQualityDialog({
   required int initValue,
   required ValueChanged<int> onChanged,
 }) {
-  showDialog<double>(
+  showExpressiveDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       value: initValue.toDouble(),
@@ -504,7 +504,7 @@ void _showUiScaleDialog(
     text: uiScale.toStringAsFixed(2),
   );
 
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(uiTx('界面缩放')),
@@ -625,7 +625,7 @@ void _showSpringDialog(BuildContext context, _) {
     springDescription[2] = damping.toString();
   }
 
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Row(
@@ -726,7 +726,7 @@ Future<void> _showTransitionDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<Transition>(
+  final res = await showExpressiveDialog<Transition>(
     context: context,
     builder: (context) => SelectDialog<Transition>(
       title: uiTx('页面过渡动画'),
@@ -745,7 +745,7 @@ Future<void> _showCardWidthDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<(double, double)>(
+  final res = await showExpressiveDialog<(double, double)>(
     context: context,
     builder: (context) => DualSliderDialog(
       title: Text(uiTx('列表最大列宽度（默认240dp）')),
@@ -771,7 +771,7 @@ Future<void> _showCardWidthDialog(
 
 void _showSideBarThresholdDialog(BuildContext context) {
   double threshold = Pref.sideBarThreshold;
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
@@ -839,7 +839,7 @@ Future<void> _showMsgUnReadDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<Set<MsgUnReadType>>(
+  final res = await showExpressiveDialog<Set<MsgUnReadType>>(
     context: context,
     builder: (context) => MultiSelectDialog<MsgUnReadType>(
       title: uiTx('消息未读类型'),
@@ -866,7 +866,7 @@ void _showReduceColorDialog(
   VoidCallback setState,
 ) {
   final reduceLuxColor = Pref.reduceLuxColor;
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => AlertDialog(
       clipBehavior: Clip.hardEdge,
@@ -915,7 +915,7 @@ Future<void> _showToastDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showExpressiveDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(uiTx('Toast不透明度')),

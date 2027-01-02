@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert' show jsonEncode;
-import 'dart:io' show Directory, File, HttpClient;
+import 'dart:io' show Directory, File, HttpClient, Platform;
 
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/search.dart';
@@ -40,6 +40,218 @@ class OfficialCacheMigrationService {
     return cids;
   }
 
+  /// Automatically detects official Bilibili caches and compares them against
+  /// PiliBabel's existing caches (ignoring PiliBabel-only items).
+  static Future<OfficialCacheAutoCompareResult> autoDetectAndCompare({
+    required OfficialCacheMediaKind targetMediaKind,
+    String? targetDir,
+  }) async {
+    final effectiveTarget = targetDir ?? downloadPath;
+    final env = await OfficialCacheBridge.detectEnvironment(
+      targetDir: effectiveTarget,
+    );
+
+    if (Platform.isAndroid) {
+      if (!env.hasAndroidOfficialApp) {
+        return OfficialCacheAutoCompareResult(
+          status: OfficialCacheCompareStatus.appNotInstalled,
+          targetMediaKind: targetMediaKind,
+          env: env,
+        );
+      }
+
+      // Attempt automatic read channels in order:
+      // 1) Shizuku (request automatically if running & ungranted),
+      // 2) persisted SAF tree URIs,
+      // 3) legacy direct FS on Android <= 10.
+      var readSucceeded = false;
+      final collected = <OfficialCacheItem>[];
+      var skippedDrm = 0;
+      var existingVideo = 0;
+      var existingAudio = 0;
+      final labels = <String>[];
+
+      try {
+        var shizukuOk = env.shizukuGranted;
+        if (!shizukuOk && env.shizukuRunning) {
+          shizukuOk = await OfficialCacheBridge.requestShizukuPermission();
+        }
+        if (shizukuOk) {
+          for (final pkg in env.androidInstalledPackages) {
+            final res = await scanViaShizuku(pkg, targetDir: effectiveTarget);
+            readSucceeded = true;
+            collected.addAll(res.items);
+            skippedDrm += res.skippedDrmCount;
+            existingVideo += res.existingVideoCount;
+            existingAudio += res.existingAudioCount;
+            labels.add(pkg);
+          }
+        } else if (env.persistedSafUris.isNotEmpty) {
+          for (final uri in env.persistedSafUris) {
+            final res = await scanViaSaf(uri, targetDir: effectiveTarget);
+            readSucceeded = true;
+            collected.addAll(res.items);
+            skippedDrm += res.skippedDrmCount;
+            existingVideo += res.existingVideoCount;
+            existingAudio += res.existingAudioCount;
+            labels.add(uri);
+          }
+        } else if (env.sdkInt > 0 && env.sdkInt <= 29) {
+          for (final pkg in env.androidInstalledPackages) {
+            final root = '/storage/emulated/0/Android/data/$pkg/download';
+            if (!Directory(root).existsSync()) continue;
+            final res = await scanDirectory(
+              rootRef: root,
+              accessMode: OfficialCacheAccessMode.directFs,
+              sourcePackage: pkg,
+              targetDir: effectiveTarget,
+            );
+            readSucceeded = true;
+            collected.addAll(res.items);
+            skippedDrm += res.skippedDrmCount;
+            existingVideo += res.existingVideoCount;
+            existingAudio += res.existingAudioCount;
+            labels.add(root);
+          }
+        }
+      } catch (e) {
+        return OfficialCacheAutoCompareResult(
+          status: OfficialCacheCompareStatus.readFailed,
+          targetMediaKind: targetMediaKind,
+          env: env,
+          errorMessage: e.toString(),
+        );
+      }
+
+      if (!readSucceeded) {
+        return OfficialCacheAutoCompareResult(
+          status: OfficialCacheCompareStatus.readFailed,
+          targetMediaKind: targetMediaKind,
+          env: env,
+        );
+      }
+
+      return buildCompareResult(
+        allMissingItems: _dedupeByCid(collected),
+        targetMediaKind: targetMediaKind,
+        skippedDrmCount: skippedDrm,
+        existingVideoCount: existingVideo,
+        existingAudioCount: existingAudio,
+        availableBytes: env.availableBytes,
+        sourceLabel: labels.join(', '),
+        env: env,
+      );
+    }
+
+    // Windows / Linux desktop zero-permission auto-detection.
+    if (!env.hasDesktopOfficialClient) {
+      return OfficialCacheAutoCompareResult(
+        status: OfficialCacheCompareStatus.appNotInstalled,
+        targetMediaKind: targetMediaKind,
+        env: env,
+      );
+    }
+    try {
+      final scan = await scanAutoDetected(targetDir: effectiveTarget);
+      return buildCompareResult(
+        allMissingItems: scan.items,
+        targetMediaKind: targetMediaKind,
+        skippedDrmCount: scan.skippedDrmCount,
+        existingVideoCount: scan.existingVideoCount,
+        existingAudioCount: scan.existingAudioCount,
+        availableBytes: scan.availableBytes,
+        sourceLabel: scan.sourceLabel,
+        env: env,
+      );
+    } catch (e) {
+      return OfficialCacheAutoCompareResult(
+        status: OfficialCacheCompareStatus.readFailed,
+        targetMediaKind: targetMediaKind,
+        env: env,
+        errorMessage: e.toString(),
+      );
+    }
+  }
+
+  /// Pure comparison classifier comparing official items against PiliBabel
+  /// (ignoring PiliBabel-only items). Scopes missing list to [targetMediaKind].
+  static OfficialCacheAutoCompareResult buildCompareResult({
+    required List<OfficialCacheItem> allMissingItems,
+    required OfficialCacheMediaKind targetMediaKind,
+    required int skippedDrmCount,
+    required int existingVideoCount,
+    required int existingAudioCount,
+    required int availableBytes,
+    required String sourceLabel,
+    OfficialCacheEnv env = const OfficialCacheEnv(),
+  }) {
+    final missingTarget = allMissingItems
+        .where((e) => e.mediaKind == targetMediaKind)
+        .map((e) => e..selected = true)
+        .toList();
+    final missingOtherCount =
+        allMissingItems.where((e) => e.mediaKind != targetMediaKind).length;
+    final totalExisting = existingVideoCount + existingAudioCount;
+    final filteredScan = OfficialCacheScanResult(
+      items: missingTarget,
+      skippedDrmCount: skippedDrmCount,
+      alreadyExistingCount: targetMediaKind == OfficialCacheMediaKind.video
+          ? existingVideoCount
+          : existingAudioCount,
+      existingVideoCount: existingVideoCount,
+      existingAudioCount: existingAudioCount,
+      missingOtherKindCount: missingOtherCount,
+      availableBytes: availableBytes,
+      sourceLabel: sourceLabel,
+    );
+
+    if (missingTarget.isNotEmpty) {
+      return OfficialCacheAutoCompareResult(
+        status: OfficialCacheCompareStatus.hasMissingItems,
+        targetMediaKind: targetMediaKind,
+        scanResult: filteredScan,
+        otherKindMissingCount: missingOtherCount,
+        env: env,
+      );
+    }
+    if (totalExisting > 0 && missingOtherCount == 0) {
+      return OfficialCacheAutoCompareResult(
+        status: OfficialCacheCompareStatus.allAlreadySaved,
+        targetMediaKind: targetMediaKind,
+        scanResult: filteredScan,
+        otherKindMissingCount: missingOtherCount,
+        env: env,
+      );
+    }
+    if (targetMediaKind == OfficialCacheMediaKind.video &&
+        existingVideoCount > 0) {
+      return OfficialCacheAutoCompareResult(
+        status: OfficialCacheCompareStatus.allAlreadySaved,
+        targetMediaKind: targetMediaKind,
+        scanResult: filteredScan,
+        otherKindMissingCount: missingOtherCount,
+        env: env,
+      );
+    }
+    if (targetMediaKind == OfficialCacheMediaKind.audio &&
+        existingAudioCount > 0) {
+      return OfficialCacheAutoCompareResult(
+        status: OfficialCacheCompareStatus.allAlreadySaved,
+        targetMediaKind: targetMediaKind,
+        scanResult: filteredScan,
+        otherKindMissingCount: missingOtherCount,
+        env: env,
+      );
+    }
+    return OfficialCacheAutoCompareResult(
+      status: OfficialCacheCompareStatus.noOfficialCacheFound,
+      targetMediaKind: targetMediaKind,
+      scanResult: filteredScan,
+      otherKindMissingCount: missingOtherCount,
+      env: env,
+    );
+  }
+
   /// Scans all auto-detected desktop directories (Windows / Linux).
   static Future<OfficialCacheScanResult> scanAutoDetected({
     String? targetDir,
@@ -51,6 +263,8 @@ class OfficialCacheMigrationService {
     final allItems = <OfficialCacheItem>[];
     var skippedDrm = 0;
     var existingCount = 0;
+    var existingVideoCount = 0;
+    var existingAudioCount = 0;
     final labels = <String>[];
 
     for (final dir in env.desktopCandidateDirs) {
@@ -62,7 +276,9 @@ class OfficialCacheMigrationService {
       allItems.addAll(res.items);
       skippedDrm += res.skippedDrmCount;
       existingCount += res.alreadyExistingCount;
-      if (res.items.isNotEmpty) labels.add(dir);
+      existingVideoCount += res.existingVideoCount;
+      existingAudioCount += res.existingAudioCount;
+      if (res.items.isNotEmpty || res.alreadyExistingCount > 0) labels.add(dir);
     }
     for (final dir in env.uwpCandidateDirs) {
       final res = await scanDirectory(
@@ -73,13 +289,17 @@ class OfficialCacheMigrationService {
       allItems.addAll(res.items);
       skippedDrm += res.skippedDrmCount;
       existingCount += res.alreadyExistingCount;
-      if (res.items.isNotEmpty) labels.add(dir);
+      existingVideoCount += res.existingVideoCount;
+      existingAudioCount += res.existingAudioCount;
+      if (res.items.isNotEmpty || res.alreadyExistingCount > 0) labels.add(dir);
     }
 
     return OfficialCacheScanResult(
       items: _dedupeByCid(allItems),
       skippedDrmCount: skippedDrm,
       alreadyExistingCount: existingCount,
+      existingVideoCount: existingVideoCount,
+      existingAudioCount: existingAudioCount,
       availableBytes: env.availableBytes,
       sourceLabel: labels.join(', '),
     );
@@ -147,6 +367,8 @@ class OfficialCacheMigrationService {
     final items = <OfficialCacheItem>[];
     var skippedDrm = 0;
     var existingCount = 0;
+    var existingVideoCount = 0;
+    var existingAudioCount = 0;
 
     for (final entry in byParentDir.entries) {
       final dirRel = entry.key;
@@ -216,6 +438,11 @@ class OfficialCacheMigrationService {
       if (existingCids.contains(parsed.cid)) {
         parsed.alreadyExists = true;
         existingCount++;
+        if (parsed.mediaKind == OfficialCacheMediaKind.audio) {
+          existingAudioCount++;
+        } else {
+          existingVideoCount++;
+        }
         continue;
       }
 
@@ -247,6 +474,8 @@ class OfficialCacheMigrationService {
       items: deduped,
       skippedDrmCount: skippedDrm,
       alreadyExistingCount: existingCount,
+      existingVideoCount: existingVideoCount,
+      existingAudioCount: existingAudioCount,
       availableBytes: available,
       sourceLabel: rootRef,
     );

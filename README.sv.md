@@ -156,7 +156,7 @@ paru -S pilinara-bin         # eller via AUR: pilinara-bin (förbyggt) / pilinar
 
 <br/>
 
-## Ändringslogg: 2.6.x → 3.13.29
+## Ändringslogg: 2.6.x → 3.13.30
 
 Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGELOG.md`.
 
@@ -205,6 +205,7 @@ Sammanfattning av versionernas milstolpar; fullständig historik finns i `CHANGE
 - **3.13.27** — Lägger till HDR- och Live Photo-stöd för bilder och omslag (mikromärken uppe till vänster, grå→orange växling, Android 14+ hårdvaru-HDR, bevarade metadata vid uppladdning) samt frostat glas-oläst-bubblor med elastiskt dra-för-att-spräcka och kaskad uppifrån och ned (`promptRevision = 11` bevarad).
 - **3.13.28** — Förfinar Material You-glasbubblan för olästa: perfekt cirkel (prick, 1–2 siffror, `99+`) med renare finish, fixad placering uppe till höger utan att täcka klockan eller klippas, fördröjningsfri 1:1-dragning med fjäderåtergång och livligare QQ-liknande spräckning (`promptRevision = 11` bevarad).
 - **3.13.29** — Lägger till migrering av officiell Bilibili-cache på Android, Windows och Linux (automatisk Shizuku-förfrågan vid start, SAF/publik mapp, behörighetsfri skrivbordsskanning, valbar förhandsgranskning, online-omlänkning och offline-arkivering) och placerar runda oläst-märken inuti de runda knapparna uppe till höger om ikonen (`promptRevision = 11` bevarad).
+- **3.13.30** — Importknappen läser och jämför nu automatiskt (uppdelat på video/ljud, förvald lista, manuellt val endast vid fel) och alla dialogrutor i appen får mjuka öppnings-/stängningsanimationer samt frostat glas (`promptRevision = 11` bevarad).
 
 ## Ärvd funktionslogg (från PiliNara / PiliPlus)
 

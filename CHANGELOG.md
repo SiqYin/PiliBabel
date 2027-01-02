@@ -1,3 +1,21 @@
+## 3.13.30（2027-01-02）
+
+**兩項更新合集：① 快取頁右上角官方快取匯入按鈕改為「正在讀取」自動偵測比對流程（分區比對、精確提示文案、預設全選清單、僅讀取失敗時才顯示三種手動讀取方式）；② 全站所有彈窗統一加入流暢展開動效、點擊取消／確定時的收合動效與彈窗本體毛玻璃效果。**
+
+- **官方快取自動偵測與逐項比對流程（`official_cache_models.dart`、`official_cache_bridge.dart`、`official_cache_migration_service.dart`、`official_cache_migration_dialog.dart`、`download/view.dart`）**：
+  - 點擊快取頁右上角匯入按鈕後，立即彈出「正在讀取」毛玻璃進度彈窗並自動偵測官方客戶端快取，僅以官方快取為基準逐項比對 PiliBabel 是否已保存（忽略 PiliBabel 獨有條目）。
+  - **分頁隔離比對**：於「快取影片」介面僅偵測並列出影片快取；於「快取音訊」介面僅偵測並列出音訊快取，並在清單頂部提醒使用者前往對應介面遷移另一類型。
+  - **三種結果精確處理**：
+    1. 未安裝官方客戶端 → 顯示「未检测到本机安装哔哩哔哩官方APP。」；
+    2. 官方快取已全部在 PiliBabel 保存 → 顯示「官方APP的所有缓存视频、音频均在Pilibabel应用内保存了。」；
+    3. 存在未保存條目 → 彈出清單，**預設全選**、**左上角設全選勾選框**（支援三態切換）、**左下角「取消」**、**右下角「确定」**。
+  - **失敗回退**：僅當自動讀取失敗（例如 Android 13–16 未授權 Shizuku／SAF 或 I/O 失敗）時，才彈出三種手動讀取方式選擇（Shizuku／SAF／公共目錄匯入），選取後重新進入相同比對結果流程。
+- **全站彈窗展開、收合動效與本體毛玻璃質感（`lib/common/design/app_modal.dart`、75 檔 162 處 `showDialog` 遷移、`update.dart`、`cache_export.dart`、`item.dart`）**：
+  - 重構 `showExpressiveDialog` 改用自訂 `_ExpressiveDialogRoute`：展開 `300ms`（`0.84 → 1.0` 彈性縮放＋微上浮＋模糊漸入），收合 `220ms`（`1.0 → 0.84` 向內收攏＋柔化淡出＋模糊消散）。
+  - 新增 `GlassDialogBackdrop`（`RenderProxyBox`＋`ClipRRectLayer`＋`BackdropFilterLayer`），將彈窗卡片本體底色改為透光毛玻璃並隨 `AppDesignConfig.glassIntensity` 即時聯動，外層遮罩嚴格維持純透明暗色不模糊。
+  - 遷移全庫 `75` 個檔案共 `162` 處 `showDialog` 至 `showExpressiveDialog`，並同步為更新彈窗與匯出進度彈窗套用中心縮放展開／收合與毛玻璃卡片。
+- **相容性與驗證**：`promptRevision` 維持 `11`、`flutter: 3.47.2` 鎖定不變。新增 `test/common/design/expressive_dialog_test.dart`（展開／毛玻璃／收合動畫斷言）、擴充 `official_cache_migration_dialog_test.dart`（全選框、左下取消／右下確定、分頁提醒、精確狀態文案）與 `official_cache_parsers_test.dart`（比對分區與 `allAlreadySaved`）；`dart.exe analyze` 關鍵檔案 0 errors / 0 warnings；全量 `flutter test` **769/769 全部通過**（766 → 769）；45 語 `README*.md` **45/45 一致**（13 節 / 46 段）；`com.example.pilibabel.metainfo.xml` `XML_OK`；`.github/release-notes.md` 純英文（`CJK_IN_RELEASE_NOTES: 0`）。
+
 ## 3.13.29（2027-01-02）
 
 **兩項更新合集：① 新增 Android／Windows／Linux 三端嗶哩嗶哩官方快取遷移功能（Android 啟動自動申請 Shizuku 權限＋SAF 雙通道＋可勾選掃描預覽清單＋線上重建關聯與已下架離線歸檔）；② 精修圓形未讀氣泡落點至通知與訊息分類白圈內部、內嵌圖示右上角。**

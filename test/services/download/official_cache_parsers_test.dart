@@ -271,4 +271,57 @@ void main() {
     expect(entry.migratedFromOfficial, isTrue);
     expect(entry.isOfflineArchived, isTrue);
   });
+
+  test('buildCompareResult scopes by video/audio and detects allAlreadySaved', () {
+    final videoItem = OfficialCacheItem(
+      id: 'v1',
+      sourceKind: OfficialCacheSourceKind.desktopElectron,
+      accessMode: OfficialCacheAccessMode.directFs,
+      mediaKind: OfficialCacheMediaKind.video,
+      avid: 1,
+      bvid: 'BV1v',
+      cid: 11,
+      title: 'Video 1',
+      coverUrl: '',
+      selected: false,
+    );
+    final audioItem = OfficialCacheItem(
+      id: 'a1',
+      sourceKind: OfficialCacheSourceKind.desktopElectron,
+      accessMode: OfficialCacheAccessMode.directFs,
+      mediaKind: OfficialCacheMediaKind.audio,
+      avid: 2,
+      bvid: 'BV1a',
+      cid: 22,
+      title: 'Audio 1',
+      coverUrl: '',
+      selected: false,
+    );
+
+    final videoCmp = OfficialCacheMigrationService.buildCompareResult(
+      allMissingItems: [videoItem, audioItem],
+      targetMediaKind: OfficialCacheMediaKind.video,
+      skippedDrmCount: 0,
+      existingVideoCount: 0,
+      existingAudioCount: 0,
+      availableBytes: -1,
+      sourceLabel: 'test',
+    );
+    expect(videoCmp.status, OfficialCacheCompareStatus.hasMissingItems);
+    expect(videoCmp.scanResult.items.length, 1);
+    expect(videoCmp.scanResult.items.single.cid, 11);
+    expect(videoCmp.scanResult.items.single.selected, isTrue);
+    expect(videoCmp.otherKindMissingCount, 1);
+
+    final allSaved = OfficialCacheMigrationService.buildCompareResult(
+      allMissingItems: const [],
+      targetMediaKind: OfficialCacheMediaKind.video,
+      skippedDrmCount: 0,
+      existingVideoCount: 3,
+      existingAudioCount: 2,
+      availableBytes: -1,
+      sourceLabel: 'test',
+    );
+    expect(allSaved.status, OfficialCacheCompareStatus.allAlreadySaved);
+  });
 }

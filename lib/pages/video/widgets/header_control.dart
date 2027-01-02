@@ -69,6 +69,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart' hide showBottomSheet;
 import 'package:media_kit/media_kit.dart' show NativePlayer;
+import 'package:PiliPlus/common/design/design.dart';
 
 class _BatteryInfo {
   const _BatteryInfo({
@@ -720,7 +721,7 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                     onTap: () async {
                       Get.back();
-                      final result = await showDialog<CdnSelectResult>(
+                      final result = await showExpressiveDialog<CdnSelectResult>(
                         context: context,
                         builder: (context) => CdnSelectDialog(
                           // APP 同源直链的签名绑定主机且不带 Referer，无法改写主机做
@@ -1061,7 +1062,7 @@ class HeaderControlState extends State<HeaderControl>
     // 诊断面板本体拆到 player_info_dialog.dart：它需要自己的 State 承载
     // 1s 刷新定时器，并要在关闭时 cancel。三个调用方（视频页 / 听视频 / 直播）
     // 共用这一个入口，签名不变。
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (_) => PlayerInfoDialog(player: player),
     );
@@ -1339,7 +1340,7 @@ class HeaderControlState extends State<HeaderControl>
   }
 
   void onExportSubtitle() {
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) {
         SubtitleFormat format = .vtt;

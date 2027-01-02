@@ -8,6 +8,7 @@ import 'package:PiliPlus/utils/sponsor_block_server_store.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 sealed class SponsorBlockServerResult {
   const SponsorBlockServerResult();
@@ -110,7 +111,7 @@ class _SponsorBlockServerDialogState extends State<SponsorBlockServerDialog> {
   }
 
   Future<void> _inputCustom() async {
-    final result = await showDialog<SponsorBlockServerResult>(
+    final result = await showExpressiveDialog<SponsorBlockServerResult>(
       context: context,
       builder: (context) =>
           _ServerInputDialog(initialValue: _normalizedCurrent),

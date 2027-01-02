@@ -38,6 +38,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:PiliPlus/models/common/pgc_episode_type.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 typedef OnChangePgcEpisode = Function(
   BaseEpisodeItem episode, {
@@ -163,7 +164,7 @@ class PgcIntroController extends CommonIntroController {
     final videoUrl = '${HttpString.baseUrl}/bangumi/play/ep$epId';
     final playedTimePos = videoDetailCtr.playedTimePos;
     final urlWithTime = '$videoUrl$playedTimePos';
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (_) => SimpleDialog(
         clipBehavior: Clip.hardEdge,

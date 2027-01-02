@@ -4,6 +4,7 @@ import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class AiSettingPage extends StatelessWidget {
   const AiSettingPage({super.key});
@@ -417,7 +418,7 @@ class AiSettingPage extends StatelessWidget {
     BuildContext context,
     AiSettingController controller,
   ) {
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(uiTx('恢复默认模板')),
@@ -451,7 +452,7 @@ class AiSettingPage extends StatelessWidget {
     final nameCtl = TextEditingController(text: existing?.name ?? '');
     final promptCtl = TextEditingController(text: existing?.prompt ?? '');
 
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(isEdit ? uiTx('编辑模板') : uiTx('添加模板')),

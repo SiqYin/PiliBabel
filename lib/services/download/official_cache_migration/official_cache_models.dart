@@ -197,6 +197,7 @@ class OfficialCacheEnv {
     this.persistedSafUris = const [],
     this.desktopCandidateDirs = const [],
     this.uwpCandidateDirs = const [],
+    this.hasDesktopOfficialClient = false,
     this.availableBytes = -1,
   });
 
@@ -208,6 +209,7 @@ class OfficialCacheEnv {
   final List<String> persistedSafUris;
   final List<String> desktopCandidateDirs;
   final List<String> uwpCandidateDirs;
+  final bool hasDesktopOfficialClient;
   final int availableBytes;
 
   bool get hasAndroidOfficialApp => androidInstalledPackages.isNotEmpty;
@@ -215,11 +217,40 @@ class OfficialCacheEnv {
       desktopCandidateDirs.isNotEmpty || uwpCandidateDirs.isNotEmpty;
 }
 
+enum OfficialCacheCompareStatus {
+  appNotInstalled,
+  allAlreadySaved,
+  hasMissingItems,
+  readFailed,
+  noOfficialCacheFound,
+}
+
+class OfficialCacheAutoCompareResult {
+  const OfficialCacheAutoCompareResult({
+    required this.status,
+    required this.targetMediaKind,
+    this.scanResult = const OfficialCacheScanResult(),
+    this.otherKindMissingCount = 0,
+    this.env = const OfficialCacheEnv(),
+    this.errorMessage,
+  });
+
+  final OfficialCacheCompareStatus status;
+  final OfficialCacheMediaKind targetMediaKind;
+  final OfficialCacheScanResult scanResult;
+  final int otherKindMissingCount;
+  final OfficialCacheEnv env;
+  final String? errorMessage;
+}
+
 class OfficialCacheScanResult {
   const OfficialCacheScanResult({
     this.items = const [],
     this.skippedDrmCount = 0,
     this.alreadyExistingCount = 0,
+    this.existingVideoCount = 0,
+    this.existingAudioCount = 0,
+    this.missingOtherKindCount = 0,
     this.availableBytes = -1,
     this.sourceLabel = '',
   });
@@ -227,6 +258,9 @@ class OfficialCacheScanResult {
   final List<OfficialCacheItem> items;
   final int skippedDrmCount;
   final int alreadyExistingCount;
+  final int existingVideoCount;
+  final int existingAudioCount;
+  final int missingOtherKindCount;
   final int availableBytes;
   final String sourceLabel;
 

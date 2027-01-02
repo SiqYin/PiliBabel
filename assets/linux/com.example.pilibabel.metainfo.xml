@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.13.30" date="2027-01-02">
+      <description>
+        <p>Upgrades the official Bilibili cache import button into an automatic read-and-compare flow (scoped by video or audio tab, ignoring PiliBabel-only items, showing exact status dialogs when not installed or fully synced, presenting a default-checked list with top-left Select All, bottom-left Cancel, bottom-right Confirm, and falling back to the three-method manual selector only when automatic reading fails). Also applies smooth expand/collapse animations and frosted-glass card backdrops to dialogs app-wide across 162 migrated dialog sites and SmartDialog popups while keeping outer barriers transparent.</p>
+        <p xml:lang="zh-CN">优化缓存页右上角官方缓存导入按钮为“正在读取”自动检测比对流程（按缓存视频/缓存音频分页各自比对，不计 PiliBabel 独有缓存；未安装提示“未检测到本机安装哔哩哔哩官方APP。”，已全部保存提示“官方APP的所有缓存视频、音频均在Pilibabel应用内保存了。”；存在缺失项时弹出默认全选清单并附分页切换提醒、左上角全选框、左下角取消、右下角确定；仅在自动读取失败时才弹出三种手动读取方式选择）。同时为全站弹窗（162 处迁移及更新/导出弹窗）统一加入流畅展开/收合动效与弹窗本体毛玻璃质感（外层遮罩维持纯透明）。</p>
+        <p xml:lang="zh-TW">最佳化快取頁右上角官方快取匯入按鈕為「正在讀取」自動偵測比對流程（依快取影片/快取音訊分頁各自比對，不計 PiliBabel 獨有快取；未安裝提示「未检测到本机安装哔哩哔哩官方APP。」，已全部儲存提示「官方APP的所有缓存视频、音频均在Pilibabel应用内保存了。」；存在缺失項時彈出預設全選清單並附分頁切換提醒、左上角全選框、左下角取消、右下角確定；僅在自動讀取失敗時才彈出三種手動讀取方式選擇）。同時為全站彈窗（162 處遷移及更新/匯出彈窗）統一加入流暢展開/收合動效與彈窗本體毛玻璃質感（外層遮罩維持純透明）。</p>
+      </description>
+    </release>
     <release version="3.13.29" date="2027-01-02">
       <description>
         <p>Adds cross-platform official Bilibili cache migration across Android, Windows, and Linux with automatic Shizuku permission requests on Android startup, SAF and public-folder fallback channels, zero-permission desktop detection (stripping Electron 9-byte prefixes and supporting legacy UWP caches), a checkable scan preview dialog with live online-vs-removed probing and disk-space checks, online metadata relinking without re-downloading, and offline archival with XML-to-PB danmaku conversion and three-tier local cover preservation. Also refines circular unread badge placement inside the frosted circular notification and message-category buttons right at the inner icon's top-right corner.</p>

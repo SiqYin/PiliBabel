@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/models_new/download/bili_download_entry_info.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
@@ -23,6 +24,7 @@ Future<void> exportDownloadEntries(
     SmartDialog.show(
       tag: _batchExportDialogTag,
       clickMaskDismiss: false,
+      animationType: SmartAnimationType.centerScale_otherSlide,
       builder: (_) => _BatchExportDialog(
         title: entry.showTitle,
         current: i + 1,
@@ -56,11 +58,13 @@ class _BatchExportDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Material(
-        color: theme.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(28),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+      child: GlassSurface(
+        tier: GlassTier.elevated,
+        borderRadius: AppShapes.dialogRadius,
+        showShadow: true,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        child: Material(
+          type: MaterialType.transparency,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

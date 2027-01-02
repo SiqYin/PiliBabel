@@ -15,6 +15,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 List<SettingsModel> get recommendSettings => [
   NormalModel(
@@ -242,7 +243,7 @@ Future<void> _showRcmdModeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<RcmdMode>(
+  final res = await showExpressiveDialog<RcmdMode>(
     context: context,
     builder: (context) => SelectDialog<RcmdMode>(
       title: uiTx('首页推荐模式'),

@@ -2,14 +2,15 @@ import 'dart:async';
 import 'dart:io' show File, Platform;
 
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/download/official_cache_migration/official_cache_bridge.dart';
 import 'package:PiliPlus/services/download/official_cache_migration/official_cache_migration_service.dart';
 import 'package:PiliPlus/services/download/official_cache_migration/official_cache_models.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:file_picker/file_picker.dart';
 
 String formatMigrationBytes(int bytes) {
   if (bytes <= 0) return '0 B';
@@ -23,129 +24,216 @@ String formatMigrationBytes(int bytes) {
   return '${size.toStringAsFixed(size >= 100 || idx == 0 ? 0 : 1)} ${units[idx]}';
 }
 
-/// Orchestrates detection, Android Shizuku/SAF channel selection, and the
-/// checkable scan preview dialog.
+Future<void> _showReadingDialog(BuildContext context) {
+  return showExpressiveDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      title: Text(uiTx('正在读取')),
+      content: Row(
+        children: [
+          const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.4),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(uiTx('正在检测哔哩哔哩官方客户端缓存并与 PiliBabel 比对...')),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<void> showOfficialCacheInfoDialog(
+  BuildContext context, {
+  required String message,
+  String? title,
+}) {
+  return showExpressiveDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: title != null ? Text(title) : null,
+      content: Text(message),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: Text(uiTx('确定')),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Orchestrates the exact cache migration flow:
+/// - Manual top-right button: immediately shows "正在读取", auto-detects official
+///   Bilibili caches, compares against PiliBabel (scoped by [targetMediaKind]),
+///   shows exact status messages, opens checkable preview (all checked by default)
+///   when missing items exist, and falls back to the 3-method manual selector ONLY
+///   when automatic reading fails.
+/// - Auto-prompt on entering `DownloadPage`: silently checks availability before
+///   asking the user.
 Future<void> launchOfficialCacheMigrationFlow(
   BuildContext context, {
+  OfficialCacheMediaKind targetMediaKind = OfficialCacheMediaKind.video,
   bool isAutoPrompt = false,
 }) async {
-  final env = await OfficialCacheBridge.detectEnvironment();
-  if (!context.mounted) return;
-
-  if (Platform.isAndroid) {
-    if (isAutoPrompt) {
+  if (isAutoPrompt) {
+    final env = await OfficialCacheBridge.detectEnvironment();
+    if (!context.mounted) return;
+    if (Platform.isAndroid) {
       if (!env.hasAndroidOfficialApp && env.persistedSafUris.isEmpty) return;
       final proceed = await showOfficialCacheAutoPromptDialog(
         context,
         subtitle: uiTx(
-          '检测到本机已安装哔哩哔哩官方客户端，是否扫描并将缓存的视频与音频拷贝迁移到 PiliBabel？（不会删除官方原缓存）',
+          '检测到本机已安装哔哩哔哩官方客户端，是否检测并比对可迁移到 PiliBabel 的缓存？（不会删除官方原缓存）',
         ),
-        confirmLabel: uiTx('选择并迁移'),
+        confirmLabel: uiTx('确定'),
       );
       if (!proceed || !context.mounted) return;
-    }
-
-    // If Shizuku is already granted and official app is installed, scan straight away!
-    if (env.shizukuGranted && env.hasAndroidOfficialApp) {
-      SmartDialog.showLoading(msg: uiTx('正在扫描官方缓存...'));
-      final pkg = env.androidInstalledPackages.first;
-      OfficialCacheScanResult scan;
-      try {
-        scan = await OfficialCacheMigrationService.scanViaShizuku(pkg);
-      } finally {
-        SmartDialog.dismiss();
-      }
+    } else {
+      if (!env.hasDesktopOfficialClient) return;
+      final compare = await OfficialCacheMigrationService.autoDetectAndCompare(
+        targetMediaKind: targetMediaKind,
+      );
       if (!context.mounted) return;
-      if (scan.items.isNotEmpty ||
-          scan.skippedDrmCount > 0 ||
-          scan.alreadyExistingCount > 0) {
-        await showOfficialCachePreviewDialog(
+      if (compare.status != OfficialCacheCompareStatus.hasMissingItems) return;
+      final proceed = await showOfficialCacheAutoPromptDialog(
+        context,
+        subtitle: uiTxP(
+          '检测到 {0} 条官方缓存尚未在 PiliBabel 保存（约 {1}），是否打开清单选择迁移？（不会删除官方原缓存）',
+          [
+            compare.scanResult.items.length,
+            formatMigrationBytes(compare.scanResult.totalBytes),
+          ],
+        ),
+        confirmLabel: uiTx('确定'),
+      );
+      if (!proceed || !context.mounted) return;
+      await showOfficialCachePreviewDialog(
+        context,
+        initialScan: compare.scanResult,
+        targetMediaKind: targetMediaKind,
+        onChangeFolder: () => _manualPickAndScan(
           context,
-          initialScan: scan,
-          onChangeFolder: () => _pickAndScanAndroid(context, env),
-        );
-        return;
-      }
-    }
-
-    final scan = await _pickAndScanAndroid(context, env);
-    if (scan == null || !context.mounted) return;
-    if (scan.items.isEmpty &&
-        scan.skippedDrmCount == 0 &&
-        scan.alreadyExistingCount == 0) {
-      SmartDialog.showToast(uiTx('所选目录中未发现可迁移的官方缓存'));
+          compare.env,
+          targetMediaKind: targetMediaKind,
+        ),
+      );
       return;
     }
-    await showOfficialCachePreviewDialog(
-      context,
-      initialScan: scan,
-      onChangeFolder: () => _pickAndScanAndroid(context, env),
-    );
-    return;
   }
 
-  // Windows / Linux: zero-permission direct scan.
-  SmartDialog.showLoading(msg: uiTx('正在扫描官方缓存...'));
-  OfficialCacheScanResult scan;
+  // Manual top-right button flow: always show "正在读取" and auto-compare first.
+  unawaited(_showReadingDialog(context));
+  OfficialCacheAutoCompareResult compare;
   try {
-    scan = await OfficialCacheMigrationService.scanAutoDetected();
+    compare = await OfficialCacheMigrationService.autoDetectAndCompare(
+      targetMediaKind: targetMediaKind,
+    );
   } finally {
-    SmartDialog.dismiss();
+    if (context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
   }
   if (!context.mounted) return;
 
-  if (isAutoPrompt) {
-    if (scan.items.isEmpty) return;
-    final proceed = await showOfficialCacheAutoPromptDialog(
-      context,
-      subtitle: uiTxP(
-        '检测到 {0} 条可迁移的官方缓存（约 {1}），是否查看列表并拷贝迁移到 PiliBabel？（不会删除官方原缓存）',
-        [scan.items.length, formatMigrationBytes(scan.totalBytes)],
-      ),
-      confirmLabel: uiTx('查看并迁移'),
-    );
-    if (!proceed || !context.mounted) return;
-  } else if (scan.items.isEmpty &&
-      scan.skippedDrmCount == 0 &&
-      scan.alreadyExistingCount == 0) {
+  await _handleCompareResult(
+    context,
+    compare: compare,
+    targetMediaKind: targetMediaKind,
+  );
+}
+
+Future<void> _handleCompareResult(
+  BuildContext context, {
+  required OfficialCacheAutoCompareResult compare,
+  required OfficialCacheMediaKind targetMediaKind,
+}) async {
+  switch (compare.status) {
+    case OfficialCacheCompareStatus.appNotInstalled:
+      await showOfficialCacheInfoDialog(
+        context,
+        title: uiTx('官方缓存检测'),
+        message: uiTx('未检测到本机安装哔哩哔哩官方APP。'),
+      );
+    case OfficialCacheCompareStatus.allAlreadySaved:
+      await showOfficialCacheInfoDialog(
+        context,
+        title: uiTx('官方缓存检测'),
+        message: uiTx('官方APP的所有缓存视频、音频均在Pilibabel应用内保存了。'),
+      );
+    case OfficialCacheCompareStatus.noOfficialCacheFound:
+      final msg = compare.otherKindMissingCount > 0
+          ? (targetMediaKind == OfficialCacheMediaKind.video
+                ? uiTx('当前仅检测缓存视频；未发现未保存的视频缓存。如需迁移缓存音频，请前往「缓存音频」界面。')
+                : uiTx('当前仅检测缓存音频；未发现未保存的音频缓存。如需迁移缓存视频，请前往「缓存视频」界面。'))
+          : uiTx('未在哔哩哔哩官方APP中检测到可迁移的缓存内容。');
+      await showOfficialCacheInfoDialog(
+        context,
+        title: uiTx('官方缓存检测'),
+        message: msg,
+      );
+    case OfficialCacheCompareStatus.hasMissingItems:
+      await showOfficialCachePreviewDialog(
+        context,
+        initialScan: compare.scanResult,
+        targetMediaKind: targetMediaKind,
+        onChangeFolder: () => _manualPickAndScan(
+          context,
+          compare.env,
+          targetMediaKind: targetMediaKind,
+        ),
+      );
+    case OfficialCacheCompareStatus.readFailed:
+      // ONLY when automatic reading fails, present manual channel selection.
+      final fallbackScan = await _manualPickAndScan(
+        context,
+        compare.env,
+        targetMediaKind: targetMediaKind,
+      );
+      if (fallbackScan == null || !context.mounted) return;
+      final reCompared = OfficialCacheMigrationService.buildCompareResult(
+        allMissingItems: fallbackScan.items,
+        targetMediaKind: targetMediaKind,
+        skippedDrmCount: fallbackScan.skippedDrmCount,
+        existingVideoCount: fallbackScan.existingVideoCount,
+        existingAudioCount: fallbackScan.existingAudioCount,
+        availableBytes: fallbackScan.availableBytes,
+        sourceLabel: fallbackScan.sourceLabel,
+        env: compare.env,
+      );
+      await _handleCompareResult(
+        context,
+        compare: reCompared,
+        targetMediaKind: targetMediaKind,
+      );
+  }
+}
+
+Future<OfficialCacheScanResult?> _manualPickAndScan(
+  BuildContext context,
+  OfficialCacheEnv env, {
+  required OfficialCacheMediaKind targetMediaKind,
+}) async {
+  if (!Platform.isAndroid) {
     final picked = await FilePicker.getDirectoryPath();
-    if (picked == null || picked.isEmpty || !context.mounted) return;
-    SmartDialog.showLoading(msg: uiTx('正在扫描所选目录...'));
+    if (picked == null || picked.isEmpty || !context.mounted) return null;
+    unawaited(_showReadingDialog(context));
     try {
-      scan = await OfficialCacheMigrationService.scanDirectory(
+      return await OfficialCacheMigrationService.scanDirectory(
         rootRef: picked,
         accessMode: OfficialCacheAccessMode.directFs,
       );
     } finally {
-      SmartDialog.dismiss();
-    }
-    if (!context.mounted) return;
-    if (scan.items.isEmpty &&
-        scan.skippedDrmCount == 0 &&
-        scan.alreadyExistingCount == 0) {
-      SmartDialog.showToast(uiTx('所选目录中未发现可迁移的官方缓存'));
-      return;
+      if (context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
     }
   }
 
-  await showOfficialCachePreviewDialog(
-    context,
-    initialScan: scan,
-    onChangeFolder: () async {
-      final picked = await FilePicker.getDirectoryPath();
-      if (picked == null || picked.isEmpty) return null;
-      return OfficialCacheMigrationService.scanDirectory(
-        rootRef: picked,
-        accessMode: OfficialCacheAccessMode.directFs,
-      );
-    },
-  );
-}
-
-Future<OfficialCacheScanResult?> _pickAndScanAndroid(
-  BuildContext context,
-  OfficialCacheEnv env,
-) async {
   final channel = await showAndroidAccessChannelDialog(context, env: env);
   if (channel == null || !context.mounted) return null;
 
@@ -160,11 +248,14 @@ Future<OfficialCacheScanResult?> _pickAndScanAndroid(
     final pkg = env.androidInstalledPackages.isNotEmpty
         ? env.androidInstalledPackages.first
         : 'tv.danmaku.bili';
-    SmartDialog.showLoading(msg: uiTx('正在通过 Shizuku 扫描官方缓存...'));
+    if (!context.mounted) return null;
+    unawaited(_showReadingDialog(context));
     try {
       return await OfficialCacheMigrationService.scanViaShizuku(pkg);
     } finally {
-      SmartDialog.dismiss();
+      if (context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
     }
   }
 
@@ -173,15 +264,17 @@ Future<OfficialCacheScanResult?> _pickAndScanAndroid(
       ? env.androidInstalledPackages.first
       : null;
   final uri = await OfficialCacheBridge.pickSafTree(initialPackage: initialPkg);
-  if (uri == null || uri.isEmpty) return null;
-  SmartDialog.showLoading(msg: uiTx('正在扫描所选目录...'));
+  if (uri == null || uri.isEmpty || !context.mounted) return null;
+  unawaited(_showReadingDialog(context));
   try {
     return await OfficialCacheMigrationService.scanViaSaf(
       uri,
       sourcePackage: initialPkg,
     );
   } finally {
-    SmartDialog.dismiss();
+    if (context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
   }
 }
 
@@ -190,23 +283,29 @@ Future<bool> showOfficialCacheAutoPromptDialog(
   required String subtitle,
   required String confirmLabel,
 }) async {
-  final res = await showDialog<String>(
+  final res = await showExpressiveDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: const Icon(Icons.drive_file_move_outline),
       title: Text(uiTx('检测到哔哩哔哩官方缓存')),
       content: Text(subtitle),
+      actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
-        TextButton(
-          onPressed: () {
-            unawaited(Pref.setOfficialCacheMigrationPromptDismissed(true));
-            Navigator.of(ctx).pop('dismiss');
-          },
-          child: Text(uiTx('不再提示')),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop('later'),
-          child: Text(uiTx('稍后再说')),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextButton(
+              onPressed: () {
+                unawaited(Pref.setOfficialCacheMigrationPromptDismissed(true));
+                Navigator.of(ctx).pop('dismiss');
+              },
+              child: Text(uiTx('不再提示')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop('later'),
+              child: Text(uiTx('取消')),
+            ),
+          ],
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop('go'),
@@ -233,10 +332,10 @@ Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
       ? uiTx('已安装但未启动，请先在 Shizuku 中启动服务')
       : uiTx('未安装 Shizuku（可选进阶通道）');
 
-  return showDialog<AndroidAccessChoice>(
+  return showExpressiveDialog<AndroidAccessChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(uiTx('选择官方缓存读取方式')),
+      title: Text(uiTx('读取失败，请选择手动读取方式')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -281,6 +380,7 @@ Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
           ],
         ),
       ),
+      actionsAlignment: MainAxisAlignment.start,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
@@ -293,11 +393,13 @@ Future<AndroidAccessChoice?> showAndroidAccessChannelDialog(
 
 enum _PreviewStage { preview, migrating, done }
 
-/// Checkable scan preview dialog that probes online vs removed status live,
-/// shows space warnings, copies selected entries with progress, and summarizes results.
+/// Checkable scan preview dialog with tab-scoped reminder, top-left Select All
+/// checkbox (checked by default), bottom-left Cancel, bottom-right Confirm,
+/// live online/offline probing, disk-space warnings, and frosted-glass motion.
 Future<OfficialCacheMigrationSummary?> showOfficialCachePreviewDialog(
   BuildContext context, {
   required OfficialCacheScanResult initialScan,
+  OfficialCacheMediaKind targetMediaKind = OfficialCacheMediaKind.video,
   Future<OfficialCacheScanResult?> Function()? onChangeFolder,
   Future<OfficialCacheMigrationSummary> Function(
     List<OfficialCacheItem> selected,
@@ -307,11 +409,12 @@ Future<OfficialCacheMigrationSummary?> showOfficialCachePreviewDialog(
   onMigrateOverride,
   bool autoProbeOnline = true,
 }) {
-  return showDialog<OfficialCacheMigrationSummary>(
+  return showExpressiveDialog<OfficialCacheMigrationSummary>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _OfficialCachePreviewDialog(
       initialScan: initialScan,
+      targetMediaKind: targetMediaKind,
       onChangeFolder: onChangeFolder,
       onMigrateOverride: onMigrateOverride,
       autoProbeOnline: autoProbeOnline,
@@ -322,12 +425,14 @@ Future<OfficialCacheMigrationSummary?> showOfficialCachePreviewDialog(
 class _OfficialCachePreviewDialog extends StatefulWidget {
   const _OfficialCachePreviewDialog({
     required this.initialScan,
+    required this.targetMediaKind,
     this.onChangeFolder,
     this.onMigrateOverride,
     this.autoProbeOnline = true,
   });
 
   final OfficialCacheScanResult initialScan;
+  final OfficialCacheMediaKind targetMediaKind;
   final Future<OfficialCacheScanResult?> Function()? onChangeFolder;
   final Future<OfficialCacheMigrationSummary> Function(
     List<OfficialCacheItem> selected,
@@ -353,6 +458,7 @@ class _OfficialCachePreviewDialogState
   @override
   void initState() {
     super.initState();
+    // Ensure every missing official entry starts checked by default.
     _scan = widget.initialScan;
     if (widget.autoProbeOnline && _scan.items.isNotEmpty) {
       unawaited(
@@ -378,6 +484,14 @@ class _OfficialCachePreviewDialogState
       if (item.selected) sum += item.totalBytes;
     }
     return sum;
+  }
+
+  bool? get _selectAllValue {
+    if (_scan.items.isEmpty) return false;
+    final count = _selectedItems.length;
+    if (count == 0) return false;
+    if (count == _scan.items.length) return true;
+    return null;
   }
 
   Future<void> _startMigration() async {
@@ -453,16 +567,49 @@ class _OfficialCachePreviewDialogState
     final selectedBytes = _selectedBytes;
     final lowSpace =
         _scan.availableBytes > 0 && selectedBytes > _scan.availableBytes;
+    final isAudio = widget.targetMediaKind == OfficialCacheMediaKind.audio;
+    final reminderText = isAudio
+        ? uiTx('当前仅检测缓存音频；如需迁移缓存视频，请前往「缓存视频」界面。')
+        : uiTx('当前仅检测缓存视频；如需迁移缓存音频，请前往「缓存音频」界面。');
 
     return AlertDialog(
-      title: Text(uiTx('官方缓存迁移预览')),
-      contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      title: Text(
+        isAudio ? uiTx('可迁移的官方缓存音频') : uiTx('可迁移的官方缓存视频'),
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
       content: SizedBox(
         width: 520,
-        height: 440,
+        height: 450,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: cs.secondaryContainer.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: cs.onSecondaryContainer,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      reminderText,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: cs.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 12,
               runSpacing: 4,
@@ -530,28 +677,44 @@ class _OfficialCachePreviewDialogState
                 style: theme.textTheme.bodySmall?.copyWith(color: cs.outline),
               ),
             ],
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Row(
               children: [
-                TextButton(
-                  onPressed: _scan.items.isEmpty
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: _scan.items.isEmpty
                       ? null
                       : () => setState(() {
+                          final nextChecked = _selectedItems.length < _scan.items.length;
                           for (final item in _scan.items) {
-                            item.selected = true;
+                            item.selected = nextChecked;
                           }
                         }),
-                  child: Text(uiTx('全选')),
-                ),
-                TextButton(
-                  onPressed: _scan.items.isEmpty
-                      ? null
-                      : () => setState(() {
-                          for (final item in _scan.items) {
-                            item.selected = false;
-                          }
-                        }),
-                  child: Text(uiTx('全不选')),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Checkbox(
+                        key: const ValueKey('official_cache_select_all'),
+                        tristate: true,
+                        value: _selectAllValue,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: _scan.items.isEmpty
+                            ? null
+                            : (_) => setState(() {
+                                final nextChecked =
+                                    _selectedItems.length < _scan.items.length;
+                                for (final item in _scan.items) {
+                                  item.selected = nextChecked;
+                                }
+                              }),
+                      ),
+                      Text(
+                        uiTx('全选'),
+                        style: theme.textTheme.labelLarge,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
                 ),
                 const Spacer(),
                 if (widget.onChangeFolder != null)
@@ -580,6 +743,7 @@ class _OfficialCachePreviewDialogState
           ],
         ),
       ),
+      actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -587,7 +751,7 @@ class _OfficialCachePreviewDialogState
         ),
         FilledButton(
           onPressed: selectedCount == 0 ? null : _startMigration,
-          child: Text(uiTxP('开始迁移 ({0})', [selectedCount])),
+          child: Text(uiTx('确定')),
         ),
       ],
     );
@@ -745,10 +909,11 @@ class _OfficialCachePreviewDialogState
           ],
         ),
       ),
+      actionsAlignment: MainAxisAlignment.start,
       actions: [
         TextButton(
           onPressed: () => setState(() => _cancelled = true),
-          child: Text(uiTx('停止')),
+          child: Text(uiTx('取消')),
         ),
       ],
     );
@@ -775,7 +940,7 @@ class _OfficialCachePreviewDialogState
       actions: [
         FilledButton(
           onPressed: () => Navigator.of(context).pop(s),
-          child: Text(uiTx('完成')),
+          child: Text(uiTx('确定')),
         ),
       ],
     );

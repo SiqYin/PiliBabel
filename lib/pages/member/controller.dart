@@ -25,6 +25,7 @@ import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart'
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class MemberController extends CommonDataController<SpaceData, SpaceData?>
     with GetTickerProviderStateMixin {
@@ -190,7 +191,7 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
 
   void editRemark(BuildContext context) {
     final textController = TextEditingController(text: remark.value);
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
@@ -244,7 +245,7 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
       SmartDialog.showToast(uiTx('账号未登录'));
       return;
     }
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(uiTx('提示')),

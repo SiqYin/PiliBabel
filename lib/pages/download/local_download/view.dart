@@ -5,6 +5,7 @@ import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 /// 「下载情况」：看得见下载到本地的视频 / 音频。
 ///
@@ -201,7 +202,7 @@ class _LocalDownloadListState extends State<LocalDownloadList> {
   }
 
   Future<bool> _confirmDelete(LocalDownloadRecord record) async {
-    final res = await showDialog<bool>(
+    final res = await showExpressiveDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(uiTx('删除本地文件')),

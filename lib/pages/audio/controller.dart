@@ -63,6 +63,7 @@ import 'package:PiliPlus/pages/download/utils/cache_target.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/controller.dart';
 import 'package:PiliPlus/services/download/audio_cache_service.dart';
 import 'package:PiliPlus/services/download/local_download_service.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class AudioController extends GetxController
     with
@@ -1262,7 +1263,7 @@ class AudioController extends GetxController
     final audioUrl = isUgc
         ? '${HttpString.baseUrl}/video/${IdUtils.av2bv(oid.toInt())}'
         : '${HttpString.baseUrl}/audio/au$oid';
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (_) => SimpleDialog(
         clipBehavior: Clip.hardEdge,

@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o tramite AUR: pilinara-bin (precompilato) / pili
 
 <br/>
 
-## Cronologia delle modifiche: 2.6.x → 3.13.29
+## Cronologia delle modifiche: 2.6.x → 3.13.30
 
 Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHANGELOG.md`.
 
@@ -205,6 +205,7 @@ Sintesi delle tappe principali; la cronologia dettagliata è disponibile in `CHA
 - **3.13.27** — Aggiunge compatibilità HDR e Live Photo per immagini e copertine (micro-badge in alto a sinistra, cambio grigio→arancione, HDR hardware Android 14+, preservazione al caricamento e impostazioni aspetto) oltre a bolle non lette in vetro smerigliato Material You con trascinamento elastico e scoppio a cascata (`promptRevision = 11` mantenuto).
 - **3.13.28** — Perfeziona la bolla non letta in vetro smerigliato Material You: cerchio perfetto (punto, 1–2 cifre, `99+`) più essenziale, posizione in alto a destra corretta senza coprire la campanella né ritagli, trascinamento 1:1 senza ritardo con molla reale e scoppio vivace in stile QQ (lampo, onda sottile, nuvolette perlate e goccioline; `promptRevision = 11` mantenuto).
 - **3.13.29** — Aggiunge la migrazione della cache ufficiale Bilibili su Android, Windows e Linux (richiesta automatica Shizuku all'avvio, fallback SAF/cartella pubblica, rilevamento desktop senza permessi con rimozione prefisso 9 byte, anteprima selezionabile, ricollegamento online e archiviazione offline con danmaku XML→PB) e posiziona i badge circolari non letti all'interno dei pulsanti rotondi in alto a destra dell'icona (`promptRevision = 11` mantenuto).
+- **3.13.30** — Trasforma il pulsante di importazione in un flusso automatico di lettura e confronto (per scheda video/audio, messaggi dedicati, elenco selezionato di default con Seleziona tutto in alto a sinistra, Annulla in basso a sinistra e Conferma in basso a destra, scelta manuale solo in caso di errore) e aggiunge animazioni fluide e vetro smerigliato a tutti i dialoghi (`promptRevision = 11` mantenuto).
 
 ## Registro delle funzionalità ereditate (da PiliNara / PiliPlus)
 

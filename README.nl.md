@@ -156,7 +156,7 @@ paru -S pilinara-bin         # of via AUR: pilinara-bin (voorgebouwd) / pilinara
 
 <br/>
 
-## Wijzigingslog: 2.6.x → 3.13.29
+## Wijzigingslog: 2.6.x → 3.13.30
 
 Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 
@@ -205,6 +205,7 @@ Samenvatting per mijlpaal; het gedetailleerde overzicht staat in `CHANGELOG.md`.
 - **3.13.27** — Voegt HDR- en Live Photo-compatibiliteit toe voor afbeeldingen en covers (micro-badges linksboven, grijs→oranje schakeling, Android 14+ hardware-HDR, behoud bij upload en weergave-instellingen) plus Material You-matglas-ongelezen-bubbels met elastisch wegvegen en cascade van boven naar beneden (`promptRevision = 11` behouden).
 - **3.13.28** — Verfijnt de versleepbare Material You-matglas-ongelezen-bubbel: perfecte cirkel (punt, 1–2 cijfers, `99+`) met strakkere uitstraling, gecorrigeerde positie rechtsboven zonder de bel te bedekken of afknippen, vertragingsvrije 1:1-sleepbeweging met echte veerterugslag en levendige QQ-explosie (flits, dunne rimpel, wolkjes en druppeltjes; `promptRevision = 11` behouden).
 - **3.13.29** — Voegt migratie van de officiële Bilibili-cache toe op Android, Windows en Linux (automatisch Shizuku-verzoek bij opstarten, SAF-/map-fallback, rechtenvrije desktopdetectie met 9-byte prefixverwijdering, selecteerbaar voorbeeld, online herkoppeling en offline archivering met danmaku XML→PB) en plaatst ronde ongelezen badges binnenin de ronde knoppen rechtsboven het pictogram (`promptRevision = 11` behouden).
+- **3.13.30** — Verandert de importknop in een automatische lees- en vergelijkingsstroom (per video/audio-tabblad, duidelijke meldingen, standaard aangevinkte lijst met Alles selecteren linksboven, Annuleren linksonder en Bevestigen rechtsonder, handmatige keuze alleen bij leesfout) en voegt vloeiende open-/sluitanimaties en matglas toe aan alle dialogen (`promptRevision = 11` behouden).
 
 ## Log van overgeërfde functies (van PiliNara / PiliPlus)
 

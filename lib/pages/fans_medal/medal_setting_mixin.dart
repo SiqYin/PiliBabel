@@ -3,6 +3,7 @@ import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/pages/fans_medal/controller.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 mixin MedalSettingMixin<T extends StatefulWidget> on State<T> {
   FansMedalController get medalController;
@@ -14,7 +15,7 @@ mixin MedalSettingMixin<T extends StatefulWidget> on State<T> {
       if (!res || !mounted) return;
     }
     final config = medalController.config!;
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) {
         void onChanged(String key, bool value) => medalController

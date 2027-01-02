@@ -17,6 +17,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 mixin BaseLaterController
     on
@@ -52,7 +53,7 @@ mixin BaseLaterController
     int index,
     int? aid,
   ) {
-    showDialog(
+    showExpressiveDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(uiTx('提示')),

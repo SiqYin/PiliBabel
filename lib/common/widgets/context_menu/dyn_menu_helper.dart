@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 part of 'package:PiliPlus/pages/dynamics/widgets/content_panel.dart';
 
 Widget dynTextMenuBuilder(
@@ -91,7 +92,7 @@ void _showEmoteDialog(ModuleDynamicModel? moduleDynamic) {
     }
   }
   if (emotes == null || emotes.isEmpty) return;
-  showDialog(
+  showExpressiveDialog(
     context: Get.context!,
     builder: (context) => Dialog(
       child: Padding(
@@ -132,7 +133,7 @@ void _showEmoteDialog(ModuleDynamicModel? moduleDynamic) {
 }
 
 void _showTextDialog(String text) {
-  showDialog(
+  showExpressiveDialog(
     context: Get.context!,
     builder: (context) => Dialog(
       child: Padding(

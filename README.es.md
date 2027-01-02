@@ -156,7 +156,7 @@ paru -S pilinara-bin         # o vía AUR: pilinara-bin (precompilado) / pilinar
 
 <br/>
 
-## Historial de cambios: 2.6.x → 3.13.29
+## Historial de cambios: 2.6.x → 3.13.30
 
 Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 
@@ -205,6 +205,7 @@ Resumen de hitos por versión; el historial detallado está en `CHANGELOG.md`.
 - **3.13.27** — Añade compatibilidad HDR y Live Photo en imágenes y portadas (micro-insignias superiores izquierdas, cambio gris→naranja, HDR por hardware en Android 14+, preservación al subir y ajustes de apariencia) además de burbujas no leídas de cristal esmerilado Material You con arrastre elástico y estallido en cascada (`promptRevision = 11` preservado).
 - **3.13.28** — Perfecciona la burbuja no leída de cristal esmerilado Material You: círculo perfecto (punto, 1–2 dígitos, `99+`) más minimalista, posición superior derecha corregida sin tapar la campana ni recortes, arrastre 1:1 sin retraso con resorte real y estallido ágil estilo QQ (destello, onda fina, nubes nacaradas y gotitas; `promptRevision = 11` preservado).
 - **3.13.29** — Añade migración de caché oficial de Bilibili en Android, Windows y Linux (solicitud automática de Shizuku al iniciar, respaldo SAF/carpeta pública, detección de escritorio sin permisos eliminando prefijos de 9 bytes, vista previa seleccionable, revinculación en línea y archivo sin conexión con danmaku XML→PB) y ubica las insignias circulares no leídas dentro de los botones circulares en la esquina superior derecha del icono (`promptRevision = 11` preservado).
+- **3.13.30** — Convierte el botón de importación en un flujo automático de lectura y comparación (por pestaña vídeo/audio, avisos exactos, lista marcada por defecto con Seleccionar todo arriba a la izquierda, Cancelar abajo a la izquierda y Confirmar abajo a la derecha, selector manual solo si falla) y añade animaciones fluidas de expansión/cierre y cristal esmerilado a todos los diálogos (`promptRevision = 11` preservado).
 
 ## Registro de funciones heredadas (de PiliNara / PiliPlus)
 

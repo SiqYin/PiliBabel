@@ -160,7 +160,7 @@ paru -S pilinara-bin         # or via AUR: pilinara-bin (prebuilt) / pilinara (s
 
 <br/>
 
-## Changelog: 2.6.x → 3.13.29
+## Changelog: 2.6.x → 3.13.30
 
 Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 
@@ -209,6 +209,7 @@ Summary of version milestones. Itemised history lives in `CHANGELOG.md`.
 - **3.13.27** — Adds unified HDR and Live Photo compatibility across images and video covers (top-left micro-badges matching cover translate controls, gray-to-orange interactive Live Photo toggle, Android 14+ hardware Ultra HDR GainMap rendering, original-metadata upload preservation, and full appearance-settings probe controls defaulting to viewer-only), plus Material You frosted-glass unread bubbles with QQ-style elastic drag-to-pop and top-to-bottom cascade clearing (`promptRevision = 11` preserved).
 - **3.13.28** — Polishes the draggable Material You frosted-glass unread badge: switches to a true perfect circle across dots, 1-digit, 2-digit, and `99+` counts with a cleaner minimalist crimson glass finish, fixes top-right corner placement so it never blocks the notification bell center or gets clipped by circular bubble shells, adds zero-lag 1:1 finger tracking with real spring recoil, and upgrades the burst animation to a lively QQ-style pop with a brief flash, whisper-thin ripple, frosted cloud puffs, and micro-droplets (`promptRevision = 11` preserved).
 - **3.13.29** — Adds cross-platform official Bilibili cache migration across Android, Windows, and Linux with automatic startup Shizuku permission requests, SAF/public-folder fallbacks, zero-permission desktop detection (stripping Electron 9-byte prefixes and supporting UWP caches), a checkable scan preview dialog with online/removed status probing, online relinking, and offline archival (`danmaku.xml`→`danmaku.pb`, three-tier local covers, BLV remux). Also nests circular unread badges cleanly inside notification and message-category circles at the inner icon's top-right corner (`promptRevision = 11` preserved).
+- **3.13.30** — Turns the cache page's import button into an automatic read-and-compare flow (scoped by video/audio tab, ignoring PiliBabel-only items, showing exact not-installed/all-saved dialogs, opening a default-checked list with top-left Select All, bottom-left Cancel, and bottom-right Confirm, and falling back to the 3-method manual picker only when auto-reading fails). Also brings smooth expand/collapse animations and translucent frosted-glass card backdrops to dialogs app-wide (`162` migrated calls + `SmartDialog` popups; `promptRevision = 11` preserved).
 
 ## Inherited feature log (from PiliNara / PiliPlus)
 

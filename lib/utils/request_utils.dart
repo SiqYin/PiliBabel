@@ -42,6 +42,7 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 abstract final class RequestUtils {
   static Future<void> syncHistoryStatus() async {
@@ -167,7 +168,7 @@ abstract final class RequestUtils {
       if (context.mounted) {
         bool isSpecialFollowed = followStatus!.special == 1;
         String text = uiTx(isSpecialFollowed ? '移除特别关注' : '加入特别关注');
-        showDialog(
+        showExpressiveDialog(
           context: context,
           builder: (context) => SimpleDialog(
             clipBehavior: Clip.hardEdge,
@@ -312,7 +313,7 @@ abstract final class RequestUtils {
             SmartDialog.showToast(uiTx('动态检查通过'));
             return;
           }
-          showDialog(
+          showExpressiveDialog(
             context: Get.context!,
             barrierDismissible: isManual,
             builder: (context) {
@@ -426,7 +427,7 @@ abstract final class RequestUtils {
         final list = response.list;
         if (list == null || list.isEmpty) return;
         int? checkedId;
-        showDialog(
+        showExpressiveDialog(
           context: context,
           builder: (context) {
             return AlertDialog(
@@ -581,7 +582,7 @@ abstract final class RequestUtils {
     final res = await UserHttp.getUserRealName(mid);
     if (res case Success(:final response)) {
       final show = !response.name.isNullOrEmpty;
-      showDialog(
+      showExpressiveDialog(
         context: Get.context!,
         builder: (context) => AlertDialog(
           title: SelectionText(

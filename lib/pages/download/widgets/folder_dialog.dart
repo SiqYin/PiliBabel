@@ -2,6 +2,7 @@ import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'package:PiliPlus/models_new/download/download_collection.dart';
 import 'package:PiliPlus/services/download/download_collection_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 Future<String?> showDownloadFolderNameDialog({
   required BuildContext context,
@@ -9,7 +10,7 @@ Future<String?> showDownloadFolderNameDialog({
   String? initialValue,
 }) async {
   final controller = TextEditingController(text: initialValue);
-  final value = await showDialog<String>(
+  final value = await showExpressiveDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(title),
@@ -55,7 +56,7 @@ Future<List<String>?> showDownloadFolderPickerDialog({
     return null;
   }
   final selectedIds = initialSelectedIds.toSet();
-  final result = await showDialog<List<String>>(
+  final result = await showExpressiveDialog<List<String>>(
     context: context,
     builder: (dialogContext) {
       var folders = collectionService.folders;

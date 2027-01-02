@@ -156,7 +156,7 @@ paru -S pilinara-bin         # lub przez AUR: pilinara-bin (skompilowany) / pili
 
 <br/>
 
-## Dziennik zmian: 2.6.x → 3.13.29
+## Dziennik zmian: 2.6.x → 3.13.30
 
 Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGELOG.md`.
 
@@ -205,6 +205,7 @@ Podsumowanie głównych etapów; szczegółowa historia znajduje się w `CHANGEL
 - **3.13.27** — Dodano obsługę HDR i zdjęć Live Photo dla obrazów i okładek (mikro-plakietki w lewym górnym rogu, przełączanie szary→pomarańczowy, sprzętowy HDR na Android 14+, zachowanie metadanych przy wysyłaniu) oraz matowe bąbelki nieprzeczytanych Material You z elastycznym przeciąganiem i kaskadą od góry do dołu (`promptRevision = 11` zachowane).
 - **3.13.28** — Dopracowano matowe bąbelki nieprzeczytanych Material You: idealne koło (kropka, 1–2 cyfry, `99+`) w bardziej minimalistycznym stylu, poprawione umiejscowienie w prawym górnym rogu bez zasłaniania dzwonka i przycinania, płynne śledzenie 1:1 z odbiciem sprężynowym i żywy efekt pękania w stylu QQ (`promptRevision = 11` zachowane).
 - **3.13.29** — Dodano migrację oficjalnej pamięci podręcznej Bilibili na Androidzie, Windows i Linuksie (automatyczna prośba o Shizuku przy starcie, SAF/folder publiczny, wykrywanie na komputerze bez uprawnień, podgląd z wyborem, ponowne łączenie online i archiwizacja offline z danmaku XML→PB) oraz przeniesiono okrągłe plakietki do wnętrza okrągłych przycisków w prawym górnym rogu ikony (`promptRevision = 11` zachowane).
+- **3.13.30** — Przycisk importu pamięci podręcznej działa teraz automatycznie (porównanie osobno dla wideo/audio, domyślnie zaznaczona lista, wybór ręczny tylko przy błędzie), a wszystkie okna dialogowe w aplikacji zyskały płynne otwieranie/zamykanie i efekt matowego szkła (`promptRevision = 11` zachowane).
 
 ## Dziennik odziedziczonych funkcji (z PiliNara / PiliPlus)
 

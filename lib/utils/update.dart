@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 import 'package:PiliPlus/services/ui_translate/ui_translate_service.dart';
 import 'dart:async' show Completer;
 import 'dart:convert' show json, utf8;
@@ -159,12 +160,15 @@ abstract final class Update {
           bestAsset = await _findBestAsset(data);
         }
         SmartDialog.show(
-          animationType: SmartAnimationType.centerFade_otherSlide,
-          builder: (context) => buildUpdateDialog(
-            context,
-            data: data,
-            isAuto: isAuto,
-            bestAsset: bestAsset,
+          animationType: SmartAnimationType.centerScale_otherSlide,
+          animationTime: AppMotion.duration(AppMotion.medium),
+          builder: (context) => GlassDialogBackdrop(
+            child: buildUpdateDialog(
+              context,
+              data: data,
+              isAuto: isAuto,
+              bestAsset: bestAsset,
+            ),
           ),
         );
       }

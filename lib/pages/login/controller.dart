@@ -24,6 +24,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart' as web;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class LoginPageController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -487,7 +488,7 @@ class LoginPageController extends GetxController
         final TextEditingController textFieldController =
             TextEditingController();
         String captchaKey = '';
-        showDialog(
+        showExpressiveDialog(
           context: Get.context!,
           builder: (context) => AlertDialog(
             titlePadding: const EdgeInsets.only(
@@ -684,7 +685,7 @@ class LoginPageController extends GetxController
 
         TextEditingController textFieldController = TextEditingController();
         String captchaKey = '';
-        showDialog(
+        showExpressiveDialog(
           context: Get.context!,
           builder: (context) => AlertDialog(
             titlePadding: const EdgeInsets.only(
@@ -1109,7 +1110,7 @@ class LoginPageController extends GetxController
       ),
     };
     bool quickSelect = selectAccount.every((e) => e == selectAccount.first);
-    return showDialog(
+    return showExpressiveDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Row(

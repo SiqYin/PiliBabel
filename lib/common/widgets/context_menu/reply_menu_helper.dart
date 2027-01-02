@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/design/design.dart';
 part of 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 
 void showReplyCopyDialog(
@@ -6,7 +7,7 @@ void showReplyCopyDialog(
   Map<String, Emote> emotes,
 ) {
   bool showEmote = false;
-  showDialog(
+  showExpressiveDialog(
     context: context,
     builder: (context) => Dialog(
       constraints: const BoxConstraints.tightFor(width: 380),

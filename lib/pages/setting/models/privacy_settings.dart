@@ -6,6 +6,7 @@ import 'package:PiliPlus/utils/accounts/api_type.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 List<SettingsModel> get privacySettings => [
   NormalModel(
@@ -22,7 +23,7 @@ List<SettingsModel> get privacySettings => [
   ),
   NormalModel(
     onTap: (context, setState) {
-      showDialog(
+      showExpressiveDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(uiTx('账号模式详情')),

@@ -13,6 +13,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 /// 极验验证码弹窗，同时支持 v3（fullpage）与 v4（gcaptcha4）。
 ///
@@ -39,7 +40,7 @@ class GeetestWebviewDialog extends StatefulWidget {
     String challenge, {
     bool isV4 = true,
   }) {
-    return showDialog<Map<String, dynamic>>(
+    return showExpressiveDialog<Map<String, dynamic>>(
       context: Get.context!,
       builder: (context) => GeetestWebviewDialog(gt, challenge, isV4: isV4),
     );

@@ -118,6 +118,7 @@ import 'package:PiliPlus/services/download/audio_cache_service.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/pages/download/utils/cache_target.dart';
 import 'package:PiliPlus/services/download/local_download_service.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 typedef _SubtitlePrefetchTarget = ({
   String bvid,
@@ -4956,7 +4957,7 @@ class VideoDetailController extends GetxController
         border: const OutlineInputBorder(),
       ),
     );
-    showDialog(
+    showExpressiveDialog(
       context: Get.context!,
       builder: (context) => AlertDialog(
         constraints: Style.dialogFixedConstraints,

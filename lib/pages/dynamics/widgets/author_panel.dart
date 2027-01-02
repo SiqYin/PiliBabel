@@ -35,6 +35,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/common/design/design.dart';
 
 class AuthorPanel extends StatelessWidget {
   final DynamicItemModel item;
@@ -506,7 +507,7 @@ class AuthorPanel extends StatelessWidget {
                       );
                       if (res case Success(:final response)) {
                         if (context.mounted) {
-                          showDialog(
+                          showExpressiveDialog(
                             context: context,
                             builder: (context) {
                               final selection = response.upReplySelection;
@@ -581,7 +582,7 @@ class AuthorPanel extends StatelessWidget {
                         }
                       }
 
-                      showDialog(
+                      showExpressiveDialog(
                         context: context,
                         builder: (context) => SimpleDialog(
                           clipBehavior: Clip.hardEdge,
@@ -625,7 +626,7 @@ class AuthorPanel extends StatelessWidget {
                   ListTile(
                     onTap: () {
                       Get.back();
-                      showDialog(
+                      showExpressiveDialog(
                         context: context,
                         builder: (context) => AlertDialog(
                           title: Text(uiTx('确定删除该动态?')),
